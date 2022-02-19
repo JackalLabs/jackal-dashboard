@@ -9,12 +9,14 @@
 </template>
 
 <script>
-export default {
+import { defineComponent } from 'vue'
+
+export default defineComponent({
   name: "Loading",
   data: () => ({
     count: 4
   })
-}
+})
 </script>
 
 <style scoped lang="scss">

@@ -14,24 +14,30 @@
 </template>
 
 <script>
+import { defineComponent } from 'vue'
 import WalletData from './WalletData.vue'
 import Alpha from "@/components/Alpha";
+import { Wallet } from "@/interfaces/IWallet";
 
-export default {
+
+export default defineComponent({
   name: "Header",
   components: {
     Alpha,
     WalletData,
   },
-  props: [
-    'func2', 'func3','func5', 'func6',
-    'wallet',
-    'version'
-  ],
+  props: {
+		func2: Function,
+		func3: Function,
+		func5: Function,
+		func6: Function,
+		wallet: Wallet,
+		version: String
+	},
   data: () => ({
     adminMode: false
   })
-}
+})
 </script>
 
 <style scoped>

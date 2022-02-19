@@ -7,13 +7,15 @@
 </template>
 
 <script>
+import { defineComponent } from 'vue'
 import { bech32, coinConvert } from '@stakeordie/griptape.js';
+import { Wallet } from "@/interfaces/IWallet";
 
-export default {
+export default defineComponent({
   name: "WalletData",
-  props: [
-    'wallet'
-  ],
+  props: {
+		wallet: Wallet
+	},
   data: () => ({}),
   methods: {},
   computed: {
@@ -24,7 +26,7 @@ export default {
       return bech32(this.wallet.address)
     }
   }
-}
+})
 </script>
 
 <style scoped>

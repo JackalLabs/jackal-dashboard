@@ -4,7 +4,6 @@ export async function retry(fn: Function, retries: number = 3, delay: number = 2
     if (!retries) {
         return Promise.reject(err);
     }
-
     return fn().catch(async (err: Error) => {
         await sleep(delay)
         return retry(fn, (retries - 1), delay, err);

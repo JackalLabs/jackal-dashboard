@@ -21,7 +21,9 @@
 </template>
 
 <script>
-export default {
+import { defineComponent } from 'vue'
+
+export default defineComponent({
   name: "LeftBar",
   props: ['files', 'abort', 'push', 'remove'],
   data: () => ({
@@ -36,7 +38,7 @@ export default {
       this.singleFiles.push(...e.target.files)
     }
   }
-}
+})
 </script>
 
 <style scoped>

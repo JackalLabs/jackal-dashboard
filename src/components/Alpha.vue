@@ -8,10 +8,17 @@
 </template>
 
 <script>
-export default {
+import { defineComponent } from 'vue'
+
+export default defineComponent({
   name: "Alpha",
-  props: ['func2', 'func3','func5', 'func6'],
-}
+  props: {
+		func2: Function,
+		func3: Function,
+		func5: Function,
+		func6: Function,
+	}
+})
 </script>
 
 <style scoped>

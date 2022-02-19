@@ -16,13 +16,18 @@
 </template>
 
 <script>
+import { defineComponent } from 'vue'
 import Loading from "@/components/Loading";
 
-export default {
+export default defineComponent({
   name: "CoreView",
-  components: {Loading},
-  props: ['contents', 'fetch', 'processing'],
-}
+  components: { Loading },
+  props: {
+		contents: [],
+		fetch: Function,
+		processing: Boolean,
+	}
+})
 </script>
 
 <style scoped>

@@ -61,26 +61,12 @@ export default {
     nodes: []
   }),
   methods: {
-
-    // setIntegrity: async (fileContent) => {
-    //   const integ = CryptoJS.SHA256(fileContent)
-    //   this.sign(integ)
-    //   .then(resp => console.dir(resp))
-    //   .catch(err => console.error(err))
-    // },
-    //
-    // sign: (msg) => {
-    //   return this.myKeplr.signArbitrary(this.chainId, this.walletData.address, msg)
-    // },
     regenVk() {
       if (typeof this.viewingKey() === 'undefined') {
         console.log('fuckery needed')
         this.setVk(false)
       }
       this.setVk(true)
-    },
-    generateAesKey: () => {
-      return randomCaseString(128)
     },
     checkDir() {
       console.log(this.viewingKey())
@@ -94,6 +80,10 @@ export default {
     removeQueueItem(index) {
       this.pendQueue.splice(index, 1)
     },
+		removeUploadedItem(index) {
+			// finish later
+			this.dirContents.splice(index, 1)
+		},
     fetchFile(record) {
       const { cid, dataId, displayName, key} = record
       this.download(cid, dataId, displayName, key)
@@ -137,7 +127,7 @@ export default {
           console.dir(resp)
         })
         .catch(err => this.handleError(err, 'Purge folder deletion failed'))
-      
+
       await this.updateBalance()
       await this.loadDirContents(this.dDir)
       console.log('Purged')
@@ -170,9 +160,9 @@ export default {
             continue
           }
           console.log('Encrypting...')
-          const key = await this.generateAesKey()
-          const pkey = await this.generateAesKey()
-          const skey = await this.generateAesKey()
+          const key = await randomCaseString(128)
+          const pkey = await randomCaseString(16)
+          const skey = await randomCaseString(16)
           const { meta, file } = await this.encrypt(curr.file, key)
           curr.file = file
           curr.status = 'Encrypted'
