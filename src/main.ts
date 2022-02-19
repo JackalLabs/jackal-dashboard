@@ -1,14 +1,9 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-
-createApp(App).mount('#app')
-
-
-import { createApp } from 'vue'
-import App from './App.vue'
 import {
 	gripApp,
 	getKeplrAccountProvider
+// @ts-ignore
 } from '@stakeordie/griptape.js'
 
 const restUrl = 'https://api.pulsar.griptapejs.com/'
