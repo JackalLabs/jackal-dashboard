@@ -5,7 +5,7 @@
   <div v-else id="main" @dragover="doDragover" @drop="doDrop">
     <Header :func2="initAddress" :func3="regenVk" :func5="checkDir" :func6="purge" :wallet="walletData" :version="version" class="top-nav" />
     <LeftBar @singles="addSingles" :files="pendQueue" :abort="removeAllQueueItems" :push="processUploads" :remove="removeQueueItem" class="left-bar" />
-    <CoreView :contents="dirContents" :fetch="fetchFile" :processing="processing" class="core-view"/>
+    <CoreView :contents="dirContents" :fetch="mkDownload" :processing="processing" class="core-view"/>
   </div>
 </template>
 
@@ -21,6 +21,7 @@ import {randomCaseString} from 'make-random'
 import Swal from 'sweetalert2';
 import {bootstrap, coinConvert, createContract, getClient, getKeplr, onAccountChange, refContract, useBank, viewingKeyManager} from '@stakeordie/griptape.js';
 import {retry, testnetConfig} from './helpers'
+import {genContract} from './contract'
 
 onAccountChange(() => {
   window.location.reload();
@@ -84,29 +85,35 @@ export default {
 			// finish later
 			this.dirContents.splice(index, 1)
 		},
-    fetchFile(record) {
-      const { cid, dataId, displayName, key} = record
-      this.download(cid, dataId, displayName, key)
+    async fetchFile(record) {
+      return await this.download(record)
         .then(async (resp) => {
           const data = await resp.file.text()
           const [name, content] = data.split('\n')
           const decryptName = this.decryptString(name, key)
           const decryptContent = this.decrypt(content, key)
 
-          console.log('--- FILE ---')
-          console.log(decryptName)
-          console.dir(decryptContent)
-          console.log('--- ---- ---')
+          // console.log('--- FILE ---')
+          // console.log(decryptName)
+          // console.dir(decryptContent)
+          // console.log('--- ---- ---')
 
-          const file = new File([decryptContent], decryptName)
-          const aTag = document.createElement("a")
-          aTag.href = URL.createObjectURL(file)
-          aTag.download = decryptName
-          aTag.target = '_blank'
-          aTag.click()
+					return {
+						data: decryptContent,
+						name: decryptName
+					}
         })
         .catch(err => this.handleError(err, 'Decryption failed, check console'))
     },
+		async mkDownload(record) {
+			const fileData = await this.fetchFile(record)
+			const file = new File([fileData.data], fileData.name)
+			const aTag = document.createElement("a")
+			aTag.href = URL.createObjectURL(file)
+			aTag.download = fileData.name
+			aTag.target = '_blank'
+			aTag.click()
+		},
     checkTree() {
       this.contract.get_big_tree()
         .then(resp => console.dir(resp))
@@ -308,12 +315,12 @@ export default {
         })
         .catch(err => this.handleError(err, 'File upload failed'))
     },
-    download(cid, dataId, name) {
-      return fetch(`${this.nodeUrl}/download?cid=${cid}&dataId=${dataId}`)
+    download(record) {
+      return fetch(`${this.nodeUrl}/download?cid=${record.cid}&dataId=${record.dataId}`)
         .then(resp => resp.blob())
         .then(resp => ({
           file: resp,
-          name
+          name: record.name
         }))
         .catch(err => this.handleError(err, 'File fetch failed'))
     },
@@ -545,65 +552,7 @@ export default {
       // return 'http://localhost'
     },
     contract() {
-      console.log(this.jklContract)
-      return createContract({
-        id: this.jklName,
-        at: this.jklContract,
-        definition: {
-          queries: {
-            get_file: (ctx, filePath) => {
-              return {get_file: {address: ctx.address, behalf: ctx.address, key: this.viewingKey(), path: filePath}};
-            },
-            get_folder_contents: (ctx, dirPath) => {
-              return {get_folder_contents: {address: ctx.address, behalf: ctx.address, key: this.viewingKey(), path: dirPath}};
-            },
-            get_big_tree: (ctx, dirPath) => {
-              return {get_big_tree: {address: ctx.address, behalf: ctx.address, key: this.viewingKey(), path: dirPath}};
-            },
-            get_node_list() {
-              return { get_node_list: { size: 20 } };
-            },
-          },
-          messages: {
-            init_address() {
-              const handleMsg = { init_address: {} };
-              return { handleMsg };
-            },
-            create_file(ctx, details) {
-              const handleMsg = { create_file: details };
-              return { handleMsg };
-            },
-            create_multi_files(ctx, details) {
-              const handleMsg = { create_multi_files: details };
-              return { handleMsg };
-            },
-            remove_file(ctx, details) {
-              const handleMsg = { remove_file: details };
-              return { handleMsg };
-            },
-            move_file(ctx, details) {
-              const handleMsg = { move_file: details };
-              return { handleMsg };
-            },
-            create_folder(ctx, details) {
-              const handleMsg = { create_folder: details };
-              return { handleMsg };
-            },
-            remove_folder(ctx, details) {
-              const handleMsg = { remove_folder: details };
-              return { handleMsg };
-            },
-            move_folder(ctx, details) {
-              const handleMsg = { move_folder: details };
-              return { handleMsg };
-            },
-            create_viewing_key(ctx) {
-              const handleMsg = { create_viewing_key: { entropy: ctx.entropy, padding: ctx.padding, behalf: ctx.address } };
-              return { handleMsg };
-            }
-          },
-        },
-      })
+      return genContract(this.jklName, this.jklContract, this.viewingKey())
     }
   },
   mounted() {
