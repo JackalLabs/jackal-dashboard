@@ -8,21 +8,21 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { bech32, coinConvert } from '@stakeordie/griptape.js';
-import { Wallet } from "@/interfaces/IWallet";
+import { bech32, coinConvert } from '@stakeordie/griptape.js'
+import { Wallet } from '@/interfaces/IWallet'
 
 export default defineComponent({
-  name: "WalletData",
+  name: 'WalletData',
   props: {
-		wallet: Wallet
-	},
+    wallet: Wallet
+  },
   data: () => ({}),
   methods: {},
   computed: {
-    beautifyBalance() {
+    beautifyBalance () {
       return coinConvert(this.wallet.balance, 6, 'human')
     },
-    beautifyWallet() {
+    beautifyWallet () {
       return bech32(this.wallet.address)
     }
   }

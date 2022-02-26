@@ -11,13 +11,13 @@
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: "Alpha",
+  name: 'Alpha',
   props: {
-		func2: Function,
-		func3: Function,
-		func5: Function,
-		func6: Function,
-	}
+    func2: Function,
+    func3: Function,
+    func5: Function,
+    func6: Function
+  }
 })
 </script>
 

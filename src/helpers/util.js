@@ -1,19 +1,27 @@
-import {TestnetConfig} from "@/interfaces/ITestnetConfig";
-
-export async function retry(fn: Function, retries: number = 3, delay: number = 250, err: Error|null = null): Promise<Function|Error> {
+export async function retry(fn, retries = 3, delay = 250, err = null) {
     if (!retries) {
         return Promise.reject(err);
     }
-    return fn().catch(async (err: Error) => {
-        await sleep(delay)
+    return fn().catch(async (err) => {
+        await sleep(delay);
         return retry(fn, (retries - 1), delay, err);
     });
 }
-function sleep(ms: number): Promise<void> {
-    const defaultDelay: number = 1000
+function sleep(ms) {
+    const defaultDelay = 1000;
     return new Promise(resolve => setTimeout(resolve, ms || defaultDelay));
 }
-export const testnetConfig: TestnetConfig = {
+export async function readFile(file, mode) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            resolve(reader.result);
+        };
+        reader.onerror = reject;
+        (mode.toLowerCase() === 'buffer') ? reader.readAsArrayBuffer(file) : reader.readAsText(file);
+    });
+}
+export const testnetConfig = {
     chainId: 'pulsar-2',
     chainName: 'Secret :: Pulsar-2',
     rpc: 'http://52.190.249.47:26657',
@@ -55,4 +63,5 @@ export const testnetConfig: TestnetConfig = {
         high: 0.4,
     },
     features: ['secretwasm'],
-}
+};
+//# sourceMappingURL=util.js.map

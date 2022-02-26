@@ -24,16 +24,16 @@
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: "LeftBar",
+  name: 'LeftBar',
   props: ['files', 'abort', 'push', 'remove'],
   data: () => ({
     singleFiles: []
   }),
   methods: {
-    triggerPicker() {
+    triggerPicker () {
       this.$refs.singleFile.click()
     },
-    echoSelections(e) {
+    echoSelections (e) {
       this.$emit('singles', e.target.files)
       this.singleFiles.push(...e.target.files)
     }

@@ -2,7 +2,15 @@
   <div id="header">
     <div class="wrapper">
       <WalletData :wallet="wallet" />
-      <Alpha v-if="adminMode" :func2="func2" :func3="func3" :func5="func5" :func6="func6" />
+      <div>
+        <Alpha v-if="adminMode" :func2="func2" :func3="func3" :func5="func5" :func6="func6" />
+        <select @change="(e) => $emit('changeNode', e.target.value)">
+          <option disabled :value="activeNode">{{ activeNode }}</option>
+          <option v-for="(node) in otherNodes" :key="node.index" :value="node" >
+            {{ node }}
+          </option>
+        </select>
+      </div>
       <div class="alpha">
         <div>{{ version }}</div>
         <div>
@@ -16,27 +24,33 @@
 <script>
 import { defineComponent } from 'vue'
 import WalletData from './WalletData.vue'
-import Alpha from "@/components/Alpha";
-import { Wallet } from "@/interfaces/IWallet";
-
+import Alpha from '@/components/Alpha'
+import { Wallet } from '@/interfaces/IWallet'
 
 export default defineComponent({
-  name: "Header",
+  name: 'Header',
   components: {
     Alpha,
-    WalletData,
+    WalletData
   },
   props: {
-		func2: Function,
-		func3: Function,
-		func5: Function,
-		func6: Function,
-		wallet: Wallet,
-		version: String
-	},
+    func2: Function,
+    func3: Function,
+    func5: Function,
+    func6: Function,
+    wallet: Wallet,
+    version: String,
+    nodes: Array,
+    activeNode: String
+  },
   data: () => ({
     adminMode: false
-  })
+  }),
+  computed: {
+    otherNodes () {
+      return this.nodes.filter((node) => node !== this.activeNode)
+    }
+  }
 })
 </script>
 

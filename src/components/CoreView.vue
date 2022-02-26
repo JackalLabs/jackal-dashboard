@@ -3,10 +3,18 @@
   <Loading v-if="processing" />
 
   <div v-else class="wrapper">
-    <div class="title">My Files</div>
+    <div class="subWrap">
+      <div class="title">My Files</div>
+      <div class="split"></div>
+      <div class="location"><input type="text" @change="updateLoc" :value="location" name="location" id="loc"></div>
+    </div>
     <div>
       <ul id="example-1">
-        <li v-for="item in contents" :key="item.name" @click="fetch(item)" role="button">
+        <li v-for="item in contents" :key="item.name" >
+          <span @click="deleteItem(item)" role="button" class="btn">Delete</span>
+          <span> | </span>
+          <span @click="fetch(item)" role="button" class="btn">Download</span>
+          <span> | </span>
           {{ item.name }}
         </li>
       </ul>
@@ -17,16 +25,23 @@
 
 <script>
 import { defineComponent } from 'vue'
-import Loading from "@/components/Loading";
+import Loading from '@/components/Loading'
 
 export default defineComponent({
-  name: "CoreView",
+  name: 'CoreView',
   components: { Loading },
   props: {
-		contents: [],
-		fetch: Function,
-		processing: Boolean,
-	}
+    contents: [],
+    fetch: Function,
+    deleteItem: Function,
+    processing: Boolean,
+    location: String
+  },
+  methods: {
+    updateLoc (e) {
+      this.$emit('newLoc', e.target.value)
+    }
+  }
 })
 </script>
 
@@ -35,6 +50,17 @@ li {
   cursor: pointer;
 }
 
+.subWrap {
+  display: flex;
+  flex-direction: row;
+}
+.split {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+.location {
+  width: 100%;
+}
 .bg {
   width: 100%;
   height: 100%;
@@ -49,5 +75,13 @@ li {
   width: 100%;
   background-color: black;
   opacity: 0.94;
+}
+
+.btn {
+  cursor: pointer;
+  padding: 2px;
+}
+.btn:hover {
+  color: gray;
 }
 </style>
