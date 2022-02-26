@@ -19,7 +19,7 @@ import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
 import { bootstrap, coinConvert, getClient, getKeplr, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import {retry, testnetConfig, upload, download, mkDir, readFile} from './helpers/util'
+import { retry, testnetConfig, upload, download, readFile } from './helpers/util'
 import { genContract } from './helpers/contract'
 import { decrypt, decryptString, encrypt } from '@/helpers/crypt'
 
@@ -178,21 +178,18 @@ export default {
         })
     },
     async purge () {
-
       this.processing = true
       // finish later
       // TODO
-      await this.contract.remove({ path: record.longName })
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-      const index = this.dirData.fileChildren.indexOf(record.longName)
-      this.dirData.fileChildren.splice(index, 1)
-      await this.saveDir(this.dirData)
-      this.dirContents = await this.loadDirContents(this.dDir)
-      this.processing = false
+      // await this.contract.remove({ path: record.longName })
+      //   .then(resp => console.dir(resp))
+      //   .catch(err => console.warn(err))
+      // const index = this.dirData.fileChildren.indexOf(record.longName)
+      // this.dirData.fileChildren.splice(index, 1)
+      // await this.saveDir(this.dirData)
+      // this.dirContents = await this.loadDirContents(this.dDir)
+      // this.processing = false
 
-
-      this.processing = true
       const folderDetails = { name: 'alpha', path: '/' }
 
       console.log('Gas Estimate for: folderDetails')

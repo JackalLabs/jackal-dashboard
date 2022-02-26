@@ -4,8 +4,8 @@
       <WalletData :wallet="wallet" />
       <div class="midpoint">
         <Alpha v-if="adminMode" :func2="func2" :func3="func3" :func5="func5" :func6="func6" />
-        <select @change="(e) => $emit('changeNode', e.target.value)" v-model="activeNode" name="nodes" id="nodes" >
-          <option disabled :value="activeNode">{{ activeNode }}</option>
+        <select @change="(e) => $emit('changeNode', e.target.value)" name="nodes" id="nodes" >
+          <option selected disabled :value="activeNode">{{ activeNode }}</option>
           <option v-for="(node) in otherNodes" :key="node.index" :value="node" >
             {{ node }}
           </option>
