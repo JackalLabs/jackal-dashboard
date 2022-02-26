@@ -2,9 +2,9 @@
   <div id="header">
     <div class="wrapper">
       <WalletData :wallet="wallet" />
-      <div>
+      <div class="midpoint">
         <Alpha v-if="adminMode" :func2="func2" :func3="func3" :func5="func5" :func6="func6" />
-        <select @change="(e) => $emit('changeNode', e.target.value)">
+        <select @change="(e) => $emit('changeNode', e.target.value)" v-model="activeNode" name="nodes" id="nodes" >
           <option disabled :value="activeNode">{{ activeNode }}</option>
           <option v-for="(node) in otherNodes" :key="node.index" :value="node" >
             {{ node }}
@@ -61,6 +61,15 @@ export default defineComponent({
   background-color: black;
 }
 
+select {
+  min-width: 230px;
+}
+
+.midpoint {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
 .btn {
   cursor: pointer;
   padding: 5px;

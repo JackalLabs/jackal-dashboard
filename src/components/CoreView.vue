@@ -6,7 +6,7 @@
     <div class="subWrap">
       <div class="title">My Files</div>
       <div class="split"></div>
-      <div class="location"><input type="text" @change="updateLoc" :value="location" name="location" id="loc"></div>
+      <div class="location"><input disabled type="text" @change="updateLoc" :value="location" name="location" id="loc"></div>
     </div>
     <div>
       <ul id="example-1">
@@ -31,7 +31,7 @@ export default defineComponent({
   name: 'CoreView',
   components: { Loading },
   props: {
-    contents: [],
+    contents: Array,
     fetch: Function,
     deleteItem: Function,
     processing: Boolean,
@@ -46,9 +46,9 @@ export default defineComponent({
 </script>
 
 <style scoped>
-li {
-  cursor: pointer;
-}
+/*li {*/
+/*  cursor: pointer;*/
+/*}*/
 
 .subWrap {
   display: flex;

@@ -17,9 +17,9 @@ import Loading from '@/components/Loading'
 
 import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
-import { bootstrap, coinConvert, getClient, getKeplr, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
+import { bootstrap, coinConvert, getClient, getKeplr, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { retry, testnetConfig, upload, download, mkDir } from './helpers/util'
+import {retry, testnetConfig, upload, download, mkDir, readFile} from './helpers/util'
 import { genContract } from './helpers/contract'
 import { decrypt, decryptString, encrypt } from '@/helpers/crypt'
 
@@ -56,6 +56,11 @@ export default {
     hoverOpacity: '',
     pendQueue: [],
     dDir: '/alpha/',
+    dirData: {
+      dirChildren: [],
+      fileChildren: [],
+      whoAmI: ''
+    },
     dirContents: [],
     displayClear: false,
     loading: true,
@@ -71,11 +76,50 @@ export default {
       }
       this.setVk(true)
     },
-    checkDir () {
+    async checkDir () {
       console.log(this.viewingKey())
-      this.loadDirContents(this.dDir)
+      const testPath = `${this.addressBase}/test/`
+      const signingClient = getSigningClient()
+
+      const pushMsg = {
+        create: {
+          contents: `${Date.now()}`,
+          path: testPath,
+          pkey: 'a',
+          skey: 'b'
+        }
+      }
+      console.log('Testing Push')
+      await signingClient.execute(this.jklContract, pushMsg)
         .then(resp => console.dir(resp))
-        .catch(err => this.handleError(err, 'Unable to read directory'))
+        .catch(err => console.warn(err))
+
+      const pullMsg = {
+        get_contents: {
+          behalf: this.walletData.address,
+          key: this.viewingKey(),
+          path: testPath
+        }
+      }
+      console.log('Testing Pull')
+      await signingClient.queryContractSmart(this.jklContract, pullMsg)
+        .then(resp => console.dir(resp))
+        .catch(err => console.warn(err))
+
+      const delMsg = {
+        remove: {
+          path: `${this.addressBase}/test/`
+        }
+      }
+      console.log('Testing Del')
+      await signingClient.execute(this.jklContract, delMsg)
+        .then(resp => console.dir(resp))
+        .catch(err => console.warn(err))
+
+      console.log('Testing Re-Pull')
+      await signingClient.queryContractSmart(this.jklContract, pullMsg)
+        .then(resp => console.dir(resp))
+        .catch(err => console.warn(err))
     },
     removeAllQueueItems () {
       this.pendQueue = []
@@ -83,13 +127,17 @@ export default {
     removeQueueItem (index) {
       this.pendQueue.splice(index, 1)
     },
-    removeUploadedItem (record) {
+    async removeUploadedItem (record) {
       this.processing = true
       // finish later
       // TODO
-      this.contract.remove(record.longName)
-        .then()
-        .catch(err => this.handleError(err, 'Deletion Failed'))
+      await this.contract.remove({ path: record.longName })
+        .then(resp => console.dir(resp))
+        .catch(err => console.warn(err))
+      const index = this.dirData.fileChildren.indexOf(record.longName)
+      this.dirData.fileChildren.splice(index, 1)
+      await this.saveDir(this.dirData)
+      this.dirContents = await this.loadDirContents(this.dDir)
       this.processing = false
     },
     async fetchFile (record) {
@@ -116,17 +164,34 @@ export default {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
           console.dir(resp)
+          const fullRecord = {
+            ...JSON.parse(resp.file.contents),
+            name: record.name
+          }
+          const fileData = await this.fetchFile(fullRecord)
+          const file = new File([fileData.data], fileData.name)
+          const aTag = document.createElement('a')
+          aTag.href = URL.createObjectURL(file)
+          aTag.download = fileData.name
+          aTag.target = '_blank'
+          aTag.click()
         })
-      // TODO
-      const fileData = await this.fetchFile(record)
-      const file = new File([fileData.data], fileData.name)
-      const aTag = document.createElement('a')
-      aTag.href = URL.createObjectURL(file)
-      aTag.download = fileData.name
-      aTag.target = '_blank'
-      aTag.click()
     },
     async purge () {
+
+      this.processing = true
+      // finish later
+      // TODO
+      await this.contract.remove({ path: record.longName })
+        .then(resp => console.dir(resp))
+        .catch(err => console.warn(err))
+      const index = this.dirData.fileChildren.indexOf(record.longName)
+      this.dirData.fileChildren.splice(index, 1)
+      await this.saveDir(this.dirData)
+      this.dirContents = await this.loadDirContents(this.dDir)
+      this.processing = false
+
+
       this.processing = true
       const folderDetails = { name: 'alpha', path: '/' }
 
@@ -174,6 +239,7 @@ export default {
           this.handleError(err, 'JACKAL requires adblock to be disabled')
           throw new Error('Disable AdBlocker')
         })
+      // return ret
     },
     async processUploads () {
       // Short circuit
@@ -198,12 +264,16 @@ export default {
             continue
           }
           console.log('Encrypting...')
-          const uploadResult = this.singleUpload(curr.file)
+          const uploadResult = await this.singleUpload(curr.file)
+          const storagePath = `${this.addressBase}${this.dDir}${uploadResult.meta}`
 
           scrtData.contents_list.push(uploadResult.contents)
-          scrtData.path_list.push(uploadResult.meta)
+          scrtData.path_list.push(storagePath)
           scrtData.pkey_list.push(uploadResult.pkey)
           scrtData.skey_list.push(uploadResult.skey)
+
+          this.dirData.fileChildren.push(storagePath)
+          console.dir(this.dirData)
         } else {
           console.log('Already Encrypted')
         }
@@ -214,10 +284,11 @@ export default {
         console.log(this.estimateGas(JSON.stringify(scrtData)))
 
         // TODO
-        await sessionContract.create_multi_files(scrtData)
+        await sessionContract.create_multi(scrtData)
           .then(async (resp) => {
+            await this.saveDir(this.dirData)
             this.dirContents = await this.loadDirContents(this.dDir)
-            scrtData.pkeys.forEach(pkey => {
+            scrtData.pkey_list.forEach(pkey => {
               this.afterContractSave(pkey)
             })
             console.log(resp)
@@ -226,6 +297,7 @@ export default {
           .catch(err => {
             this.handleError(err, 'Upload push to contract failed')
           })
+        console.dir(this.dirData)
       }
 
       if (conflicts.length) {
@@ -274,7 +346,7 @@ export default {
       if (e.dataTransfer.items) {
         this.pendQueue.push(...[...e.dataTransfer.items]
           .filter(file => file.kind === 'file')
-          .filter(file => !this.queueBlocklist.contains(file.getAsFile().name))
+          .filter(file => !this.queueBlocklist.includes(file.getAsFile().name))
           .map(file => ({
             file: file.getAsFile(),
             name: file.getAsFile().name,
@@ -282,7 +354,7 @@ export default {
           })))
       } else {
         this.pendQueue.push(...[...e.dataTransfer.files]
-          .filter(file => !this.queueBlocklist.contains(file.name))
+          .filter(file => !this.queueBlocklist.includes(file.name))
           .map(file => ({
             file: file,
             name: file.name,
@@ -370,14 +442,21 @@ export default {
       }
     },
     async buildDir (name) {
-      const dirName = `${this.addressBase}${name}`
-      console.log('YEET: ' + dirName)
-      const tmpFile = new File([JSON.stringify(mkDir(dirName))], dirName)
+      await this.saveDir({
+        whoAmI: (name.startsWith('secret1')) ? name : `${this.addressBase}${name}`,
+        dirChildren: [],
+        fileChildren: []
+      })
+    },
+    async saveDir (config) {
+      const { whoAmI } = config
+      console.log('YEET: ' + whoAmI)
+      const tmpFile = new File([JSON.stringify(config)], whoAmI)
       const uploadResult = await this.singleUpload(tmpFile)
 
       const forScrt = {
         contents: uploadResult.contents,
-        path: dirName,
+        path: whoAmI,
         pkey: uploadResult.pkey,
         skey: uploadResult.skey
       }
@@ -385,9 +464,9 @@ export default {
       console.dir(forScrt)
 
       await this.contract.create(forScrt)
-        .then(resp => console.dir(resp.parse()))
+        .then(resp => console.dir(resp))
         .catch(err => {
-          throw new Error(err)
+          console.error(err)
         })
     },
     // TODO
@@ -400,19 +479,22 @@ export default {
 
           const record = {
             ...JSON.parse(fileResponse.contents),
-            name: fileResponse.path.split('/').slice(-1).pop()
+            name: 'fetchedDirectory'
           }
 
           return await this.fetchFile(record, this.nodeUrl)
-            .then(resp => {
-              const structure = JSON.parse(resp.data)
+            .then(async (resp) => {
+              console.dir(resp)
+              const read = await readFile(resp.data, 'text')
+              console.dir(read)
+              this.dirData = JSON.parse(read)
               // Do something with dirs
               // structure.dirChildren
-              return structure.fileChildren
+              return this.dirData.fileChildren
                 .map(item => ({
                   name: item.split('/').slice(-1).pop(),
                   longName: item
-                }))
+                })) || []
             })
             .catch(err => this.handleError(err, 'Get file list failed'))
         })
@@ -490,7 +572,7 @@ export default {
         .then(nodes => {
           console.log('Discovered Nodes:')
           console.dir(nodes)
-          return nodes
+          return [...new Set(nodes)]
         })
         .catch(err => this.handleError(err, 'Node fetch failed'))
     },
