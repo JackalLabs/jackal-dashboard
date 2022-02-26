@@ -8,6 +8,7 @@ export function genContract (name: string, contract: string): ContractDefinition
     definition: {
       queries: {
         get_contents (ctx: Context, vk: string, filePath: string) {
+          console.log('file path ===>  ' + filePath)
           return { get_contents: { behalf: ctx.address, key: vk, path: filePath } }
         },
         get_node_list_size () {
@@ -19,7 +20,7 @@ export function genContract (name: string, contract: string): ContractDefinition
       },
       messages: {
         init_address () {
-          const handleMsg = { init_address: { contents: '' } }
+          const handleMsg = { init_address: { contents: 'init bro' } }
           return { handleMsg }
         },
         create (ctx: Context, details: IPFSCreate) {

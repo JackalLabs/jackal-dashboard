@@ -44,7 +44,7 @@ export default {
     // jklContract: 'secret1ugjkpaeumwsn8tcerttayxq460whk0gtaxs9w3',
     jklContract: 'secret1epm82uygswvgzy32es2nu4fnjsztfln8mud84k',
     // jklName: 'j@ckalfebeleven',
-    jklName: 'tbd3.0',
+    jklName: 'jackal0225',
     myKeplr: null,
     walletData: {
       address: '',
@@ -55,7 +55,7 @@ export default {
     chainId: '',
     hoverOpacity: '',
     pendQueue: [],
-    dDir: '/alpha',
+    dDir: '/alpha/',
     dirContents: [],
     displayClear: false,
     loading: true,
@@ -310,8 +310,8 @@ export default {
         .catch(err => this.handleError(err, 'Set viewing key failed'))
     },
     async verifyVk () {
-      console.log(`this.viewingKey() : ${this.viewingKey()}`)
-      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}`)
+      console.log(`this : ${this.addressBase}/`)
+      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/`)
         .then(resp => {
           console.dir(resp)
           return true
@@ -342,15 +342,15 @@ export default {
     // TODO
     async initAddress () {
       let retry = false
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}`)
+      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/`)
         .then(async () => {
           console.log('Already Init')
           // For Alpha Only
-          await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha`)
+          await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha/`)
             .then(() => console.log('/alpha/ Exists'))
             .catch(async () => {
               console.log('/alpha/ Not Found')
-              await this.buildDir('/alpha')
+              await this.buildDir('/alpha/')
                 .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
             })
         })
@@ -359,17 +359,19 @@ export default {
           retry = true
         })
       if (retry) {
-        // await this.contract.init_address()
-        //   .catch(err => this.handleError(err, 'Fallback used, note and continue'))
-        await this.buildDir('')
-          .catch(err => this.handleError(err, 'Init root folder creation failed'))
+        await this.contract.init_address()
+          .catch(err => this.handleError(err, 'Fallback used, note and continue'))
+        // await this.buildDir('')
+        //   .catch(err => this.handleError(err, 'Init root folder creation failed'))
+        // removed this because root folder is created after init_address
         // Alpha
-        await this.buildDir('/alpha')
+        await this.buildDir('/alpha/')
           .catch(err => this.handleError(err, 'Init alpha folder creation failed'))
       }
     },
     async buildDir (name) {
       const dirName = `${this.addressBase}${name}`
+      console.log('YEET: ' + dirName)
       const tmpFile = new File([JSON.stringify(mkDir(dirName))], dirName)
       const uploadResult = await this.singleUpload(tmpFile)
 
@@ -393,11 +395,12 @@ export default {
       return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}`)
         .then(async (resp) => {
           console.dir(resp)
-          console.dir(resp.path)
+          // console.dir(resp.file)
+          const fileResponse = resp.file
 
           const record = {
-            ...JSON.parse(resp.contents),
-            name: resp.path.split('/').slice(-1).pop()
+            ...JSON.parse(fileResponse.contents),
+            name: fileResponse.path.split('/').slice(-1).pop()
           }
 
           return await this.fetchFile(record, this.nodeUrl)
@@ -413,7 +416,7 @@ export default {
             })
             .catch(err => this.handleError(err, 'Get file list failed'))
         })
-        .catch(err => this.handleError(err, 'Get folder contents failed'))
+        .catch(err => this.handleError(err, 'Get contents failed'))
     },
     async accountSetup () {
       this.myKeplr = await getKeplr()
@@ -435,7 +438,8 @@ export default {
 
       this.walletData.name = fullResp.name
       this.walletData.address = fullResp.bech32Address
-      this.addressBase = fullResp.bech32Address.replace('secret1', '')
+      // this.addressBase = fullResp.bech32Address.replace('secret1', '')
+      this.addressBase = fullResp.bech32Address
 
       await this.processVk()
       await this.initAddress()
