@@ -1,6 +1,7 @@
 <template>
   <div v-if="loading" class="loader">
-    <Loading />
+<!--    <Loading />-->
+    <Offline />
   </div>
   <div v-else id="main" @dragover="doDragover" @drop="doDrop">
     <Header @change-node="setNodeUrl" :func2="initAddress" :func3="regenVk" :func5="checkDir" :func6="purge" :wallet="walletData" :version="version" :nodes="nodes" :active-node="activeNode" class="top-nav" />
@@ -14,6 +15,7 @@ import Header from './components/Header.vue'
 import LeftBar from './components/LeftBar.vue'
 import CoreView from './components/CoreView.vue'
 import Loading from '@/components/Loading'
+import Offline from '@/components/Offline'
 
 import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
@@ -33,7 +35,8 @@ export default {
     Header,
     LeftBar,
     CoreView,
-    Loading
+    Loading,
+    Offline
   },
   data: () => ({
     version: 'Alpha : : 3.0',
@@ -528,7 +531,7 @@ export default {
     }
   },
   mounted () {
-    this.accountSetup()
+    // this.accountSetup()
   }
 }
 </script>
