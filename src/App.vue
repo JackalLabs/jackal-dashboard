@@ -14,7 +14,7 @@
 import Header from './components/Header.vue'
 import LeftBar from './components/LeftBar.vue'
 import CoreView from './components/CoreView.vue'
-import Loading from '@/components/Loading'
+// import Loading from '@/components/Loading'
 import Offline from '@/components/Offline'
 
 import { randomCaseString } from 'make-random'
@@ -35,7 +35,7 @@ export default {
     Header,
     LeftBar,
     CoreView,
-    Loading,
+    // Loading,
     Offline
   },
   data: () => ({
