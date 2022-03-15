@@ -5,7 +5,7 @@
   <div v-else id="main" @dragover="doDragover" @drop="doDrop">
     <Header @change-node="setNodeUrl" :func2="initAddress" :func3="regenVk" :func5="checkDir" :func6="purge" :wallet="walletData" :version="version" :nodes="nodes" :active-node="activeNode" class="top-nav" />
     <LeftBar @singles="addSingles" :files="pendQueue" :abort="removeAllQueueItems" :push="processUploads" :remove="removeQueueItem" class="left-bar" />
-    <CoreView @new-loc="(loc) => {this.dDir = loc}" :contents="dirContents" :fetch="mkDownload" :delete-item="removeUploadedItem" :processing="processing" :location="dDir" class="core-view"/>
+    <CoreView @new-loc="updateDir" :contents="dirContents" :fetch="mkDownload" :delete-item="removeUploadedItem" :processing="processing" :location="dDir" class="core-view"/>
   </div>
 </template>
 
@@ -36,15 +36,17 @@ export default {
     Loading
   },
   data: () => ({
-    version: 'Alpha : : 3.0',
+    version: 'Alpha : : 4.0',
     // jklContract: 'secret1pe3484k8n7eqw8me7xjv5ad2nyes9a89tafu7g',
     // jklContract: 'secret17l37wjgu7d96vgzetwtcxt88247rdakpqpujn0',
     // jklContract: 'secret15dv7gepjt93rkrcvw0qlz64ade8rj80v3q0j0p',
     // jklContract: 'secret1t6ta5cncc5dhqr2uwvf22dmw9la35rf5aq6nkm',
     // jklContract: 'secret1ugjkpaeumwsn8tcerttayxq460whk0gtaxs9w3',
-    jklContract: 'secret1epm82uygswvgzy32es2nu4fnjsztfln8mud84k',
+    // jklContract: 'secret1epm82uygswvgzy32es2nu4fnjsztfln8mud84k',
+    jklContract: 'secret1qkpmgeneefwxdejqalhqwmqh9d8v9gna0f25xr',
     // jklName: 'j@ckalfebeleven',
-    jklName: 'jackal0225',
+    // jklName: 'jackal0225',
+    jklName: 'goaway',
     myKeplr: null,
     walletData: {
       address: '',
@@ -55,7 +57,7 @@ export default {
     chainId: '',
     hoverOpacity: '',
     pendQueue: [],
-    dDir: '/alpha/',
+    dDir: '/alpha',
     dirData: {
       dirChildren: [],
       fileChildren: [],
@@ -69,6 +71,9 @@ export default {
     activeNode: ''
   }),
   methods: {
+    updateDir (location) {
+      this.dDir = location.replace(/\/+$/, '')
+    },
     regenVk () {
       if (typeof this.viewingKey() === 'undefined') {
         console.log('fuckery needed')
@@ -210,7 +215,7 @@ export default {
       console.log('Purged')
       this.processing = false
     },
-    async singleUpload (file) {
+    async singleUpload (file, isDir = false) {
       const ret = {}
       const key = await randomCaseString(128)
       ret.pkey = await randomCaseString(16)
@@ -228,6 +233,7 @@ export default {
             return
           }
           resp.json.key = key
+          resp.json.dir = isDir
           ret.contents = JSON.stringify(resp.json)
           ret.meta = meta
           return ret
@@ -261,8 +267,8 @@ export default {
             continue
           }
           console.log('Encrypting...')
-          const uploadResult = await this.singleUpload(curr.file)
-          const storagePath = `${this.addressBase}${this.dDir}${uploadResult.meta}`
+          const uploadResult = await this.singleUpload(curr.file, false)
+          const storagePath = `${this.addressBase}${this.dDir}/${uploadResult.meta}`
 
           scrtData.contents_list.push(uploadResult.contents)
           scrtData.path_list.push(storagePath)
@@ -376,7 +382,7 @@ export default {
             viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
           }
         })
-        .catch(err => this.handleError(err, 'Set viewing key failed'))
+        .catch(() => console.warn('Set viewing key failed'))
     },
     async verifyVk () {
       console.log(`this : ${this.addressBase}/`)
@@ -390,8 +396,7 @@ export default {
           return false
         })
     },
-    async processVk () {
-      const key = this.viewingKey()
+    async processVk (key) {
       if (key) {
         const valid = await this.verifyVk()
         console.log(valid)
@@ -411,15 +416,15 @@ export default {
     // TODO
     async initAddress () {
       let retry = false
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/`)
+      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}`)
         .then(async () => {
           console.log('Already Init')
           // For Alpha Only
-          await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha/`)
-            .then(() => console.log('/alpha/ Exists'))
+          await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha`)
+            .then(() => console.log('/alpha Exists'))
             .catch(async () => {
-              console.log('/alpha/ Not Found')
-              await this.buildDir('/alpha/')
+              console.log('/alpha Not Found')
+              await this.buildDir('/alpha')
                 .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
             })
         })
@@ -429,12 +434,18 @@ export default {
         })
       if (retry) {
         await this.contract.init_address()
-          .catch(err => this.handleError(err, 'Fallback used, note and continue'))
+          .then(async (resp) => {
+            console.dir(resp)
+            const parsed = resp.parse()
+            console.dir(parsed)
+            await this.processVk(this.viewingKey(parsed.create_viewing_key.key))
+          })
+          .catch(err => console.warn('Fallback used, note and continue'))
         // await this.buildDir('')
         //   .catch(err => this.handleError(err, 'Init root folder creation failed'))
         // removed this because root folder is created after init_address
         // Alpha
-        await this.buildDir('/alpha/')
+        await this.buildDir('/alpha')
           .catch(err => this.handleError(err, 'Init alpha folder creation failed'))
       }
     },
@@ -449,7 +460,7 @@ export default {
       const { whoAmI } = config
       console.log('YEET: ' + whoAmI)
       const tmpFile = new File([JSON.stringify(config)], whoAmI)
-      const uploadResult = await this.singleUpload(tmpFile)
+      const uploadResult = await this.singleUpload(tmpFile, true)
 
       const forScrt = {
         contents: uploadResult.contents,
@@ -520,7 +531,7 @@ export default {
       // this.addressBase = fullResp.bech32Address.replace('secret1', '')
       this.addressBase = fullResp.bech32Address
 
-      await this.processVk()
+      await this.processVk(this.viewingKey())
       await this.initAddress()
       this.dirContents = await this.loadDirContents(this.dDir)
 
