@@ -415,39 +415,45 @@ export default {
     },
     // TODO
     async initAddress () {
-      let retry = false
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}`)
-        .then(async () => {
-          console.log('Already Init')
-          // For Alpha Only
-          await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha`)
-            .then(() => console.log('/alpha Exists'))
-            .catch(async () => {
-              console.log('/alpha Not Found')
-              await this.buildDir('/alpha')
-                .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
-            })
+      await this.contract.you_up_bro()
+        .then(async (resp) => {
+          console.log('you_up_bro')
+          console.dir(resp)
+          console.dir(resp.parse())
+          if (resp) {
+            console.log('Already Init')
+            await this.processVk(this.viewingKey())
+            let skip = false
+            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha`)
+              .then(() => {
+                console.log('/alpha Exists')
+                skip = true
+              })
+            if (skip) {
+              return
+            }
+            await this.buildDir('/alpha')
+              .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
+          } else {
+            console.log('Init Needed')
+            await this.contract.init_address()
+              .then(async (resp) => {
+                console.dir(resp)
+                const parsed = resp.parse()
+                console.dir(parsed)
+                await this.processVk(parsed.create_viewing_key.key)
+              })
+              .catch(err => {
+                console.error('Init Failed')
+                console.error(err)
+              })
+            await this.buildDir('/alpha')
+              .catch(err => {
+                console.error('/alpha Creation Failed')
+                console.error(err)
+              })
+          }
         })
-        .catch(() => {
-          console.log('Init Needed')
-          retry = true
-        })
-      if (retry) {
-        await this.contract.init_address()
-          .then(async (resp) => {
-            console.dir(resp)
-            const parsed = resp.parse()
-            console.dir(parsed)
-            await this.processVk(this.viewingKey(parsed.create_viewing_key.key))
-          })
-          .catch(err => console.warn('Fallback used, note and continue'))
-        // await this.buildDir('')
-        //   .catch(err => this.handleError(err, 'Init root folder creation failed'))
-        // removed this because root folder is created after init_address
-        // Alpha
-        await this.buildDir('/alpha')
-          .catch(err => this.handleError(err, 'Init alpha folder creation failed'))
-      }
     },
     async buildDir (name) {
       await this.saveDir({
@@ -531,7 +537,7 @@ export default {
       // this.addressBase = fullResp.bech32Address.replace('secret1', '')
       this.addressBase = fullResp.bech32Address
 
-      await this.processVk(this.viewingKey())
+      // await this.processVk(this.viewingKey())
       await this.initAddress()
       this.dirContents = await this.loadDirContents(this.dDir)
 
@@ -591,12 +597,8 @@ export default {
       this.activeNode = newNode
     },
     handleError (err, msg) {
+      console.error(msg)
       console.error(err)
-      Swal.fire(
-        'Critical Error',
-        msg,
-        'error'
-      )
       this.processing = false
     },
     dead: () => {
