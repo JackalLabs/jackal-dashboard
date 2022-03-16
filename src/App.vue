@@ -77,22 +77,23 @@ export default {
       this.dDir = location.replace(/\/+$/, '')
       let skip = false
 
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}`)
+      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
         .then(async (resp) => {
           skip = true
           const parsed = JSON.parse(resp.file.contents)
           if (parsed.dir) {
-            this.loadDirContents(this.dDir)
+            this.dirContents = await this.loadDirContents(this.dDir)
           } else {
-            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longname: `${this.addressBase}${this.dDir}` })
+            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longname: `${this.addressBase}${this.dDir}/` })
           }
         })
         .catch(err => this.handleError(err, 'Invalid Path'))
       if (skip) {
         return
       }
-      await this.buildDir(this.dDir)
+      await this.buildDir(`${this.dDir}/`)
         .catch(err => this.handleError(err, 'Build Dir Failed'))
+      this.dirContents = await this.loadDirContents(this.dDir)
     },
     regenVk () {
       if (typeof this.viewingKey() === 'undefined') {
@@ -215,7 +216,7 @@ export default {
       // this.dirContents = await this.loadDirContents(this.dDir)
       // this.processing = false
 
-      const folderDetails = { name: 'alpha', path: '/' }
+      const folderDetails = { name: 'alpha/', path: '/' }
 
       console.log('Gas Estimate for: folderDetails')
       console.log(this.estimateGas(JSON.stringify(folderDetails)))
@@ -445,15 +446,16 @@ export default {
             console.log('Already Init')
             await this.processVk(this.viewingKey())
             let skip = false
-            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha`)
+            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha/`)
               .then(() => {
                 console.log('/alpha Exists')
                 skip = true
               })
+              .catch(err => this.handleError(err, '/alpha folder does not exist'))
             if (skip) {
               return
             }
-            await this.buildDir('/alpha')
+            await this.buildDir('/alpha/')
               .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
           } else {
             console.log('Init Needed')
@@ -468,7 +470,7 @@ export default {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await this.buildDir('/alpha')
+            await this.buildDir('/alpha/')
               .catch(err => {
                 console.error('/alpha Creation Failed')
                 console.error(err)
@@ -506,7 +508,7 @@ export default {
     },
     // TODO
     async loadDirContents (dirPath) {
-      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}`)
+      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)
         .then(async (resp) => {
           console.dir(resp)
           // console.dir(resp.file)
