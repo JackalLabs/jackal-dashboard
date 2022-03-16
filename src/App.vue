@@ -43,10 +43,12 @@ export default {
     // jklContract: 'secret1t6ta5cncc5dhqr2uwvf22dmw9la35rf5aq6nkm',
     // jklContract: 'secret1ugjkpaeumwsn8tcerttayxq460whk0gtaxs9w3',
     // jklContract: 'secret1epm82uygswvgzy32es2nu4fnjsztfln8mud84k',
-    jklContract: 'secret1qkpmgeneefwxdejqalhqwmqh9d8v9gna0f25xr',
+    // jklContract: 'secret1qkpmgeneefwxdejqalhqwmqh9d8v9gna0f25xr',
+    jklContract: 'secret18yfcpejtrlsmydy8rvasceykjhhjkwd5u90x45',
     // jklName: 'j@ckalfebeleven',
     // jklName: 'jackal0225',
-    jklName: 'goaway',
+    // jklName: 'goaway',
+    jklName: 'goaway2',
     myKeplr: null,
     walletData: {
       address: '',
@@ -419,8 +421,8 @@ export default {
         .then(async (resp) => {
           console.log('you_up_bro')
           console.dir(resp)
-          console.dir(resp.parse())
-          if (resp) {
+          // console.dir(resp.parse())
+          if (resp.init) {
             console.log('Already Init')
             await this.processVk(this.viewingKey())
             let skip = false
