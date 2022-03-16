@@ -73,8 +73,26 @@ export default {
     activeNode: ''
   }),
   methods: {
-    updateDir (location) {
+    async updateDir (location) {
       this.dDir = location.replace(/\/+$/, '')
+      let skip = false
+
+      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}`)
+        .then(async (resp) => {
+          skip = true
+          const parsed = JSON.parse(resp.file.contents)
+          if (parsed.dir) {
+            this.loadDirContents(this.dDir)
+          } else {
+            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longname: `${this.addressBase}${this.dDir}` })
+          }
+        })
+        .catch(err => this.handleError(err, 'Invalid Path'))
+      if (skip) {
+        return
+      }
+      await this.buildDir(this.dDir)
+        .catch(err => this.handleError(err, 'Build Dir Failed'))
     },
     regenVk () {
       if (typeof this.viewingKey() === 'undefined') {
@@ -289,6 +307,7 @@ export default {
         console.log(this.estimateGas(JSON.stringify(scrtData)))
 
         // TODO
+        console.dir(scrtData)
         await sessionContract.create_multi(scrtData)
           .then(async (resp) => {
             await this.saveDir(this.dirData)
