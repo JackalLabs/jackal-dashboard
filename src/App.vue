@@ -36,7 +36,7 @@ export default {
     Loading
   },
   data: () => ({
-    version: 'Alpha : : 4.0',
+    version: 'Alpha : : 4.1',
     // jklContract: 'secret1pe3484k8n7eqw8me7xjv5ad2nyes9a89tafu7g',
     // jklContract: 'secret17l37wjgu7d96vgzetwtcxt88247rdakpqpujn0',
     // jklContract: 'secret15dv7gepjt93rkrcvw0qlz64ade8rj80v3q0j0p',
