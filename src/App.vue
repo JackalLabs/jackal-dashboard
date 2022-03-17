@@ -65,7 +65,7 @@ export default {
       fileChildren: [],
       whoAmI: ''
     },
-    dirContents: [],
+    dirContents: {},
     displayClear: false,
     loading: true,
     processing: false,
@@ -84,7 +84,7 @@ export default {
           if (parsed.dir) {
             this.dirContents = await this.loadDirContents(this.dDir)
           } else {
-            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longname: `${this.addressBase}${this.dDir}/` })
+            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
           }
         })
         .catch(err => this.handleError(err, 'Invalid Path'))
@@ -311,6 +311,8 @@ export default {
         console.dir(scrtData)
         await sessionContract.create_multi(scrtData)
           .then(async (resp) => {
+            this.dirData.fileChildren = [...new Set(this.dirData.fileChildren)]
+            this.dirData.fileChildren.sort()
             await this.saveDir(this.dirData)
             this.dirContents = await this.loadDirContents(this.dDir)
             scrtData.pkey_list.forEach(pkey => {
@@ -479,8 +481,33 @@ export default {
         })
     },
     async buildDir (name) {
+      const whoAmI = (name.startsWith('secret1')) ? name : `${this.addressBase}${name}`
+      const bitz = whoAmI.replace(/\/+$/, '').split('/')
+      bitz.pop()
+
+      if (bitz.length > 1) {
+        await this.contract.get_contents(this.viewingKey(), `${bitz.join('/')}/`)
+          .then(async (resp) => {
+            const record = {
+              ...JSON.parse(resp.file.contents),
+              name: 'fetchedDirectory'
+            }
+            await this.fetchFile(record, this.nodeUrl)
+              .then(async (resp) => {
+                const read = await readFile(resp.data, 'text')
+                const tempDir = JSON.parse(read)
+                tempDir.dirChildren.push(whoAmI)
+                tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
+                tempDir.dirChildren.sort()
+                await this.saveDir(tempDir)
+              })
+              .catch(err => this.handleError(err, 'Get parent dir contents failed'))
+          })
+          .catch(err => this.handleError(err, 'Find parent dir failed'))
+      }
+
       await this.saveDir({
-        whoAmI: (name.startsWith('secret1')) ? name : `${this.addressBase}${name}`,
+        whoAmI,
         dirChildren: [],
         fileChildren: []
       })
@@ -521,17 +548,24 @@ export default {
 
           return await this.fetchFile(record, this.nodeUrl)
             .then(async (resp) => {
+              const ret = {}
               console.dir(resp)
               const read = await readFile(resp.data, 'text')
               console.dir(read)
               this.dirData = JSON.parse(read)
               // Do something with dirs
-              // structure.dirChildren
-              return this.dirData.fileChildren
+              ret.dirs = this.dirData.dirChildren
+                .map(item => ({
+                  // name: item.split('/').slice(-1).pop(),
+                  name: item.replace(/\/+$/, '').split('/').pop(),
+                  longName: item.replace(this.addressBase, '')
+                })) || []
+              ret.files = this.dirData.fileChildren
                 .map(item => ({
                   name: item.split('/').slice(-1).pop(),
                   longName: item
                 })) || []
+              return ret
             })
             .catch(err => this.handleError(err, 'Get file list failed'))
         })
@@ -566,7 +600,7 @@ export default {
 
       await this.updateBalance()
 
-      if (!this.dirContents.length) {
+      if (!this.dirContents.files.length) {
         Swal.fire(
           'Welcome to Jackal Alpha UI',
           [
@@ -630,7 +664,7 @@ export default {
   },
   computed: {
     uploadBlocklist () {
-      return this.dirContents.map(file => file.name)
+      return this.dirContents.files.map(file => file.name)
     },
     queueBlocklist () {
       return this.pendQueue.map(file => file.name)
