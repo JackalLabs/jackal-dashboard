@@ -2,14 +2,8 @@
 <div id="loading">
   <div class="cont">
     <h1>
-      Alpha Closed
+      Beta : : Coming Soon
     </h1>
-    <p>
-      Thank you to everyone that participated in the Jackal Open Alpha! We could not have done it without you!
-    </p>
-    <p>
-      To stay in the loop with the latest updates, please join us on <a href="https://discord.gg/EfaMZfUmSY" target="_blank">Our Discord</a>.
-    </p>
   </div>
 </div>
 </template>
