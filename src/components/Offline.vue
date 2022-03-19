@@ -2,10 +2,10 @@
 <div id="loading">
   <div class="cont">
     <h1>
-      Temporarily Offline
+      Alpha Closed
     </h1>
     <p>
-      Due to SCRT Network testnet issues outside our control, the Jackal Alpha is on hold while we online our own testnet hardware.
+      Thank you to everyone that participated in the Jackal Open Alpha! We could not have done it without you!
     </p>
     <p>
       To stay in the loop with the latest updates, please join us on <a href="https://discord.gg/EfaMZfUmSY" target="_blank">Our Discord</a>.
