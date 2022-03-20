@@ -2,8 +2,8 @@
 <div class="alpha">
   <button @click="func2">Reattempt Init</button>
   <button @click="func3">Reset Viewing Key</button>
-  <button @click="func5">View Contents</button>
-  <button @click="func6">Hard Reset</button>
+<!--  <button @click="func5">View Contents</button>-->
+<!--  <button @click="func6">Hard Reset</button>-->
 </div>
 </template>
 

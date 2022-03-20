@@ -16,11 +16,14 @@ export function genContract (name: string, contract: string): ContractDefinition
         },
         get_node_list (ctx: Context, num: number) {
           return { get_node_list: { size: num } }
+        },
+        you_up_bro (ctx: Context) {
+          return { you_up_bro: { address: ctx.address } }
         }
       },
       messages: {
-        init_address () {
-          const handleMsg = { init_address: { contents: 'init bro' } }
+        init_address (ctx: Context) {
+          const handleMsg = { init_address: { contents: 'init', entropy: ctx.entropy } }
           return { handleMsg }
         },
         create (ctx: Context, details: IPFSCreate) {

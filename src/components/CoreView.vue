@@ -4,13 +4,32 @@
 
   <div v-else class="wrapper">
     <div class="subWrap">
-      <div class="title">My Files</div>
+      <div class="title">My Den</div>
       <div class="split"></div>
-      <div class="location"><input type="text" @change="updateLoc" :value="location" name="location" id="loc"></div>
+      <div class="location">
+        <input type="text" @change="updateLoc" :value="location" name="location" id="loc">
+        <span @click="addSubfolder" role="button" class="btn">Create New Subfolder</span>
+        <template v-if="(location.match(/\//g) || []).length > 1">
+          <span> | </span>
+          <span @click="upOne" role="button" class="btn">Up One</span>
+        </template>
+      </div>
     </div>
     <div>
-      <ul id="example-1">
-        <li v-for="item in contents" :key="item.name" >
+      <template v-if="contents.dirs.length">
+        <ul id="dirs">
+          <li v-for="dir in contents.dirs" :key="dir.name" >
+            <span @click="() => {}" role="button" class="btn">DeleteDisabled</span>
+            <span> | </span>
+            <span @click="newLoc(dir.longName)" role="button" class="btn">Open</span>
+            <span> | </span>
+            {{ dir.name }}
+          </li>
+        </ul>
+        <hr />
+      </template>
+      <ul id="files">
+        <li v-for="item in contents.files" :key="item.name" >
           <span @click="deleteItem(item)" role="button" class="btn">Delete</span>
           <span> | </span>
           <span @click="fetch(item)" role="button" class="btn">Download</span>
@@ -27,11 +46,13 @@
 import { defineComponent } from 'vue'
 import Loading from '@/components/Loading'
 
+import Swal from 'sweetalert2'
+
 export default defineComponent({
   name: 'CoreView',
   components: { Loading },
   props: {
-    contents: [],
+    contents: Object,
     fetch: Function,
     deleteItem: Function,
     processing: Boolean,
@@ -40,15 +61,42 @@ export default defineComponent({
   methods: {
     updateLoc (e) {
       this.$emit('newLoc', e.target.value)
+    },
+    newLoc (longName) {
+      this.$emit('newLoc', longName.replace(/\/+/g, '/'))
+    },
+    async addSubfolder () {
+      const { value: rawSubFolder } = await Swal.fire({
+        title: 'Enter New Subfolder Name',
+        input: 'text',
+        inputLabel: 'Folder Name',
+        inputValue: '',
+        showCancelButton: true,
+        inputValidator: (value) => {
+          if (!value) {
+            return 'You need to set a name!'
+          }
+        }
+      })
+
+      if (rawSubFolder) {
+        const subFolder = `${this.location}/${rawSubFolder}`.replace(/\/+/g, '/')
+        this.newLoc(subFolder)
+      }
+    },
+    upOne () {
+      const parent = this.location.split('/')
+      parent.pop()
+      this.newLoc(`/${parent.join('/')}`)
     }
   }
 })
 </script>
 
 <style scoped>
-li {
-  cursor: pointer;
-}
+/*li {*/
+/*  cursor: pointer;*/
+/*}*/
 
 .subWrap {
   display: flex;
