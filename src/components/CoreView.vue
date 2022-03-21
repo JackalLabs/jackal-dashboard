@@ -11,6 +11,8 @@
         <span @click="addSubfolder" role="button" class="btn">Create New Subfolder</span>
         <template v-if="(location.match(/\//g) || []).length > 1">
           <span> | </span>
+          <span @click="deleteList" role="button" class="btn">Delete Selected</span>
+          <span> | </span>
           <span @click="upOne" role="button" class="btn">Up One</span>
         </template>
       </div>
@@ -19,9 +21,11 @@
       <template v-if="contents.dirs.length">
         <ul id="dirs">
           <li v-for="dir in contents.dirs" :key="dir.name" >
-            <span @click="() => {}" role="button" class="btn">DeleteDisabled</span>
+            <span @click="deleteDir(dir.longName)" role="button" class="btn">Delete</span>
             <span> | </span>
             <span @click="newLoc(dir.longName)" role="button" class="btn">Open</span>
+            <span> | </span>
+            <input type="checkbox" :id="dir.name" :value="dir.longName" v-model="checkedDirs">
             <span> | </span>
             {{ dir.name }}
           </li>
@@ -33,6 +37,8 @@
           <span @click="deleteItem(item)" role="button" class="btn">Delete</span>
           <span> | </span>
           <span @click="fetch(item)" role="button" class="btn">Download</span>
+          <span> | </span>
+          <input type="checkbox" :id="item.name" :value="item.longName" v-model="checkedFiles">
           <span> | </span>
           {{ item.name }}
         </li>
@@ -55,9 +61,15 @@ export default defineComponent({
     contents: Object,
     fetch: Function,
     deleteItem: Function,
+    deleteDir: Function,
+    deleteList: Function,
     processing: Boolean,
     location: String
   },
+  data: () => ({
+    checkedDirs: [],
+    checkedFiles: []
+  }),
   methods: {
     updateLoc (e) {
       this.$emit('newLoc', e.target.value)
@@ -88,6 +100,14 @@ export default defineComponent({
       const parent = this.location.split('/')
       parent.pop()
       this.newLoc(`/${parent.join('/')}`)
+    }
+  },
+  watch: {
+    checkedDirs (value) {
+      this.$emit('checkedDirs', value)
+    },
+    checkedFiles (value) {
+      this.$emit('checkedFiles', value)
     }
   }
 })
