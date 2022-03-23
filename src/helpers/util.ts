@@ -67,7 +67,7 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
-export async function recursiveList (baseDir: DirFile, url: string, vk: string, cFunc: Function): Promise<string[]> {
+export async function recursiveList (baseDir: DirFile, url: string, vk: string, cFunc: any): Promise<string[]> {
   const ret: string[] = [
     baseDir.whoAmI,
     ...baseDir.fileChildren
@@ -94,7 +94,7 @@ export async function recursiveList (baseDir: DirFile, url: string, vk: string, 
   return [...new Set(ret)].filter(val => val.length >= 0)
 }
 
-export async function deleteTarget (targetDir: string, url: string, vk: string, cFunc: Function): Promise<string[]> {
+export async function deleteTarget (targetDir: string, url: string, vk: string, cFunc: any): Promise<string[]> {
   return await cFunc(vk, targetDir)
     .then(async (resp: any) => {
       const record = {
