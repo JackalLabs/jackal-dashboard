@@ -1,11 +1,12 @@
 <template>
   <div v-if="loading" class="loader">
     <Loading />
+<!--    <Offline />-->
   </div>
   <div v-else id="main" @dragover="doDragover" @drop="doDrop">
     <Header @change-node="setNodeUrl" :func2="initAddress" :func3="regenVk" :func5="checkDir" :func6="purge" :wallet="walletData" :version="version" :nodes="nodes" :active-node="activeNode" class="top-nav" />
     <LeftBar @singles="addSingles" :files="pendQueue" :abort="removeAllQueueItems" :push="processUploads" :remove="removeQueueItem" class="left-bar" />
-    <CoreView @new-loc="updateDir" :contents="dirContents" :fetch="mkDownload" :delete-item="removeUploadedItem" :processing="processing" :location="dDir" class="core-view"/>
+    <CoreView @checked-dirs="updateCbDirs" @checked-items="updateCbFiles" @new-loc="updateDir" :contents="dirContents" :delete-list="deleteList" :fetch="mkDownload" :delete-dir="deleteDir" :delete-item="removeUploadedItem" :processing="processing" :location="dDir" class="core-view"/>
   </div>
 </template>
 
@@ -14,14 +15,16 @@ import Header from './components/Header.vue'
 import LeftBar from './components/LeftBar.vue'
 import CoreView from './components/CoreView.vue'
 import Loading from '@/components/Loading'
+// import Offline from '@/components/Offline'
 
 import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
 import { bootstrap, coinConvert, getClient, getKeplr, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { retry, testnetConfig, upload, download, readFile } from './helpers/util'
+import { retry, testnetConfig, upload, readFile, recursiveList, deleteTarget } from './helpers/util'
 import { genContract } from './helpers/contract'
-import { decrypt, decryptString, encrypt } from '@/helpers/crypt'
+import { encrypt } from '@/helpers/crypt'
+import { fetchFile } from '@/helpers/fetch'
 
 onAccountChange(() => {
   window.location.reload()
@@ -34,21 +37,12 @@ export default {
     LeftBar,
     CoreView,
     Loading
+    // Offline
   },
   data: () => ({
-    version: 'Alpha : : 4.2',
-    // jklContract: 'secret1pe3484k8n7eqw8me7xjv5ad2nyes9a89tafu7g',
-    // jklContract: 'secret17l37wjgu7d96vgzetwtcxt88247rdakpqpujn0',
-    // jklContract: 'secret15dv7gepjt93rkrcvw0qlz64ade8rj80v3q0j0p',
-    // jklContract: 'secret1t6ta5cncc5dhqr2uwvf22dmw9la35rf5aq6nkm',
-    // jklContract: 'secret1ugjkpaeumwsn8tcerttayxq460whk0gtaxs9w3',
-    // jklContract: 'secret1epm82uygswvgzy32es2nu4fnjsztfln8mud84k',
-    // jklContract: 'secret1qkpmgeneefwxdejqalhqwmqh9d8v9gna0f25xr',
-    jklContract: 'secret18yfcpejtrlsmydy8rvasceykjhhjkwd5u90x45',
-    // jklName: 'j@ckalfebeleven',
-    // jklName: 'jackal0225',
-    // jklName: 'goaway',
-    jklName: 'goaway2',
+    version: 'Beta : : 1.0',
+    jklContract: 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2',
+    jklName: 'beta1',
     myKeplr: null,
     walletData: {
       address: '',
@@ -59,7 +53,7 @@ export default {
     chainId: '',
     hoverOpacity: '',
     pendQueue: [],
-    dDir: '/alpha',
+    dDir: '/beta',
     dirData: {
       dirChildren: [],
       fileChildren: [],
@@ -70,9 +64,19 @@ export default {
     loading: true,
     processing: false,
     nodes: [],
-    activeNode: ''
+    activeNode: '',
+    cbSets: {
+      dirs: [],
+      files: []
+    }
   }),
   methods: {
+    updateCbDirs (dirs) {
+      this.cbSets.dirs = dirs
+    },
+    updateCbFiles (files) {
+      this.cbSets.files = files
+    },
     async updateDir (location) {
       this.dDir = location.replace(/\/+$/, '')
       let skip = false
@@ -166,26 +170,6 @@ export default {
       this.dirContents = await this.loadDirContents(this.dDir)
       this.processing = false
     },
-    async fetchFile (record) {
-      return await download(record, this.nodeUrl)
-        .then(async (resp) => {
-          const data = await resp.file.text()
-          const [name, content] = data.split('\n')
-          const decryptName = decryptString(name, record.key)
-          const decryptContent = decrypt(content, record.key)
-
-          // console.log('--- FILE ---')
-          // console.log(decryptName)
-          // console.dir(decryptContent)
-          // console.log('--- ---- ---')
-
-          return {
-            data: decryptContent,
-            name: decryptName
-          }
-        })
-        .catch(err => this.handleError(err, 'Decryption failed, check console'))
-    },
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
@@ -194,7 +178,7 @@ export default {
             ...JSON.parse(resp.file.contents),
             name: record.name
           }
-          const fileData = await this.fetchFile(fullRecord)
+          const fileData = await fetchFile(fullRecord, this.nodeUrl)
           const file = new File([fileData.data], fileData.name)
           const aTag = document.createElement('a')
           aTag.href = URL.createObjectURL(file)
@@ -205,35 +189,54 @@ export default {
     },
     async purge () {
       this.processing = true
-      // finish later
-      // TODO
-      // await this.contract.remove({ path: record.longName })
-      //   .then(resp => console.dir(resp))
-      //   .catch(err => console.warn(err))
-      // const index = this.dirData.fileChildren.indexOf(record.longName)
-      // this.dirData.fileChildren.splice(index, 1)
-      // await this.saveDir(this.dirData)
-      // this.dirContents = await this.loadDirContents(this.dDir)
-      // this.processing = false
 
-      const folderDetails = { name: 'alpha/', path: '/' }
+      await this.loadDirContents('/beta')
+        .catch(err => this.handleError(err, 'Beta pre-delete load failed'))
 
-      console.log('Gas Estimate for: folderDetails')
-      console.log(this.estimateGas(JSON.stringify(folderDetails)))
+      const toDelete = await recursiveList(this.dirData, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
+        .catch(err => this.handleError(err, 'recursiveList build failed'))
 
-      // TODO
-      await this.contract.remove_folder(folderDetails)
-        .then(async (resp) => {
-          await this.contract.create_folder(folderDetails)
-            .then(resp => console.dir(resp))
-            .catch(err => this.handleError(err, 'Purge folder creation failed'))
-          console.dir(resp)
-        })
-        .catch(err => this.handleError(err, 'Purge folder deletion failed'))
+      await this.contract.remove_multi(toDelete)
+        .catch(err => this.handleError(err, 'remove_multi failed'))
 
-      await this.updateBalance()
-      this.dirContents = await this.loadDirContents(this.dDir)
-      console.log('Purged')
+      await this.buildDir('/beta/')
+        .catch(err => this.handleError(err, 'Beta folder re-creation failed'))
+
+      await this.loadDirContents('/beta')
+        .catch(err => this.handleError(err, 'Beta folder post re-creation load failed'))
+
+      this.processing = false
+    },
+    async deleteDir (path) {
+      this.processing = true
+      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
+        .catch(err => this.handleError(err, 'Single deleteTarget build failed'))
+      await this.contract.remove_multi(toDelete)
+        .catch(err => this.handleError(err, 'Single remove_multi failed'))
+
+      this.dirData.dirChildren = this.dirData.dirChildren.filter(dir => dir !== path)
+      await this.saveDir(this.dirData)
+
+      this.processing = false
+    },
+    async deleteList () {
+      this.processing = true
+      const { dirs, files } = this.cbSets
+      const deletionList = []
+      for (let i = 0; i < dirs.length; i++) {
+        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.get_contents)
+          .catch(err => this.handleError(err, 'List deleteTarget build failed'))
+        deletionList.push(...toDelete)
+      }
+      deletionList.push(...files)
+      await this.contract.remove_multi(deletionList)
+        .catch(err => this.handleError(err, 'List remove_multi failed'))
+
+      const { fileChildren, dirChildren } = this.dirData
+      this.dirData.fileChildren = fileChildren.filter(file => !files.includes(file))
+      this.dirData.dirChildren = dirChildren.filter(dir => !dirs.includes(dir))
+      await this.saveDir(this.dirData)
+
       this.processing = false
     },
     async singleUpload (file, isDir = false) {
@@ -448,17 +451,17 @@ export default {
             console.log('Already Init')
             await this.processVk(this.viewingKey())
             let skip = false
-            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/alpha/`)
+            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/beta/`)
               .then(() => {
-                console.log('/alpha Exists')
+                console.log('/beta Exists')
                 skip = true
               })
-              .catch(err => this.handleError(err, '/alpha folder does not exist'))
+              .catch(err => this.handleError(err, '/beta folder does not exist'))
             if (skip) {
               return
             }
-            await this.buildDir('/alpha/')
-              .catch(err => this.handleError(err, 'Re-init alpha folder creation failed'))
+            await this.buildDir('/beta/')
+              .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
           } else {
             console.log('Init Needed')
             await this.contract.init_address()
@@ -472,9 +475,9 @@ export default {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await this.buildDir('/alpha/')
+            await this.buildDir('/beta/')
               .catch(err => {
-                console.error('/alpha Creation Failed')
+                console.error('/beta Creation Failed')
                 console.error(err)
               })
           }
@@ -492,7 +495,7 @@ export default {
               ...JSON.parse(resp.file.contents),
               name: 'fetchedDirectory'
             }
-            await this.fetchFile(record, this.nodeUrl)
+            await fetchFile(record, this.nodeUrl)
               .then(async (resp) => {
                 const read = await readFile(resp.data, 'text')
                 const tempDir = JSON.parse(read)
@@ -534,6 +537,22 @@ export default {
         })
     },
     // TODO
+    async lightLoadDirContents (dirPath) {
+      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)
+        .then(async (resp) => {
+          const record = {
+            ...JSON.parse(resp.file.contents),
+            name: 'fetchedDirectory'
+          }
+          return await fetchFile(record, this.nodeUrl)
+            .then(async (resp) => {
+              const read = await readFile(resp.data, 'text')
+              return JSON.parse(read)
+            })
+            .catch(err => this.handleError(err, 'Light get file list failed'))
+        })
+        .catch(err => this.handleError(err, 'Light get contents failed'))
+    },
     async loadDirContents (dirPath) {
       return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)
         .then(async (resp) => {
@@ -544,7 +563,7 @@ export default {
             name: 'fetchedDirectory'
           }
 
-          return await this.fetchFile(record, this.nodeUrl)
+          return await fetchFile(record, this.nodeUrl)
             .then(async (resp) => {
               const ret = {}
               console.dir(resp)
@@ -600,13 +619,9 @@ export default {
 
       if (!this.dirContents.files.length) {
         Swal.fire(
-          'Welcome to Jackal Alpha UI',
+          'Welcome to Jackal BETA UI',
           [
-            'This is a drag-and-drop interface! No need to select files!',
-            'If nothing happens when you click upload, make sure you have files in the queue!',
-            'Click file names after uploading to download the files!',
-            'Single-file deletion is not supported yet, this is not a bug!',
-            'Hard Reset requires approving 2 transactions. This is not a bug!'
+            'We will share updates here as the Beta progresses. Thanks for participating!'
           ].join('<br />'),
           'info'
         )
@@ -645,14 +660,13 @@ export default {
         })
         .catch(err => this.handleError(err, 'Node fetch failed'))
     },
-
     setNodeUrl (newNode) {
       // console.log('setNodeUrl triggered')
       // console.log(newNode)
       this.activeNode = newNode
     },
     handleError (err, msg) {
-      console.error(msg)
+      console.warn(msg)
       console.error(err)
       this.processing = false
     },

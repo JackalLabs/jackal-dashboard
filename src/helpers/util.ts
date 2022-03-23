@@ -4,6 +4,7 @@ import { FileDetails } from '@/interfaces/IFileDetails'
 import { UploadResp } from '@/interfaces/IUploadResp'
 import { DownloadedFileBundle } from '@/interfaces/IDownloadedFileBundle'
 import { DirFile } from '@/interfaces/IDirFile'
+import { fetchFile } from '@/helpers/fetch'
 
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
@@ -18,7 +19,7 @@ function sleep (ms: number): Promise<void> {
   const defaultDelay = 1000
   return new Promise(resolve => setTimeout(resolve, ms || defaultDelay))
 }
-export async function readFile (file: File, mode: string): Promise<ArrayBuffer | string | null> {
+export async function readFile (file: Blob, mode: string): Promise<ArrayBuffer | string | null> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
@@ -64,6 +65,49 @@ export function mkDir (whoAmI: string): DirFile {
     dirChildren: [],
     fileChildren: []
   }
+}
+
+export async function recursiveList (baseDir: DirFile, url: string, vk: string, cFunc: Function): Promise<string[]> {
+  const ret: string[] = [
+    baseDir.whoAmI,
+    ...baseDir.fileChildren
+  ]
+  const subDirs = baseDir.dirChildren
+  if (subDirs.length) {
+    for (let i = 0; i < subDirs.length; i++) {
+      const pulled = await cFunc(vk, subDirs[i])
+        .then(async (resp: any) => {
+          const record = {
+            ...JSON.parse(resp.file.contents),
+            name: 'targetDirectory'
+          }
+          return await fetchFile(record, url)
+            .then(async (blob) => {
+              const read = (blob) ? await readFile(blob.data, 'text') : ''
+              const workingRecord = JSON.parse(read as string)
+              return await recursiveList(workingRecord, url, vk, cFunc)
+            })
+        })
+      ret.push(subDirs[i], ...pulled)
+    }
+  }
+  return [...new Set(ret)].filter(val => val.length >= 0)
+}
+
+export async function deleteTarget (targetDir: string, url: string, vk: string, cFunc: Function): Promise<string[]> {
+  return await cFunc(vk, targetDir)
+    .then(async (resp: any) => {
+      const record = {
+        ...JSON.parse(resp.file.contents),
+        name: 'targetDirectory'
+      }
+      return await fetchFile(record, url)
+        .then(async (blob) => {
+          const read = (blob) ? await readFile(blob.data, 'text') : ''
+          const workingRecord = JSON.parse(read as string)
+          return await recursiveList(workingRecord, url, vk, cFunc)
+        })
+    })
 }
 
 export const testnetConfig: TestnetConfig = {
