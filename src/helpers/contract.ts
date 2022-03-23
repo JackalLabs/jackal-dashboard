@@ -38,7 +38,7 @@ export function genContract (name: string, contract: string): ContractDefinition
           const handleMsg = { remove: details }
           return { handleMsg }
         },
-        remove_multi (ctx: Context, details: unknown) {
+        remove_multi (ctx: Context, details: string[]) {
           const handleMsg = { remove_multi: details }
           return { handleMsg }
         },
