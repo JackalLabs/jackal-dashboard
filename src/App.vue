@@ -40,7 +40,7 @@ export default {
     // Offline
   },
   data: () => ({
-    version: 'Beta : : 1.0',
+    version: 'Beta : : 1.1',
     jklContract: 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2',
     jklName: 'beta1',
     myKeplr: null,
@@ -209,8 +209,10 @@ export default {
     },
     async deleteDir (path) {
       this.processing = true
-      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.remove_multi)
+      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
         .catch(err => this.handleError(err, 'Single deleteTarget build failed'))
+      console.log('toDelete')
+      console.dir(toDelete)
       await this.contract.remove_multi(toDelete)
         .catch(err => this.handleError(err, 'Single remove_multi failed'))
 
@@ -224,11 +226,15 @@ export default {
       const { dirs, files } = this.cbSets
       const deletionList = []
       for (let i = 0; i < dirs.length; i++) {
-        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.remove_multi)
+        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.get_contents)
           .catch(err => this.handleError(err, 'List deleteTarget build failed'))
         deletionList.push(...toDelete)
       }
       deletionList.push(...files)
+
+      console.log('deletionList')
+      console.dir(deletionList)
+
       await this.contract.remove_multi(deletionList)
         .catch(err => this.handleError(err, 'List remove_multi failed'))
 
