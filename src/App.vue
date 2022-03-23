@@ -209,7 +209,7 @@ export default {
     },
     async deleteDir (path) {
       this.processing = true
-      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
+      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.remove_multi)
         .catch(err => this.handleError(err, 'Single deleteTarget build failed'))
       await this.contract.remove_multi(toDelete)
         .catch(err => this.handleError(err, 'Single remove_multi failed'))
@@ -224,7 +224,7 @@ export default {
       const { dirs, files } = this.cbSets
       const deletionList = []
       for (let i = 0; i < dirs.length; i++) {
-        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.get_contents)
+        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.remove_multi)
           .catch(err => this.handleError(err, 'List deleteTarget build failed'))
         deletionList.push(...toDelete)
       }
