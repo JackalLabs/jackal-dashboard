@@ -689,7 +689,7 @@ export default {
     }
   },
   mounted () {
-    // this.accountSetup()
+    this.accountSetup()
   }
 }
 </script>
