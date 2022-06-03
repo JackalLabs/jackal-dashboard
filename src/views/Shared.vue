@@ -1,5 +1,7 @@
 <template>
+<div class="shared">
   <p>Shared</p>
+</div>
 </template>
 
 <script>

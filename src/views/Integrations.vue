@@ -1,5 +1,7 @@
 <template>
+<div class="integrations">
   <p>Integrations</p>
+</div>
 </template>
 
 <script>
