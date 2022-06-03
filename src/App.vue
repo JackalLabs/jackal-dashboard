@@ -32,6 +32,7 @@ html body {
   background: #040D21;
   height: 100vh;
   width: 100vw;
+  color: #C0C5CE;
 
   display: grid;
   grid-template-columns: 258px 1fr 352px;
