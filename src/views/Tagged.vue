@@ -1,5 +1,5 @@
 <template>
-
+<div class="tagged"></div>
 </template>
 
 <script>
