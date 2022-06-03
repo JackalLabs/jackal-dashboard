@@ -1,30 +1,39 @@
 <template>
-  <div id="nav">
-    <router-link to="/">Home</router-link> |
-    <router-link to="/about">About</router-link>
-  </div>
-  <router-view/>
+  <LeftMenu current="0"/>
+  <router-view />
+  <RightMenu />
 </template>
 
+<script lang="ts">
+import { Options, Vue } from 'vue-class-component'
+import LeftMenu from '@/components/LeftMenu.vue'
+import RightMenu from '@/components/RightMenu.vue'
+
+@Options({
+  components: {
+    LeftMenu,
+    RightMenu
+  }
+})
+export default class App extends Vue {}
+</script>
+
 <style lang="scss">
+html body {
+  margin: 0;
+  padding: 0;
+}
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-}
 
-#nav {
-  padding: 30px;
+  background: #040D21;
+  height: 100vh;
+  width: 100vw;
 
-  a {
-    font-weight: bold;
-    color: #2c3e50;
-
-    &.router-link-exact-active {
-      color: #42b983;
-    }
-  }
+  display: grid;
+  grid-template-columns: 258px 1fr 352px;
 }
 </style>

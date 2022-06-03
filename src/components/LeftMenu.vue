@@ -4,12 +4,15 @@
     <div class="contents">
 
       <div class="logo"></div>
-      <button v-for="(item, index) in items" :key="index" class="option" :class="{active: index == current}">
-        <div class="svg">
-          <component :is="item.svg" :key="index"></component>
-        </div>
-        <span>{{ item.label }}</span>
-      </button>
+      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: index == current}">
+        <button >
+          <div class="svg">
+            <component :is="item.svg" :key="index"></component>
+          </div>
+          <span>{{ item.label }}</span>
+        </button>
+      </router-link>
+
     </div>
     <div class="gutter"></div>
   </div>
@@ -26,12 +29,29 @@ import TaggedSvg from '@/assets/svg/Tagged.vue'
   data: () => ({
     items: [
       {
+        label: 'Home',
+        svg: TaggedSvg,
+        path: '/'
+      },
+      {
         label: 'Tagged Items',
-        svg: TaggedSvg
+        svg: TaggedSvg,
+        path: '/tagged'
       },
       {
         label: 'Shared',
-        svg: TaggedSvg
+        svg: TaggedSvg,
+        path: '/shared'
+      },
+      {
+        label: 'Integrations',
+        svg: TaggedSvg,
+        path: '/integrations'
+      },
+      {
+        label: 'Contact',
+        svg: TaggedSvg,
+        path: '/contact'
       }
     ]
   })
@@ -41,6 +61,8 @@ export default class LeftMenu extends Vue {}
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped lang="scss">
+$ButtonRadius: 14px;
+
 .left-menu {
   display: flex;
   flex-direction: row;
@@ -57,21 +79,24 @@ export default class LeftMenu extends Vue {}
   padding: 0px;
   gap: 24px;
 }
+.contents a {
+  text-decoration: none;
+}
 .logo {
   margin-bottom: 40px;
 }
-.option {
+.option button {
   height: 58px;
   width: 100%;
   color: #C0C5CE;
   border: 0;
   background: none;
   box-shadow: none;
-  border-radius: 14px;
+  border-radius: $ButtonRadius;
   display: grid;
   grid-template-columns: 50px 1fr;
 }
-.option:hover {
+.option button:hover {
   background: #0C3A3A;
 }
 .svg {
@@ -84,6 +109,6 @@ export default class LeftMenu extends Vue {}
 .active {
   background: #078286;
   color: #FFFFFF;
-  //border-radius: 14px;
+  border-radius: $ButtonRadius;
 }
 </style>

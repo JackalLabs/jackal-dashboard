@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import Home from '../views/Home.vue'
 
 const routes: Array<RouteRecordRaw> = [
@@ -8,17 +8,29 @@ const routes: Array<RouteRecordRaw> = [
     component: Home
   },
   {
-    path: '/about',
-    name: 'About',
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/About.vue')
+    path: '/tagged',
+    name: 'Tagged',
+    component: () => import(/* webpackChunkName: "tagged" */ '../views/Tagged.vue')
+  },
+  {
+    path: '/shared',
+    name: 'Shared',
+    component: () => import(/* webpackChunkName: "shared" */ '../views/Shared.vue')
+  },
+  {
+    path: '/integrations',
+    name: 'Integrations',
+    component: () => import(/* webpackChunkName: "integrations" */ '../views/Integrations.vue')
+  },
+  {
+    path: '/contact',
+    name: 'Contact',
+    component: () => import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
   }
 ]
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes
 })
 
