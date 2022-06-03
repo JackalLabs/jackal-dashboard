@@ -1,5 +1,7 @@
 <template>
-<div class="contact"></div>
+<div class="contact">
+  <p>Contact</p>
+</div>
 </template>
 
 <script>
