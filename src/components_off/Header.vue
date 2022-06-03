@@ -24,7 +24,7 @@
 <script>
 import { defineComponent } from 'vue'
 import WalletData from './WalletData.vue'
-import Alpha from '@/components/Alpha'
+import Alpha from '@/components_off/Alpha'
 import { Wallet } from '@/interfaces/IWallet'
 
 export default defineComponent({

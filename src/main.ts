@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import App from './App.vue'
+import App from './App.vue.off'
 import {
   gripApp,
   getKeplrAccountProvider
@@ -16,3 +16,18 @@ function runApp () {
 }
 
 gripApp(restUrl, provider, runApp)
+
+
+/**
+ * ReadPerms()
+ * return all perms of requested address
+ *
+ *
+ * WritePerms()
+ * receive all perms to write
+ * receive all paths to update
+ * return success/fail
+ *
+ *
+ *
+ */

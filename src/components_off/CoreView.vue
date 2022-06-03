@@ -50,7 +50,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import Loading from '@/components/Loading'
+import Loading from '@/components_off/Loading'
 
 import Swal from 'sweetalert2'
 
