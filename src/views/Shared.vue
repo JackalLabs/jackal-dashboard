@@ -1,5 +1,5 @@
 <template>
-
+  <p>Shared</p>
 </template>
 
 <script>

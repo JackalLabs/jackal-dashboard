@@ -1,5 +1,5 @@
 <template>
-
+  <p>Integrations</p>
 </template>
 
 <script>
