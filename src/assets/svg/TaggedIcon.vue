@@ -8,7 +8,7 @@
 import { Options, Vue } from 'vue-class-component'
 
 @Options({})
-export default class TaggedSvg extends Vue {}
+export default class TaggedIcon extends Vue {}
 </script>
 
 <style scoped>

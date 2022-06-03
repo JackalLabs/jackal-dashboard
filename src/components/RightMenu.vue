@@ -43,7 +43,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import TaggedSvg from '@/assets/svg/Tagged.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import UploadSvg from '@/assets/svg/Upload.vue'
 import CancelSvg from '@/assets/svg/Cancel.vue'
 
@@ -63,11 +63,11 @@ import CancelSvg from '@/assets/svg/Cancel.vue'
     intItems: [
       {
         label: 'Title 1',
-        svg: TaggedSvg
+        svg: TaggedIcon
       },
       {
         label: 'Title 2',
-        svg: TaggedSvg
+        svg: TaggedIcon
       }
     ],
     upItems: [

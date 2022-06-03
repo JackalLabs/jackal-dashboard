@@ -1,6 +1,6 @@
 <template>
   <div class="left-menu">
-    <div class="gutter"></div>
+    <!-- <div class="gutter"></div> -->
     <div class="contents">
 
       <div class="logo"></div>
@@ -9,7 +9,7 @@
           <div class="svg">
             <component :is="item.svg" :key="index"></component>
           </div>
-          <span>{{ item.label }}</span>
+          <div class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
 
@@ -20,7 +20,11 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import TaggedSvg from '@/assets/svg/Tagged.vue'
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import SharedIcon from '@/assets/svg/SharedIcon.vue'
+import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
+import ContactIcon from '@/assets/svg/ContactIcon.vue'
 
 @Options({
   props: {
@@ -30,27 +34,27 @@ import TaggedSvg from '@/assets/svg/Tagged.vue'
     items: [
       {
         label: 'Home',
-        svg: TaggedSvg,
+        svg: HomeIcon,
         path: '/'
       },
       {
         label: 'Tagged Items',
-        svg: TaggedSvg,
+        svg: TaggedIcon,
         path: '/tagged'
       },
       {
         label: 'Shared',
-        svg: TaggedSvg,
+        svg: SharedIcon,
         path: '/shared'
       },
       {
         label: 'Integrations',
-        svg: TaggedSvg,
+        svg: IntegrationsIcon,
         path: '/integrations'
       },
       {
         label: 'Contact',
-        svg: TaggedSvg,
+        svg: ContactIcon,
         path: '/contact'
       }
     ]
@@ -65,17 +69,16 @@ $ButtonRadius: 14px;
 
 .left-menu {
   display: flex;
+  justify-content: center;
   flex-direction: row;
   background: #0B152C;
 }
-.gutter {
-  width: 24px;
-}
+
 .contents {
+  margin: 0 24px;
   display: flex;
   width: 100%;
   flex-direction: column;
-  align-items: flex-start;
   padding: 0px;
   gap: 24px;
 }
@@ -93,8 +96,12 @@ $ButtonRadius: 14px;
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
+  padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
+  align-items: center;
+
+  // border: 1px solid yellow;
 }
 .option button:hover {
   background: #0C3A3A;
@@ -104,6 +111,10 @@ $ButtonRadius: 14px;
 }
 .svg > * {
   width: 100%;
+}
+
+.menu-label{
+  text-align: left;
 }
 
 .active {
