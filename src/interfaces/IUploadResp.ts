@@ -1,4 +1,4 @@
-import {UploadRespJson} from "@/interfaces/IUploadRespJson";
+import { UploadRespJson } from '@/interfaces/IUploadRespJson'
 
 export interface UploadResp {
 	ok: boolean,

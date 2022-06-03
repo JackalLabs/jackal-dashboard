@@ -1,30 +1,18 @@
 <template>
-  <div>
-    <Breadcrumbs />
-    <h2>Available Folders</h2>
-    <Folders />
-    <h2>Available Files</h2>
-    <Files />
+  <div class="home">
+    <img alt="Vue logo" src="../assets/logo.png">
+    <HelloWorld msg="Welcome to Your Vue.js App"/>
   </div>
 </template>
 
 <script>
-import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import Folders from '@/components/Folders'
-import Files from '@/components/Files'
+// @ is an alias to /src
+import HelloWorld from '@/components/HelloWorld.vue'
 
-@Options({
+export default {
+  name: 'Home',
   components: {
-    Breadcrumbs,
-    Folders,
-    Files
-  },
-  props: {}
-})
-export default class Home extends Vue {}
+    HelloWorld
+  }
+}
 </script>
-
-<style scoped lang="scss">
-
-</style>
