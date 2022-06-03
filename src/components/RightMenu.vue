@@ -1,8 +1,10 @@
 <template>
   <div class="right-menu">
-    <div class="gutter"></div>
     <div class="contents">
-      <div class="wallet">Wallet Placeholder</div>
+      <div class="wallet">
+        <WalletIcon/>
+        <p>secret1y0maMa15...fAtafb01</p>
+      </div>
       <div class="balances">
         <div class="label"><span>Wallet Balances</span></div>
         <div class="jkl">JKL: {{ jkl }}</div>
@@ -37,12 +39,12 @@
         </div>
       </div>
     </div>
-    <div class="gutter"></div>
   </div>
 </template>
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import UploadSvg from '@/assets/svg/Upload.vue'
 import CancelSvg from '@/assets/svg/Cancel.vue'
@@ -53,7 +55,8 @@ import CancelSvg from '@/assets/svg/Cancel.vue'
     scrt: Number
   },
   components: {
-    UploadSvg
+    UploadSvg,
+    WalletIcon
   },
   data: () => ({
     blah2: true,
@@ -96,33 +99,36 @@ $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
 
 .right-menu {
   display: flex;
-  flex-direction: row;
   color: #C0C5CE;
-  //font-family: 'Poppins';
   font-style: normal;
   font-weight: 500;
 }
-.gutter {
-  width: 34px;
-}
+
 .contents {
   display: flex;
+  margin: 0 24px;
+  margin-top: 20px;
   width: 100%;
   flex-direction: column;
-  align-items: flex-start;
   padding: 0px;
   gap: 33px;
 }
 .contents > * {
-  width: 100%;
+  // width: 100%;
   background: #0B152C;
   border-radius: 24px;
 }
 .wallet {
-  margin-top: 37px;
   background: #040D21;
   border: 2px solid #19202E;
   border-radius: 16px;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  color: #757B87;
+}
+.wallet-icon{
+  margin-right: 1rem;
 }
 .balances {}
 .uploads.label {
