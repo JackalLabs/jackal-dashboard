@@ -7,7 +7,7 @@
       <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: index == current}">
         <button >
           <div class="svg">
-            <component :is="item.svg" :key="index"></component>
+            <component :is="item['svg']" :key="index" />
           </div>
           <div class="menu-label">{{ item.label }}</div>
         </button>

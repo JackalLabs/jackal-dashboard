@@ -1,5 +1,6 @@
 <template>
 <!--Paste svg here-->
+  <div class="replace"></div>
 </template>
 
 <script>

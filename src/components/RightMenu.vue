@@ -20,7 +20,7 @@
           <div v-else-if="blah2" class="ready">
             <div class="list">
               <div v-for="(item, index) in upItems" :key="index" class="file">
-                <span>{{ truncate(item.name) }}</span><button><component :is="svg.cancel" :key="index"></component></button>
+                <span>{{ truncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button class="upload">Encrypt & Upload</button>

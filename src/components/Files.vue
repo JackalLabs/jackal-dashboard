@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="files">
 
   </div>
 </template>
@@ -8,7 +8,10 @@
 import { Options, Vue } from 'vue-class-component'
 
 @Options({
-  props: {}
+  props: {
+    files: Array,
+    mode: String
+  }
 })
 export default class Files extends Vue {}
 </script>
