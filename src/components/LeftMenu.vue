@@ -2,8 +2,9 @@
   <div class="left-menu">
     <!-- <div class="gutter"></div> -->
     <div class="contents">
-
-      <div class="logo"></div>
+      <div class="logo">
+        <JackalLogo />
+      </div>
       <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: index == current}">
         <button >
           <div class="svg">
@@ -20,6 +21,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import SharedIcon from '@/assets/svg/SharedIcon.vue'
@@ -29,6 +31,9 @@ import ContactIcon from '@/assets/svg/ContactIcon.vue'
 @Options({
   props: {
     current: Number
+  },
+  components: {
+    JackalLogo
   },
   data: () => ({
     items: [
@@ -86,7 +91,7 @@ $ButtonRadius: 14px;
   text-decoration: none;
 }
 .logo {
-  margin-bottom: 40px;
+  margin: 20px auto;
 }
 .option button {
   height: 58px;
@@ -96,15 +101,17 @@ $ButtonRadius: 14px;
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
+  border: 1px solid #0B152C;
   padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-
-  // border: 1px solid yellow;
+  transition: ease-out 0.3s;
 }
 .option button:hover {
-  background: #0C3A3A;
+  // background: #0C3A3A;
+  border: 1px solid #078286;
+  cursor: pointer;
 }
 .svg {
   width: 22px;
@@ -115,11 +122,11 @@ $ButtonRadius: 14px;
 
 .menu-label{
   text-align: left;
+  color: #FFFFFF;
 }
 
 .active {
   background: #078286;
-  color: #FFFFFF;
   border-radius: $ButtonRadius;
 }
 </style>
