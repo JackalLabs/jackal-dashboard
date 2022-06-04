@@ -1,19 +1,16 @@
 <template>
   <div class="folders">
-    <div class="limit">
-      <GrabFileIcon :ident="'pdf'" :h="'25px'" :w="'25px'"/>
-    </div>
-    <span>hello</span>
+      <Folder v-for="(d, index) of dirs" :key="index" :name="d.name" :ident="'txt'"/>
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import GrabFileIcon from '@/components/GrabFileIcon'
+import Folder from '@/components/Folder'
 
 @Options({
   components: {
-    GrabFileIcon
+    Folder
   },
   props: [
     'dirs',
@@ -24,9 +21,10 @@ export default class Folders extends Vue {}
 </script>
 
 <style scoped lang="scss">
-.limit {
-  max-height: 50px;
-  max-width: 50px;
+.folders{
+  display: flex;
+  // justify-content: space-between;
+  gap: 60px;
 }
 
 </style>

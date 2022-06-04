@@ -64,8 +64,14 @@ import SortOrderSvg from '@/assets/svg/UploadIcon'
     mode: 'list',
     location: 'home/www/myLoc',
     directories: [
-      'a',
-      'b'
+      {
+        name: 'a',
+        path: 'home/a'
+      },
+      {
+        name: 'b',
+        path: 'home/b'
+      }
     ],
     files: [
       {
@@ -93,7 +99,7 @@ h2 {
   margin-bottom: 10px;
 }
 .gutter {
-  width: 34px;
+  width: 132px;
 }
 .content {
   width: 100%;
