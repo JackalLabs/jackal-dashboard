@@ -122,11 +122,16 @@ $ButtonRadius: 14px;
 
 .menu-label{
   text-align: left;
-  color: #FFFFFF;
 }
 
 .active {
   background: #078286;
+  color: #FFFFFF;
   border-radius: $ButtonRadius;
+}
+
+.active > * > .menu-label {
+  color: #FFFFFF;
+
 }
 </style>

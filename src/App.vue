@@ -24,8 +24,20 @@ html body {
   padding: 0;
 }
 
+@font-face {
+  font-family: "Poppins";
+  src: local("Poppins"),
+   url(./assets/fonts/Poppins/Poppins-Regular.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: "PoppinsSemi";
+  src: local("PoppinsSemi"),
+   url(./assets/fonts/Poppins/Poppins-Medium.ttf) format("truetype");
+}
+
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: Poppins;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -37,5 +49,12 @@ html body {
   display: grid;
   grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
+}
+
+button {
+  font-family: PoppinsSemi;
+  font-size: medium;
+  cursor: pointer;
+
 }
 </style>

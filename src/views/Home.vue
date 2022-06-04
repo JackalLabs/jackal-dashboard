@@ -31,7 +31,6 @@
             </button>
           </div>
         </div>
-        <Files :files="files" :mode="mode"/>
       </div>
     </div>
     <div class="gutter"></div>
@@ -43,10 +42,10 @@ import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Folders from '@/components/Folders'
 import Files from '@/components/Files'
-import SettingsSvg from '@/assets/svg/Blank'
+import SettingsSvg from '@/assets/svg/SettingsIcon'
 import ListModeSvg from '@/assets/svg/SharedIcon'
 import TileModeSvg from '@/assets/svg/HomeIcon'
-import SortOrderSvg from '@/assets/svg/Upload'
+import SortOrderSvg from '@/assets/svg/UploadIcon'
 
 @Options({
   components: {
@@ -132,7 +131,8 @@ h2 {
   width: 60px;
   margin-left: 30px;
   background: #0B152C;
-  border-radius: 24px;
+  border-radius: 14px;
+  align-items: center;
 }
 .settings component {
   height: 23.5px;

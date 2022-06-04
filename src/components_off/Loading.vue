@@ -71,7 +71,7 @@ $--y-4,
   justify-content: center;
   min-height: 100%;
   margin: 0;
-  font-family: 'Lato';
+  font-family: 'Poppins';
   font-weight: 300;
   font-size: 24px;
   background: $--s-4;
