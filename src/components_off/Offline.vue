@@ -32,7 +32,7 @@ $--s-4: #2b2b2b;
   justify-content: center;
   min-height: 100%;
   margin: 0;
-  font-family: 'Lato';
+  font-family: 'Poppins';
   font-weight: 300;
   font-size: 24px;
   color: #F3EDD7;

@@ -182,7 +182,7 @@ h3 {
   padding: 0 2rem;
 }
 .dropzone {
-  height: 278px;
+  height: 228px;
   margin: 24px;
   padding: 2rem 0;
   background: #040D21;
