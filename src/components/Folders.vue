@@ -1,30 +1,32 @@
 <template>
   <div class="folders">
-    <GrabFileIcon :ident="'pdf'" />
-    <GrabFileIcon :ident="'txt'" />
+    <div class="limit">
+      <GrabFileIcon :ident="'pdf'" :h="'25px'" :w="'25px'"/>
+    </div>
+    <span>hello</span>
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import GrabFileIcon from '@/components/GrabFileIcon.vue'
+import GrabFileIcon from '@/components/GrabFileIcon'
 
 @Options({
-  components: [
+  components: {
     GrabFileIcon
-  ],
-  props: {
-    dirs: Array,
-    mode: String
-  }
+  },
+  props: [
+    'dirs',
+    'mode'
+  ]
 })
 export default class Folders extends Vue {}
 </script>
 
 <style scoped lang="scss">
-GrabFileIcon {
-  height: 25px;
-  width: 25px;
+.limit {
+  max-height: 50px;
+  max-width: 50px;
 }
 
 </style>

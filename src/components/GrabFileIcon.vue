@@ -1,5 +1,7 @@
 <template>
-  <component :is="svg[ident]" />
+  <div class="svg">
+    <component :is="svg[ident]" />
+  </div>
 </template>
 
 <script>
@@ -16,12 +18,7 @@ import TxtIconSvg from '@/assets/svg/icons/txt'
       pdf: PdfIconSvg,
       txt: TxtIconSvg
     }
-  }),
-  computed: {
-    toShow () {
-      return this.svg[this.ident.toString()]
-    }
-  }
+  })
 })
 export default class GrabFileIcon extends Vue {}
 </script>
