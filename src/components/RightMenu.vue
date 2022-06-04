@@ -3,34 +3,49 @@
     <div class="contents">
       <div class="wallet">
         <WalletIcon/>
-        <p>secret1y0maMa15...fAtafb01</p>
+        <p class="grey-text">secret1y0maMa15...fAtafb01</p>
       </div>
       <div class="balances">
-        <div class="label"><span>Wallet Balances</span></div>
-        <div class="jkl">JKL: {{ jkl }}</div>
-        <div class="scrt">SCRT: {{ scrt }}</div>
+        <h3>Wallet Balances</h3>
+        <!-- <div class="jkl">JKL: {{ jkl }}</div> -->
+        <div class="token">
+          <img class="token-icon" src="../../public/jkl_token_icon.png" />
+          <div class="token-info">
+            <p>JKL</p>
+            <p class="grey-text">Jackal DAO: 420 {{ jkl }}</p>
+          </div>
+        </div>
+        <div class="token">
+          <img class="token-icon" src="../../public/scrt_token_icon.png" />
+          <div class="token-info">
+            <p>SCRT</p>
+            <p class="grey-text">Secret Network: 6969 {{ scrt }}</p>
+          </div>
+        </div>
       </div>
       <div class="uploads">
-        <div class="label"><span>Upload Files</span></div>
+        <h3>Upload Files</h3>
         <div class="dropzone">
-          <div v-if="blah" class="waiting">
-            <UploadSvg />
-            <span>Drag and drop files</span>
-            <span>or</span>
-            <button class="browse">Browse Files</button>
+          <div v-if="!youGood" class="waiting">
+            <UploadIcon/>
+            <div class="dragndrop">
+              <p class="grey-text">Drag and drop files</p>
+              <p class="grey-text">or</p>
+            </div>
+            <div @click="Somethinghere" class="primary-btn">Browse Files</div>
           </div>
-          <div v-else-if="blah2" class="ready">
-            <div class="list">
+          <div v-else-if="youGood" class="ready">
+            <div class="queue-list">
               <div v-for="(item, index) in upItems" :key="index" class="file">
                 <span>{{ truncate(item.name) }}</span><button><component :is="svg.cancel" :key="index"></component></button>
               </div>
             </div>
-            <button class="upload">Encrypt & Upload</button>
+            <div @click="Somethinghere" class="primary-btn">Encrypt & Upload</div>
           </div>
         </div>
       </div>
       <div class="integrations">
-        <div class="label"><span>Active Integrations</span></div>
+        <h3>Active Integrations</h3>
         <div v-for="(item, index) in intItems" :key="index" class="tile">
           <div class="svg">
             <component :is="item.svg" :key="index"></component>
@@ -46,8 +61,8 @@
 import { Options, Vue } from 'vue-class-component'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import UploadSvg from '@/assets/svg/Upload.vue'
-import CancelSvg from '@/assets/svg/Cancel.vue'
+import CancelIcon from '@/assets/svg/CancelIcon.vue'
+import UploadIcon from '../assets/svg/UploadIcon.vue'
 
 @Options({
   props: {
@@ -55,13 +70,13 @@ import CancelSvg from '@/assets/svg/Cancel.vue'
     scrt: Number
   },
   components: {
-    UploadSvg,
+    UploadIcon,
     WalletIcon
   },
   data: () => ({
-    blah2: true,
+    youGood: true,
     svg: {
-      cancel: CancelSvg
+      cancel: CancelIcon
     },
     intItems: [
       {
@@ -75,10 +90,16 @@ import CancelSvg from '@/assets/svg/Cancel.vue'
     ],
     upItems: [
       {
-        name: 'first'
+        name: 'funny.png'
       },
       {
-        name: 'second'
+        name: 'bruh.jpeg'
+      },
+      {
+        name: 'jackal.zip'
+      },
+      {
+        name: 'seed-phrase.txt'
       }
     ]
   }),
@@ -97,6 +118,14 @@ $uploadZoneMargins: 34px;
 $uploadZoneListHeightModifier: calc(#{$uploadZoneMargins} * 3);
 $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
 
+h3 {
+    font-size: 18px;
+}
+
+.grey-text {
+  color: #757B87;
+}
+
 .right-menu {
   display: flex;
   color: #C0C5CE;
@@ -114,7 +143,6 @@ $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
   gap: 33px;
 }
 .contents > * {
-  // width: 100%;
   background: #0B152C;
   border-radius: 24px;
 }
@@ -125,53 +153,100 @@ $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
   display: flex;
   align-items: center;
   padding: 0 1rem;
-  color: #757B87;
 }
 .wallet-icon{
   margin-right: 1rem;
 }
-.balances {}
-.uploads.label {
-  margin-top: 18px;
-  margin-left: 34px;
+.balances {
+  padding: 1rem 2rem;
+}
+
+.token{
+  display: flex;
+  align-items: center;
+}
+.token-icon{
+  max-width: 30px;
+  max-height: 30px;
+  margin-right: 1rem;
+}
+.token-info{
+  line-height: 10px;
+}
+.uploads {
+  padding: 1rem 0.5rem;
+}
+.uploads h3 {
+  padding: 0 2rem;
 }
 .dropzone {
   height: 278px;
   margin: 24px;
+  padding: 2rem 0;
   background: #040D21;
   border-radius: 14px;
 }
 .waiting {
-  display: flex;
   height: 100%;
   width: 100%;
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 25px;
+  gap: 10px;
+}
+.dragndrop{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 0px;
 }
 .ready {
   height: 100%;
-  //display: flex;
-  //flex-direction: column;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
-.list {
+
+.primary-btn{
+  padding: 1rem 2rem;
+  border-radius: 14px;
+  border: 1px solid #040D21;
+  background-color: #078286;
+  font-weight: bold;
+}
+
+.primary-btn:hover {
+  cursor: pointer;
+  background-color: #0B152C;
+  border: 1px solid #078286;
+}
+
+.queue-list {
   height: calc(100% - #{$uploadZoneListHeightModifier});
   margin: $uploadZoneMargins;
-  overflow: auto;
+  overflow-y: auto;
 }
 .file {
   display: flex;
   justify-content: space-between;
-  //align-items: ;
-
+  gap: 2rem;
+}
+.file span{
+  overflow-x: hidden;
+  font-size: 14px;
+  line-height: 30px;
 }
 .file button {
   border: 0;
   background: none;
   box-shadow: none;
 }
-.upload {
+.upload-btn {
   height: 53px;
   width: calc(100% - calc(#{$uploadZoneMargins} * 2));
   border: 0;

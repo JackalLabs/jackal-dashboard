@@ -16,7 +16,7 @@
 import { Options, Vue } from 'vue-class-component'
 
 @Options({})
-export default class CancelSvg extends Vue {}
+export default class CancelIcon extends Vue {}
 </script>
 
 <style scoped lang="scss">

@@ -36,6 +36,6 @@ html body {
 
   display: grid;
   grid-template-columns: 258px 1fr 352px;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 </style>

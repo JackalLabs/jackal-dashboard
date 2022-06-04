@@ -12,7 +12,7 @@
 <script>
 import { Vue } from 'vue-class-component'
 
-export default class BlankSvg extends Vue {}
+export default class WalletIcon extends Vue {}
 </script>
 
 <style scoped lang="scss">
