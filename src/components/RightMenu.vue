@@ -7,7 +7,6 @@
       </div>
       <div class="balances">
         <h3>Wallet Balances</h3>
-        <!-- <div class="jkl">JKL: {{ jkl }}</div> -->
         <div class="token">
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
@@ -46,11 +45,12 @@
       </div>
       <div class="integrations">
         <h3>Active Integrations</h3>
-        <div v-for="(item, index) in intItems" :key="index" class="tile">
-          <div class="svg">
-            <component :is="item.svg" :key="index"></component>
+        <div v-for="(item, index) in intItems" :key="index" class="integration-list">
+          <img class="integration-icon" src="../../public/jkl_token_icon.png" />
+          <div class="integration-info">
+            <p>{{ item.title }}</p>
+            <p class="grey-text">{{ item.description }}</p>
           </div>
-          <span>{{ item.label }}</span>
         </div>
       </div>
     </div>
@@ -74,17 +74,19 @@ import UploadIcon from '../assets/svg/UploadIcon.vue'
     WalletIcon
   },
   data: () => ({
-    youGood: true,
+    youGood: false,
     svg: {
       cancel: CancelIcon
     },
     intItems: [
       {
-        label: 'Title 1',
+        title: 'Integration Title',
+        description: 'Cool description of the integration',
         svg: TaggedIcon
       },
       {
-        label: 'Title 2',
+        title: 'Integration Title',
+        description: 'Cool description of the integration',
         svg: TaggedIcon
       }
     ],
@@ -246,16 +248,34 @@ h3 {
   background: none;
   box-shadow: none;
 }
-.upload-btn {
-  height: 53px;
-  width: calc(100% - calc(#{$uploadZoneMargins} * 2));
-  border: 0;
-  box-shadow: none;
-  color: #FFFFFF;
-  background: #078286;
-  border-radius: 14px;
-  margin-left: $uploadZoneMargins;
-  margin-right: $uploadZoneMargins;
-  margin-bottom: $uploadZoneMargins;
+.integrations{
+  display: flex;
+  flex-direction: column;
+  padding: 0 2rem;
 }
+.integration-list{
+  display: flex;
+  align-items: center;
+}
+.integration-icon{
+    max-width: 50px;
+    max-height: 50px;
+    margin-right: 1rem;
+}
+.integration-info{
+  line-height: 20px;
+}
+
+// .upload-btn {
+  //   height: 53px;
+//   width: calc(100% - calc(#{$uploadZoneMargins} * 2));
+//   border: 0;
+//   box-shadow: none;
+//   color: #FFFFFF;
+//   background: #078286;
+//   border-radius: 14px;
+//   margin-left: $uploadZoneMargins;
+//   margin-right: $uploadZoneMargins;
+//   margin-bottom: $uploadZoneMargins;
+// }
 </style>
