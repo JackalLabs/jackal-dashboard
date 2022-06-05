@@ -6,7 +6,7 @@ const mutations: MutationTree<FolderState> = {
     state.current = payload
   },
   updateActiveDir: (state: FolderState, payload: string): void => {
-    state.current = payload
+    state.activeDir = payload
   }
 }
 

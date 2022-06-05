@@ -3,13 +3,13 @@ import { MiscGetters, MiscState } from '@/store/misc/Interfaces'
 import { GetterTree } from 'vuex'
 
 const getters: GetterTree<MiscState, RootState> & MiscGetters = {
-  getNodeUrl(state: MiscState): string {
+  getNodeUrl (state: MiscState): string {
     return state.nodeUrl || ''
   },
-  getJackalContractName(state: MiscState): string {
+  getJackalContractName (state: MiscState): string {
     return state.jackalContractName || ''
   },
-  getJackalContractAddress(state: MiscState): string {
+  getJackalContractAddress (state: MiscState): string {
     return state.jackalContractAddress || ''
   }
 }

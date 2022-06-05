@@ -5,8 +5,8 @@
   ],
   "jsRules": {},
   "rules": {
-    "@typescript-eslint/ban-ts-ignore": "off"
-//    "trailing-comma": [ true ]
+    "@typescript-eslint/ban-ts-ignore": "off",
+    "@typescript-eslint/ban-ts-comment": "off"
   },
   "rulesDirectory": []
 }

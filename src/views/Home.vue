@@ -3,7 +3,7 @@
     <div class="gutter"></div>
     <div class="content">
       <div class="topper">
-        <Breadcrumbs :location="getActiveDir"/>
+        <Breadcrumbs :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
@@ -158,7 +158,8 @@ onAccountChange(() => {
     ...mapMutations([
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir'
+      'updateActiveDir',
+      'updateNodeUrl'
     ]),
     updateCbDirs (dirs) {
       this.cbSets.dirs = dirs
@@ -349,8 +350,8 @@ onAccountChange(() => {
         .catch(() => console.warn('Set viewing key failed'))
     },
     async verifyVk () {
-      console.log(`this : ${this.addressBase}/`)
-      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/`)
+      console.log(`this : ${this.getAddress}/`)
+      return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
         .then(resp => {
           console.dir(resp)
           return true
@@ -379,6 +380,7 @@ onAccountChange(() => {
     },
     // TODO
     async initAddress () {
+      this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       await this.contract.you_up_bro()
         .then(async (resp) => {
           console.log('you_up_bro')
@@ -386,9 +388,12 @@ onAccountChange(() => {
           // console.dir(resp.parse())
           if (resp.init) {
             console.log('Already Init')
-            await this.processVk(this.viewingKey())
+            const vk = this.viewingKey()
+            console.log(vk)
+            const vks = await this.processVk(vk)
+            console.log(vk)
             let skip = false
-            await this.contract.get_contents(this.viewingKey(), `${this.addressBase}/beta/`)
+            await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
               .then(() => {
                 console.log('/beta Exists')
                 skip = true
@@ -627,6 +632,19 @@ onAccountChange(() => {
   },
   mounted () {
     // this.accountSetup()
+    const init = async () => {
+      console.log('initializing account...')
+      if (this.getAddress === '' || this.getAddress == null) {
+        setTimeout(() => {
+          init()
+        }, 500)
+        return null
+      }
+      await this.initAddress()
+      this.updateActiveDir('/beta')
+      console.log(this.getActiveDir)
+    }
+    init()
   }
 })
 export default class Home extends Vue {}

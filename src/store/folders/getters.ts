@@ -6,7 +6,7 @@ const getters: GetterTree<FolderState, RootState> & FolderGetters = {
   getCurrentFolders: (state: FolderState): any => {
     return state.current
   },
-  getActiveDir(state: FolderState): string {
+  getActiveDir (state: FolderState): string {
     return state.activeDir || ''
   }
 }

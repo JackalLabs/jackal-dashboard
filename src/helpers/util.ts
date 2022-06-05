@@ -31,12 +31,12 @@ export async function readFile (file: Blob, mode: string): Promise<ArrayBuffer |
 }
 export function upload (file: File, url: string, cfg: UploadCfg): Promise<UploadResp> {
   const data = new FormData()
-  data.append('upload_files', file)
+  data.append('file', file)
   data.append('address', cfg.address)
   data.append('pkey', cfg.pkey)
   data.append('skey', cfg.skey)
 
-  return fetch(`${url}/upload/${cfg.address}/${cfg.pkey}/${cfg.skey}`, {
+  return fetch(`https://${url}/upload`/** /${cfg.address}/${cfg.pkey}/${cfg.skey}` */, {
     method: 'POST',
     body: data
   })

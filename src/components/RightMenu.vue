@@ -10,15 +10,15 @@
         <div class="token">
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
-            <p>JKL</p>
-            <p class="grey-text">Jackal DAO: 42</p>
+            <p>Jackal Network</p>
+            <p class="grey-text">42 JKL</p>
           </div>
         </div>
         <div class="token">
           <img class="token-icon" src="../../public/scrt_token_icon.png" />
           <div class="token-info">
-            <p>SCRT</p>
-            <p class="grey-text">Secret Network: {{ getBalance }}</p>
+            <p>Secret Network</p>
+            <p class="grey-text">{{ getBalance }} SCRT</p>
           </div>
         </div>
       </div>
@@ -64,7 +64,7 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import { mapGetters, mapMutations, useStore} from 'vuex'
+import { mapGetters, mapMutations, useStore } from 'vuex'
 import { genContract } from '@/helpers/contract'
 import { randomCaseString } from 'make-random'
 import { encrypt } from '@/helpers/crypt'
@@ -270,7 +270,7 @@ import { updateScrtBalance } from '@/helpers/money'
       })
         .then(resp => resp.json())
         .then(resp => console.dir(resp))
-    },
+    }
   },
   computed: {
     ...mapGetters([
@@ -328,11 +328,12 @@ h3 {
 
 .contents {
   display: flex;
-  margin: 0 24px;
+  margin: 0 0px;
   margin-top: 20px;
   width: 100%;
   flex-direction: column;
   padding: 0px;
+  padding-right: 24px;
   gap: 33px;
 }
 .contents > * {
