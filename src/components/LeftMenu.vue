@@ -77,6 +77,7 @@ $ButtonRadius: 14px;
   justify-content: center;
   flex-direction: row;
   background: #0B152C;
+  overflow-y: auto;
 }
 
 .contents {
@@ -115,6 +116,8 @@ $ButtonRadius: 14px;
 }
 .svg {
   width: 22px;
+  display: flex;
+  align-items: center;
 }
 .svg > * {
   width: 100%;

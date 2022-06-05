@@ -1,30 +1,17 @@
 <template>
   <div class="files">
-    <div v-for="(file, index) in files" :key="index" class="filerow">
-      <div :class="{listlimit: mode === 'list', tilelimit: mode === 'tile'}">
-        <GrabFileIcon :ident="file.type" />
-      </div>
-      <span>{{ file.name }}</span>
-      <span>{{ file.type }}</span>
-      <span>{{ file.size }}</span>
-      <button >
-        <div class="svg">
-          <component :is="menuIcon" :key="index" />
-        </div>
-        <div class="menu-label">{{ item.label }}</div>
-      </button>
-    </div>
+    <File v-for="(file, index) in files" :key="index" :name="file.name" :size="file.size" :ident="file.type" />
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import GrabFileIcon from '@/components/GrabFileIcon'
+import File from '@/components/File'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 
 @Options({
   components: {
-    GrabFileIcon
+    File
   },
   props: [
     'files',
@@ -40,18 +27,18 @@ export default class Files extends Vue {}
 </script>
 
 <style scoped lang="scss">
-.listlimit {
-  height: 50px;
-  width: 50px;
-}
-.tilelimit {
-  height: 50px;
-  width: 50px;
-}
 .filerow {
   display: flex;
-  justify-content: space-between;
-  flex-direction: row;
-  cursor: grab;
+  // justify-content: space-between;
+  gap: 60px;
 }
+
+.files {
+  overflow-y: auto;
+  height: 100%;
+}
+.files::-webkit-scrollbar {
+    display: none;
+}
+
 </style>
