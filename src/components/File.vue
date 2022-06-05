@@ -45,6 +45,9 @@ export default class File extends Vue { }
         padding-left: 12px;
         padding-right: 12px;
         border-radius: 12px;
+        border-style: solid;
+        border-width: 1px;
+        border-color: rgba(0, 0, 0, 0);
     }
 
     .folder:hover {
