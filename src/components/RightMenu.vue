@@ -137,6 +137,13 @@ h3 {
   color: #C0C5CE;
   font-style: normal;
   font-weight: 500;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.right-menu::-webkit-scrollbar {
+    display: none;
 }
 
 .contents {
@@ -162,6 +169,8 @@ h3 {
 }
 .wallet-icon{
   margin-right: 1rem;
+  display: flex;
+  align-items: center;
 }
 .balances {
   padding: 1rem 2rem;

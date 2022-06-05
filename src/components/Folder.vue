@@ -1,8 +1,7 @@
 <template>
   <div class="folder">
     <div class="svg">
-      <component :is="svg.txt" />
-<!--      <GrabFileIcon :ident="'txt"/>-->
+      <component :is="svg['zip']" />
     </div>
     <div class="ftext folder-name">{{name}}</div>
 <!--    <div class="ftext folder-file-count">1337 files</div>-->
@@ -15,6 +14,7 @@ import GrabFileIcon from '@/components/GrabFileIcon'
 
 import PdfIconSvg from '@/assets/svg/icons/pdf'
 import TxtIconSvg from '@/assets/svg/icons/txt'
+import ZipIcon from '@/assets/svg/ZipIcon.vue'
 
 @Options({
   components: {
@@ -27,7 +27,8 @@ import TxtIconSvg from '@/assets/svg/icons/txt'
   data: () => ({
     svg: {
       pdf: PdfIconSvg,
-      txt: TxtIconSvg
+      txt: TxtIconSvg,
+      zip: ZipIcon
     }
   })
 })
@@ -44,7 +45,7 @@ export default class Folder extends Vue { }
 
     .svg{
         display: flex;
-        background-color: rgb(113, 221, 221);
+        background-color: #e4dfd0;
         border-radius: 10px;
         height: 128px;
         cursor: pointer;

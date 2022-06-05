@@ -23,7 +23,9 @@
               <component :is="svg.tileMode" />
             </button>
             <button class="sortorder btn">
-              <component :is="svg.sortOrder" />
+              <div class="svg">
+                <component :is="svg.sortOrder" />
+              </div>
               <span>Name</span>
             </button>
             <button class="select btn">
@@ -44,9 +46,9 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import Folders from '@/components/Folders'
 import Files from '@/components/Files'
 import SettingsSvg from '@/assets/svg/SettingsIcon'
-import ListModeSvg from '@/assets/svg/SharedIcon'
-import TileModeSvg from '@/assets/svg/HomeIcon'
-import SortOrderSvg from '@/assets/svg/UploadIcon'
+import ListModeSvg from '@/assets/svg/ListIcon'
+import TileModeSvg from '@/assets/svg/SquaresIcon'
+import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
@@ -85,18 +87,41 @@ onAccountChange(() => {
       {
         name: 'b',
         path: 'home/b'
+      },
+      {
+        name: 'c',
+        path: 'home/c'
+      },
+      {
+        name: 'd',
+        path: 'home/d'
       }
     ],
     files: [
       {
         name: 'first',
         type: 'txt',
-        size: '400'
+        size: '0.4'
       },
       {
         name: 'second',
         type: 'pdf',
-        size: '4200'
+        size: '42'
+      },
+      {
+        name: 'third',
+        type: 'pdf',
+        size: '42'
+      },
+      {
+        name: 'fourth',
+        type: 'txt',
+        size: '69'
+      },
+      {
+        name: 'fifth',
+        type: 'pdf',
+        size: '9'
       }
     ],
     buf1: '',
@@ -768,6 +793,10 @@ export default class Home extends Vue {}
 .home {
   display: flex;
   flex-direction: row;
+  overflow-y: auto;
+}
+.home::-webkit-scrollbar {
+    display: none;
 }
 h2 {
   margin-bottom: 10px;
@@ -796,6 +825,9 @@ h2 {
 .options {
   display: flex;
   flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
 }
 //Buttons
 .btn {
@@ -805,6 +837,8 @@ h2 {
   display: flex;
   justify-content: center;
   align-content: center;
+  align-items: center;
+  font-size: large;
 }
 .settings {
   height: 53px;
@@ -839,17 +873,30 @@ h2 {
 }
 .sortorder {
   height: 46px;
-  width: 60px;
+  width: fit-content;
   color: #C0C5CE;
 }
-.sortorder component {
-  height: 10px;
-  width: 8px;
-  background: #C0C5CE;
+$SVGSize: 20px;
+
+.sortorder > .svg {
+  margin-right: 5px;
+  width: $SVGSize;
+  height: $SVGSize;
 }
+
+.btn > svg {
+  width: $SVGSize;
+  height: $SVGSize;
+}
+
+.svg > svg {
+  width: 100%;
+  height: 100%;
+}
+
 .select {
   height: 46px;
-  width: 40px;
+  width: fit-content;
   color: #C0C5CE;
 }
 //End Buttons

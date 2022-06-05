@@ -177,6 +177,8 @@ html body {
   display: grid;
   grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
+  overflow-y:hidden;
+  height: 100vh;
 }
 
 button {
