@@ -1,10 +1,16 @@
 import { createStore, ModuleTree } from 'vuex'
 import { RootState } from '@/store/StoreInterfaces'
-import wallet from '@/store/wallet'
 import chain from '@/store/chain'
+import files from '@/store/files'
+import folders from '@/store/folders'
+import misc from '@/store/misc'
+import wallet from '@/store/wallet'
 
 const modules: ModuleTree<RootState> = {
   chain,
+  files,
+  folders,
+  misc,
   wallet
 }
 

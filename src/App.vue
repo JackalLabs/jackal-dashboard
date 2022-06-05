@@ -8,7 +8,7 @@
 </template>
 
 <script lang="ts">
-import { useStore } from 'vuex'
+import { mapMutations, useStore } from 'vuex'
 
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
@@ -16,6 +16,7 @@ import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { retry, testnetConfig } from '@/helpers/util'
+import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
   components: {
@@ -23,25 +24,37 @@ import { retry, testnetConfig } from '@/helpers/util'
     RightMenu,
     Test
   },
+  data: () => ({
+    store: null
+  }),
   methods: {
+    ...mapMutations([
+      'updateKeplr',
+      'updateChainId',
+      'updateName',
+      'updateAddress',
+      'updateJackalContractName',
+      'updateJackalContractAddress'
+    ]),
     async initPackage () {
-      const Store = useStore()
       const kep = await getKeplr()
-      Store.commit('updateKeplr', kep)
+      this.updateKeplr(kep)
 
       await kep.experimentalSuggestChain(testnetConfig)
 
       await retry(bootstrap, 3, 500)
 
       const id = await getClient().getChainId()
-      Store.commit('updateChainId', id)
+      this.updateChainId(id)
 
       const sesh = await kep.getKey(id)
-      Store.commit('updateName', sesh.name)
-      Store.commit('updateAddress', sesh.bech32Address)
+      this.updateName(sesh.name)
+      this.updateAddress(sesh.bech32Address)
+      updateScrtBalance(this.store)
     }
   },
   mounted () {
+    this.store = useStore()
     this.initPackage()
   }
   //   updateBalance () {

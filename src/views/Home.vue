@@ -3,14 +3,14 @@
     <div class="gutter"></div>
     <div class="content">
       <div class="topper">
-        <Breadcrumbs :location="dDir"/>
+        <Breadcrumbs :location="getActiveDir"/>
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
       </div>
       <div>
         <h2>Available Folders</h2>
-        <Folders @new-loc="updateDir" :dirs="dirContents.dirs" :mode="mode"/>
+        <Folders @new-loc="updateDir" :dirs="getCurrentFolders" :mode="mode"/>
       </div>
       <div>
         <div class="filebar">
@@ -33,7 +33,7 @@
             </button>
           </div>
         </div>
-        <Files :files="dirContents.files" :fetch="mkDownload" :mode="mode" />
+        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" />
       </div>
     </div>
     <div class="gutter"></div>
@@ -50,14 +50,12 @@ import ListModeSvg from '@/assets/svg/ListIcon'
 import TileModeSvg from '@/assets/svg/SquaresIcon'
 import SortOrderSvg from '@/assets/svg/SortIcon'
 
-import { randomCaseString } from 'make-random'
-import Swal from 'sweetalert2'
-import { bootstrap, coinConvert, getClient, getKeplr, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
+import { coinConvert, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { retry, testnetConfig, upload, readFile, recursiveList, deleteTarget } from '@/helpers/util'
+import { readFile, recursiveList, deleteTarget } from '@/helpers/util'
 import { genContract } from '@/helpers/contract'
-import { encrypt } from '@/helpers/crypt'
 import { fetchFile } from '@/helpers/fetch'
+import { mapGetters, mapMutations } from 'vuex'
 
 onAccountChange(() => {
   window.location.reload()
@@ -78,52 +76,52 @@ onAccountChange(() => {
       sortOrder: SortOrderSvg
     },
     mode: 'list',
-    location: 'home/www/myLoc',
-    directories: [
-      {
-        name: 'a',
-        path: 'home/a'
-      },
-      {
-        name: 'b',
-        path: 'home/b'
-      },
-      {
-        name: 'c',
-        path: 'home/c'
-      },
-      {
-        name: 'd',
-        path: 'home/d'
-      }
-    ],
-    files: [
-      {
-        name: 'first',
-        type: 'txt',
-        size: '0.4'
-      },
-      {
-        name: 'second',
-        type: 'pdf',
-        size: '42'
-      },
-      {
-        name: 'third',
-        type: 'pdf',
-        size: '42'
-      },
-      {
-        name: 'fourth',
-        type: 'txt',
-        size: '69'
-      },
-      {
-        name: 'fifth',
-        type: 'pdf',
-        size: '9'
-      }
-    ],
+    // location: 'home/www/myLoc',
+    // directories: [
+    //   {
+    //     name: 'a',
+    //     path: 'home/a'
+    //   },
+    //   {
+    //     name: 'b',
+    //     path: 'home/b'
+    //   },
+    //   {
+    //     name: 'c',
+    //     path: 'home/c'
+    //   },
+    //   {
+    //     name: 'd',
+    //     path: 'home/d'
+    //   }
+    // ],
+    // files: [
+    //   {
+    //     name: 'first',
+    //     type: 'txt',
+    //     size: '0.4'
+    //   },
+    //   {
+    //     name: 'second',
+    //     type: 'pdf',
+    //     size: '42'
+    //   },
+    //   {
+    //     name: 'third',
+    //     type: 'pdf',
+    //     size: '42'
+    //   },
+    //   {
+    //     name: 'fourth',
+    //     type: 'txt',
+    //     size: '69'
+    //   },
+    //   {
+    //     name: 'fifth',
+    //     type: 'pdf',
+    //     size: '9'
+    //   }
+    // ],
     buf1: '',
     buf2: '',
     version: 'Beta : : 1.1',
@@ -157,6 +155,11 @@ onAccountChange(() => {
     }
   }),
   methods: {
+    ...mapMutations([
+      'updateCurrentFolders',
+      'updateCurrentFiles',
+      'updateActiveDir'
+    ]),
     updateCbDirs (dirs) {
       this.cbSets.dirs = dirs
     },
@@ -331,164 +334,6 @@ onAccountChange(() => {
 
       this.processing = false
     },
-    async singleUpload (file, isDir = false) {
-      const ret = {}
-      const key = await randomCaseString(128)
-      ret.pkey = await randomCaseString(16)
-      ret.skey = await randomCaseString(16)
-      const { meta, eFile } = await encrypt(file, key)
-      return await upload(eFile, this.nodeUrl, {
-        address: this.walletData.address,
-        pkey: ret.pkey,
-        skey: ret.skey
-      })
-        .then(async (resp) => {
-          console.dir(resp)
-          if (!resp.ok) {
-            this.handleError(resp.statusText, 'Upload Network Error')
-            return
-          }
-          resp.json.key = key
-          resp.json.dir = isDir
-          ret.contents = JSON.stringify(resp.json)
-          ret.meta = meta
-          return ret
-        })
-        .catch(err => {
-          this.handleError(err, 'JACKAL requires adblock to be disabled')
-          throw new Error('Disable AdBlocker')
-        })
-      // return ret
-    },
-    async processUploads () {
-      // Short circuit
-      if (!this.pendQueue.length) {
-        return false
-      }
-      const conflicts = []
-      this.processing = true
-      const scrtData = {
-        contents_list: [],
-        path_list: [],
-        pkey_list: [],
-        skey_list: []
-      }
-      const sessionContract = this.contract
-      for (let i = 0; i < this.pendQueue.length; i++) {
-        const curr = this.pendQueue[i]
-        if (curr.status !== 'Encrypted') {
-          if (this.uploadBlocklist.includes(curr.file.name)) {
-            conflicts.push(curr.file.name)
-            console.log('exists')
-            continue
-          }
-          console.log('Encrypting...')
-          const uploadResult = await this.singleUpload(curr.file, false)
-          const storagePath = `${this.addressBase}${this.dDir}/${uploadResult.meta}`
-
-          scrtData.contents_list.push(uploadResult.contents)
-          scrtData.path_list.push(storagePath)
-          scrtData.pkey_list.push(uploadResult.pkey)
-          scrtData.skey_list.push(uploadResult.skey)
-
-          this.dirData.fileChildren.push(storagePath)
-          console.dir(this.dirData)
-        } else {
-          console.log('Already Encrypted')
-        }
-      }
-
-      if (scrtData.path_list.length) {
-        console.log('Gas Estimate for: scrtData')
-        console.log(this.estimateGas(JSON.stringify(scrtData)))
-
-        // TODO
-        console.dir(scrtData)
-        await sessionContract.create_multi(scrtData)
-          .then(async (resp) => {
-            this.dirData.fileChildren = [...new Set(this.dirData.fileChildren)]
-            this.dirData.fileChildren.sort()
-            await this.saveDir(this.dirData)
-            this.dirContents = await this.loadDirContents(this.dDir)
-            scrtData.pkey_list.forEach(pkey => {
-              this.afterContractSave(pkey)
-            })
-            console.log(resp)
-            console.log('pushed')
-          })
-          .catch(err => {
-            this.handleError(err, 'Upload push to contract failed')
-          })
-        console.dir(this.dirData)
-      }
-
-      if (conflicts.length) {
-        Swal.fire(
-          'Conflict Found',
-          [
-            'The following files have not been uploaded as a previous version exists:',
-            ...conflicts
-          ].join('<br />'),
-          'warning'
-        )
-      }
-
-      await this.updateBalance()
-      this.removeAllQueueItems()
-      this.processing = false
-    },
-    afterContractSave (pkey) {
-      const data = new FormData()
-      data.append('pkey', pkey)
-      fetch(`${this.nodeUrl}/finish_upload`, {
-        method: 'POST',
-        body: data
-      })
-        .then(resp => resp.json())
-        .then(resp => console.dir(resp))
-        .catch(err => this.handleError(err, 'finish_upload failed'))
-    },
-    addSingles (files) {
-      const toDrop = {
-        dataTransfer: {},
-        preventDefault: () => { console.log('Add Single') }
-      }
-      if (files[0].kind === 'file') {
-        toDrop.dataTransfer.items = files
-      } else {
-        toDrop.dataTransfer.files = files
-      }
-      this.doDrop(toDrop)
-    },
-    doDrop (e) {
-      console.log('File(s) dropped')
-      e.preventDefault()
-      this.hoverOpacity = ''
-
-      if (e.dataTransfer.items) {
-        this.pendQueue.push(...[...e.dataTransfer.items]
-          .filter(file => file.kind === 'file')
-          .filter(file => !this.queueBlocklist.includes(file.getAsFile().name))
-          .map(file => ({
-            file: file.getAsFile(),
-            name: file.getAsFile().name,
-            status: 'Queued'
-          })))
-      } else {
-        this.pendQueue.push(...[...e.dataTransfer.files]
-          .filter(file => !this.queueBlocklist.includes(file.name))
-          .map(file => ({
-            file: file,
-            name: file.name,
-            status: 'Queued'
-          })))
-      }
-      this.pendQueue = this.pendQueue.filter(file => file.status === 'Queued')
-    },
-    doDragover (e) {
-      this.hoverOpacity = 0.7
-      e.preventDefault()
-    },
     async setVk (exists) {
       const refCon = refContract(this.contract.id)
       await refCon.create_viewing_key()
@@ -646,7 +491,7 @@ onAccountChange(() => {
         .catch(err => this.handleError(err, 'Light get contents failed'))
     },
     async loadDirContents (dirPath) {
-      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)
+      await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
         .then(async (resp) => {
           console.log('resp.file')
           console.dir(resp.file)
@@ -655,21 +500,16 @@ onAccountChange(() => {
             name: 'fetchedDirectory'
           }
 
-          return await fetchFile(record, this.nodeUrl)
+          await fetchFile(record, this.getNodeUrl)
             .then(async (resp) => {
-              const ret = {}
-              console.dir(resp)
               const read = await readFile(resp.data, 'text')
-              console.dir(read)
-              this.dirData = JSON.parse(read)
-              // Do something with dirs
-              ret.dirs = this.dirData.dirChildren
+              const workingData = JSON.parse(read)
+              const dirs = workingData.dirChildren
                 .map(item => ({
-                  // name: item.split('/').slice(-1).pop(),
                   name: item.replace(/\/+$/, '').split('/').pop(),
                   path: item.replace(this.addressBase, '')
                 })) || []
-              ret.files = this.dirData.fileChildren
+              const files = workingData.fileChildren
                 .map(item => {
                   const filename = item.split('/').slice(-1).pop()
                   return {
@@ -677,13 +517,12 @@ onAccountChange(() => {
                     type: filename.split('.').slice(-1).pop(),
                     size: 0,
                     path: item
-                  } || []
-                })
-              return ret
+                  }
+                }) || []
+              this.updateCurrentFolders(dirs)
+              this.updateCurrentFiles(files)
             })
-            .catch(err => this.handleError(err, 'Get file list failed'))
         })
-        .catch(err => this.handleError(err, 'Get contents failed'))
     },
     // async accountSetup () {
     //   this.myKeplr = await getKeplr()
@@ -769,15 +608,19 @@ onAccountChange(() => {
     }
   },
   computed: {
-    uploadBlocklist () {
-      return this.dirContents.files.map(file => file.name)
-    },
-    queueBlocklist () {
-      return this.pendQueue.map(file => file.name)
-    },
-    nodeUrl () {
-      return `https://${this.activeNode}`.replace(/\/*$/, '')
-    },
+    ...mapGetters([
+      'getAddress',
+      'getNodeUrl',
+      'getActiveDir',
+      'getCurrentFolders',
+      'getCurrentFiles'
+    ]),
+    // queueBlocklist () {
+    //   return this.pendQueue.map(file => file.name)
+    // },
+    // nodeUrl () {
+    //   return `https://${this.activeNode}`.replace(/\/*$/, '')
+    // },
     contract () {
       return genContract(this.jklName, this.jklContract)
     }

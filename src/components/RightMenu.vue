@@ -24,22 +24,23 @@
       </div>
       <div class="uploads">
         <h3>Upload Files</h3>
-        <div class="dropzone">
-          <div v-if="!youGood" class="waiting">
+        <div class="dropzone" @drop="doDrop">
+          <div v-if="!getQueue.length" class="waiting">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
               <p class="grey-text">or</p>
             </div>
-            <div @click="Somethinghere" class="primary-btn">Browse Files</div>
+            <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
+            <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
-          <div v-else-if="youGood" class="ready">
+          <div v-else-if="getQueue.length" class="ready">
             <div class="queue-list">
-              <div v-for="(item, index) in upItems" :key="index" class="file">
+              <div v-for="(item, index) in getQueue" :key="index" class="file">
                 <span>{{ truncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <div @click="Somethinghere" class="primary-btn">Encrypt & Upload</div>
+            <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
           </div>
         </div>
       </div>
@@ -63,7 +64,12 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import { mapGetters, mapState } from 'vuex'
+import { mapGetters, mapMutations, useStore} from 'vuex'
+import { genContract } from '@/helpers/contract'
+import { randomCaseString } from 'make-random'
+import { encrypt } from '@/helpers/crypt'
+import { upload } from '@/helpers/util'
+import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
   props: {
@@ -75,6 +81,7 @@ import { mapGetters, mapState } from 'vuex'
     WalletIcon
   },
   data: () => ({
+    store: null,
     youGood: false,
     svg: {
       cancel: CancelIcon
@@ -107,12 +114,185 @@ import { mapGetters, mapState } from 'vuex'
     ]
   }),
   methods: {
+    ...mapMutations([
+      'updateCurrentFiles',
+      'updateCurrentFolders',
+      'updateQueue'
+    ]),
     truncate (str: string) {
       return (str.length > 20) ? `${str.substr(0, 20)} ...` : str
-    }
+    },
+    async doDrop (e: DragEvent) {
+      // const Store = useStore()
+      e.preventDefault()
+      console.dir(e.dataTransfer)
+      console.dir(this.store)
+
+      const preQueue: any[] = []
+      if (e.dataTransfer?.items) {
+        preQueue.push(...[...e.dataTransfer.items]
+          .filter(file => file.kind === 'file')
+          .filter(file => !this.queueBlocklist.includes(file.getAsFile()?.name))
+          .map(file => ({
+            file: file.getAsFile(),
+            name: file.getAsFile()?.name,
+            status: 'Queued'
+          })))
+      } else if (e.dataTransfer?.files) {
+        const files = e.dataTransfer?.files || []
+        preQueue.push(...[...files]
+          .filter(file => !this.queueBlocklist.includes(file.name))
+          .map(file => ({
+            file: file,
+            name: file.name,
+            status: 'Queued'
+          })))
+      } else {
+        console.log('trouble')
+        // do nothing
+      }
+      this.updateQueue(preQueue)
+    },
+    triggerPicker () {
+      this.$refs.singleFile.click()
+    },
+    addSingles (e: any) {
+      const { files } = e.target
+      const toDrop = {
+        dataTransfer: {
+          items: null,
+          files: null
+        },
+        preventDefault: () => { console.log('Add Single') }
+      }
+      if (files[0].kind === 'file') {
+        toDrop.dataTransfer.items = files
+      } else {
+        toDrop.dataTransfer.files = files
+      }
+      this.doDrop(toDrop)
+    },
+    async singleUpload (file: any, isDir = false) {
+      const ret = {
+        pkey: '',
+        skey: '',
+        contents: '',
+        meta: ''
+      }
+      const key = await randomCaseString(128)
+      ret.pkey = await randomCaseString(16)
+      ret.skey = await randomCaseString(16)
+      const { meta, eFile } = await encrypt(file, key)
+      return await upload(eFile, this.getNodeUrl, {
+        address: this.getAddress,
+        pkey: ret.pkey,
+        skey: ret.skey
+      })
+        .then(async (resp) => {
+          console.dir(resp)
+          if (!resp.ok) {
+            this.handleError(resp.statusText, 'Upload Network Error')
+            return
+          }
+          // @ts-ignore
+          resp.json.key = key
+          // @ts-ignore
+          resp.json.dir = isDir
+          ret.contents = JSON.stringify(resp.json)
+          ret.meta = meta
+          return ret
+        })
+        .catch(err => {
+          this.handleError(err, 'JACKAL requires adblock to be disabled')
+          throw new Error('Disable AdBlocker')
+        })
+      // return ret
+    },
+    async processUploads () {
+      // Short circuit
+      if (!this.getQueue.length) {
+        return false
+      }
+      const scrtData = {
+        contents_list: [],
+        path_list: [],
+        pkey_list: [],
+        skey_list: []
+      }
+      const sessionContract = this.contract
+      const fosterKids = this.getCurrentFiles
+      for (let i = 0; i < this.getQueue.length; i++) {
+        const curr = this.getQueue[i]
+        if (curr.status !== 'Encrypted') {
+          console.log('Encrypting...')
+          const uploadResult = await this.singleUpload(curr.file, false)
+          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult.meta}`
+
+          // @ts-ignore
+          scrtData.contents_list.push(uploadResult.contents)
+          // @ts-ignore
+          scrtData.path_list.push(storagePath)
+          // @ts-ignore
+          scrtData.pkey_list.push(uploadResult.pkey)
+          // @ts-ignore
+          scrtData.skey_list.push(uploadResult.skey)
+
+          fosterKids.push(storagePath)
+        } else {
+          console.log('Already Encrypted')
+        }
+      }
+
+      if (scrtData.path_list.length) {
+        // TODO
+        console.dir(scrtData)
+        await sessionContract.create_multi(scrtData)
+          .then(async (resp: any) => {
+            this.updateCurrentFiles([...new Set(fosterKids)].sort())
+
+            scrtData.pkey_list.forEach(pkey => {
+              this.afterContractSave(pkey)
+            })
+            console.log(resp)
+            console.log('pushed')
+          })
+      }
+
+      updateScrtBalance(this.store)
+      this.updateQueue([])
+    },
+    afterContractSave (pkey: string) {
+      const data = new FormData()
+      data.append('pkey', pkey)
+      fetch(`${this.getNodeUrl}/finish_upload`, {
+        method: 'POST',
+        body: data
+      })
+        .then(resp => resp.json())
+        .then(resp => console.dir(resp))
+    },
   },
   computed: {
-    ...mapGetters(['getName', 'getBalance'])
+    ...mapGetters([
+      'getName',
+      'getBalance',
+      'getQueue',
+      'getAddress',
+      'getNodeUrl',
+      'getActiveDir',
+      'getCurrentFiles',
+      'getJackalContractAddress',
+      'getJackalContractName'
+    ]),
+    queueBlocklist () {
+      return this.getQueue.map((file: any) => file.name)
+    },
+    contract () {
+      return genContract(this.getJackalContractName, this.getJackalContractAddress)
+    }
+  },
+  mounted () {
+    this.store = useStore()
   }
 })
 export default class HelloWorld extends Vue {}
