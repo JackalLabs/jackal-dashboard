@@ -1,19 +1,142 @@
 <template>
-  <LeftMenu current="0"/>
-  <router-view />
-  <RightMenu />
+<!--<Test />-->
+  <div id="prod">
+    <LeftMenu current="0"/>
+    <router-view />
+    <RightMenu />
+  </div>
 </template>
 
 <script lang="ts">
+import { useStore } from 'vuex'
+
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
+import Test from '@/components/test.vue'
+import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
+import { retry, testnetConfig } from '@/helpers/util'
 
 @Options({
   components: {
     LeftMenu,
-    RightMenu
+    RightMenu,
+    Test
+  },
+  methods: {
+    async initPackage () {
+      const Store = useStore()
+      const kep = await getKeplr()
+      Store.commit('updateKeplr', kep)
+
+      await kep.experimentalSuggestChain(testnetConfig)
+
+      await retry(bootstrap, 3, 500)
+
+      const id = await getClient().getChainId()
+      Store.commit('updateChainId', id)
+
+      const sesh = await kep.getKey(id)
+      Store.commit('updateName', sesh.name)
+      Store.commit('updateAddress', sesh.bech32Address)
+    }
+  },
+  mounted () {
+    this.initPackage()
   }
+  //   updateBalance () {
+  //     return useBank().getBalance(this.walletData.address)
+  //       .then(allBalances => {
+  //         const rawBalance = allBalances.result.filter(tkn => tkn.denom === 'uscrt')[0].amount
+  //         this.walletData.balance = coinConvert(rawBalance, 6, 'human')
+  //       })
+  //       .catch(err => this.handleError(err, 'Get balance failed'))
+  //   },
+  // data: () => ({
+  //   myKeplr: null,
+  //   toHome: {
+  //     node: '',
+  //   }
+  // }),
+  // methods: {
+  //   async accountSetup () {
+  //     this.myKeplr = await getKeplr()
+  //       .catch(err => this.handleError(err, 'Get Keplr failed'))
+  //
+  //     await this.myKeplr.experimentalSuggestChain(testnetConfig)
+  //     this.nodes = await this.getAndParseNodes()
+  //     await this.setNodeUrl(this.nodes[0])
+  //
+  //     await retry(bootstrap, 3, 500)
+  //       .catch(err => this.handleError(err, 'Bootstrap attempts failed'))
+  //
+  //     this.chainId = await getClient().getChainId()
+  //       .catch(err => this.handleError(err, 'Get chain id failed'))
+  //     console.log(`Chain ID: ${this.chainId}`)
+  //
+  //     const fullResp = await this.myKeplr.getKey(this.chainId)
+  //       .catch(err => this.handleError(err, 'Get key failed'))
+  //
+  //     this.walletData.name = fullResp.name
+  //     this.walletData.address = fullResp.bech32Address
+  //     // this.addressBase = fullResp.bech32Address.replace('secret1', '')
+  //     this.addressBase = fullResp.bech32Address
+  //
+  //     // await this.processVk(this.viewingKey())
+  //     await this.initAddress()
+  //     this.dirContents = await this.loadDirContents(this.dDir)
+  //
+  //     await this.updateBalance()
+  //
+  //     if (!this.dirContents.files.length) {
+  //       Swal.fire(
+  //         'Welcome to Jackal BETA UI',
+  //         [
+  //           'We will share updates here as the Beta progresses. Thanks for participating!'
+  //         ].join('<br />'),
+  //         'info'
+  //       )
+  //     }
+  //     this.loading = false
+  //   },
+  //   updateBalance () {
+  //     return useBank().getBalance(this.walletData.address)
+  //       .then(allBalances => {
+  //         const rawBalance = allBalances.result.filter(tkn => tkn.denom === 'uscrt')[0].amount
+  //         this.walletData.balance = coinConvert(rawBalance, 6, 'human')
+  //       })
+  //       .catch(err => this.handleError(err, 'Get balance failed'))
+  //   },
+  //   async getAndParseNodes () {
+  //     const nodeCount = await this.contract.get_node_list_size()
+  //       .then(resp => {
+  //         return Buffer.from(resp.data, 'base64').toString('utf8')
+  //       })
+  //       .then(str => Number(str))
+  //     console.dir(nodeCount)
+  //     return await this.contract.get_node_list(nodeCount)
+  //       .then(resp => Buffer.from(resp.data, 'base64').toString('utf8'))
+  //       .then(str => JSON.parse(str))
+  //       .then(nodes => {
+  //         console.log('Discovered Nodes:')
+  //         console.dir(nodes)
+  //         return [...new Set(nodes)]
+  //       })
+  //       .catch(err => this.handleError(err, 'Node fetch failed'))
+  //   },
+  //   setNodeUrl (newNode) {
+  //     // console.log('setNodeUrl triggered')
+  //     // console.log(newNode)
+  //     this.activeNode = newNode
+  //   },
+  //   handleError (err, msg) {
+  //     console.warn(msg)
+  //     console.error(err)
+  //     this.processing = false
+  //   }
+  // },
+  // mounted () {
+  // }
 })
 export default class App extends Vue {}
 </script>
@@ -36,7 +159,7 @@ html body {
    url(./assets/fonts/Poppins/Poppins-Medium.ttf) format("truetype");
 }
 
-#app {
+#prod {
   font-family: Poppins;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -45,6 +168,11 @@ html body {
   height: 100vh;
   width: 100vw;
   color: #C0C5CE;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
 
   display: grid;
   grid-template-columns: 258px 1fr 352px;
@@ -55,6 +183,7 @@ button {
   font-family: PoppinsSemi;
   font-size: medium;
   cursor: pointer;
-
+}
+LeftMenu {
 }
 </style>

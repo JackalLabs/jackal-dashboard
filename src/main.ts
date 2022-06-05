@@ -9,9 +9,9 @@ import {
 import router from './router'
 import store from './store'
 
-const restUrl = 'https://api.pulsar.griptapejs.com/'
+// const restUrl = 'https://api.pulsar.griptapejs.com/'
 // const restUrl = 'http://tnval.jackaldao.com:1317/'
-// const restUrl = 'https://api.tnval.jackaldao.com/'
+const restUrl = 'https://api.tnval.jackaldao.com/'
 // const restUrl = 'http://testnet.securesecrets.org:1317/'
 const provider = getKeplrAccountProvider()
 

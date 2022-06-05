@@ -3,14 +3,14 @@
     <div class="gutter"></div>
     <div class="content">
       <div class="topper">
-        <Breadcrumbs :location="location"/>
+        <Breadcrumbs :location="dDir"/>
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
       </div>
       <div>
         <h2>Available Folders</h2>
-        <Folders :dirs="directories" :mode="mode"/>
+        <Folders @new-loc="updateDir" :dirs="dirContents.dirs" :mode="mode"/>
       </div>
       <div>
         <div class="filebar">
@@ -52,8 +52,8 @@ import { randomCaseString } from 'make-random'
 import Swal from 'sweetalert2'
 import { bootstrap, coinConvert, getClient, getKeplr, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { retry, testnetConfig, upload, readFile, recursiveList, deleteTarget } from './helpers/util'
-import { genContract } from './helpers/contract'
+import { retry, testnetConfig, upload, readFile, recursiveList, deleteTarget } from '@/helpers/util'
+import { genContract } from '@/helpers/contract'
 import { encrypt } from '@/helpers/crypt'
 import { fetchFile } from '@/helpers/fetch'
 
@@ -660,46 +660,46 @@ onAccountChange(() => {
         })
         .catch(err => this.handleError(err, 'Get contents failed'))
     },
-    async accountSetup () {
-      this.myKeplr = await getKeplr()
-        .catch(err => this.handleError(err, 'Get Keplr failed'))
-
-      await this.myKeplr.experimentalSuggestChain(testnetConfig)
-      this.nodes = await this.getAndParseNodes()
-      await this.setNodeUrl(this.nodes[0])
-
-      await retry(bootstrap, 3, 500)
-        .catch(err => this.handleError(err, 'Bootstrap attempts failed'))
-
-      this.chainId = await getClient().getChainId()
-        .catch(err => this.handleError(err, 'Get chain id failed'))
-      console.log(`Chain ID: ${this.chainId}`)
-
-      const fullResp = await this.myKeplr.getKey(this.chainId)
-        .catch(err => this.handleError(err, 'Get key failed'))
-
-      this.walletData.name = fullResp.name
-      this.walletData.address = fullResp.bech32Address
-      // this.addressBase = fullResp.bech32Address.replace('secret1', '')
-      this.addressBase = fullResp.bech32Address
-
-      // await this.processVk(this.viewingKey())
-      await this.initAddress()
-      this.dirContents = await this.loadDirContents(this.dDir)
-
-      await this.updateBalance()
-
-      if (!this.dirContents.files.length) {
-        Swal.fire(
-          'Welcome to Jackal BETA UI',
-          [
-            'We will share updates here as the Beta progresses. Thanks for participating!'
-          ].join('<br />'),
-          'info'
-        )
-      }
-      this.loading = false
-    },
+    // async accountSetup () {
+    //   this.myKeplr = await getKeplr()
+    //     .catch(err => this.handleError(err, 'Get Keplr failed'))
+    //
+    //   await this.myKeplr.experimentalSuggestChain(testnetConfig)
+    //   this.nodes = await this.getAndParseNodes()
+    //   await this.setNodeUrl(this.nodes[0])
+    //
+    //   await retry(bootstrap, 3, 500)
+    //     .catch(err => this.handleError(err, 'Bootstrap attempts failed'))
+    //
+    //   this.chainId = await getClient().getChainId()
+    //     .catch(err => this.handleError(err, 'Get chain id failed'))
+    //   console.log(`Chain ID: ${this.chainId}`)
+    //
+    //   const fullResp = await this.myKeplr.getKey(this.chainId)
+    //     .catch(err => this.handleError(err, 'Get key failed'))
+    //
+    //   this.walletData.name = fullResp.name
+    //   this.walletData.address = fullResp.bech32Address
+    //   // this.addressBase = fullResp.bech32Address.replace('secret1', '')
+    //   this.addressBase = fullResp.bech32Address
+    //
+    //   // await this.processVk(this.viewingKey())
+    //   await this.initAddress()
+    //   this.dirContents = await this.loadDirContents(this.dDir)
+    //
+    //   await this.updateBalance()
+    //
+    //   if (!this.dirContents.files.length) {
+    //     Swal.fire(
+    //       'Welcome to Jackal BETA UI',
+    //       [
+    //         'We will share updates here as the Beta progresses. Thanks for participating!'
+    //       ].join('<br />'),
+    //       'info'
+    //     )
+    //   }
+    //   this.loading = false
+    // },
     updateBalance () {
       return useBank().getBalance(this.walletData.address)
         .then(allBalances => {
@@ -758,7 +758,7 @@ onAccountChange(() => {
     }
   },
   mounted () {
-    this.accountSetup()
+    // this.accountSetup()
   }
 })
 export default class Home extends Vue {}

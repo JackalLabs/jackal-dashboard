@@ -3,7 +3,7 @@
     <div class="contents">
       <div class="wallet">
         <WalletIcon/>
-        <p class="grey-text">secret1y0maMa15...fAtafb01</p>
+        <p class="grey-text">{{ getName }}</p>
       </div>
       <div class="balances">
         <h3>Wallet Balances</h3>
@@ -11,14 +11,14 @@
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
             <p>JKL</p>
-            <p class="grey-text">Jackal DAO: 420 {{ jkl }}</p>
+            <p class="grey-text">Jackal DAO: 42</p>
           </div>
         </div>
         <div class="token">
           <img class="token-icon" src="../../public/scrt_token_icon.png" />
           <div class="token-info">
             <p>SCRT</p>
-            <p class="grey-text">Secret Network: 6969 {{ scrt }}</p>
+            <p class="grey-text">Secret Network: {{ getBalance }}</p>
           </div>
         </div>
       </div>
@@ -63,6 +63,7 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
+import { mapGetters, mapState } from 'vuex'
 
 @Options({
   props: {
@@ -109,6 +110,9 @@ import UploadIcon from '../assets/svg/UploadIcon.vue'
     truncate (str: string) {
       return (str.length > 20) ? `${str.substr(0, 20)} ...` : str
     }
+  },
+  computed: {
+    ...mapGetters(['getName', 'getBalance'])
   }
 })
 export default class HelloWorld extends Vue {}

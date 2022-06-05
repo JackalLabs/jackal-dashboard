@@ -1,23 +1,29 @@
 <template>
   <div class="folder">
     <div class="svg">
-      <component :is="svg[ident]" />
+      <component :is="svg.txt" />
+<!--      <GrabFileIcon :ident="'txt"/>-->
     </div>
     <div class="ftext folder-name">{{name}}</div>
-    <div class="ftext folder-file-count">1337 files</div>
+<!--    <div class="ftext folder-file-count">1337 files</div>-->
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+import GrabFileIcon from '@/components/GrabFileIcon'
+
 import PdfIconSvg from '@/assets/svg/icons/pdf'
 import TxtIconSvg from '@/assets/svg/icons/txt'
 
 @Options({
-  props: {
-    ident: String,
-    name: String
+  components: {
+    GrabFileIcon
   },
+  props: [
+    // 'ident',
+    'name'
+  ],
   data: () => ({
     svg: {
       pdf: PdfIconSvg,

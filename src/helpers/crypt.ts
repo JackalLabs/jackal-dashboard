@@ -23,10 +23,6 @@ function convertArrayForDecrypt (sourceArray: CryptoJS.lib.WordArray): Uint8Arra
   }
 }
 
-export function aescrypt () {
-
-}
-
 export function encrypt (file: File, aesKey: string): Promise<FileBundle> {
   const encryptedName = CryptoJS.AES.encrypt(file.name, aesKey).toString()
   return readFile(file, 'buffer')
