@@ -31,7 +31,7 @@ export async function readFile (file: Blob, mode: string): Promise<ArrayBuffer |
 }
 export function upload (file: File, url: string, cfg: UploadCfg): Promise<UploadResp> {
   const data = new FormData()
-  data.append('file', file)
+  data.append('upload_file', file)
   data.append('address', cfg.address)
   data.append('pkey', cfg.pkey)
   data.append('skey', cfg.skey)
@@ -51,7 +51,7 @@ export function upload (file: File, url: string, cfg: UploadCfg): Promise<Upload
     })
 }
 export function download (record: FileDetails, url: string): Promise<DownloadedFileBundle> {
-  return fetch(`${url}/download?cid=${record.cid}&dataId=${record.dataId}`)
+  return fetch(`https://${url}/download?cid=${record.cid}&dataId=${record.dataId}`)
     .then(resp => resp.blob())
     .then(resp => ({
       file: resp,

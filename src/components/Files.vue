@@ -1,6 +1,6 @@
 <template>
   <div class="files">
-    <File v-for="(file, index) in files" :key="index" :name="file.name" :size="file.size" :ident="file.type" />
+    <File v-for="(file, index) in files" :key="index" :name="file.name" :size="file.size" :ident="file.type" :contract="contract" :url="url" />
   </div>
 </template>
 
@@ -16,7 +16,9 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
   props: [
     'files',
     'mode',
-    'fetch'
+    'fetch',
+    'contract',
+    'url'
   ],
   data: () => ({
     svg: {

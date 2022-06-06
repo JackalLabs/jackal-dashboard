@@ -1,12 +1,12 @@
 <template>
-  <div class="folder">
+  <div @click="download" class="file">
     <div class="svg">
       <component :is="svg[ident]" />
     </div>
-    <div class="ftext folder-name">{{name}}</div>
-    <div class="ftext folder-file-count">{{ident.toUpperCase() + " File"}}</div>
-    <div class="ftext folder-file-count">{{size + " MB"}}</div>
-    <div class="ftext" ><component class="optionIcon" :is="svg.optionsIcon"/></div>
+    <div class="filtext file-name">{{name}}</div>
+    <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
+    <div class="filtext file-file-count">{{size + " MB"}}</div>
+    <div class="filtext" ><component class="optionIcon" :is="svg.optionsIcon"/></div>
   </div>
 </template>
 
@@ -14,35 +14,73 @@
 import { Options, Vue } from 'vue-class-component'
 import PdfIconSvg from '@/assets/svg/icons/pdf'
 import TxtIconSvg from '@/assets/svg/icons/txt'
+import ImgIconSvg from '@/assets/svg/icons/img'
 import OptionsIcon from '@/assets/svg/OptionsIcon'
+import DocIconSvg from '@/assets/svg/icons/doc'
+
+import { mapGetters } from 'vuex'
+import { fetchFile } from '@/helpers/fetch'
+import { genContract } from '@/helpers/contract'
+import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
 
 @Options({
   props: {
     ident: String,
     name: String,
-    size: String
+    size: String,
+    contract: ContractDefinition,
+    url: String
   },
   data: () => ({
     svg: {
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
+      jpg: ImgIconSvg,
+      png: ImgIconSvg,
+      svg: ImgIconSvg,
+      jpeg: ImgIconSvg,
+      html: DocIconSvg,
       optionsIcon: OptionsIcon
     }
-  })
+  }),
+  methods: {
+    async download () {
+      console.log(this.getAddress + this.getActiveDir + '/' + this.name)
+      const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+      const f = JSON.parse(res.file.contents)
+      const file = await fetchFile(f, this.url)
+      console.dir(file)
+      fetch(file)
+    },
+    viewingKey () {
+      return viewingKeyManager.get(this.contract.at)
+    }
+  },
+  computed: {
+    ...mapGetters([
+      'getAddress',
+      'getNodeUrl',
+      'getActiveDir',
+      'getCurrentFolders',
+      'getCurrentFiles'
+    ]),
+    contract () {
+      return genContract(this.jklName, this.jklContract)
+    }
+  }
 })
 export default class File extends Vue { }
 </script>
 
 <style scoped lang="scss">
 
-    .folder {
+    .file {
       box-sizing: border-box;
         height: 80px;
         width: 100%;
         display: inline-grid;
         cursor: pointer;
         grid-template-columns: 80px 200px auto 120px 30px;
-        padding-left: 12px;
         padding-right: 12px;
         border-radius: 12px;
         border-style: solid;
@@ -50,7 +88,7 @@ export default class File extends Vue { }
         border-color: rgba(0, 0, 0, 0);
     }
 
-    .folder:hover {
+    .file:hover {
         background-color: #0B152C;
         border-style: solid;
         border-width: 1px;
@@ -58,7 +96,7 @@ export default class File extends Vue { }
         color: white;
     }
 
-    .folder:hover > .ftext {
+    .file:hover > .ftext {
       color: #E6E6E6;
     }
 
@@ -69,19 +107,19 @@ export default class File extends Vue { }
         align-items: center;
     }
 
-    .folder > .svg > svg {
+    .file > .svg > svg {
         height: 60%;
         width: 100%;
         aspect-ratio: 1/1;
     }
 
-    .ftext {
+    .filtext {
         cursor: pointer;
         display: flex;
         align-items: center;
     }
 
-    .folder-file-count  {
+    .file-file-count  {
         color: #757B87;
     }
 

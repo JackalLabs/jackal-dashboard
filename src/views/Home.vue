@@ -33,7 +33,7 @@
             </button>
           </div>
         </div>
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" />
+        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
       </div>
     </div>
     <div class="gutter"></div>
@@ -498,16 +498,19 @@ onAccountChange(() => {
     async loadDirContents (dirPath) {
       await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
         .then(async (resp) => {
-          console.log('resp.file')
           console.dir(resp.file)
+          const s = resp.file.contents
+          const js = JSON.parse(s)
           const record = {
-            ...JSON.parse(resp.file.contents),
+            ...js,
             name: 'fetchedDirectory'
           }
 
           await fetchFile(record, this.getNodeUrl)
             .then(async (resp) => {
+              console.log(resp.data)
               const read = await readFile(resp.data, 'text')
+              console.log(read)
               const workingData = JSON.parse(read)
               const dirs = workingData.dirChildren
                 .map(item => ({
@@ -643,6 +646,7 @@ onAccountChange(() => {
       await this.initAddress()
       this.updateActiveDir('/beta')
       console.log(this.getActiveDir)
+      this.loadDirContents(this.getActiveDir)
     }
     init()
   }

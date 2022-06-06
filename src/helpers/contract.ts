@@ -9,7 +9,9 @@ export function genContract (name: string, contract: string): ContractDefinition
       queries: {
         get_contents (ctx: Context, vk: string, filePath: string) {
           console.log('file path ===>  ' + filePath)
-          return { get_contents: { behalf: ctx.address, key: vk, path: filePath } }
+          const m = { get_contents: { behalf: ctx.address, key: vk, path: filePath } }
+          console.log(m)
+          return m
         },
         get_node_list_size () {
           return { get_node_list_size: {} }
