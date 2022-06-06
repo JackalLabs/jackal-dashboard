@@ -52,10 +52,12 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { coinConvert, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, recursiveList, deleteTarget } from '@/helpers/util'
+import { readFile, recursiveList, deleteTarget, upload } from '@/helpers/util'
 import { genContract } from '@/helpers/contract'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
+import { randomCaseString } from 'make-random'
+import { encrypt } from '@/helpers/crypt'
 
 onAccountChange(() => {
   window.location.reload()
@@ -159,7 +161,10 @@ onAccountChange(() => {
       'updateCurrentFolders',
       'updateCurrentFiles',
       'updateActiveDir',
-      'updateNodeUrl'
+      'updateNodeUrl',
+      'updateJackalContractName',
+      'updateJackalContractAddress',
+      'updateCurrentDir'
     ]),
     updateCbDirs (dirs) {
       this.cbSets.dirs = dirs
@@ -426,7 +431,7 @@ onAccountChange(() => {
         })
     },
     async buildDir (name) {
-      const whoAmI = (name.startsWith('secret1')) ? name : `${this.addressBase}${name}`
+      const whoAmI = (name.startsWith('secret1')) ? name : `${this.getAddress}${name}`
       const bitz = whoAmI.replace(/\/+$/, '').split('/')
       bitz.pop()
 
@@ -456,6 +461,42 @@ onAccountChange(() => {
         dirChildren: [],
         fileChildren: []
       })
+    },
+    async singleUpload (file, isDir = false) {
+      const ret = {
+        pkey: '',
+        skey: '',
+        contents: '',
+        meta: ''
+      }
+      const key = await randomCaseString(128)
+      ret.pkey = await randomCaseString(16)
+      ret.skey = await randomCaseString(16)
+      const { meta, eFile } = await encrypt(file, key)
+      return await upload(eFile, this.getNodeUrl, {
+        address: this.getAddress,
+        pkey: ret.pkey,
+        skey: ret.skey
+      })
+        .then(async (resp) => {
+          console.dir(resp)
+          if (!resp.ok) {
+            this.handleError(resp.statusText, 'Upload Network Error')
+            return
+          }
+          // @ts-ignore
+          resp.json.key = key
+          // @ts-ignore
+          resp.json.dir = isDir
+          ret.contents = JSON.stringify(resp.json)
+          ret.meta = meta
+          return ret
+        })
+        .catch(err => {
+          this.handleError(err, 'JACKAL requires adblock to be disabled')
+          throw new Error('Disable AdBlocker')
+        })
+      // return ret
     },
     async saveDir (config) {
       const { whoAmI } = config
@@ -527,6 +568,7 @@ onAccountChange(() => {
                     path: item
                   }
                 }) || []
+              this.updateCurrentDir(workingData)
               this.updateCurrentFolders(dirs)
               this.updateCurrentFiles(files)
             })
@@ -630,6 +672,8 @@ onAccountChange(() => {
     //   return `https://${this.activeNode}`.replace(/\/*$/, '')
     // },
     contract () {
+      this.updateJackalContractName(this.jklName)
+      this.updateJackalContractAddress(this.jklContract)
       return genContract(this.jklName, this.jklContract)
     }
   },

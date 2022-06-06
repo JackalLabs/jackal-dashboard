@@ -81,6 +81,8 @@ import { updateScrtBalance } from '@/helpers/money'
     WalletIcon
   },
   data: () => ({
+    jklContract: 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2',
+    jklName: 'beta1',
     store: null,
     youGood: false,
     svg: {
@@ -117,7 +119,8 @@ import { updateScrtBalance } from '@/helpers/money'
     ...mapMutations([
       'updateCurrentFiles',
       'updateCurrentFolders',
-      'updateQueue'
+      'updateQueue',
+      'updateCurrentDir'
     ]),
     truncate (str: string) {
       return (str.length > 20) ? `${str.substr(0, 20)} ...` : str
@@ -220,6 +223,7 @@ import { updateScrtBalance } from '@/helpers/money'
         skey_list: []
       }
       const sessionContract = this.contract
+      console.log(sessionContract)
       const fosterKids = this.getCurrentFiles
       for (let i = 0; i < this.getQueue.length; i++) {
         const curr = this.getQueue[i]
@@ -246,9 +250,19 @@ import { updateScrtBalance } from '@/helpers/money'
       if (scrtData.path_list.length) {
         // TODO
         console.dir(scrtData)
+        console.log('eee')
+        const dir = this.getCurrentDir
+
         await sessionContract.create_multi(scrtData)
           .then(async (resp: any) => {
             this.updateCurrentFiles([...new Set(fosterKids)].sort())
+            console.log(fosterKids)
+            dir.fileChildren = [
+              ...dir.fileChildren,
+              ...fosterKids
+            ]
+
+            this.saveDir(dir)
 
             scrtData.pkey_list.forEach(pkey => {
               this.afterContractSave(pkey)
@@ -264,12 +278,34 @@ import { updateScrtBalance } from '@/helpers/money'
     afterContractSave (pkey: string) {
       const data = new FormData()
       data.append('pkey', pkey)
-      fetch(`${this.getNodeUrl}/finish_upload`, {
+      fetch(`https://${this.getNodeUrl}/finish_upload`, {
         method: 'POST',
         body: data
       })
         .then(resp => resp.json())
         .then(resp => console.dir(resp))
+    },
+    async saveDir (config: any) {
+      console.log(config)
+      const { whoAmI } = config
+      console.log('YEET: ' + whoAmI)
+      const tmpFile = new File([JSON.stringify(config)], whoAmI)
+      const uploadResult = await this.singleUpload(tmpFile, true)
+
+      const forScrt = {
+        contents: uploadResult.contents,
+        path: whoAmI,
+        pkey: uploadResult.pkey,
+        skey: uploadResult.skey
+      }
+
+      console.dir(forScrt)
+
+      await this.contract.create(forScrt)
+        .then((resp: any) => console.dir(resp))
+        .catch((err: any) => {
+          console.error(err)
+        })
     }
   },
   computed: {
@@ -282,7 +318,8 @@ import { updateScrtBalance } from '@/helpers/money'
       'getActiveDir',
       'getCurrentFiles',
       'getJackalContractAddress',
-      'getJackalContractName'
+      'getJackalContractName',
+      'getCurrentDir'
     ]),
     queueBlocklist () {
       return this.getQueue.map((file: any) => file.name)

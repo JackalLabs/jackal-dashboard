@@ -40,6 +40,7 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       svg: ImgIconSvg,
       jpeg: ImgIconSvg,
       html: DocIconSvg,
+      sh: DocIconSvg,
       optionsIcon: OptionsIcon
     }
   }),

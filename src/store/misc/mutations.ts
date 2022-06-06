@@ -6,10 +6,13 @@ const mutations: MutationTree<MiscState> = {
     state.nodeUrl = payload
   },
   updateJackalContractName: (state: MiscState, payload: string): void => {
-    state.nodeUrl = payload
+    state.jackalContractName = payload
   },
   updateJackalContractAddress: (state: MiscState, payload: string): void => {
-    state.nodeUrl = payload
+    state.jackalContractAddress = payload
+  },
+  updateCurrentDir: (state: MiscState, payload: string): void => {
+    state.currentDir = payload
   }
 }
 
