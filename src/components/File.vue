@@ -50,7 +50,11 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
       console.dir(file)
-      fetch(file)
+      const aTag = document.createElement('a')
+      aTag.href = URL.createObjectURL(file.data)
+      aTag.download = file.name
+      aTag.target = '_blank'
+      aTag.click()
     },
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
