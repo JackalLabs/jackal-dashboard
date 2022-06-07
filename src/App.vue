@@ -26,7 +26,8 @@ import { fetchFile } from '@/helpers/fetch'
     Test
   },
   data: () => ({
-    store: null
+    store: null,
+    betaVersion: '6_7_23.2'
   }),
   methods: {
     ...mapMutations([
