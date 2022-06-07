@@ -82,6 +82,18 @@ import { updateScrtBalance } from '@/helpers/money'
   },
   data: () => ({
     store: null,
+    intItems: [
+      {
+        title: 'Integration Title',
+        description: 'Cool description of the integration',
+        svg: TaggedIcon
+      },
+      {
+        title: 'Integration Title',
+        description: 'Cool description of the integration',
+        svg: TaggedIcon
+      }
+    ],
     svg: {
       cancel: CancelIcon
     }

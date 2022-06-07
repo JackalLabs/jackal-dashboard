@@ -15,8 +15,9 @@ import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
-import { retry, testnetConfig } from '@/helpers/util'
+import { readFile, retry, testnetConfig } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
+import { fetchFile } from '@/helpers/fetch'
 
 @Options({
   components: {
@@ -34,8 +35,50 @@ import { updateScrtBalance } from '@/helpers/money'
       'updateName',
       'updateAddress',
       'updateJackalContractName',
-      'updateJackalContractAddress'
+      'updateJackalContractAddress',
+      'updateCurrentFolders',
+      'updateCurrentFiles',
+      'updateActiveDir'
     ]),
+    async loadDirContents (dirPath: string) {
+      await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
+        .then(async (resp: any) => {
+          console.dir(resp.file)
+          const s = resp.file.contents
+          const js = JSON.parse(s)
+          const record = {
+            ...js,
+            name: 'fetchedDirectory'
+          }
+
+          await fetchFile(record, this.getNodeUrl)
+            .then(async (resp) => {
+              // console.log(resp.data)
+              // @ts-ignore
+              const read: any = await readFile(resp.data, 'text')
+              console.log(read)
+              const workingData = JSON.parse(read)
+              const dirs = workingData.dirChildren
+                .map((item: any) => ({
+                  name: item.replace(/\/+$/, '').split('/').pop(),
+                  path: item.replace(this.addressBase, '')
+                })) || []
+              const files = workingData.fileChildren
+                .map((item: any) => {
+                  const filename = item.split('/').slice(-1).pop()
+                  return {
+                    name: filename,
+                    type: filename.split('.').slice(-1).pop(),
+                    size: 0,
+                    path: item
+                  }
+                }) || []
+              this.updateCurrentDir(workingData)
+              this.updateCurrentFolders(dirs)
+              this.updateCurrentFiles(files)
+            })
+        })
+    },
     async initPackage () {
       const kep = await getKeplr()
       this.updateKeplr(kep)
@@ -51,6 +94,10 @@ import { updateScrtBalance } from '@/helpers/money'
       this.updateName(sesh.name)
       this.updateAddress(sesh.bech32Address)
       updateScrtBalance(this.store)
+
+      const dir = '/beta'
+      this.updateActiveDir(dir)
+      this.loadDirContents(dir)
     }
   },
   mounted () {
