@@ -81,39 +81,10 @@ import { updateScrtBalance } from '@/helpers/money'
     WalletIcon
   },
   data: () => ({
-    jklContract: 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2',
-    jklName: 'beta1',
     store: null,
-    youGood: false,
     svg: {
       cancel: CancelIcon
-    },
-    intItems: [
-      {
-        title: 'Integration Title',
-        description: 'Cool description of the integration',
-        svg: TaggedIcon
-      },
-      {
-        title: 'Integration Title',
-        description: 'Cool description of the integration',
-        svg: TaggedIcon
-      }
-    ],
-    upItems: [
-      {
-        name: 'funny.png'
-      },
-      {
-        name: 'bruh.jpeg'
-      },
-      {
-        name: 'jackal.zip'
-      },
-      {
-        name: 'seed-phrase.txt'
-      }
-    ]
+    }
   }),
   methods: {
     ...mapMutations([
@@ -223,8 +194,9 @@ import { updateScrtBalance } from '@/helpers/money'
         skey_list: []
       }
       const sessionContract = this.contract
-      console.log(sessionContract)
-      const fosterKids = this.getCurrentFiles
+      // console.log(sessionContract)
+      const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
+      // fosterkids = fosterKids.map(file => file.path)
       for (let i = 0; i < this.getQueue.length; i++) {
         const curr = this.getQueue[i]
         if (curr.status !== 'Encrypted') {
@@ -255,10 +227,9 @@ import { updateScrtBalance } from '@/helpers/money'
 
         await sessionContract.create_multi(scrtData)
           .then(async (resp: any) => {
-            this.updateCurrentFiles([...new Set(fosterKids)].sort())
+            // this.updateCurrentFiles(fosterKids.sort())
             console.log(fosterKids)
             dir.fileChildren = [
-              ...dir.fileChildren,
               ...fosterKids
             ]
 
