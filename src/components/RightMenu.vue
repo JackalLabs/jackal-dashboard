@@ -68,7 +68,7 @@ import { mapGetters, mapMutations, useStore } from 'vuex'
 import { genContract } from '@/helpers/contract'
 import { randomCaseString } from 'make-random'
 import { encrypt } from '@/helpers/crypt'
-import { upload } from '@/helpers/util'
+import { upload, truncate } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
@@ -105,9 +105,6 @@ import { updateScrtBalance } from '@/helpers/money'
       'updateQueue',
       'updateCurrentDir'
     ]),
-    truncate (str: string) {
-      return (str.length > 20) ? `${str.substr(0, 20)} ...` : str
-    },
     async doDrop (e: DragEvent) {
       // const Store = useStore()
       e.preventDefault()
@@ -340,6 +337,7 @@ h3 {
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
+  padding-top: 12px;
 }
 
 .right-menu::-webkit-scrollbar {

@@ -21,6 +21,7 @@ import DocIconSvg from '@/assets/svg/icons/doc'
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
+import { truncate } from '@/helpers/util'
 import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
 
 @Options({
@@ -122,6 +123,10 @@ export default class File extends Vue { }
         cursor: pointer;
         display: flex;
         align-items: center;
+        overflow-wrap: 'break-word';
+        word-wrap: break-word;
+        word-break: break-all;
+
     }
 
     .file-file-count  {
