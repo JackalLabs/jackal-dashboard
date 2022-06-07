@@ -59,6 +59,10 @@ export function download (record: FileDetails, url: string): Promise<DownloadedF
     }))
 }
 
+export function truncate (str: string, chars = 20): string {
+  return (str.length > chars) ? `${str.substring(0, chars)} ...` : str
+}
+
 export function mkDir (whoAmI: string): DirFile {
   return {
     whoAmI,
