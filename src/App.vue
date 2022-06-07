@@ -8,7 +8,7 @@
 </template>
 
 <script lang="ts">
-import { mapMutations, useStore } from 'vuex'
+import { mapGetters, mapMutations, useStore } from 'vuex'
 
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
@@ -18,6 +18,7 @@ import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { readFile, retry, testnetConfig } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 import { fetchFile } from '@/helpers/fetch'
+import { genContract } from '@/helpers/contract'
 
 @Options({
   components: {
@@ -82,6 +83,7 @@ import { fetchFile } from '@/helpers/fetch'
     },
     async initPackage () {
       const kep = await getKeplr()
+        .catch(err => this.handleError(err, 'Get Keplr failed'))
       this.updateKeplr(kep)
 
       await kep.experimentalSuggestChain(testnetConfig)
@@ -99,6 +101,19 @@ import { fetchFile } from '@/helpers/fetch'
       const dir = '/beta'
       this.updateActiveDir(dir)
       this.loadDirContents(dir)
+    },
+    handleError (err: any, msg: string) {
+      console.warn(msg)
+      console.error(err)
+    }
+  },
+  computed: {
+    ...mapGetters([
+      'getJackalContractName',
+      'getJackalContractAddress'
+    ]),
+    contract () {
+      return genContract(this.getJackalContractName, this.getJackalContractAddress)
     }
   },
   mounted () {
