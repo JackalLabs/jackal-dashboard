@@ -36,7 +36,7 @@ export function upload (file: File, url: string, cfg: UploadCfg): Promise<Upload
   data.append('pkey', cfg.pkey)
   data.append('skey', cfg.skey)
 
-  return fetch(`${url}/upload`, {
+  return fetch(`https://${url}/upload`/** /${cfg.address}/${cfg.pkey}/${cfg.skey}` */, {
     method: 'POST',
     body: data
   })
@@ -51,12 +51,16 @@ export function upload (file: File, url: string, cfg: UploadCfg): Promise<Upload
     })
 }
 export function download (record: FileDetails, url: string): Promise<DownloadedFileBundle> {
-  return fetch(`${url}/download?cid=${record.cid}&dataId=${record.dataId}`)
+  return fetch(`https://${url}/download?cid=${record.cid}&dataId=${record.dataId}`)
     .then(resp => resp.blob())
     .then(resp => ({
       file: resp,
       name: record.name
     }))
+}
+
+export function truncate (str: string, chars = 20): string {
+  return (str.length > chars) ? `${str.substring(0, chars)} ...` : str
 }
 
 export function mkDir (whoAmI: string): DirFile {

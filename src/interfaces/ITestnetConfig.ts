@@ -1,4 +1,4 @@
-import {Currency} from "@/interfaces/ICurrency";
+import { Currency } from '@/interfaces/ICurrency'
 
 export interface TestnetConfig {
 	chainId: string,
