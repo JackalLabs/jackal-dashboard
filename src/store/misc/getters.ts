@@ -12,6 +12,9 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   getJackalContractAddress (state: MiscState): string {
     return state.jackalContractAddress || ''
   },
+  getJackalContract (state: MiscState): any {
+    return state.jackalContract || null
+  },
   getCurrentDir (state: MiscState): any {
     return state.currentDir || {}
   }
