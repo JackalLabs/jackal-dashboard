@@ -4,6 +4,7 @@ const state: MiscState = {
   nodeUrl: '',
   jackalContractName: '',
   jackalContractAddress: '',
+  jackalContract: null,
   currentDir: {}
 }
 

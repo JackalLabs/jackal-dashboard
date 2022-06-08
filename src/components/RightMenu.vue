@@ -37,7 +37,7 @@
           <div v-else-if="getQueue.length" class="ready">
             <div class="queue-list">
               <div v-for="(item, index) in getQueue" :key="index" class="file">
-                <span>{{ truncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
+                <span>{{ doTruncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
@@ -202,7 +202,7 @@ import { updateScrtBalance } from '@/helpers/money'
         pkey_list: [],
         skey_list: []
       }
-      const sessionContract = this.contract
+      const sessionContract = this.getJackalContract
       // console.log(sessionContract)
       const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
       // fosterkids = fosterKids.map(file => file.path)
@@ -281,11 +281,14 @@ import { updateScrtBalance } from '@/helpers/money'
 
       console.dir(forScrt)
 
-      await this.contract.create(forScrt)
+      await this.getJackalContract.create(forScrt)
         .then((resp: any) => console.dir(resp))
         .catch((err: any) => {
           console.error(err)
         })
+    },
+    doTruncate (str: string) {
+      return truncate(str)
     }
   },
   computed: {
@@ -297,15 +300,11 @@ import { updateScrtBalance } from '@/helpers/money'
       'getNodeUrl',
       'getActiveDir',
       'getCurrentFiles',
-      'getJackalContractAddress',
-      'getJackalContractName',
+      'getJackalContract',
       'getCurrentDir'
     ]),
     queueBlocklist () {
       return this.getQueue.map((file: any) => file.name)
-    },
-    contract () {
-      return genContract(this.getJackalContractName, this.getJackalContractAddress)
     }
   },
   mounted () {

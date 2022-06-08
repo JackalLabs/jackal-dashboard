@@ -68,10 +68,12 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       'getNodeUrl',
       'getActiveDir',
       'getCurrentFolders',
-      'getCurrentFiles'
+      'getCurrentFiles',
+      'getJackalContractAddress',
+      'getJackalContractName'
     ]),
     contract () {
-      return genContract(this.jklName, this.jklContract)
+      return genContract(this.getJackalContractAddress, this.getJackalContractName)
     }
   }
 })
