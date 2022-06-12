@@ -5,7 +5,7 @@
       <div class="logo">
         <JackalLogo />
       </div>
-      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: index == current}">
+      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: item.path === current}">
         <button >
           <div class="svg">
             <component :is="item['svg']" :key="index" />
@@ -30,7 +30,7 @@ import ContactIcon from '@/assets/svg/ContactIcon.vue'
 
 @Options({
   props: {
-    current: Number
+    current: String
   },
   components: {
     JackalLogo

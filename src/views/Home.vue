@@ -663,18 +663,14 @@ onAccountChange(() => {
       'getNodeUrl',
       'getActiveDir',
       'getCurrentFolders',
-      'getCurrentFiles'
+      'getCurrentFiles',
+      'getJackalContract'
     ]),
-    // queueBlocklist () {
-    //   return this.pendQueue.map(file => file.name)
-    // },
-    // nodeUrl () {
-    //   return `https://${this.activeNode}`.replace(/\/*$/, '')
-    // },
     contract () {
-      this.updateJackalContractName(this.jklName)
-      this.updateJackalContractAddress(this.jklContract)
-      return genContract(this.jklName, this.jklContract)
+      // this.updateJackalContractName(this.jklName)
+      // this.updateJackalContractAddress(this.jklContract)
+      // return genContract(this.jklName, this.jklContract)
+      return this.getJackalContract
     }
   },
   mounted () {

@@ -263,7 +263,11 @@ import { updateScrtBalance } from '@/helpers/money'
         body: data
       })
         .then(resp => resp.json())
-        .then(resp => console.dir(resp))
+        .then(resp => {
+          console.dir(resp)
+
+          console.log('upload complete')
+        })
     },
     async saveDir (config: any) {
       console.log(config)
