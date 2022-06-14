@@ -42,7 +42,8 @@ import { useRoute } from 'vue-router'
       'updateJackalContract',
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir'
+      'updateActiveDir',
+      'updateNodeUrl'
     ]),
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContractAddress)
@@ -152,6 +153,8 @@ import { useRoute } from 'vue-router'
       const dir = '/beta'
       this.updateActiveDir(dir)
       this.loadDirContents(dir)
+
+      await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
     },
     handleError (err: any, msg: string) {
       console.warn(msg)
@@ -175,6 +178,7 @@ import { useRoute } from 'vue-router'
     this.store = useStore()
     await this.initPackage()
   }
+
 })
 export default class App extends Vue {}
 </script>

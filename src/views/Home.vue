@@ -35,6 +35,7 @@
         </div>
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
       </div>
+    <button @click="testYeet">TESTTT</button>
     </div>
     <div class="gutter"></div>
   </div>
@@ -52,7 +53,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { coinConvert, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, recursiveList, deleteTarget, upload } from '@/helpers/util'
+import { readFile, deleteTarget, upload, saveDir, testBoi } from '@/helpers/util'
 import { genContract } from '@/helpers/contract'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
@@ -339,7 +340,8 @@ onAccountChange(() => {
     },
     // TODO
     async initAddress () {
-      this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
+      // this updateNodeUrl line has been moved to App.vue
+      // this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       await this.contract.you_up_bro()
         .then(async (resp) => {
           console.log('you_up_bro')
@@ -569,6 +571,9 @@ onAccountChange(() => {
       console.warn(msg)
       console.error(err)
       this.processing = false
+    },
+    testYeet () {
+      testBoi()
     }
   },
   computed: {

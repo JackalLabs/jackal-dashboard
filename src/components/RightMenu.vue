@@ -68,7 +68,7 @@ import { mapGetters, mapMutations, useStore } from 'vuex'
 import { genContract } from '@/helpers/contract'
 import { randomCaseString } from 'make-random'
 import { encrypt } from '@/helpers/crypt'
-import { upload, truncate } from '@/helpers/util'
+import { upload, truncate, saveDir, singleUpload } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
@@ -155,42 +155,6 @@ import { updateScrtBalance } from '@/helpers/money'
       }
       this.doDrop(toDrop)
     },
-    async singleUpload (file: any, isDir = false) {
-      const ret = {
-        pkey: '',
-        skey: '',
-        contents: '',
-        meta: ''
-      }
-      const key = await randomCaseString(128)
-      ret.pkey = await randomCaseString(16)
-      ret.skey = await randomCaseString(16)
-      const { meta, eFile } = await encrypt(file, key)
-      return await upload(eFile, this.getNodeUrl, {
-        address: this.getAddress,
-        pkey: ret.pkey,
-        skey: ret.skey
-      })
-        .then(async (resp) => {
-          console.dir(resp)
-          if (!resp.ok) {
-            this.handleError(resp.statusText, 'Upload Network Error')
-            return
-          }
-          // @ts-ignore
-          resp.json.key = key
-          // @ts-ignore
-          resp.json.dir = isDir
-          ret.contents = JSON.stringify(resp.json)
-          ret.meta = meta
-          return ret
-        })
-        .catch(err => {
-          this.handleError(err, 'JACKAL requires adblock to be disabled')
-          throw new Error('Disable AdBlocker')
-        })
-      // return ret
-    },
     async processUploads () {
       // Short circuit
       if (!this.getQueue.length) {
@@ -210,8 +174,8 @@ import { updateScrtBalance } from '@/helpers/money'
         const curr = this.getQueue[i]
         if (curr.status !== 'Encrypted') {
           console.log('Encrypting...')
-          const uploadResult = await this.singleUpload(curr.file, false)
-          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult.meta}`
+          const uploadResult = await singleUpload(curr.file, false)
+          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
 
           // @ts-ignore
           scrtData.contents_list.push(uploadResult.contents)
@@ -242,7 +206,7 @@ import { updateScrtBalance } from '@/helpers/money'
               ...fosterKids
             ]
 
-            this.saveDir(dir)
+            saveDir(dir)
 
             scrtData.pkey_list.forEach(pkey => {
               this.afterContractSave(pkey)
@@ -267,28 +231,6 @@ import { updateScrtBalance } from '@/helpers/money'
           console.dir(resp)
 
           console.log('upload complete')
-        })
-    },
-    async saveDir (config: any) {
-      console.log(config)
-      const { whoAmI } = config
-      console.log('YEET: ' + whoAmI)
-      const tmpFile = new File([JSON.stringify(config)], whoAmI)
-      const uploadResult = await this.singleUpload(tmpFile, true)
-
-      const forScrt = {
-        contents: uploadResult.contents,
-        path: whoAmI,
-        pkey: uploadResult.pkey,
-        skey: uploadResult.skey
-      }
-
-      console.dir(forScrt)
-
-      await this.getJackalContract.create(forScrt)
-        .then((resp: any) => console.dir(resp))
-        .catch((err: any) => {
-          console.error(err)
         })
     },
     doTruncate (str: string) {
