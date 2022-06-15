@@ -53,12 +53,9 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { coinConvert, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, deleteTarget, upload, saveDir, testBoi } from '@/helpers/util'
-import { genContract } from '@/helpers/contract'
+import { readFile, deleteTarget, buildDir, saveDir, testBoi } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
-import { randomCaseString } from 'make-random'
-import { encrypt } from '@/helpers/crypt'
 
 onAccountChange(() => {
   window.location.reload()
@@ -145,7 +142,7 @@ onAccountChange(() => {
       if (skip) {
         return
       }
-      await this.buildDir(`${this.dDir}/`)
+      await buildDir(`${this.dDir}/`, this.viewingKey())
         .catch(err => this.handleError(err, 'Build Dir Failed'))
       this.dirContents = await this.loadDirContents(this.dDir)
     },
@@ -249,7 +246,7 @@ onAccountChange(() => {
     //   await this.contract.remove_multi(toDelete)
     //     .catch(err => this.handleError(err, 'remove_multi failed'))
     //
-    //   await this.buildDir('/beta/')
+    //   await buildDir('/beta/')
     //     .catch(err => this.handleError(err, 'Beta folder re-creation failed'))
     //
     //   await this.loadDirContents('/beta')
@@ -267,7 +264,7 @@ onAccountChange(() => {
         .catch(err => this.handleError(err, 'Single remove_multi failed'))
 
       this.dirData.dirChildren = this.dirData.dirChildren.filter(dir => dir !== path)
-      await this.saveDir(this.dirData)
+      await saveDir(this.dirData)
 
       this.processing = false
     },
@@ -291,7 +288,7 @@ onAccountChange(() => {
       const { fileChildren, dirChildren } = this.dirData
       this.dirData.fileChildren = fileChildren.filter(file => !files.includes(file))
       this.dirData.dirChildren = dirChildren.filter(dir => !dirs.includes(dir))
-      await this.saveDir(this.dirData)
+      await saveDir(this.dirData)
 
       this.processing = false
     },
@@ -363,7 +360,7 @@ onAccountChange(() => {
             if (skip) {
               return
             }
-            await this.buildDir('/beta/')
+            await buildDir('/beta/', this.viewingKey())
               .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
           } else {
             console.log('Init Needed')
@@ -378,7 +375,7 @@ onAccountChange(() => {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await this.buildDir('/beta/')
+            await buildDir('/beta/', this.viewingKey())
               .catch(err => {
                 console.error('/beta Creation Failed')
                 console.error(err)
@@ -386,95 +383,95 @@ onAccountChange(() => {
           }
         })
     },
-    async buildDir (name) {
-      const whoAmI = (name.startsWith('secret1')) ? name : `${this.getAddress}${name}`
-      const bitz = whoAmI.replace(/\/+$/, '').split('/')
-      bitz.pop()
+    // async buildDir (name) {
+    //   const whoAmI = (name.startsWith('secret1')) ? name : `${this.getAddress}${name}`
+    //   const bitz = whoAmI.replace(/\/+$/, '').split('/')
+    //   bitz.pop()
 
-      if (bitz.length > 1) {
-        await this.contract.get_contents(this.viewingKey(), `${bitz.join('/')}/`)
-          .then(async (resp) => {
-            const record = {
-              ...JSON.parse(resp.file.contents),
-              name: 'fetchedDirectory'
-            }
-            await fetchFile(record, this.nodeUrl)
-              .then(async (resp) => {
-                const read = await readFile(resp.data, 'text')
-                const tempDir = JSON.parse(read)
-                tempDir.dirChildren.push(whoAmI)
-                tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
-                tempDir.dirChildren.sort()
-                await this.saveDir(tempDir)
-              })
-              .catch(err => this.handleError(err, 'Get parent dir contents failed'))
-          })
-          .catch(err => this.handleError(err, 'Find parent dir failed'))
-      }
+    //   if (bitz.length > 1) {
+    //     await this.contract.get_contents(this.viewingKey(), `${bitz.join('/')}/`)
+    //       .then(async (resp) => {
+    //         const record = {
+    //           ...JSON.parse(resp.file.contents),
+    //           name: 'fetchedDirectory'
+    //         }
+    //         await fetchFile(record, this.nodeUrl)
+    //           .then(async (resp) => {
+    //             const read = await readFile(resp.data, 'text')
+    //             const tempDir = JSON.parse(read)
+    //             tempDir.dirChildren.push(whoAmI)
+    //             tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
+    //             tempDir.dirChildren.sort()
+    //             await saveDir(tempDir)
+    //           })
+    //           .catch(err => this.handleError(err, 'Get parent dir contents failed'))
+    //       })
+    //       .catch(err => this.handleError(err, 'Find parent dir failed'))
+    //   }
 
-      await this.saveDir({
-        whoAmI,
-        dirChildren: [],
-        fileChildren: []
-      })
-    },
-    async singleUpload (file, isDir = false) {
-      const ret = {
-        pkey: '',
-        skey: '',
-        contents: '',
-        meta: ''
-      }
-      const key = await randomCaseString(128)
-      ret.pkey = await randomCaseString(16)
-      ret.skey = await randomCaseString(16)
-      const { meta, eFile } = await encrypt(file, key)
-      return await upload(eFile, this.getNodeUrl, {
-        address: this.getAddress,
-        pkey: ret.pkey,
-        skey: ret.skey
-      })
-        .then(async (resp) => {
-          console.dir(resp)
-          if (!resp.ok) {
-            this.handleError(resp.statusText, 'Upload Network Error')
-            return
-          }
-          // @ts-ignore
-          resp.json.key = key
-          // @ts-ignore
-          resp.json.dir = isDir
-          ret.contents = JSON.stringify(resp.json)
-          ret.meta = meta
-          return ret
-        })
-        .catch(err => {
-          this.handleError(err, 'JACKAL requires adblock to be disabled')
-          throw new Error('Disable AdBlocker')
-        })
-      // return ret
-    },
-    async saveDir (config) {
-      const { whoAmI } = config
-      console.log('YEET: ' + whoAmI)
-      const tmpFile = new File([JSON.stringify(config)], whoAmI)
-      const uploadResult = await this.singleUpload(tmpFile, true)
+    //   await saveDir({
+    //     whoAmI,
+    //     dirChildren: [],
+    //     fileChildren: []
+    //   })
+    // },
+    // async singleUpload (file, isDir = false) {
+    //   const ret = {
+    //     pkey: '',
+    //     skey: '',
+    //     contents: '',
+    //     meta: ''
+    //   }
+    //   const key = await randomCaseString(128)
+    //   ret.pkey = await randomCaseString(16)
+    //   ret.skey = await randomCaseString(16)
+    //   const { meta, eFile } = await encrypt(file, key)
+    //   return await upload(eFile, this.getNodeUrl, {
+    //     address: this.getAddress,
+    //     pkey: ret.pkey,
+    //     skey: ret.skey
+    //   })
+    //     .then(async (resp) => {
+    //       console.dir(resp)
+    //       if (!resp.ok) {
+    //         this.handleError(resp.statusText, 'Upload Network Error')
+    //         return
+    //       }
+    //       // @ts-ignore
+    //       resp.json.key = key
+    //       // @ts-ignore
+    //       resp.json.dir = isDir
+    //       ret.contents = JSON.stringify(resp.json)
+    //       ret.meta = meta
+    //       return ret
+    //     })
+    //     .catch(err => {
+    //       this.handleError(err, 'JACKAL requires adblock to be disabled')
+    //       throw new Error('Disable AdBlocker')
+    //     })
+    //   // return ret
+    // },
+    // async saveDir (config) {
+    //   const { whoAmI } = config
+    //   console.log('YEET: ' + whoAmI)
+    //   const tmpFile = new File([JSON.stringify(config)], whoAmI)
+    //   const uploadResult = await this.singleUpload(tmpFile, true)
 
-      const forScrt = {
-        contents: uploadResult.contents,
-        path: whoAmI,
-        pkey: uploadResult.pkey,
-        skey: uploadResult.skey
-      }
+    //   const forScrt = {
+    //     contents: uploadResult.contents,
+    //     path: whoAmI,
+    //     pkey: uploadResult.pkey,
+    //     skey: uploadResult.skey
+    //   }
 
-      console.dir(forScrt)
+    //   console.dir(forScrt)
 
-      await this.contract.create(forScrt)
-        .then(resp => console.dir(resp))
-        .catch(err => {
-          console.error(err)
-        })
-    },
+    //   await this.contract.create(forScrt)
+    //     .then(resp => console.dir(resp))
+    //     .catch(err => {
+    //       console.error(err)
+    //     })
+    // },
     // TODO
     // async lightLoadDirContents (dirPath) {
     //   return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)

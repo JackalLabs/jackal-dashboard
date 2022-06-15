@@ -78,38 +78,39 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
-// export const buildDir = async (name: string, getAddress: any, contract: any, vk: any, nodeUrl: any) => {
-//   const whoAmI = (name.startsWith('secret1')) ? name : `${getAddress}${name}`
-//   const bitz = whoAmI.replace(/\/+$/, '').split('/')
-//   bitz.pop()
+export const buildDir = async (name: string, vk: any) => {
+  console.log('BUILDIR IS RUNNING')
+  const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
+  const bitz = whoAmI.replace(/\/+$/, '').split('/')
+  bitz.pop()
 
-//   if (bitz.length > 1) {
-//     await contract.get_contents(vk, `${bitz.join('/')}/`)
-//       .then(async (resp: any) => {
-//         const record = {
-//           ...JSON.parse(resp.file.contents),
-//           name: 'fetchedDirectory'
-//         }
-//         await fetchFile(record, nodeUrl)
-//           .then(async (resp: any) => {
-//             const read = await readFile(resp.data, 'text')
-//             const tempDir = JSON.parse(read)
-//             tempDir.dirChildren.push(whoAmI)
-//             tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
-//             tempDir.dirChildren.sort()
-//             await saveDir(tempDir)
-//           })
-//           .catch(err => this.handleError(err, 'Get parent dir contents failed'))
-//       })
-//       .catch(err => this.handleError(err, 'Find parent dir failed'))
-//   }
+  if (bitz.length > 1) {
+    await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
+      .then(async (resp: any) => {
+        const record = {
+          ...JSON.parse(resp.file.contents),
+          name: 'fetchedDirectory'
+        }
+        await fetchFile(record, store.getters.nodeUrl)
+          .then(async (resp: any) => {
+            const read = await readFile(resp.data, 'text')
+            const tempDir = JSON.parse(read as string)
+            tempDir.dirChildren.push(whoAmI)
+            tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
+            tempDir.dirChildren.sort()
+            await saveDir(tempDir)
+          })
+          .catch(err => handleError(err, 'Get parent dir contents failed'))
+      })
+      .catch((err: any) => handleError(err, 'Find parent dir failed'))
+  }
 
-//   await saveDir({
-//     whoAmI,
-//     dirChildren: [],
-//     fileChildren: []
-//   })
-// }
+  await saveDir({
+    whoAmI,
+    dirChildren: [],
+    fileChildren: []
+  })
+}
 
 export const saveDir = async (config: any) => {
   const { whoAmI } = config
@@ -134,7 +135,6 @@ export const saveDir = async (config: any) => {
 }
 
 export const singleUpload = async (file: any, isDir = false) => {
-  console.log('Bruh', store.getters.getNodeUrl, store.getters.getAddress, '<---anything here?')
   const ret = {
     pkey: '',
     skey: '',
