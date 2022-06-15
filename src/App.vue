@@ -1,5 +1,4 @@
 <template>
-<!--<Test />-->
   <div id="prod">
     <LeftMenu :current="currPath"/>
     <router-view />
@@ -227,7 +226,5 @@ button {
   font-family: PoppinsSemi;
   font-size: medium;
   cursor: pointer;
-}
-LeftMenu {
 }
 </style>

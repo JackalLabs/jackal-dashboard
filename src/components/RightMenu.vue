@@ -65,10 +65,7 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
 import { mapGetters, mapMutations, useStore } from 'vuex'
-import { genContract } from '@/helpers/contract'
-import { randomCaseString } from 'make-random'
-import { encrypt } from '@/helpers/crypt'
-import { upload, truncate, saveDir, singleUpload } from '@/helpers/util'
+import { truncate, saveDir, singleUpload } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
@@ -106,7 +103,6 @@ import { updateScrtBalance } from '@/helpers/money'
       'updateCurrentDir'
     ]),
     async doDrop (e: DragEvent) {
-      // const Store = useStore()
       e.preventDefault()
       console.dir(e.dataTransfer)
       console.dir(this.store)
@@ -167,9 +163,7 @@ import { updateScrtBalance } from '@/helpers/money'
         skey_list: []
       }
       const sessionContract = this.getJackalContract
-      // console.log(sessionContract)
       const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-      // fosterkids = fosterKids.map(file => file.path)
       for (let i = 0; i < this.getQueue.length; i++) {
         const curr = this.getQueue[i]
         if (curr.status !== 'Encrypted') {
@@ -422,17 +416,4 @@ h3 {
 .integration-info{
   line-height: 20px;
 }
-
-// .upload-btn {
-  //   height: 53px;
-//   width: calc(100% - calc(#{$uploadZoneMargins} * 2));
-//   border: 0;
-//   box-shadow: none;
-//   color: #FFFFFF;
-//   background: #078286;
-//   border-radius: 14px;
-//   margin-left: $uploadZoneMargins;
-//   margin-right: $uploadZoneMargins;
-//   margin-bottom: $uploadZoneMargins;
-// }
 </style>
