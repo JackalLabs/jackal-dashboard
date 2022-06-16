@@ -14,7 +14,7 @@
         </button>
       </router-link>
       <button @click="toggleMenu">
-        <div class="svg">
+        <div class="svg collapse-btn" >
           <CollapseIcon/>
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
@@ -52,7 +52,7 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
         path: '/'
       },
       {
-        label: 'Tagged Items',
+        label: 'Tagged',
         svg: TaggedIcon,
         path: '/tagged'
       },
@@ -153,6 +153,13 @@ button {
 
 .no-left-menu button {
   justify-content: center;
+}
+
+.collapse-btn{
+  transition: ease-in-out 0.3s;
+}
+.no-left-menu .collapse-btn {
+  transform: rotate(180deg);
 }
 
 .svg {
