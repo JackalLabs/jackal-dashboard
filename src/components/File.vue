@@ -17,6 +17,7 @@ import TxtIconSvg from '@/assets/svg/icons/txt'
 import ImgIconSvg from '@/assets/svg/icons/img'
 import OptionsIcon from '@/assets/svg/OptionsIcon'
 import DocIconSvg from '@/assets/svg/icons/doc'
+import Mp4IconSvg from '@/assets/svg/icons/mp4'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
@@ -40,6 +41,7 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       png: ImgIconSvg,
       svg: ImgIconSvg,
       jpeg: ImgIconSvg,
+      mp4: Mp4IconSvg,
       html: DocIconSvg,
       sh: DocIconSvg,
       optionsIcon: OptionsIcon
