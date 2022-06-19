@@ -337,9 +337,9 @@ h3 {
   padding: 0 2rem;
 }
 .dropzone {
-  height: 228px;
+  height: 250px;
   margin: 24px;
-  padding: 2rem 0;
+  padding: 1rem 0;
   background: #040D21;
   border-radius: 14px;
 }
@@ -385,8 +385,10 @@ h3 {
 
 .queue-list {
   height: calc(100% - #{$uploadZoneListHeightModifier});
-  margin: $uploadZoneMargins;
+  max-width: 80%;
+  margin: 0;
   overflow-y: auto;
+  padding-right: 12px;
 }
 .file {
   display: flex;
