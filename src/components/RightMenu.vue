@@ -36,8 +36,9 @@
           </div>
           <div v-else-if="getQueue.length" class="ready">
             <div class="queue-list">
-              <div v-for="(item, index) in getQueue" :key="index" class="file">
-                <span>{{ doTruncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
+              <div v-for="(item, index) in getQueue" :key="index" class="file" >
+                <span>{{ doTruncate(item.name) }}</span>
+                <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
@@ -151,6 +152,11 @@ import { updateScrtBalance } from '@/helpers/money'
       }
       this.doDrop(toDrop)
     },
+    removeFromQueue (e: any) {
+      const fileToRemove = e.currentTarget.id
+      const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
+      this.updateQueue(filter)
+    },
     async processUploads () {
       // Short circuit
       if (!this.getQueue.length) {
@@ -194,8 +200,6 @@ import { updateScrtBalance } from '@/helpers/money'
 
         await sessionContract.create_multi(scrtData)
           .then(async (resp: any) => {
-            // this.updateCurrentFiles(fosterKids.sort())
-            console.log(fosterKids)
             dir.fileChildren = [
               ...fosterKids
             ]

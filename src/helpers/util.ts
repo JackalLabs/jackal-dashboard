@@ -9,10 +9,6 @@ import { randomCaseString } from 'make-random'
 import { encrypt } from '@/helpers/crypt'
 import store from '../store'
 
-export const testBoi = () => {
-  console.log(store.getters.getNodeUrl)
-}
-
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
     return Promise.reject(err)

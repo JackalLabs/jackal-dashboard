@@ -52,7 +52,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, deleteTarget, buildDir, saveDir, testBoi } from '@/helpers/util'
+import { readFile, deleteTarget, buildDir, saveDir } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
