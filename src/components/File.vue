@@ -1,12 +1,15 @@
 <template>
-  <div @click="download" class="file">
-    <div class="svg">
+  <div class="file">
+    <div @click="download" class="svg">
       <component :is="svg[ident]" />
     </div>
-    <div class="filtext file-name">{{name}}</div>
+    <div @click="download" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
-    <div class="filtext" ><component class="optionIcon" :is="svg.optionsIcon"/></div>
+    <div class="filtext" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)" >
+      <component class="optionIcon" :is="svg.optionsIcon"/>
+      <Dropdown :items="dropDownItems" v-if="isOpen" />
+    </div>
   </div>
 </template>
 
@@ -18,11 +21,12 @@ import ImgIconSvg from '@/assets/svg/icons/img'
 import OptionsIcon from '@/assets/svg/OptionsIcon'
 import DocIconSvg from '@/assets/svg/icons/doc'
 import Mp4IconSvg from '@/assets/svg/icons/mp4'
+import Dropdown from '@/components/DropDown.vue'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
-import { truncate } from '@/helpers/util'
+import { download, truncate } from '@/helpers/util'
 import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
 
 @Options({
@@ -33,7 +37,11 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     contract: ContractDefinition,
     url: String
   },
+  components: {
+    Dropdown
+  },
   data: () => ({
+    isOpen: false,
     svg: {
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
@@ -45,15 +53,29 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       html: DocIconSvg,
       sh: DocIconSvg,
       optionsIcon: OptionsIcon
-    }
+    },
+    dropDownItems: [
+      {
+        name: 'Download',
+        action: download
+      },
+      {
+        name: 'Delete',
+        action: download
+      },
+      {
+        name: 'Get Link',
+        action: download
+      }
+    ]
   }),
   methods: {
     async download () {
-      console.log(this.getAddress + this.getActiveDir + '/' + this.name)
+      // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
       const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
-      console.dir(file)
+      // console.dir(file)
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file.data)
       aTag.download = file.name
@@ -62,6 +84,9 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     },
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
+    },
+    toggleDropDown (status) {
+      this.isOpen = status
     }
   },
   computed: {
@@ -136,7 +161,6 @@ export default class File extends Vue { }
     .file-file-count  {
         color: #757B87;
     }
-
     .optionIcon:hover {
       fill: rgba(255, 255, 255, 0.5);
       background-color: rgba(255, 255, 255, 0.5);
