@@ -6,9 +6,9 @@
     <div @click="download" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
-    <div class="filtext" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)" >
+    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)" >
       <component class="optionIcon" :is="svg.optionsIcon"/>
-      <Dropdown :items="dropDownItems" v-if="isOpen" />
+      <Dropdown class="dropdown" :items="dropDownItems" v-if="isOpen" />
     </div>
   </div>
 </template>
@@ -56,15 +56,28 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     },
     dropDownItems: [
       {
+        svg: null,
         name: 'Download',
         action: download
       },
       {
+        svg: null,
+        name: 'Share',
+        action: download
+      },
+      {
+        svg: null,
+        name: 'Get link',
+        action: download
+      },
+      {
+        svg: null,
         name: 'Delete',
         action: download
       },
       {
-        name: 'Get Link',
+        svg: null,
+        name: 'Tag',
         action: download
       }
     ]
@@ -115,7 +128,7 @@ export default class File extends Vue { }
         width: 100%;
         display: inline-grid;
         cursor: pointer;
-        grid-template-columns: 80px 200px auto 120px 30px;
+        grid-template-columns: 80px 200px auto 150px 100px;
         padding-right: 12px;
         border-radius: 12px;
         border-style: solid;
@@ -165,6 +178,11 @@ export default class File extends Vue { }
       fill: rgba(255, 255, 255, 0.5);
       background-color: rgba(255, 255, 255, 0.5);
       border-radius: 8px;
+    }
+    .dropdown-container{
+      position: relative;
+      display: flex;
+      align-items: center;
     }
 
 </style>

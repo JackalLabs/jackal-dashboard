@@ -1,6 +1,5 @@
 <template>
   <div class="home">
-    <div class="gutter"></div>
     <div class="content">
       <div class="topper">
         <Breadcrumbs :location="getActiveDir.substring(1)"/>
@@ -36,7 +35,6 @@
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
       </div>
     </div>
-    <div class="gutter"></div>
   </div>
 </template>
 
@@ -358,15 +356,13 @@ export default class Home extends Vue {}
   display: flex;
   flex-direction: row;
   overflow-y: auto;
+  padding: 0 50px;
 }
 .home::-webkit-scrollbar {
     display: none;
 }
 h2 {
   margin-bottom: 10px;
-}
-.gutter {
-  width: 132px;
 }
 .content {
   width: 100%;
