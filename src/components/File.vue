@@ -6,9 +6,12 @@
     <div @click="download" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
-    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)" >
+    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
-      <Dropdown class="dropdown" :items="dropDownItems" v-if="isOpen" />
+      <transition name="fade" appear>
+        <Dropdown
+          class="dropdown" :items="dropDownItems" v-on="{download, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+      </transition>
     </div>
   </div>
 </template>
@@ -21,7 +24,13 @@ import ImgIconSvg from '@/assets/svg/icons/img'
 import OptionsIcon from '@/assets/svg/OptionsIcon'
 import DocIconSvg from '@/assets/svg/icons/doc'
 import Mp4IconSvg from '@/assets/svg/icons/mp4'
+import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import Dropdown from '@/components/DropDown.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
+import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
+import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
@@ -52,33 +61,34 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       mp4: Mp4IconSvg,
       html: DocIconSvg,
       sh: DocIconSvg,
-      optionsIcon: OptionsIcon
+      optionsIcon: OptionsIcon,
+      zip: ZipIcon
     },
     dropDownItems: [
       {
-        svg: null,
-        name: 'Download',
-        action: download
-      },
-      {
-        svg: null,
+        svg: ShareIcon,
         name: 'Share',
-        action: download
+        action: 'share'
       },
       {
-        svg: null,
+        svg: GetLinkIcon,
         name: 'Get link',
-        action: download
+        action: 'getLink'
       },
       {
-        svg: null,
+        svg: DownloadIcon,
+        name: 'Download',
+        action: 'download'
+      },
+      {
+        svg: DeleteIcon,
         name: 'Delete',
-        action: download
+        action: 'deleteFile'
       },
       {
-        svg: null,
+        svg: TaggedIcon,
         name: 'Tag',
-        action: download
+        action: 'tag'
       }
     ]
   }),
@@ -100,6 +110,22 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     },
     toggleDropDown (status) {
       this.isOpen = status
+    },
+    share () {
+      //  !todo
+      console.log('share')
+    },
+    getLink () {
+      //  !todo
+      console.log('getLink')
+    },
+    deleteFile () {
+      //  !todo
+      console.log('deleteFile')
+    },
+    tag () {
+      //  !todo
+      console.log('tag')
     }
   },
   computed: {
@@ -121,68 +147,77 @@ export default class File extends Vue { }
 </script>
 
 <style scoped lang="scss">
+.file {
+  box-sizing: border-box;
+    height: 80px;
+    width: 100%;
+    display: inline-grid;
+    cursor: pointer;
+    grid-template-columns: 80px 200px auto 150px 100px;
+    padding-right: 12px;
+    border-radius: 12px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+}
 
-    .file {
-      box-sizing: border-box;
-        height: 80px;
-        width: 100%;
-        display: inline-grid;
-        cursor: pointer;
-        grid-template-columns: 80px 200px auto 150px 100px;
-        padding-right: 12px;
-        border-radius: 12px;
-        border-style: solid;
-        border-width: 1px;
-        border-color: rgba(0, 0, 0, 0);
-    }
+.file:hover {
+    background-color: #0B152C;
+    border-style: solid;
+    border-width: 1px;
+    border-color: #172138;
+    color: white;
+}
 
-    .file:hover {
-        background-color: #0B152C;
-        border-style: solid;
-        border-width: 1px;
-        border-color: #172138;
-        color: white;
-    }
+.file:hover > .ftext {
+  color: #E6E6E6;
+}
 
-    .file:hover > .ftext {
-      color: #E6E6E6;
-    }
+.svg{
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+}
 
-    .svg{
-        display: flex;
-        width: 100%;
-        height: 100%;
-        align-items: center;
-    }
+.file > .svg > svg {
+    height: 60%;
+    width: 100%;
+    aspect-ratio: 1/1;
+}
 
-    .file > .svg > svg {
-        height: 60%;
-        width: 100%;
-        aspect-ratio: 1/1;
-    }
+.filtext {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    overflow-wrap: 'break-word';
+    word-wrap: break-word;
+    word-break: break-all;
 
-    .filtext {
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        overflow-wrap: 'break-word';
-        word-wrap: break-word;
-        word-break: break-all;
+}
 
-    }
-
-    .file-file-count  {
-        color: #757B87;
-    }
-    .optionIcon:hover {
-      fill: rgba(255, 255, 255, 0.5);
-      background-color: rgba(255, 255, 255, 0.5);
-      border-radius: 8px;
-    }
-    .dropdown-container{
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
+.file-file-count  {
+    color: #757B87;
+}
+.optionIcon:hover {
+  fill: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+}
+.dropdown-container{
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.fade-enter-active {
+  transition: all 0.3s ease-out;
+}
+.fade-leave-active {
+    transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
 </style>
