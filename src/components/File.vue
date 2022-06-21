@@ -1,16 +1,16 @@
 <template>
   <div class="file">
-    <div @click="download" class="svg">
+    <div @click="downloadFile" class="svg">
       <component :is="svg[ident]" />
     </div>
-    <div @click="download" class="filtext file-name">{{name}}</div>
+    <div @click="downloadFile" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
         <Dropdown
-          class="dropdown" :items="dropDownItems" v-on="{download, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
   </div>
@@ -35,7 +35,6 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
-import { download, truncate } from '@/helpers/util'
 import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
 
 @Options({
@@ -78,7 +77,7 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       {
         svg: DownloadIcon,
         name: 'Download',
-        action: 'download'
+        action: 'downloadFile'
       },
       {
         svg: DeleteIcon,
@@ -93,17 +92,17 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     ]
   }),
   methods: {
-    async download () {
+    async downloadFile () {
       // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
       const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
-      // console.dir(file)
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file.data)
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
+      console.log(aTag)
     },
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
