@@ -16,14 +16,14 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import PdfIconSvg from '@/assets/svg/icons/pdf'
-import TxtIconSvg from '@/assets/svg/icons/txt'
-import ImgIconSvg from '@/assets/svg/icons/img'
-import OptionsIcon from '@/assets/svg/OptionsIcon'
-import DocIconSvg from '@/assets/svg/icons/doc'
-import Mp4IconSvg from '@/assets/svg/icons/mp4'
+import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
+import TxtIconSvg from '@/assets/svg/icons/txt.vue'
+import ImgIconSvg from '@/assets/svg/icons/img.vue'
+import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
+import DocIconSvg from '@/assets/svg/icons/doc.vue'
+import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import Dropdown from '@/components/DropDown.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
@@ -34,15 +34,13 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
-import { genContract } from '@/helpers/contract'
-import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
+import { viewingKeyManager } from '@stakeordie/griptape.js'
 
 @Options({
   props: {
     ident: String,
     name: String,
     size: String,
-    contract: ContractDefinition,
     url: String
   },
   components: {
@@ -94,20 +92,22 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
   methods: {
     async downloadFile () {
       // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
-      const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+      const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
       const aTag = document.createElement('a')
+      // @ts-ignore
       aTag.href = URL.createObjectURL(file.data)
+      // @ts-ignore
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
       console.log(aTag)
     },
     viewingKey () {
-      return viewingKeyManager.get(this.contract.at)
+      return viewingKeyManager.get(this.getJackalContract.at)
     },
-    toggleDropDown (status) {
+    toggleDropDown (status: boolean) {
       this.isOpen = status
     },
     share () {
@@ -119,8 +119,13 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       console.log('getLink')
     },
     deleteFile () {
-      //  !todo
-      console.log('deleteFile')
+      console.log('deleteFile clicked')
+      const scrtData = {
+        contents_list: [],
+        path_list: [],
+        pkey_list: [],
+        skey_list: []
+      }
     },
     tag () {
       //  !todo
@@ -130,16 +135,11 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
   computed: {
     ...mapGetters([
       'getAddress',
-      'getNodeUrl',
       'getActiveDir',
       'getCurrentFolders',
       'getCurrentFiles',
-      'getJackalContractAddress',
-      'getJackalContractName'
-    ]),
-    contract () {
-      return genContract(this.getJackalContractAddress, this.getJackalContractName)
-    }
+      'getJackalContract'
+    ])
   }
 })
 export default class File extends Vue { }
