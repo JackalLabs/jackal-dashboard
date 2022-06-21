@@ -1,7 +1,6 @@
 <template>
-<!--<Test />-->
-  <div id="prod">
-    <LeftMenu :current="currPath"/>
+  <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
+    <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
     <router-view />
     <RightMenu />
   </div>
@@ -29,7 +28,8 @@ import { useRoute } from 'vue-router'
   },
   data: () => ({
     store: null,
-    betaVersion: '6_7_23.2'
+    betaVersion: '6_7_23.2',
+    leftMenuActive: true
   }),
   methods: {
     ...mapMutations([
@@ -42,7 +42,8 @@ import { useRoute } from 'vue-router'
       'updateJackalContract',
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir'
+      'updateActiveDir',
+      'updateNodeUrl'
     ]),
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContractAddress)
@@ -141,6 +142,7 @@ import { useRoute } from 'vue-router'
       const sesh = await kep.getKey(id)
       this.updateName(sesh.name)
       this.updateAddress(sesh.bech32Address)
+      console.log('HEREEREEEEE', sesh.bech32Address)
       updateScrtBalance(this.store)
 
       const name = 'beta1'
@@ -152,10 +154,15 @@ import { useRoute } from 'vue-router'
       const dir = '/beta'
       this.updateActiveDir(dir)
       this.loadDirContents(dir)
+
+      await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
     },
     handleError (err: any, msg: string) {
       console.warn(msg)
       console.error(err)
+    },
+    toggleLeftMenu () {
+      this.leftMenuActive = !this.leftMenuActive
     }
   },
   computed: {
@@ -172,8 +179,8 @@ import { useRoute } from 'vue-router'
     }
   },
   async mounted () {
-    this.store = useStore()
     await this.initPackage()
+    this.store = useStore()
   }
 })
 export default class App extends Vue {}
@@ -219,11 +226,13 @@ html body {
   height: 100vh;
 }
 
+.no-left-menu{
+  grid-template-columns: min-content 1fr 352px !important;
+}
+
 button {
   font-family: PoppinsSemi;
   font-size: medium;
   cursor: pointer;
-}
-LeftMenu {
 }
 </style>
