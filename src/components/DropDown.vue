@@ -1,0 +1,61 @@
+<template>
+<div class="dropdown-content">
+    <div class="sub-menu">
+        <div v-for="(item, i) in items" :key="i" class="menu-item" @click="emitEvent(item.action)">
+            <component :is="item.svg"/>
+            <div>{{item.name}}</div>
+        </div>
+    </div>
+</div>
+</template>
+
+<script>
+
+export default {
+  name: 'dropdown',
+  props: ['items'],
+  methods: {
+    emitEvent (e) {
+      this.$emit(e)
+    }
+  }
+}
+
+</script>
+
+<style scoped lang="scss">
+.dropdown-content{
+  position: absolute;
+  top: 60px;
+  left: -90px;
+  z-index: 1;
+}
+
+.sub-menu {
+  display: flex;
+  flex-direction: column;
+  width: 161px;
+  padding: 1rem;
+  align-items: center;
+  background-color: #0B152C;
+  box-shadow: 0px 4px 30px #000000;
+  border-radius: 12px;
+}
+
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+
+}
+.menu-item:hover {
+  border-radius: 12px;
+  background: #078286;
+}
+.menu-item svg{
+  margin-left: 15px;
+}
+
+</style>

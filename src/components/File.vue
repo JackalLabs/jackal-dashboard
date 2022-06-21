@@ -1,12 +1,18 @@
 <template>
-  <div @click="download" class="file">
-    <div class="svg">
+  <div class="file">
+    <div @click="download" class="svg">
       <component :is="svg[ident]" />
     </div>
-    <div class="filtext file-name">{{name}}</div>
+    <div @click="download" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
-    <div class="filtext" ><component class="optionIcon" :is="svg.optionsIcon"/></div>
+    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
+      <component class="optionIcon" :is="svg.optionsIcon"/>
+      <transition name="fade" appear>
+        <Dropdown
+          class="dropdown" :items="dropDownItems" v-on="{download, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+      </transition>
+    </div>
   </div>
 </template>
 
@@ -17,11 +23,19 @@ import TxtIconSvg from '@/assets/svg/icons/txt'
 import ImgIconSvg from '@/assets/svg/icons/img'
 import OptionsIcon from '@/assets/svg/OptionsIcon'
 import DocIconSvg from '@/assets/svg/icons/doc'
+import Mp4IconSvg from '@/assets/svg/icons/mp4'
+import ZipIcon from '@/assets/svg/ZipIcon.vue'
+import Dropdown from '@/components/DropDown.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
+import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
+import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
-import { truncate } from '@/helpers/util'
+import { download, truncate } from '@/helpers/util'
 import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
 
 @Options({
@@ -32,7 +46,11 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     contract: ContractDefinition,
     url: String
   },
+  components: {
+    Dropdown
+  },
   data: () => ({
+    isOpen: false,
     svg: {
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
@@ -40,18 +58,47 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       png: ImgIconSvg,
       svg: ImgIconSvg,
       jpeg: ImgIconSvg,
+      mp4: Mp4IconSvg,
       html: DocIconSvg,
       sh: DocIconSvg,
-      optionsIcon: OptionsIcon
-    }
+      optionsIcon: OptionsIcon,
+      zip: ZipIcon
+    },
+    dropDownItems: [
+      {
+        svg: ShareIcon,
+        name: 'Share',
+        action: 'share'
+      },
+      {
+        svg: GetLinkIcon,
+        name: 'Get link',
+        action: 'getLink'
+      },
+      {
+        svg: DownloadIcon,
+        name: 'Download',
+        action: 'download'
+      },
+      {
+        svg: DeleteIcon,
+        name: 'Delete',
+        action: 'deleteFile'
+      },
+      {
+        svg: TaggedIcon,
+        name: 'Tag',
+        action: 'tag'
+      }
+    ]
   }),
   methods: {
     async download () {
-      console.log(this.getAddress + this.getActiveDir + '/' + this.name)
+      // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
       const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
-      console.dir(file)
+      // console.dir(file)
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file.data)
       aTag.download = file.name
@@ -60,6 +107,25 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     },
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
+    },
+    toggleDropDown (status) {
+      this.isOpen = status
+    },
+    share () {
+      //  !todo
+      console.log('share')
+    },
+    getLink () {
+      //  !todo
+      console.log('getLink')
+    },
+    deleteFile () {
+      //  !todo
+      console.log('deleteFile')
+    },
+    tag () {
+      //  !todo
+      console.log('tag')
     }
   },
   computed: {
@@ -81,64 +147,77 @@ export default class File extends Vue { }
 </script>
 
 <style scoped lang="scss">
+.file {
+  box-sizing: border-box;
+    height: 80px;
+    width: 100%;
+    display: inline-grid;
+    cursor: pointer;
+    grid-template-columns: 80px 200px auto 150px 100px;
+    padding-right: 12px;
+    border-radius: 12px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+}
 
-    .file {
-      box-sizing: border-box;
-        height: 80px;
-        width: 100%;
-        display: inline-grid;
-        cursor: pointer;
-        grid-template-columns: 80px 200px auto 120px 30px;
-        padding-right: 12px;
-        border-radius: 12px;
-        border-style: solid;
-        border-width: 1px;
-        border-color: rgba(0, 0, 0, 0);
-    }
+.file:hover {
+    background-color: #0B152C;
+    border-style: solid;
+    border-width: 1px;
+    border-color: #172138;
+    color: white;
+}
 
-    .file:hover {
-        background-color: #0B152C;
-        border-style: solid;
-        border-width: 1px;
-        border-color: #172138;
-        color: white;
-    }
+.file:hover > .ftext {
+  color: #E6E6E6;
+}
 
-    .file:hover > .ftext {
-      color: #E6E6E6;
-    }
+.svg{
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+}
 
-    .svg{
-        display: flex;
-        width: 100%;
-        height: 100%;
-        align-items: center;
-    }
+.file > .svg > svg {
+    height: 60%;
+    width: 100%;
+    aspect-ratio: 1/1;
+}
 
-    .file > .svg > svg {
-        height: 60%;
-        width: 100%;
-        aspect-ratio: 1/1;
-    }
+.filtext {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    overflow-wrap: 'break-word';
+    word-wrap: break-word;
+    word-break: break-all;
 
-    .filtext {
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        overflow-wrap: 'break-word';
-        word-wrap: break-word;
-        word-break: break-all;
+}
 
-    }
-
-    .file-file-count  {
-        color: #757B87;
-    }
-
-    .optionIcon:hover {
-      fill: rgba(255, 255, 255, 0.5);
-      background-color: rgba(255, 255, 255, 0.5);
-      border-radius: 8px;
-    }
-
+.file-file-count  {
+    color: #757B87;
+}
+.optionIcon:hover {
+  fill: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+}
+.dropdown-container{
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.fade-enter-active {
+  transition: all 0.3s ease-out;
+}
+.fade-leave-active {
+    transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
 </style>

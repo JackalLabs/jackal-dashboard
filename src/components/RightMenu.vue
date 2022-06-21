@@ -36,8 +36,9 @@
           </div>
           <div v-else-if="getQueue.length" class="ready">
             <div class="queue-list">
-              <div v-for="(item, index) in getQueue" :key="index" class="file">
-                <span>{{ doTruncate(item.name) }}</span><button><component :is="svg.cancel" :key="index" /></button>
+              <div v-for="(item, index) in getQueue" :key="index" class="file" >
+                <span>{{ doTruncate(item.name) }}</span>
+                <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
@@ -65,10 +66,7 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
 import { mapGetters, mapMutations, useStore } from 'vuex'
-import { genContract } from '@/helpers/contract'
-import { randomCaseString } from 'make-random'
-import { encrypt } from '@/helpers/crypt'
-import { upload, truncate } from '@/helpers/util'
+import { truncate, saveDir, singleUpload } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 
 @Options({
@@ -106,7 +104,6 @@ import { updateScrtBalance } from '@/helpers/money'
       'updateCurrentDir'
     ]),
     async doDrop (e: DragEvent) {
-      // const Store = useStore()
       e.preventDefault()
       console.dir(e.dataTransfer)
       console.dir(this.store)
@@ -155,41 +152,10 @@ import { updateScrtBalance } from '@/helpers/money'
       }
       this.doDrop(toDrop)
     },
-    async singleUpload (file: any, isDir = false) {
-      const ret = {
-        pkey: '',
-        skey: '',
-        contents: '',
-        meta: ''
-      }
-      const key = await randomCaseString(128)
-      ret.pkey = await randomCaseString(16)
-      ret.skey = await randomCaseString(16)
-      const { meta, eFile } = await encrypt(file, key)
-      return await upload(eFile, this.getNodeUrl, {
-        address: this.getAddress,
-        pkey: ret.pkey,
-        skey: ret.skey
-      })
-        .then(async (resp) => {
-          console.dir(resp)
-          if (!resp.ok) {
-            this.handleError(resp.statusText, 'Upload Network Error')
-            return
-          }
-          // @ts-ignore
-          resp.json.key = key
-          // @ts-ignore
-          resp.json.dir = isDir
-          ret.contents = JSON.stringify(resp.json)
-          ret.meta = meta
-          return ret
-        })
-        .catch(err => {
-          this.handleError(err, 'JACKAL requires adblock to be disabled')
-          throw new Error('Disable AdBlocker')
-        })
-      // return ret
+    removeFromQueue (e: any) {
+      const fileToRemove = e.currentTarget.id
+      const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
+      this.updateQueue(filter)
     },
     async processUploads () {
       // Short circuit
@@ -203,15 +169,13 @@ import { updateScrtBalance } from '@/helpers/money'
         skey_list: []
       }
       const sessionContract = this.getJackalContract
-      // console.log(sessionContract)
       const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-      // fosterkids = fosterKids.map(file => file.path)
       for (let i = 0; i < this.getQueue.length; i++) {
         const curr = this.getQueue[i]
         if (curr.status !== 'Encrypted') {
           console.log('Encrypting...')
-          const uploadResult = await this.singleUpload(curr.file, false)
-          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult.meta}`
+          const uploadResult = await singleUpload(curr.file, false)
+          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
 
           // @ts-ignore
           scrtData.contents_list.push(uploadResult.contents)
@@ -236,13 +200,11 @@ import { updateScrtBalance } from '@/helpers/money'
 
         await sessionContract.create_multi(scrtData)
           .then(async (resp: any) => {
-            // this.updateCurrentFiles(fosterKids.sort())
-            console.log(fosterKids)
             dir.fileChildren = [
               ...fosterKids
             ]
 
-            this.saveDir(dir)
+            saveDir(dir)
 
             scrtData.pkey_list.forEach(pkey => {
               this.afterContractSave(pkey)
@@ -267,28 +229,6 @@ import { updateScrtBalance } from '@/helpers/money'
           console.dir(resp)
 
           console.log('upload complete')
-        })
-    },
-    async saveDir (config: any) {
-      console.log(config)
-      const { whoAmI } = config
-      console.log('YEET: ' + whoAmI)
-      const tmpFile = new File([JSON.stringify(config)], whoAmI)
-      const uploadResult = await this.singleUpload(tmpFile, true)
-
-      const forScrt = {
-        contents: uploadResult.contents,
-        path: whoAmI,
-        pkey: uploadResult.pkey,
-        skey: uploadResult.skey
-      }
-
-      console.dir(forScrt)
-
-      await this.getJackalContract.create(forScrt)
-        .then((resp: any) => console.dir(resp))
-        .catch((err: any) => {
-          console.error(err)
         })
     },
     doTruncate (str: string) {
@@ -397,9 +337,9 @@ h3 {
   padding: 0 2rem;
 }
 .dropzone {
-  height: 228px;
+  height: 250px;
   margin: 24px;
-  padding: 2rem 0;
+  padding: 1rem 0;
   background: #040D21;
   border-radius: 14px;
 }
@@ -445,8 +385,10 @@ h3 {
 
 .queue-list {
   height: calc(100% - #{$uploadZoneListHeightModifier});
-  margin: $uploadZoneMargins;
+  max-width: 80%;
+  margin: 0;
   overflow-y: auto;
+  padding-right: 12px;
 }
 .file {
   display: flex;
@@ -480,17 +422,4 @@ h3 {
 .integration-info{
   line-height: 20px;
 }
-
-// .upload-btn {
-  //   height: 53px;
-//   width: calc(100% - calc(#{$uploadZoneMargins} * 2));
-//   border: 0;
-//   box-shadow: none;
-//   color: #FFFFFF;
-//   background: #078286;
-//   border-radius: 14px;
-//   margin-left: $uploadZoneMargins;
-//   margin-right: $uploadZoneMargins;
-//   margin-bottom: $uploadZoneMargins;
-// }
 </style>
