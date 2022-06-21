@@ -1,41 +1,50 @@
 <template>
-  <div class="left-menu">
-    <!-- <div class="gutter"></div> -->
+  <div class="left-menu" :class="!this.menuActive && 'no-left-menu'">
     <div class="contents">
       <div class="logo">
-        <JackalLogo />
+        <JackalLogo v-if="this.menuActive" />
+        <JackalHead v-else />
       </div>
-      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: index == current}">
+      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: item.path === current}">
         <button >
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
-          <div class="menu-label">{{ item.label }}</div>
+          <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
-
+      <button @click="toggleMenu">
+        <div class="svg collapse-btn" >
+          <CollapseIcon/>
+        </div>
+        <div v-if="this.menuActive" class="menu-label">Collapse</div>
+      </button>
     </div>
-    <div class="gutter"></div>
   </div>
 </template>
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
+import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import SharedIcon from '@/assets/svg/SharedIcon.vue'
 import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
+import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 
 @Options({
   props: {
-    current: Number
+    current: String
   },
   components: {
-    JackalLogo
+    JackalLogo,
+    JackalHead,
+    CollapseIcon
   },
   data: () => ({
+    menuActive: true,
     items: [
       {
         label: 'Home',
@@ -43,7 +52,7 @@ import ContactIcon from '@/assets/svg/ContactIcon.vue'
         path: '/'
       },
       {
-        label: 'Tagged Items',
+        label: 'Tagged',
         svg: TaggedIcon,
         path: '/tagged'
       },
@@ -63,7 +72,13 @@ import ContactIcon from '@/assets/svg/ContactIcon.vue'
         path: '/contact'
       }
     ]
-  })
+  }),
+  methods: {
+    toggleMenu () {
+      this.$emit('toggleMenu')
+      this.menuActive = !this.menuActive
+    }
+  }
 })
 export default class LeftMenu extends Vue {}
 </script>
@@ -78,6 +93,27 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: #0B152C;
   overflow-y: auto;
+
+  transition: ease-in-out 0.3s;
+  height: 100vh;
+  width: 258px
+}
+.no-left-menu{
+  width: 6vw;
+  min-width: 80px;
+}
+
+.left-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.no-left-menu .option {
+width: 85%;
+}
+
+.no-left-menu .svg,
+.no-left-menu a {
+  margin: 0 auto;
 }
 
 .contents {
@@ -94,7 +130,8 @@ $ButtonRadius: 14px;
 .logo {
   margin: 20px auto;
 }
-.option button {
+
+button {
   height: 58px;
   width: 100%;
   color: #C0C5CE;
@@ -107,13 +144,24 @@ $ButtonRadius: 14px;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-  transition: ease-out 0.3s;
+  transition: ease-out 0.2s;
 }
 .option button:hover {
-  // background: #0C3A3A;
   border: 1px solid #078286;
   cursor: pointer;
 }
+
+.no-left-menu button {
+  justify-content: center;
+}
+
+.collapse-btn{
+  transition: ease-in-out 0.3s;
+}
+.no-left-menu .collapse-btn {
+  transform: rotate(180deg);
+}
+
 .svg {
   width: 22px;
   display: flex;

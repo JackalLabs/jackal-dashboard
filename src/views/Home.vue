@@ -1,6 +1,5 @@
 <template>
   <div class="home">
-    <div class="gutter"></div>
     <div class="content">
       <div class="topper">
         <Breadcrumbs :location="getActiveDir.substring(1)"/>
@@ -36,7 +35,6 @@
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
       </div>
     </div>
-    <div class="gutter"></div>
   </div>
 </template>
 
@@ -50,14 +48,11 @@ import ListModeSvg from '@/assets/svg/ListIcon'
 import TileModeSvg from '@/assets/svg/SquaresIcon'
 import SortOrderSvg from '@/assets/svg/SortIcon'
 
-import { coinConvert, getSigningClient, onAccountChange, refContract, useBank, viewingKeyManager } from '@stakeordie/griptape.js'
+import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, recursiveList, deleteTarget, upload } from '@/helpers/util'
-import { genContract } from '@/helpers/contract'
+import { readFile, deleteTarget, buildDir, saveDir } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
-import { randomCaseString } from 'make-random'
-import { encrypt } from '@/helpers/crypt'
 
 onAccountChange(() => {
   window.location.reload()
@@ -78,57 +73,8 @@ onAccountChange(() => {
       sortOrder: SortOrderSvg
     },
     mode: 'list',
-    // location: 'home/www/myLoc',
-    // directories: [
-    //   {
-    //     name: 'a',
-    //     path: 'home/a'
-    //   },
-    //   {
-    //     name: 'b',
-    //     path: 'home/b'
-    //   },
-    //   {
-    //     name: 'c',
-    //     path: 'home/c'
-    //   },
-    //   {
-    //     name: 'd',
-    //     path: 'home/d'
-    //   }
-    // ],
-    // files: [
-    //   {
-    //     name: 'first',
-    //     type: 'txt',
-    //     size: '0.4'
-    //   },
-    //   {
-    //     name: 'second',
-    //     type: 'pdf',
-    //     size: '42'
-    //   },
-    //   {
-    //     name: 'third',
-    //     type: 'pdf',
-    //     size: '42'
-    //   },
-    //   {
-    //     name: 'fourth',
-    //     type: 'txt',
-    //     size: '69'
-    //   },
-    //   {
-    //     name: 'fifth',
-    //     type: 'pdf',
-    //     size: '9'
-    //   }
-    // ],
     buf1: '',
     buf2: '',
-    version: 'Beta : : 1.1',
-    jklContract: 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2',
-    jklName: 'beta1',
     myKeplr: null,
     walletData: {
       address: '',
@@ -161,17 +107,8 @@ onAccountChange(() => {
       'updateCurrentFolders',
       'updateCurrentFiles',
       'updateActiveDir',
-      'updateNodeUrl',
-      'updateJackalContractName',
-      'updateJackalContractAddress',
       'updateCurrentDir'
     ]),
-    updateCbDirs (dirs) {
-      this.cbSets.dirs = dirs
-    },
-    updateCbFiles (files) {
-      this.cbSets.files = files
-    },
     async updateDir (location) {
       this.dDir = location.replace(/\/+$/, '')
       let skip = false
@@ -190,80 +127,9 @@ onAccountChange(() => {
       if (skip) {
         return
       }
-      await this.buildDir(`${this.dDir}/`)
+      await buildDir(`${this.dDir}/`, this.viewingKey())
         .catch(err => this.handleError(err, 'Build Dir Failed'))
       this.dirContents = await this.loadDirContents(this.dDir)
-    },
-    regenVk () {
-      if (typeof this.viewingKey() === 'undefined') {
-        console.log('fuckery needed')
-        this.setVk(false)
-      }
-      this.setVk(true)
-    },
-    async checkDir () {
-      console.log(this.viewingKey())
-      const testPath = `${this.addressBase}/test/`
-      const signingClient = getSigningClient()
-
-      const pushMsg = {
-        create: {
-          contents: `${Date.now()}`,
-          path: testPath,
-          pkey: 'a',
-          skey: 'b'
-        }
-      }
-      console.log('Testing Push')
-      await signingClient.execute(this.jklContract, pushMsg)
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-
-      const pullMsg = {
-        get_contents: {
-          behalf: this.walletData.address,
-          key: this.viewingKey(),
-          path: testPath
-        }
-      }
-      console.log('Testing Pull')
-      await signingClient.queryContractSmart(this.jklContract, pullMsg)
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-
-      const delMsg = {
-        remove: {
-          path: `${this.addressBase}/test/`
-        }
-      }
-      console.log('Testing Del')
-      await signingClient.execute(this.jklContract, delMsg)
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-
-      console.log('Testing Re-Pull')
-      await signingClient.queryContractSmart(this.jklContract, pullMsg)
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-    },
-    removeAllQueueItems () {
-      this.pendQueue = []
-    },
-    removeQueueItem (index) {
-      this.pendQueue.splice(index, 1)
-    },
-    async removeUploadedItem (record) {
-      this.processing = true
-      // finish later
-      // TODO
-      await this.contract.remove({ path: record.longName })
-        .then(resp => console.dir(resp))
-        .catch(err => console.warn(err))
-      const index = this.dirData.fileChildren.indexOf(record.longName)
-      this.dirData.fileChildren.splice(index, 1)
-      await this.saveDir(this.dirData)
-      this.dirContents = await this.loadDirContents(this.dDir)
-      this.processing = false
     },
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
@@ -282,26 +148,6 @@ onAccountChange(() => {
           aTag.click()
         })
     },
-    async purge () {
-      this.processing = true
-
-      await this.loadDirContents('/beta')
-        .catch(err => this.handleError(err, 'Beta pre-delete load failed'))
-
-      const toDelete = await recursiveList(this.dirData, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
-        .catch(err => this.handleError(err, 'recursiveList build failed'))
-
-      await this.contract.remove_multi(toDelete)
-        .catch(err => this.handleError(err, 'remove_multi failed'))
-
-      await this.buildDir('/beta/')
-        .catch(err => this.handleError(err, 'Beta folder re-creation failed'))
-
-      await this.loadDirContents('/beta')
-        .catch(err => this.handleError(err, 'Beta folder post re-creation load failed'))
-
-      this.processing = false
-    },
     async deleteDir (path) {
       this.processing = true
       const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
@@ -312,7 +158,7 @@ onAccountChange(() => {
         .catch(err => this.handleError(err, 'Single remove_multi failed'))
 
       this.dirData.dirChildren = this.dirData.dirChildren.filter(dir => dir !== path)
-      await this.saveDir(this.dirData)
+      await saveDir(this.dirData)
 
       this.processing = false
     },
@@ -336,7 +182,7 @@ onAccountChange(() => {
       const { fileChildren, dirChildren } = this.dirData
       this.dirData.fileChildren = fileChildren.filter(file => !files.includes(file))
       this.dirData.dirChildren = dirChildren.filter(dir => !dirs.includes(dir))
-      await this.saveDir(this.dirData)
+      await saveDir(this.dirData)
 
       this.processing = false
     },
@@ -385,12 +231,10 @@ onAccountChange(() => {
     },
     // TODO
     async initAddress () {
-      this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       await this.contract.you_up_bro()
         .then(async (resp) => {
           console.log('you_up_bro')
           console.dir(resp)
-          // console.dir(resp.parse())
           if (resp.init) {
             console.log('Already Init')
             const vk = this.viewingKey()
@@ -407,7 +251,7 @@ onAccountChange(() => {
             if (skip) {
               return
             }
-            await this.buildDir('/beta/')
+            await buildDir('/beta/', this.viewingKey())
               .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
           } else {
             console.log('Init Needed')
@@ -422,119 +266,13 @@ onAccountChange(() => {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await this.buildDir('/beta/')
+            await buildDir('/beta/', this.viewingKey())
               .catch(err => {
                 console.error('/beta Creation Failed')
                 console.error(err)
               })
           }
         })
-    },
-    async buildDir (name) {
-      const whoAmI = (name.startsWith('secret1')) ? name : `${this.getAddress}${name}`
-      const bitz = whoAmI.replace(/\/+$/, '').split('/')
-      bitz.pop()
-
-      if (bitz.length > 1) {
-        await this.contract.get_contents(this.viewingKey(), `${bitz.join('/')}/`)
-          .then(async (resp) => {
-            const record = {
-              ...JSON.parse(resp.file.contents),
-              name: 'fetchedDirectory'
-            }
-            await fetchFile(record, this.nodeUrl)
-              .then(async (resp) => {
-                const read = await readFile(resp.data, 'text')
-                const tempDir = JSON.parse(read)
-                tempDir.dirChildren.push(whoAmI)
-                tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
-                tempDir.dirChildren.sort()
-                await this.saveDir(tempDir)
-              })
-              .catch(err => this.handleError(err, 'Get parent dir contents failed'))
-          })
-          .catch(err => this.handleError(err, 'Find parent dir failed'))
-      }
-
-      await this.saveDir({
-        whoAmI,
-        dirChildren: [],
-        fileChildren: []
-      })
-    },
-    async singleUpload (file, isDir = false) {
-      const ret = {
-        pkey: '',
-        skey: '',
-        contents: '',
-        meta: ''
-      }
-      const key = await randomCaseString(128)
-      ret.pkey = await randomCaseString(16)
-      ret.skey = await randomCaseString(16)
-      const { meta, eFile } = await encrypt(file, key)
-      return await upload(eFile, this.getNodeUrl, {
-        address: this.getAddress,
-        pkey: ret.pkey,
-        skey: ret.skey
-      })
-        .then(async (resp) => {
-          console.dir(resp)
-          if (!resp.ok) {
-            this.handleError(resp.statusText, 'Upload Network Error')
-            return
-          }
-          // @ts-ignore
-          resp.json.key = key
-          // @ts-ignore
-          resp.json.dir = isDir
-          ret.contents = JSON.stringify(resp.json)
-          ret.meta = meta
-          return ret
-        })
-        .catch(err => {
-          this.handleError(err, 'JACKAL requires adblock to be disabled')
-          throw new Error('Disable AdBlocker')
-        })
-      // return ret
-    },
-    async saveDir (config) {
-      const { whoAmI } = config
-      console.log('YEET: ' + whoAmI)
-      const tmpFile = new File([JSON.stringify(config)], whoAmI)
-      const uploadResult = await this.singleUpload(tmpFile, true)
-
-      const forScrt = {
-        contents: uploadResult.contents,
-        path: whoAmI,
-        pkey: uploadResult.pkey,
-        skey: uploadResult.skey
-      }
-
-      console.dir(forScrt)
-
-      await this.contract.create(forScrt)
-        .then(resp => console.dir(resp))
-        .catch(err => {
-          console.error(err)
-        })
-    },
-    // TODO
-    async lightLoadDirContents (dirPath) {
-      return await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${dirPath}/`)
-        .then(async (resp) => {
-          const record = {
-            ...JSON.parse(resp.file.contents),
-            name: 'fetchedDirectory'
-          }
-          return await fetchFile(record, this.nodeUrl)
-            .then(async (resp) => {
-              const read = await readFile(resp.data, 'text')
-              return JSON.parse(read)
-            })
-            .catch(err => this.handleError(err, 'Light get file list failed'))
-        })
-        .catch(err => this.handleError(err, 'Light get contents failed'))
     },
     async loadDirContents (dirPath) {
       await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
@@ -574,83 +312,6 @@ onAccountChange(() => {
             })
         })
     },
-    // async accountSetup () {
-    //   this.myKeplr = await getKeplr()
-    //     .catch(err => this.handleError(err, 'Get Keplr failed'))
-    //
-    //   await this.myKeplr.experimentalSuggestChain(testnetConfig)
-    //   this.nodes = await this.getAndParseNodes()
-    //   await this.setNodeUrl(this.nodes[0])
-    //
-    //   await retry(bootstrap, 3, 500)
-    //     .catch(err => this.handleError(err, 'Bootstrap attempts failed'))
-    //
-    //   this.chainId = await getClient().getChainId()
-    //     .catch(err => this.handleError(err, 'Get chain id failed'))
-    //   console.log(`Chain ID: ${this.chainId}`)
-    //
-    //   const fullResp = await this.myKeplr.getKey(this.chainId)
-    //     .catch(err => this.handleError(err, 'Get key failed'))
-    //
-    //   this.walletData.name = fullResp.name
-    //   this.walletData.address = fullResp.bech32Address
-    //   // this.addressBase = fullResp.bech32Address.replace('secret1', '')
-    //   this.addressBase = fullResp.bech32Address
-    //
-    //   // await this.processVk(this.viewingKey())
-    //   await this.initAddress()
-    //   this.dirContents = await this.loadDirContents(this.dDir)
-    //
-    //   await this.updateBalance()
-    //
-    //   if (!this.dirContents.files.length) {
-    //     Swal.fire(
-    //       'Welcome to Jackal BETA UI',
-    //       [
-    //         'We will share updates here as the Beta progresses. Thanks for participating!'
-    //       ].join('<br />'),
-    //       'info'
-    //     )
-    //   }
-    //   this.loading = false
-    // },
-    updateBalance () {
-      return useBank().getBalance(this.walletData.address)
-        .then(allBalances => {
-          const rawBalance = allBalances.result.filter(tkn => tkn.denom === 'uscrt')[0].amount
-          this.walletData.balance = coinConvert(rawBalance, 6, 'human')
-        })
-        .catch(err => this.handleError(err, 'Get balance failed'))
-    },
-    estimateGas (str) {
-      // console.log(str.length)
-      const based = Buffer.from(str, 'utf8').toString('base64')
-      // console.log(based.length)
-      // const based = btoa(str)
-      return 2000 + (30 * based.length)
-    },
-    async getAndParseNodes () {
-      const nodeCount = await this.contract.get_node_list_size()
-        .then(resp => {
-          return Buffer.from(resp.data, 'base64').toString('utf8')
-        })
-        .then(str => Number(str))
-      console.dir(nodeCount)
-      return await this.contract.get_node_list(nodeCount)
-        .then(resp => Buffer.from(resp.data, 'base64').toString('utf8'))
-        .then(str => JSON.parse(str))
-        .then(nodes => {
-          console.log('Discovered Nodes:')
-          console.dir(nodes)
-          return [...new Set(nodes)]
-        })
-        .catch(err => this.handleError(err, 'Node fetch failed'))
-    },
-    setNodeUrl (newNode) {
-      // console.log('setNodeUrl triggered')
-      // console.log(newNode)
-      this.activeNode = newNode
-    },
     handleError (err, msg) {
       console.warn(msg)
       console.error(err)
@@ -663,22 +324,14 @@ onAccountChange(() => {
       'getNodeUrl',
       'getActiveDir',
       'getCurrentFolders',
-      'getCurrentFiles'
+      'getCurrentFiles',
+      'getJackalContract'
     ]),
-    // queueBlocklist () {
-    //   return this.pendQueue.map(file => file.name)
-    // },
-    // nodeUrl () {
-    //   return `https://${this.activeNode}`.replace(/\/*$/, '')
-    // },
     contract () {
-      this.updateJackalContractName(this.jklName)
-      this.updateJackalContractAddress(this.jklContract)
-      return genContract(this.jklName, this.jklContract)
+      return this.getJackalContract
     }
   },
   mounted () {
-    // this.accountSetup()
     const init = async () => {
       console.log('initializing account...')
       if (this.getAddress === '' || this.getAddress == null) {
@@ -703,15 +356,13 @@ export default class Home extends Vue {}
   display: flex;
   flex-direction: row;
   overflow-y: auto;
+  padding: 0 50px;
 }
 .home::-webkit-scrollbar {
     display: none;
 }
 h2 {
   margin-bottom: 10px;
-}
-.gutter {
-  width: 132px;
 }
 .content {
   width: 100%;

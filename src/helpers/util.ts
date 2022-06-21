@@ -5,6 +5,9 @@ import { UploadResp } from '@/interfaces/IUploadResp'
 import { DownloadedFileBundle } from '@/interfaces/IDownloadedFileBundle'
 import { DirFile } from '@/interfaces/IDirFile'
 import { fetchFile } from '@/helpers/fetch'
+import { randomCaseString } from 'make-random'
+import { encrypt } from '@/helpers/crypt'
+import store from '../store'
 
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
@@ -71,6 +74,98 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
+export const buildDir = async (name: string, vk: any) => {
+  console.log('BUILDIR IS RUNNING')
+  const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
+  const bitz = whoAmI.replace(/\/+$/, '').split('/')
+  bitz.pop()
+
+  if (bitz.length > 1) {
+    await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
+      .then(async (resp: any) => {
+        const record = {
+          ...JSON.parse(resp.file.contents),
+          name: 'fetchedDirectory'
+        }
+        await fetchFile(record, store.getters.nodeUrl)
+          .then(async (resp: any) => {
+            const read = await readFile(resp.data, 'text')
+            const tempDir = JSON.parse(read as string)
+            tempDir.dirChildren.push(whoAmI)
+            tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
+            tempDir.dirChildren.sort()
+            await saveDir(tempDir)
+          })
+          .catch(err => handleError(err, 'Get parent dir contents failed'))
+      })
+      .catch((err: any) => handleError(err, 'Find parent dir failed'))
+  }
+
+  await saveDir({
+    whoAmI,
+    dirChildren: [],
+    fileChildren: []
+  })
+}
+
+export const saveDir = async (config: any) => {
+  const { whoAmI } = config
+  console.log('YEET: ' + whoAmI)
+  const tmpFile = new File([JSON.stringify(config)], whoAmI)
+  const uploadResult = await singleUpload(tmpFile, true)
+
+  const forScrt = {
+    contents: uploadResult!.contents,
+    path: whoAmI,
+    pkey: uploadResult!.pkey,
+    skey: uploadResult!.skey
+  }
+
+  console.dir(forScrt)
+
+  await store.getters.getJackalContract.create(forScrt)
+    .then((resp: any) => console.dir(resp))
+    .catch((err: any) => {
+      console.error(err)
+    })
+}
+
+export const singleUpload = async (file: any, isDir = false) => {
+  const ret = {
+    pkey: '',
+    skey: '',
+    contents: '',
+    meta: ''
+  }
+  const key = await randomCaseString(128)
+  ret.pkey = await randomCaseString(16)
+  ret.skey = await randomCaseString(16)
+  const { meta, eFile } = await encrypt(file, key)
+  return await upload(eFile, store.getters.getNodeUrl, {
+    address: store.getters.getAddress,
+    pkey: ret.pkey,
+    skey: ret.skey
+  })
+    .then(async (resp) => {
+      console.dir(resp)
+      if (!resp.ok) {
+        handleError(resp.statusText, 'Upload Network Error')
+        return
+      }
+      // @ts-ignore
+      resp.json.key = key
+      // @ts-ignore
+      resp.json.dir = isDir
+      ret.contents = JSON.stringify(resp.json)
+      ret.meta = meta
+      return ret
+    })
+    .catch(err => {
+      handleError(err, 'JACKAL requires adblock to be disabled')
+      throw new Error('Disable AdBlocker')
+    })
+}
+
 export async function recursiveList (baseDir: DirFile, url: string, vk: string, cFunc: any): Promise<string[]> {
   const ret: string[] = [
     baseDir.whoAmI,
@@ -112,6 +207,11 @@ export async function deleteTarget (targetDir: string, url: string, vk: string, 
           return await recursiveList(workingRecord, url, vk, cFunc)
         })
     })
+}
+
+export const handleError = (err: any, msg: string) => {
+  console.warn(msg)
+  console.error(err)
 }
 
 export const testnetConfig: TestnetConfig = {
