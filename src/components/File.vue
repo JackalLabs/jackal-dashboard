@@ -41,6 +41,7 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
     ident: String,
     name: String,
     size: String,
+    filePath: String,
     url: String
   },
   components: {
@@ -126,6 +127,12 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
         pkey_list: [],
         skey_list: []
       }
+      const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
+      console.log(this.filePath)
+      // Remove in Contract - call contract and use remove_multi [this.filePath]
+      // filter out this.filePath to remove from fosterKids
+      // Remove from fosterKids then saveDir
+      // Refresh page
     },
     tag () {
       //  !todo
