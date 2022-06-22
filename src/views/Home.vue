@@ -1,6 +1,8 @@
 <template>
   <div class="home">
     <div class="content">
+        <h2>Yeet: {{testVariable}}</h2>
+        <button @click="testBoi">click me</button>
       <div class="topper">
         <Breadcrumbs :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
@@ -273,6 +275,10 @@ onAccountChange(() => {
               })
           }
         })
+    },
+    testBoi () {
+      console.log('clicked')
+      console.log(this.getCurrentFiles)
     },
     // async loadDirContents (dirPath) {
     //   await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
