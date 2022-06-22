@@ -14,7 +14,7 @@ import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
 import { bootstrap, getClient, getKeplr, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
-import { readFile, retry, testnetConfig } from '@/helpers/util'
+import { readFile, retry, testnetConfig, loadDirContents } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
 import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
@@ -88,45 +88,6 @@ import { useRoute } from 'vue-router'
         await this.setVk(false)
       }
     },
-    async loadDirContents (dirPath: string) {
-      await this.getJackalContract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
-        .then(async (resp: any) => {
-          console.dir(resp.file)
-          const s = resp.file.contents
-          const js = JSON.parse(s)
-          const record = {
-            ...js,
-            name: 'fetchedDirectory'
-          }
-
-          await fetchFile(record, this.getNodeUrl)
-            .then(async (resp) => {
-              // console.log(resp.data)
-              // @ts-ignore
-              const read: any = await readFile(resp.data, 'text')
-              console.log(read)
-              const workingData = JSON.parse(read)
-              const dirs = workingData.dirChildren
-                .map((item: any) => ({
-                  name: item.replace(/\/+$/, '').split('/').pop(),
-                  path: item.replace(this.addressBase, '')
-                })) || []
-              const files = workingData.fileChildren
-                .map((item: any) => {
-                  const filename = item.split('/').slice(-1).pop()
-                  return {
-                    name: filename,
-                    type: filename.split('.').slice(-1).pop(),
-                    size: 0,
-                    path: item
-                  }
-                }) || []
-              this.updateCurrentDir(workingData)
-              this.updateCurrentFolders(dirs)
-              this.updateCurrentFiles(files)
-            })
-        })
-    },
     async initPackage () {
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
@@ -153,7 +114,7 @@ import { useRoute } from 'vue-router'
 
       const dir = '/beta'
       this.updateActiveDir(dir)
-      this.loadDirContents(dir)
+      loadDirContents(dir)
 
       await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
     },
@@ -163,6 +124,9 @@ import { useRoute } from 'vue-router'
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
+    },
+    testBoi () {
+      console.log('testBoi clicked')
     }
   },
   computed: {
