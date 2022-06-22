@@ -13,10 +13,9 @@ import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
-import { bootstrap, getClient, getKeplr, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
-import { readFile, retry, testnetConfig, loadDirContents } from '@/helpers/util'
+import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
+import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
 import { updateScrtBalance } from '@/helpers/money'
-import { fetchFile } from '@/helpers/fetch'
 import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 
@@ -45,49 +44,6 @@ import { useRoute } from 'vue-router'
       'updateActiveDir',
       'updateNodeUrl'
     ]),
-    viewingKey () {
-      return viewingKeyManager.get(this.getJackalContractAddress)
-    },
-    async setVk (exists: boolean) {
-      const refCon: any = refContract(this.getJackalContract.id)
-      await refCon.create_viewing_key()
-        .then((resp: any) => {
-          const respObj = resp.parse()
-          console.dir(respObj)
-          if (exists) {
-            viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
-          } else {
-            viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-          }
-        })
-        .catch(() => console.warn('Set viewing key failed'))
-    },
-    async verifyVk () {
-      console.log(`this : ${this.getAddress}/`)
-      return await this.getJackalContract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then((resp: any) => {
-          console.dir(resp)
-          return true
-        })
-        .catch(() => {
-          console.warn('Viewing key verification failed')
-          return false
-        })
-    },
-    async processVk (key: any) {
-      if (key) {
-        const valid = await this.verifyVk()
-        console.log(valid)
-        if (valid) {
-          // do nothing
-        } else {
-          await this.setVk(true)
-        }
-      } else {
-        console.warn('No Viewing Key Saved, Creating...')
-        await this.setVk(false)
-      }
-    },
     async initPackage () {
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
