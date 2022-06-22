@@ -1,12 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
-// import '../views/Home.vue'
 
 const routes: Array<RouteRecordRaw> = [
-  {
-    path: '/',
-    name: 'Home',
-    component: import(/* webpackChunkName: "tagged" */ '../views/Home.vue')
-  },
   {
     path: '/tagged',
     name: 'Tagged',
@@ -26,6 +20,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/contact',
     name: 'Contact',
     component: () => import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'Home',
+    component: () => import(/* webpackChunkName: "tagged" */ '../views/Home.vue')
   }
 ]
 
