@@ -32,7 +32,7 @@
             </button>
           </div>
         </div>
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
+        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
       </div>
     </div>
   </div>

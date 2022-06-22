@@ -193,9 +193,7 @@ import { updateScrtBalance } from '@/helpers/money'
       }
 
       if (scrtData.path_list.length) {
-        // TODO
         console.dir(scrtData)
-        console.log('eee')
         const dir = this.getCurrentDir
 
         await sessionContract.create_multi(scrtData)
@@ -204,6 +202,7 @@ import { updateScrtBalance } from '@/helpers/money'
               ...fosterKids
             ]
 
+            console.log('processUploads - dir', dir)
             saveDir(dir)
 
             scrtData.pkey_list.forEach(pkey => {
