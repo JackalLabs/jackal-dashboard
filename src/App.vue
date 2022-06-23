@@ -15,7 +15,7 @@ import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
-import { updateScrtBalance } from '@/helpers/money'
+import { updateBalance } from '@/helpers/money'
 import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 
@@ -59,8 +59,11 @@ import { useRoute } from 'vue-router'
       const sesh = await kep.getKey(id)
       this.updateName(sesh.name)
       this.updateAddress(sesh.bech32Address)
-      console.log('HEREEREEEEE', sesh.bech32Address)
-      updateScrtBalance(this.store)
+      updateBalance(sesh.bech32Address).then(
+        res => {
+          console.log('==>>>>>', res)
+        }
+      )
 
       const name = 'beta1'
       const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
