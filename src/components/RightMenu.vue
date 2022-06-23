@@ -66,8 +66,8 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
 import { mapGetters, mapMutations, useStore } from 'vuex'
-import { truncate, saveDir, singleUpload } from '@/helpers/util'
-import { updateScrtBalance } from '@/helpers/money'
+import { truncate, saveDir, singleUpload, loadDirContents } from '@/helpers/util'
+import { updateBalance } from '@/helpers/money'
 
 @Options({
   props: {
@@ -100,13 +100,11 @@ import { updateScrtBalance } from '@/helpers/money'
     ...mapMutations([
       'updateCurrentFiles',
       'updateCurrentFolders',
-      'updateQueue',
-      'updateCurrentDir'
+      'updateQueue'
     ]),
     async doDrop (e: DragEvent) {
       e.preventDefault()
       console.dir(e.dataTransfer)
-      console.dir(this.store)
 
       const preQueue: any[] = []
       if (e.dataTransfer?.items) {
@@ -203,17 +201,17 @@ import { updateScrtBalance } from '@/helpers/money'
             ]
 
             console.log('processUploads - dir', dir)
-            saveDir(dir)
+            await saveDir(dir)
 
             scrtData.pkey_list.forEach(pkey => {
               this.afterContractSave(pkey)
             })
-            console.log(resp)
-            console.log('pushed')
+
+            // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
+            loadDirContents(this.getActiveDir)
           })
       }
-
-      updateScrtBalance(this.store)
+      updateBalance(this.getAddress)
       this.updateQueue([])
     },
     afterContractSave (pkey: string) {
@@ -249,9 +247,6 @@ import { updateScrtBalance } from '@/helpers/money'
     queueBlocklist () {
       return this.getQueue.map((file: any) => file.name)
     }
-  },
-  mounted () {
-    this.store = useStore()
   }
 })
 export default class HelloWorld extends Vue {}

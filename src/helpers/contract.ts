@@ -8,7 +8,6 @@ export function genContract (name: string, contract: string): ContractDefinition
     definition: {
       queries: {
         get_contents (ctx: Context, vk: string, filePath: string) {
-          console.log('file path ===>  ' + filePath)
           const m = { get_contents: { behalf: ctx.address, key: vk, path: filePath } }
           console.log(m)
           return m
@@ -41,7 +40,7 @@ export function genContract (name: string, contract: string): ContractDefinition
           return { handleMsg }
         },
         remove_multi (ctx: Context, details: string[]) {
-          const handleMsg = { remove_multi: details }
+          const handleMsg = { remove_multi: { path_list: details } }
           return { handleMsg }
         },
         move (ctx: Context, details: IPFSMove) {
