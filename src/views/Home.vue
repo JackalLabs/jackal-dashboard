@@ -1,8 +1,6 @@
 <template>
   <div class="home">
     <div class="content">
-        <h2>Yeet: {{testVariable}}</h2>
-        <button @click="testBoi">click me</button>
       <div class="topper">
         <Breadcrumbs :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
@@ -52,7 +50,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
+import { deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
@@ -276,48 +274,6 @@ onAccountChange(() => {
           }
         })
     },
-    testBoi () {
-      console.log('clicked')
-      console.log(this.getCurrentFiles)
-    },
-    // async loadDirContents (dirPath) {
-    //   await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
-    //     .then(async (resp) => {
-    //       console.dir(resp.file)
-    //       const s = resp.file.contents
-    //       const js = JSON.parse(s)
-    //       const record = {
-    //         ...js,
-    //         name: 'fetchedDirectory'
-    //       }
-
-    //       await fetchFile(record, this.getNodeUrl)
-    //         .then(async (resp) => {
-    //           console.log(resp.data)
-    //           const read = await readFile(resp.data, 'text')
-    //           console.log(read)
-    //           const workingData = JSON.parse(read)
-    //           const dirs = workingData.dirChildren
-    //             .map(item => ({
-    //               name: item.replace(/\/+$/, '').split('/').pop(),
-    //               path: item.replace(this.addressBase, '')
-    //             })) || []
-    //           const files = workingData.fileChildren
-    //             .map(item => {
-    //               const filename = item.split('/').slice(-1).pop()
-    //               return {
-    //                 name: filename,
-    //                 type: filename.split('.').slice(-1).pop(),
-    //                 size: 0,
-    //                 path: item
-    //               }
-    //             }) || []
-    //           this.updateCurrentDir(workingData)
-    //           this.updateCurrentFolders(dirs)
-    //           this.updateCurrentFiles(files)
-    //         })
-    //     })
-    // },
     handleError (err, msg) {
       console.warn(msg)
       console.error(err)

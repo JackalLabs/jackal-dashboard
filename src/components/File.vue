@@ -159,7 +159,7 @@ export default class File extends Vue { }
     width: 100%;
     display: inline-grid;
     cursor: pointer;
-    grid-template-columns: 80px 200px auto 150px 100px;
+    grid-template-columns: 80px auto 130px 100px 100px;
     padding-right: 12px;
     border-radius: 12px;
     border-style: solid;
@@ -190,6 +190,11 @@ export default class File extends Vue { }
     height: 60%;
     width: 100%;
     aspect-ratio: 1/1;
+}
+
+.file-name {
+  padding-left: 1rem;
+  padding-right: 3rem;
 }
 
 .filtext {
