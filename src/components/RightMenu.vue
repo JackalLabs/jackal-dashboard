@@ -100,8 +100,7 @@ import { updateBalance } from '@/helpers/money'
     ...mapMutations([
       'updateCurrentFiles',
       'updateCurrentFolders',
-      'updateQueue',
-      'updateCurrentDir'
+      'updateQueue'
     ]),
     async doDrop (e: DragEvent) {
       e.preventDefault()

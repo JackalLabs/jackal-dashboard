@@ -35,6 +35,7 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
+import { loadDirContents, saveDir } from '@/helpers/util'
 
 @Options({
   props: {
@@ -92,7 +93,6 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
   }),
   methods: {
     async downloadFile () {
-      // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
@@ -103,7 +103,6 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
-      console.log(aTag)
     },
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContract.at)
@@ -119,20 +118,24 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
       //  !todo
       console.log('getLink')
     },
-    deleteFile () {
-      console.log('deleteFile clicked')
+    async deleteFile () {
       const scrtData = {
         contents_list: [],
         path_list: [],
         pkey_list: [],
         skey_list: []
       }
-      const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-      console.log(this.filePath)
-      // Remove in Contract - call contract and use remove_multi [this.filePath]
-      // filter out this.filePath to remove from fosterKids
-      // Remove from fosterKids then saveDir
+
+      const currentDir = this.getCurrentDir
+      const fileToRemove = this.filePath
+      // Remove File on the Contract
+      await this.getJackalContract.remove_multi([fileToRemove])
+      // Filter out fileToRemove to remove from currentDir
+      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e !== fileToRemove)
+      // save currentDir as new Dir
+      await saveDir(currentDir)
       // Refresh page
+      loadDirContents(this.getActiveDir)
     },
     tag () {
       //  !todo
@@ -143,6 +146,7 @@ import { viewingKeyManager } from '@stakeordie/griptape.js'
     ...mapGetters([
       'getAddress',
       'getActiveDir',
+      'getCurrentDir',
       'getCurrentFolders',
       'getCurrentFiles',
       'getJackalContract'

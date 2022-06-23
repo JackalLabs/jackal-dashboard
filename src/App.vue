@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts">
-import { mapGetters, mapMutations, useStore } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
@@ -103,7 +103,6 @@ import { useRoute } from 'vue-router'
   },
   async mounted () {
     await this.initPackage()
-    this.store = useStore()
   }
 })
 export default class App extends Vue {}

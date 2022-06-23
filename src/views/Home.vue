@@ -106,8 +106,7 @@ onAccountChange(() => {
     ...mapMutations([
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir',
-      'updateCurrentDir'
+      'updateActiveDir'
     ]),
     async updateDir (location) {
       this.dDir = location.replace(/\/+$/, '')
