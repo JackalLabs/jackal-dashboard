@@ -34,65 +34,63 @@ import calcPropertyValue from '@/helpers/spinner/calcPropertyValue'
   props: {
     loading: {
       type: Boolean,
-      default: true,
+      default: true
     },
     size: {
       type: Number,
-      default: 80,
+      default: 80
     },
     color: {
       type: String,
-      default: '#7f58af',
+      default: '#7f58af'
     },
     duration: {
       type: String,
       default: '4s',
-      validator: validateDuration,
-    },
+      validator: validateDuration
+    }
   },
-  data() {
+  data () {
     return {
       backgroundSpinnerStyle: {
-        background: this.color,
+        background: this.color
       },
       borderSpinnerStyle: {
-        borderColor: this.color,
+        borderColor: this.color
       },
       outerSpinStyle: {
-        animationDuration: this.duration,
-      },
+        animationDuration: this.duration
+      }
     }
   },
   computed: {
-    innerSpinStyle() {
+    innerSpinStyle () {
       return calcPropertyValue('animationDuration', this.duration, 0.75)
-    },
+    }
   },
   methods: {
-    arc(pos) {
+    arc (pos) {
       // [0] -> inner; [1] -> outer
       const sizes = [0.3875, 0.75].map(i => i * this.size)
       const size = sizes[pos]
       return {
         width: `${size}px`,
         height: `${size}px`,
-        borderWidth: `${this.size * 0.0375}px`,
+        borderWidth: `${this.size * 0.0375}px`
       }
     },
-    moon(pos, variant) {
+    moon (pos, variant) {
       // [0] -> inner; [1] -> outer
       const sizes = [[0.1, 0.2125], [0.1125, 0.4]]
       const [size, transform] = sizes[pos].map(i => i * this.size)
-      const transformCalc = variant == 0 ? '+' : '-'
+      const transformCalc = variant === 0 ? '+' : '-'
       return {
         width: `${size}px`,
         height: `${size}px`,
-        transform: `translate(
-                                calc(-50% ${transformCalc} ${transform}px),
-                                -50%)`,
+        transform: `translate(calc(-50% ${transformCalc} ${transform}px)-50%)`
       }
-    },
-  },
+    }
+  }
 })
 export default class Spinner extends Vue { }
 </script>

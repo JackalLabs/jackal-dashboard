@@ -232,8 +232,7 @@ onAccountChange(() => {
     async initAddress () {
       await this.contract.you_up_bro()
         .then(async (resp) => {
-          console.log('you_up_bro')
-          console.dir(resp)
+          console.log('you_up_bro?', resp)
           if (resp.init) {
             console.log('Already Init')
             const vk = this.viewingKey()

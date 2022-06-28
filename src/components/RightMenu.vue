@@ -41,7 +41,7 @@
                 <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
+            <button v-bind:disabled="uploadingInProgress" @click="processUploads" class="primary-btn">Encrypt & Upload</button>
           </div>
         </div>
       </div>
@@ -65,7 +65,8 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import { mapGetters, mapMutations, useStore } from 'vuex'
+import Spinner from '@/components/Spinner.vue'
+import { mapGetters, mapMutations } from 'vuex'
 import { truncate, saveDir, singleUpload, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
 
@@ -76,10 +77,11 @@ import { updateBalance } from '@/helpers/money'
   },
   components: {
     UploadIcon,
-    WalletIcon
+    WalletIcon,
+    Spinner
   },
   data: () => ({
-    store: null,
+    uploadingInProgress: false,
     intItems: [
       {
         title: 'Integration Title',
@@ -156,6 +158,7 @@ import { updateBalance } from '@/helpers/money'
       this.updateQueue(filter)
     },
     async processUploads () {
+      this.uploadingInProgress = true
       // Short circuit
       if (!this.getQueue.length) {
         return false
@@ -213,6 +216,7 @@ import { updateBalance } from '@/helpers/money'
       }
       updateBalance(this.getAddress)
       this.updateQueue([])
+      this.uploadingInProgress = false
     },
     afterContractSave (pkey: string) {
       const data = new FormData()
