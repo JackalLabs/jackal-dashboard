@@ -24,8 +24,8 @@
       </div>
       <div class="uploads">
         <h3>Upload Files</h3>
-        <div class="dropzone" @drop="doDrop">
-          <div v-if="!getQueue.length" class="waiting">
+        <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
+          <div v-if="!getQueue.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
@@ -83,6 +83,7 @@ import { updateBalance } from '@/helpers/money'
   },
   data: () => ({
     uploadingInProgress: false,
+    dragging: false,
     intItems: [
       {
         title: 'Integration Title',
@@ -105,9 +106,18 @@ import { updateBalance } from '@/helpers/money'
       'updateCurrentFolders',
       'updateQueue'
     ]),
+    dragover (e: any) {
+      e.preventDefault()
+      this.dragging = true
+    },
+    dragleave (e: any) {
+      e.preventDefault()
+      this.dragging = false
+    },
     async doDrop (e: DragEvent) {
       e.preventDefault()
-      console.dir(e.dataTransfer)
+      // for .dropzone styling
+      this.dragging = false
 
       const preQueue: any[] = []
       if (e.dataTransfer?.items) {
@@ -129,10 +139,18 @@ import { updateBalance } from '@/helpers/money'
             status: 'Queued'
           })))
       } else {
-        console.log('trouble')
+        console.log('something is wrong in doDrop ???')
         // do nothing
       }
-      this.updateQueue(preQueue)
+
+      // Add more files in queue instead of replacing
+      const newQueue = this.getQueue
+      if (preQueue) {
+        preQueue.map(e => {
+          newQueue.push(e)
+        })
+      }
+      this.updateQueue(newQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -344,6 +362,9 @@ h3 {
   background: #040D21;
   border-radius: 14px;
 }
+.dropzone.active{
+  border: 1px dashed #078286;
+}
 .waiting {
   height: 100%;
   width: 100%;
@@ -352,6 +373,11 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  filter: blur(0px);
+  transition: ease-in-out 0.1s;
+}
+.waiting.active{
+  filter: blur(5px);
 }
 .dragndrop{
   display: flex;
