@@ -35,7 +35,8 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <div class="queue-list">
+            <Spinner class="loading-spinner" v-if="uploadingInProgress"/>
+            <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(item, index) in getQueue" :key="index" class="file" >
                 <span>{{ doTruncate(item.name) }}</span>
                 <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>

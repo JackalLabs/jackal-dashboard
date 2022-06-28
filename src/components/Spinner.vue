@@ -42,7 +42,7 @@ import calcPropertyValue from '@/helpers/spinner/calcPropertyValue'
     },
     color: {
       type: String,
-      default: '#7f58af'
+      default: '#C0C5CE'
     },
     duration: {
       type: String,
