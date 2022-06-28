@@ -258,9 +258,12 @@ export const handleError = (err: any, msg: string) => {
 
 export const testnetConfig: TestnetConfig = {
   chainId: 'pulsar-2',
-  chainName: 'Secret :: Pulsar-2',
-  rpc: 'http://52.190.249.47:26657',
-  rest: 'https://api.pulsar.griptapejs.com/',
+  chainName: 'Secret | Pulsar-2',
+  // rpc: 'http://52.190.249.47:26657',
+  // rest: 'https://api.pulsar.griptapejs.com/',
+  // Added another enpoint because griptape is very RELIABLE
+  rpc: 'https://testnet-rpc.roninventures.io',
+  rest: 'https://testnet-api.roninventures.io',
   bip44: {
     coinType: 529
   },
