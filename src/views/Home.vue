@@ -32,6 +32,7 @@
             </button>
           </div>
         </div>
+        <h3 v-if="getCurrentFiles.length == 0">Loading...</h3>
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
       </div>
     </div>
@@ -323,6 +324,10 @@ export default class Home extends Vue {}
 }
 h2 {
   margin-bottom: 10px;
+}
+h3 {
+  width: fit-content;
+  margin: 3rem auto;
 }
 .content {
   width: 100%;

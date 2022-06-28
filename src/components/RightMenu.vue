@@ -211,6 +211,8 @@ import { updateBalance } from '@/helpers/money'
               this.afterContractSave(pkey)
             })
 
+            // Update current files to an empty array to make it looks like the page refreshes
+            await this.updateCurrentFiles([])
             // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
             loadDirContents(this.getActiveDir)
           })
