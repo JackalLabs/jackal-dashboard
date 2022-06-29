@@ -12,7 +12,7 @@
           <h2>Available Folders</h2>
           <button @click="createNewFolder">New Folder</button>
         </div>
-        <Folders @new-loc="updateDir" :dirs="getCurrentFolders" :mode="mode"/>
+        <Folders @new-loc="selectFolder" :dirs="getCurrentFolders" :mode="mode"/>
       </div>
       <div>
         <div class="filebar">
@@ -112,28 +112,28 @@ onAccountChange(() => {
       'updateCurrentFiles',
       'updateActiveDir'
     ]),
-    async updateDir (location) {
-      this.dDir = location.replace(/\/+$/, '')
-      let skip = false
+    // async updateDir (location) {
+    //   this.dDir = location.replace(/\/+$/, '')
+    //   let skip = false
 
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
-        .then(async (resp) => {
-          skip = true
-          const parsed = JSON.parse(resp.file.contents)
-          if (parsed.dir) {
-            this.dirContents = await loadDirContents(this.dDir)
-          } else {
-            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
-          }
-        })
-        .catch(err => this.handleError(err, 'Invalid Path'))
-      if (skip) {
-        return
-      }
-      await buildDir(`${this.dDir}/`)
-        .catch(err => this.handleError(err, 'Build Dir Failed'))
-      this.dirContents = await loadDirContents(this.dDir)
-    },
+    //   await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
+    //     .then(async (resp) => {
+    //       skip = true
+    //       const parsed = JSON.parse(resp.file.contents)
+    //       if (parsed.dir) {
+    //         this.dirContents = await loadDirContents(this.dDir)
+    //       } else {
+    //         this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
+    //       }
+    //     })
+    //     .catch(err => this.handleError(err, 'Invalid Path'))
+    //   if (skip) {
+    //     return
+    //   }
+    //   await buildDir(`${this.dDir}/`)
+    //     .catch(err => this.handleError(err, 'Build Dir Failed'))
+    //   this.dirContents = await loadDirContents(this.dDir)
+    // },
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
@@ -245,7 +245,7 @@ onAccountChange(() => {
             let skip = false
             await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
               .then(() => {
-                console.log('/beta Exists')
+                console.log('/beta/ Exists')
                 skip = true
               })
               .catch(err => this.handleError(err, '/beta folder does not exist'))
@@ -281,9 +281,17 @@ onAccountChange(() => {
       console.error(err)
       this.processing = false
     },
-    createNewFolder () {
-      console.log('createNewFolder clicked')
-      // buildDir /beta/`${new folder name}`
+    async createNewFolder () {
+      const folderName = 'cool man'
+      const newDirectory = `${this.getActiveDir}/${folderName}/`
+      await buildDir(newDirectory)
+      loadDirContents(this.getActiveDir)
+    },
+    selectFolder (e) {
+      console.log('folder clicked', e)
+      // When user click on a folder
+      // updateActiveDir('/beta/new_folder') (the folder user just clicked)
+      // loadDirContest('/beta/new_folder')
     }
   },
   computed: {

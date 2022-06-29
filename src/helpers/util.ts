@@ -81,6 +81,7 @@ export const buildDir = async (name: string) => {
   bitz.pop()
 
   const vk = getViewingKey()
+  const nodeUrl = store.getters.getNodeUrl
 
   if (bitz.length > 1) {
     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
@@ -89,7 +90,7 @@ export const buildDir = async (name: string) => {
           ...JSON.parse(resp.file.contents),
           name: 'fetchedDirectory'
         }
-        await fetchFile(record, store.getters.nodeUrl)
+        await fetchFile(record, nodeUrl)
           .then(async (resp: any) => {
             const read = await readFile(resp.data, 'text')
             const tempDir = JSON.parse(read as string)

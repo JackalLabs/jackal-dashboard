@@ -1,10 +1,9 @@
 <template>
   <div class="folder">
     <div class="svg">
-      <component :is="svg['zip']" />
+      <component :is="svg['folder']" />
     </div>
     <div class="ftext folder-name">{{name}}</div>
-<!--    <div class="ftext folder-file-count">1337 files</div>-->
   </div>
 </template>
 
@@ -15,6 +14,7 @@ import GrabFileIcon from '@/components/GrabFileIcon'
 import PdfIconSvg from '@/assets/svg/icons/pdf'
 import TxtIconSvg from '@/assets/svg/icons/txt'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
+import FolderIcon from '@/assets/svg/FolderIcon'
 
 @Options({
   components: {
@@ -26,6 +26,7 @@ import ZipIcon from '@/assets/svg/ZipIcon.vue'
   ],
   data: () => ({
     svg: {
+      folder: FolderIcon,
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
       zip: ZipIcon
@@ -38,16 +39,23 @@ export default class Folder extends Vue { }
 <style scoped lang="scss">
 
     .folder {
-        height: fit-content;
-        width: 200px;
-        display: inline-block;
+        width: 100px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
     }
-
+    .folder-icon{
+      border-radius: 10px;
+      padding: 20px;
+      padding-right: 38px;
+      background: rgba(33, 187, 186, 0.2);
+    }
     .svg{
         display: flex;
-        background-color: #e4dfd0;
+        align-items: center;
         border-radius: 10px;
-        height: 128px;
+        height: 100px;
         cursor: pointer;
 
     }
