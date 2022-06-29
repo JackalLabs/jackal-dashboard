@@ -37,10 +37,12 @@ export default class Folders extends Vue {}
 
 <style scoped lang="scss">
 .folders{
+  margin-left: 2rem;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-evenly;
-  gap: 60px;
+  // justify-content: space-evenly;
+  gap: 40px;
+  width: fit-content;
 }
 
 </style>

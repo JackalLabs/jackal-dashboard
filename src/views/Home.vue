@@ -8,12 +8,13 @@
         </button>
       </div>
       <div>
-        <div>
+        <div class="folder-top">
           <h2>Available Folders</h2>
-          <button @click="createNewFolder">New Folder</button>
+          <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
         </div>
         <Folders @new-loc="selectFolder" :dirs="getCurrentFolders" :mode="mode"/>
       </div>
+      <h3 v-if="loading">Loading...</h3>
       <div>
         <div class="filebar">
           <h2>Files</h2>
@@ -76,35 +77,13 @@ onAccountChange(() => {
       tileMode: TileModeSvg,
       sortOrder: SortOrderSvg
     },
-    mode: 'list',
-    buf1: '',
-    buf2: '',
-    myKeplr: null,
-    walletData: {
-      address: '',
-      balance: 0,
-      name: ''
-    },
-    addressBase: '',
-    chainId: '',
-    hoverOpacity: '',
-    pendQueue: [],
-    dDir: '/beta',
     dirData: {
       dirChildren: [],
       fileChildren: [],
       whoAmI: ''
     },
-    dirContents: {},
-    displayClear: false,
-    loading: true,
-    processing: false,
-    nodes: [],
-    activeNode: '',
-    cbSets: {
-      dirs: [],
-      files: []
-    }
+    loading: false
+    // dDir: '/beta'
   }),
   methods: {
     ...mapMutations([
@@ -282,10 +261,16 @@ onAccountChange(() => {
       this.processing = false
     },
     async createNewFolder () {
-      const folderName = 'cool man'
-      const newDirectory = `${this.getActiveDir}/${folderName}/`
-      await buildDir(newDirectory)
-      loadDirContents(this.getActiveDir)
+      const folderName = prompt('Enter new folder name:').trim()
+      if (folderName === null || folderName.length === 0) {
+        // do nothing
+      } else {
+        this.loading = true
+        const newDirectory = `${this.getActiveDir}/${folderName}/`
+        await buildDir(newDirectory)
+        loadDirContents(this.getActiveDir)
+        this.loading = false
+      }
     },
     selectFolder (e) {
       console.log('folder clicked', e)
@@ -392,6 +377,17 @@ h3 {
   height: 23.5px;
   width: 21px;
   background: #757B87;
+}
+.folder-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.new-folder-btn{
+  color: #C0C5CE;
+  background: none;
+  border: none;
 }
 .listmode {
   height: 46px;

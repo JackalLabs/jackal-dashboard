@@ -43,7 +43,6 @@ export default class Folder extends Vue { }
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
     }
     .folder-icon{
       border-radius: 10px;
@@ -78,6 +77,7 @@ export default class Folder extends Vue { }
     }
 
     .folder-name {
+        text-align: center;
         margin-top: 7px;
     }
 
