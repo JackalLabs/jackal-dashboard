@@ -8,7 +8,10 @@
         </button>
       </div>
       <div>
-        <h2>Available Folders</h2>
+        <div>
+          <h2>Available Folders</h2>
+          <button @click="createNewFolder">New Folder</button>
+        </div>
         <Folders @new-loc="updateDir" :dirs="getCurrentFolders" :mode="mode"/>
       </div>
       <div>
@@ -32,7 +35,7 @@
             </button>
           </div>
         </div>
-        <h3 v-if="getCurrentFiles.length == 0">Loading...</h3>
+        <h3 v-if="getCurrentFiles.length == 0">Empty...</h3>
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
       </div>
     </div>
@@ -127,7 +130,7 @@ onAccountChange(() => {
       if (skip) {
         return
       }
-      await buildDir(`${this.dDir}/`, this.viewingKey())
+      await buildDir(`${this.dDir}/`)
         .catch(err => this.handleError(err, 'Build Dir Failed'))
       this.dirContents = await loadDirContents(this.dDir)
     },
@@ -229,7 +232,6 @@ onAccountChange(() => {
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
     },
-    // TODO
     async initAddress () {
       await this.contract.you_up_bro()
         .then(async (resp) => {
@@ -250,8 +252,9 @@ onAccountChange(() => {
             if (skip) {
               return
             }
-            await buildDir('/beta/', this.viewingKey())
+            await buildDir('/beta/')
               .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
+            loadDirContents(this.getActiveDir)
           } else {
             console.log('Init Needed')
             await this.contract.init_address()
@@ -265,7 +268,7 @@ onAccountChange(() => {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await buildDir('/beta/', this.viewingKey())
+            await buildDir('/beta/')
               .catch(err => {
                 console.error('/beta Creation Failed')
                 console.error(err)
@@ -277,6 +280,10 @@ onAccountChange(() => {
       console.warn(msg)
       console.error(err)
       this.processing = false
+    },
+    createNewFolder () {
+      console.log('createNewFolder clicked')
+      // buildDir /beta/`${new folder name}`
     }
   },
   computed: {
@@ -303,7 +310,7 @@ onAccountChange(() => {
       }
       await this.initAddress()
       this.updateActiveDir('/beta')
-      console.log(this.getActiveDir)
+      console.log('getActiveDir: ', this.getActiveDir)
       loadDirContents(this.getActiveDir)
     }
     init()

@@ -75,10 +75,12 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
-export const buildDir = async (name: string, vk: any) => {
+export const buildDir = async (name: string) => {
   const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
   const bitz = whoAmI.replace(/\/+$/, '').split('/')
   bitz.pop()
+
+  const vk = getViewingKey()
 
   if (bitz.length > 1) {
     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
