@@ -1,5 +1,5 @@
 {
-  "name": "jackal-tsui",
+  "name": "jackal-dashboard",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,6 +7,34 @@
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint"
   },
+  "contributors": [
+    {
+      "name" : "Jackal Labs",
+      "email" : "devadmin@jackallabs.io",
+      "url" : "https://jackallabs.io"
+    },
+    {
+      "name" : "Erin Rivas",
+      "email" : "erin@jackallabs.io"
+    },
+    {
+      "name" : "Marston Connell",
+      "email" : "marston@jackallabs.io"
+    },
+    {
+      "name" : "Justin Nguyen",
+      "email" : "justin@jackallabs.io"
+    }
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackalLabs/dingo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JackalLabs/dingo/issues"
+  },
+  "homepage": "https://github.com/JackalLabs/dingo/#readme",
   "dependencies": {
     "@stakeordie/griptape.js": "^0.9.0",
     "@types/crypto-js": "^4.1.1",

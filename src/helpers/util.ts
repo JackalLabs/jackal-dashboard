@@ -8,6 +8,7 @@ import { fetchFile } from '@/helpers/fetch'
 import { randomCaseString } from 'make-random'
 import { encrypt } from '@/helpers/crypt'
 import store from '../store'
+import { viewingKeyManager } from '@stakeordie/griptape.js'
 
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
@@ -74,11 +75,13 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
-export const buildDir = async (name: string, vk: any) => {
-  console.log('BUILDIR IS RUNNING')
+export const buildDir = async (name: string) => {
   const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
   const bitz = whoAmI.replace(/\/+$/, '').split('/')
   bitz.pop()
+
+  const vk = getViewingKey()
+  const nodeUrl = store.getters.getNodeUrl
 
   if (bitz.length > 1) {
     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
@@ -87,7 +90,7 @@ export const buildDir = async (name: string, vk: any) => {
           ...JSON.parse(resp.file.contents),
           name: 'fetchedDirectory'
         }
-        await fetchFile(record, store.getters.nodeUrl)
+        await fetchFile(record, nodeUrl)
           .then(async (resp: any) => {
             const read = await readFile(resp.data, 'text')
             const tempDir = JSON.parse(read as string)
@@ -110,7 +113,6 @@ export const buildDir = async (name: string, vk: any) => {
 
 export const saveDir = async (config: any) => {
   const { whoAmI } = config
-  console.log('YEET: ' + whoAmI)
   const tmpFile = new File([JSON.stringify(config)], whoAmI)
   const uploadResult = await singleUpload(tmpFile, true)
 
@@ -121,12 +123,51 @@ export const saveDir = async (config: any) => {
     skey: uploadResult!.skey
   }
 
-  console.dir(forScrt)
-
   await store.getters.getJackalContract.create(forScrt)
     .then((resp: any) => console.dir(resp))
     .catch((err: any) => {
       console.error(err)
+    })
+}
+
+export const loadDirContents = async (dirPath: string) => {
+  const vk = getViewingKey()
+  const contract = store.getters.getJackalContract
+  const userAddress = store.getters.getAddress
+  const nodeUrl = store.getters.getNodeUrl
+
+  await contract.get_contents(vk, `${userAddress}${dirPath}/`)
+    .then(async (res: any) => {
+      const json = res.file.contents
+      const data = JSON.parse(json)
+      const record = {
+        ...data,
+        name: 'fetchedDirectory'
+      }
+      await fetchFile(record, nodeUrl)
+        .then(async (res) => {
+          // @ts-ignore
+          const read: any = await readFile(res.data, 'text')
+          const dirData = JSON.parse(read)
+          const dirs = dirData.dirChildren
+            .map((item: any) => ({
+              name: item.replace(/\/+$/, '').split('/').pop(),
+              path: item.replace(userAddress, '')
+            })) || []
+          const files = dirData.fileChildren
+            .map((item: any) => {
+              const filename = item.split('/').slice(-1).pop()
+              return {
+                name: filename,
+                type: filename.split('.').slice(-1).pop(),
+                size: 0,
+                path: item
+              }
+            }) || []
+          store.commit('updateCurrentDir', dirData)
+          store.commit('updateCurrentFolders', dirs)
+          store.commit('updateCurrentFiles', files)
+        })
     })
 }
 
@@ -209,6 +250,10 @@ export async function deleteTarget (targetDir: string, url: string, vk: string, 
     })
 }
 
+export const getViewingKey = () => {
+  return viewingKeyManager.get(store.getters.getJackalContractAddress)
+}
+
 export const handleError = (err: any, msg: string) => {
   console.warn(msg)
   console.error(err)
@@ -216,9 +261,12 @@ export const handleError = (err: any, msg: string) => {
 
 export const testnetConfig: TestnetConfig = {
   chainId: 'pulsar-2',
-  chainName: 'Secret :: Pulsar-2',
-  rpc: 'http://52.190.249.47:26657',
-  rest: 'https://api.pulsar.griptapejs.com/',
+  chainName: 'Secret | Pulsar-2',
+  // rpc: 'http://52.190.249.47:26657',
+  // rest: 'https://api.pulsar.griptapejs.com/',
+  // Added another enpoint because griptape is very RELIABLE
+  rpc: 'https://testnet-rpc.roninventures.io',
+  rest: 'https://testnet-api.roninventures.io',
   bip44: {
     coinType: 529
   },

@@ -1,29 +1,29 @@
 <template>
   <div class="file">
-    <div @click="download" class="svg">
+    <div @click="downloadFile" class="svg">
       <component :is="svg[ident]" />
     </div>
-    <div @click="download" class="filtext file-name">{{name}}</div>
+    <div @click="downloadFile" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count">{{size + " MB"}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
         <Dropdown
-          class="dropdown" :items="dropDownItems" v-on="{download, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import PdfIconSvg from '@/assets/svg/icons/pdf'
-import TxtIconSvg from '@/assets/svg/icons/txt'
-import ImgIconSvg from '@/assets/svg/icons/img'
-import OptionsIcon from '@/assets/svg/OptionsIcon'
-import DocIconSvg from '@/assets/svg/icons/doc'
-import Mp4IconSvg from '@/assets/svg/icons/mp4'
+import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
+import TxtIconSvg from '@/assets/svg/icons/txt.vue'
+import ImgIconSvg from '@/assets/svg/icons/img.vue'
+import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
+import DocIconSvg from '@/assets/svg/icons/doc.vue'
+import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import Dropdown from '@/components/DropDown.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
@@ -34,16 +34,15 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import { mapGetters } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
-import { genContract } from '@/helpers/contract'
-import { download, truncate } from '@/helpers/util'
-import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
+import { viewingKeyManager } from '@stakeordie/griptape.js'
+import { loadDirContents, saveDir } from '@/helpers/util'
 
 @Options({
   props: {
     ident: String,
     name: String,
     size: String,
-    contract: ContractDefinition,
+    filePath: String,
     url: String
   },
   components: {
@@ -78,7 +77,7 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       {
         svg: DownloadIcon,
         name: 'Download',
-        action: 'download'
+        action: 'downloadFile'
       },
       {
         svg: DeleteIcon,
@@ -93,22 +92,22 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
     ]
   }),
   methods: {
-    async download () {
-      // console.log(this.getAddress + this.getActiveDir + '/' + this.name)
-      const res = await this.contract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+    async downloadFile () {
+      const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.url)
-      // console.dir(file)
       const aTag = document.createElement('a')
+      // @ts-ignore
       aTag.href = URL.createObjectURL(file.data)
+      // @ts-ignore
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
     },
     viewingKey () {
-      return viewingKeyManager.get(this.contract.at)
+      return viewingKeyManager.get(this.getJackalContract.at)
     },
-    toggleDropDown (status) {
+    toggleDropDown (status: boolean) {
       this.isOpen = status
     },
     share () {
@@ -119,9 +118,24 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
       //  !todo
       console.log('getLink')
     },
-    deleteFile () {
-      //  !todo
-      console.log('deleteFile')
+    async deleteFile () {
+      const scrtData = {
+        contents_list: [],
+        path_list: [],
+        pkey_list: [],
+        skey_list: []
+      }
+
+      const currentDir = this.getCurrentDir
+      const fileToRemove = this.filePath
+      // Remove File on the Contract
+      await this.getJackalContract.remove_multi([fileToRemove])
+      // Filter out fileToRemove to remove from currentDir
+      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e !== fileToRemove)
+      // save currentDir as new Dir
+      await saveDir(currentDir)
+      // Refresh page
+      loadDirContents(this.getActiveDir)
     },
     tag () {
       //  !todo
@@ -131,16 +145,12 @@ import { viewingKeyManager, ContractDefinition } from '@stakeordie/griptape.js'
   computed: {
     ...mapGetters([
       'getAddress',
-      'getNodeUrl',
       'getActiveDir',
+      'getCurrentDir',
       'getCurrentFolders',
       'getCurrentFiles',
-      'getJackalContractAddress',
-      'getJackalContractName'
-    ]),
-    contract () {
-      return genContract(this.getJackalContractAddress, this.getJackalContractName)
-    }
+      'getJackalContract'
+    ])
   }
 })
 export default class File extends Vue { }
@@ -153,7 +163,7 @@ export default class File extends Vue { }
     width: 100%;
     display: inline-grid;
     cursor: pointer;
-    grid-template-columns: 80px 200px auto 150px 100px;
+    grid-template-columns: 80px auto 130px 100px 100px;
     padding-right: 12px;
     border-radius: 12px;
     border-style: solid;
@@ -184,6 +194,11 @@ export default class File extends Vue { }
     height: 60%;
     width: 100%;
     aspect-ratio: 1/1;
+}
+
+.file-name {
+  padding-left: 1rem;
+  padding-right: 3rem;
 }
 
 .filtext {

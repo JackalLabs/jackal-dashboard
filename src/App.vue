@@ -7,16 +7,15 @@
 </template>
 
 <script lang="ts">
-import { mapGetters, mapMutations, useStore } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
-import { bootstrap, getClient, getKeplr, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
-import { readFile, retry, testnetConfig } from '@/helpers/util'
-import { updateScrtBalance } from '@/helpers/money'
-import { fetchFile } from '@/helpers/fetch'
+import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
+import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
+import { updateBalance } from '@/helpers/money'
 import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 
@@ -45,88 +44,6 @@ import { useRoute } from 'vue-router'
       'updateActiveDir',
       'updateNodeUrl'
     ]),
-    viewingKey () {
-      return viewingKeyManager.get(this.getJackalContractAddress)
-    },
-    async setVk (exists: boolean) {
-      const refCon: any = refContract(this.getJackalContract.id)
-      await refCon.create_viewing_key()
-        .then((resp: any) => {
-          const respObj = resp.parse()
-          console.dir(respObj)
-          if (exists) {
-            viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
-          } else {
-            viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-          }
-        })
-        .catch(() => console.warn('Set viewing key failed'))
-    },
-    async verifyVk () {
-      console.log(`this : ${this.getAddress}/`)
-      return await this.getJackalContract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then((resp: any) => {
-          console.dir(resp)
-          return true
-        })
-        .catch(() => {
-          console.warn('Viewing key verification failed')
-          return false
-        })
-    },
-    async processVk (key: any) {
-      if (key) {
-        const valid = await this.verifyVk()
-        console.log(valid)
-        if (valid) {
-          // do nothing
-        } else {
-          await this.setVk(true)
-        }
-      } else {
-        console.warn('No Viewing Key Saved, Creating...')
-        await this.setVk(false)
-      }
-    },
-    async loadDirContents (dirPath: string) {
-      await this.getJackalContract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
-        .then(async (resp: any) => {
-          console.dir(resp.file)
-          const s = resp.file.contents
-          const js = JSON.parse(s)
-          const record = {
-            ...js,
-            name: 'fetchedDirectory'
-          }
-
-          await fetchFile(record, this.getNodeUrl)
-            .then(async (resp) => {
-              // console.log(resp.data)
-              // @ts-ignore
-              const read: any = await readFile(resp.data, 'text')
-              console.log(read)
-              const workingData = JSON.parse(read)
-              const dirs = workingData.dirChildren
-                .map((item: any) => ({
-                  name: item.replace(/\/+$/, '').split('/').pop(),
-                  path: item.replace(this.addressBase, '')
-                })) || []
-              const files = workingData.fileChildren
-                .map((item: any) => {
-                  const filename = item.split('/').slice(-1).pop()
-                  return {
-                    name: filename,
-                    type: filename.split('.').slice(-1).pop(),
-                    size: 0,
-                    path: item
-                  }
-                }) || []
-              this.updateCurrentDir(workingData)
-              this.updateCurrentFolders(dirs)
-              this.updateCurrentFiles(files)
-            })
-        })
-    },
     async initPackage () {
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
@@ -142,8 +59,7 @@ import { useRoute } from 'vue-router'
       const sesh = await kep.getKey(id)
       this.updateName(sesh.name)
       this.updateAddress(sesh.bech32Address)
-      console.log('HEREEREEEEE', sesh.bech32Address)
-      updateScrtBalance(this.store)
+      updateBalance(sesh.bech32Address)
 
       const name = 'beta1'
       const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
@@ -153,7 +69,7 @@ import { useRoute } from 'vue-router'
 
       const dir = '/beta'
       this.updateActiveDir(dir)
-      this.loadDirContents(dir)
+      loadDirContents(dir)
 
       await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
     },
@@ -180,7 +96,6 @@ import { useRoute } from 'vue-router'
   },
   async mounted () {
     await this.initPackage()
-    this.store = useStore()
   }
 })
 export default class App extends Vue {}
