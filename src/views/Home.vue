@@ -12,7 +12,7 @@
           <h2>Available Folders</h2>
           <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
         </div>
-        <Folders @new-loc="selectFolder" :dirs="getCurrentFolders" :mode="mode"/>
+        <Folders :dirs="getCurrentFolders" :mode="mode"/>
       </div>
       <h3 v-if="loading">Loading...</h3>
       <div>
@@ -91,28 +91,6 @@ onAccountChange(() => {
       'updateCurrentFiles',
       'updateActiveDir'
     ]),
-    // async updateDir (location) {
-    //   this.dDir = location.replace(/\/+$/, '')
-    //   let skip = false
-
-    //   await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
-    //     .then(async (resp) => {
-    //       skip = true
-    //       const parsed = JSON.parse(resp.file.contents)
-    //       if (parsed.dir) {
-    //         this.dirContents = await loadDirContents(this.dDir)
-    //       } else {
-    //         this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
-    //       }
-    //     })
-    //     .catch(err => this.handleError(err, 'Invalid Path'))
-    //   if (skip) {
-    //     return
-    //   }
-    //   await buildDir(`${this.dDir}/`)
-    //     .catch(err => this.handleError(err, 'Build Dir Failed'))
-    //   this.dirContents = await loadDirContents(this.dDir)
-    // },
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
@@ -271,18 +249,6 @@ onAccountChange(() => {
         loadDirContents(this.getActiveDir)
         this.loading = false
       }
-    },
-    async selectFolder (e) {
-      // Set loading and refresh the folder section
-      this.loading = true
-      this.updateCurrentFiles([])
-      this.updateCurrentFolders([])
-
-      const folder = e.slice(0, -1)
-      this.updateActiveDir(folder)
-      await loadDirContents(folder)
-
-      this.loading = false
     },
     breadSelection (data) {
       const { index, location } = data

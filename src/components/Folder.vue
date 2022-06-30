@@ -5,12 +5,21 @@
     @contextmenu.prevent="toggleDropDown(true)"
     @focusout="toggleDropDown(false)"
   >
-    <div class="svg">
+    <div
+      class="svg"
+      @click="selectFolder"
+    >
       <component :is="svg['folder']" />
     </div>
     <div class="ftext folder-name">{{name}}</div>
-    <div v-if="dropDownActive">
-      Dropdown
+    <div class="dropdown-container" v-if="dropDownActive" >
+      <transition name="fade" appear>
+        <Dropdown
+          :items="dropDownItems"
+          :folder="folder"
+          v-on="{deleteFolder}"
+          />
+      </transition>
     </div>
   </div>
 </template>
@@ -18,32 +27,63 @@
 <script>
 import { Options, Vue } from 'vue-class-component'
 import GrabFileIcon from '@/components/GrabFileIcon'
+import Dropdown from '@/components/DropDown.vue'
 
 import PdfIconSvg from '@/assets/svg/icons/pdf'
 import TxtIconSvg from '@/assets/svg/icons/txt'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon'
 
+import { mapMutations } from 'vuex'
+import { loadDirContents } from '@/helpers/util'
+
 @Options({
   components: {
-    GrabFileIcon
+    GrabFileIcon,
+    Dropdown
   },
   props: {
-    name: String
+    name: String,
+    path: String
   },
   data: () => ({
     dropDownActive: false,
+    dropDownItems: [
+      {
+        name: 'Delete Folder',
+        action: 'deleteFolder'
+      }
+    ],
     svg: {
       folder: FolderIcon,
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
       zip: ZipIcon
-    }
+    },
+    folder: true
   }),
   methods: {
+    ...mapMutations([
+      'updateCurrentFolders',
+      'updateCurrentFiles',
+      'updateActiveDir'
+    ]),
+    async selectFolder () {
+      const e = this.path.replace(/\/+/g, '/')
+      // Set loading and refresh the folder section
+      this.loading = true
+      this.updateCurrentFiles([])
+      this.updateCurrentFolders([])
+      const folder = e.slice(0, -1)
+      this.updateActiveDir(folder)
+      await loadDirContents(folder)
+      this.loading = false
+    },
     toggleDropDown (status) {
-      console.log('dropDown? :', status)
       this.dropDownActive = status
+    },
+    deleteFolder () {
+      console.log('Todo: delete folder')
     }
   }
 })
@@ -53,7 +93,7 @@ export default class Folder extends Vue { }
 <style scoped lang="scss">
 
     .folder {
-        width: 100px;
+        width: 140px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -98,5 +138,29 @@ export default class Folder extends Vue { }
     .folder-file-count  {
         color: #757B87;
     }
+
+    // Dropdown
+  .dropdown-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    left: 25px;
+    top: -90px;
+  }
+  .dropdown-container:hover{
+    cursor: pointer;
+  }
+
+  .fade-enter-active {
+  transition: all 0.3s ease-out;
+  }
+  .fade-leave-active {
+      transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+  }
+  .fade-enter-from,
+  .fade-leave-to {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
 
 </style>
