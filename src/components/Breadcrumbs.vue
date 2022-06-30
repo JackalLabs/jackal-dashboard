@@ -1,6 +1,11 @@
 <template>
   <div class="breadcrumbs">
-    <div class="crumb" v-for="(stem, index) in location.split('/')" :key="index">
+    <div
+      class="crumb"
+      v-for="(stem, index) in location.split('/')"
+      :key="index"
+      @click="newLoc(index, location.split('/'))"
+    >
       <span> {{stem}} </span>
     </div>
   </div>
@@ -12,6 +17,11 @@ import { Options, Vue } from 'vue-class-component'
 @Options({
   props: {
     location: String
+  },
+  methods: {
+    newLoc (index, location) {
+      this.$emit('newLoc', { index, location })
+    }
   }
 })
 export default class Breadcrumbs extends Vue {}

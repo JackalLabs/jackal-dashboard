@@ -2,7 +2,7 @@
   <div class="home">
     <div class="content">
       <div class="topper">
-        <Breadcrumbs :location="getActiveDir.substring(1)"/>
+        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
@@ -272,13 +272,31 @@ onAccountChange(() => {
         this.loading = false
       }
     },
-    selectFolder (e) {
+    async selectFolder (e) {
+      // Set loading and refresh the folder section
+      this.loading = true
+      this.updateCurrentFiles([])
+      this.updateCurrentFolders([])
+
       const folder = e.slice(0, -1)
-      // When user click on a folder
-      // updateActiveDir('/beta/new_folder') (the folder user just clicked)
-      // loadDirContents('/beta/new_folder')
       this.updateActiveDir(folder)
-      loadDirContents(folder)
+      await loadDirContents(folder)
+
+      this.loading = false
+    },
+    breadSelection (data) {
+      const { index, location } = data
+      let newPath = ''
+      location.map((e, i) => {
+        if (i <= index) {
+          newPath = `${newPath}/${e}`
+        } else {
+          this.updateCurrentFiles([])
+          this.updateCurrentFolders([])
+          this.updateActiveDir(newPath)
+          loadDirContents(newPath)
+        }
+      })
     }
   },
   computed: {
