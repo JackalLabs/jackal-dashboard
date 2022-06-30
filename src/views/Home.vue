@@ -273,10 +273,12 @@ onAccountChange(() => {
       }
     },
     selectFolder (e) {
-      console.log('folder clicked', e)
+      const folder = e.slice(0, -1)
       // When user click on a folder
       // updateActiveDir('/beta/new_folder') (the folder user just clicked)
-      // loadDirContest('/beta/new_folder')
+      // loadDirContents('/beta/new_folder')
+      this.updateActiveDir(folder)
+      loadDirContents(folder)
     }
   },
   computed: {
