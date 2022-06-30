@@ -1,9 +1,17 @@
 <template>
-  <div class="folder">
+  <div
+    class="folder"
+    tabindex="0"
+    @contextmenu.prevent="toggleDropDown(true)"
+    @focusout="toggleDropDown(false)"
+  >
     <div class="svg">
       <component :is="svg['folder']" />
     </div>
     <div class="ftext folder-name">{{name}}</div>
+    <div v-if="dropDownActive">
+      Dropdown
+    </div>
   </div>
 </template>
 
@@ -20,18 +28,24 @@ import FolderIcon from '@/assets/svg/FolderIcon'
   components: {
     GrabFileIcon
   },
-  props: [
-    // 'ident',
-    'name'
-  ],
+  props: {
+    name: String
+  },
   data: () => ({
+    dropDownActive: false,
     svg: {
       folder: FolderIcon,
       pdf: PdfIconSvg,
       txt: TxtIconSvg,
       zip: ZipIcon
     }
-  })
+  }),
+  methods: {
+    toggleDropDown (status) {
+      console.log('dropDown? :', status)
+      this.dropDownActive = status
+    }
+  }
 })
 export default class Folder extends Vue { }
 </script>

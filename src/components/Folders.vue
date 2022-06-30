@@ -1,6 +1,11 @@
 <template>
   <div class="folders">
-      <Folder v-for="(d, index) of dirs" :key="index" :name="d.name" @click="newLoc(d.path)"/>
+      <Folder
+        v-for="(d, index) of dirs"
+        :key="index"
+        :name="d.name"
+        @click="newLoc(d.path)"
+      />
   </div>
 </template>
 
