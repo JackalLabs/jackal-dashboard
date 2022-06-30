@@ -59,11 +59,7 @@ import { useRoute } from 'vue-router'
       const sesh = await kep.getKey(id)
       this.updateName(sesh.name)
       this.updateAddress(sesh.bech32Address)
-      updateBalance(sesh.bech32Address).then(
-        res => {
-          console.log('==>>>>>', res)
-        }
-      )
+      updateBalance(sesh.bech32Address)
 
       const name = 'beta1'
       const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
@@ -83,9 +79,6 @@ import { useRoute } from 'vue-router'
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
-    },
-    testBoi () {
-      console.log('testBoi clicked')
     }
   },
   computed: {

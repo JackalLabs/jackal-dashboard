@@ -75,10 +75,13 @@ export function mkDir (whoAmI: string): DirFile {
   }
 }
 
-export const buildDir = async (name: string, vk: any) => {
+export const buildDir = async (name: string) => {
   const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
   const bitz = whoAmI.replace(/\/+$/, '').split('/')
   bitz.pop()
+
+  const vk = getViewingKey()
+  const nodeUrl = store.getters.getNodeUrl
 
   if (bitz.length > 1) {
     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
@@ -87,7 +90,7 @@ export const buildDir = async (name: string, vk: any) => {
           ...JSON.parse(resp.file.contents),
           name: 'fetchedDirectory'
         }
-        await fetchFile(record, store.getters.nodeUrl)
+        await fetchFile(record, nodeUrl)
           .then(async (resp: any) => {
             const read = await readFile(resp.data, 'text')
             const tempDir = JSON.parse(read as string)
@@ -258,9 +261,12 @@ export const handleError = (err: any, msg: string) => {
 
 export const testnetConfig: TestnetConfig = {
   chainId: 'pulsar-2',
-  chainName: 'Secret :: Pulsar-2',
-  rpc: 'http://52.190.249.47:26657',
-  rest: 'https://api.pulsar.griptapejs.com/',
+  chainName: 'Secret | Pulsar-2',
+  // rpc: 'http://52.190.249.47:26657',
+  // rest: 'https://api.pulsar.griptapejs.com/',
+  // Added another enpoint because griptape is very RELIABLE
+  rpc: 'https://testnet-rpc.roninventures.io',
+  rest: 'https://testnet-api.roninventures.io',
   bip44: {
     coinType: 529
   },

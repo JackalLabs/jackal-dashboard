@@ -24,8 +24,8 @@
       </div>
       <div class="uploads">
         <h3>Upload Files</h3>
-        <div class="dropzone" @drop="doDrop">
-          <div v-if="!getQueue.length" class="waiting">
+        <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
+          <div v-if="!getQueue.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
@@ -35,13 +35,14 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <div class="queue-list">
+            <Spinner class="loading-spinner" v-if="uploadingInProgress"/>
+            <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(item, index) in getQueue" :key="index" class="file" >
                 <span>{{ doTruncate(item.name) }}</span>
                 <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <button @click="processUploads" class="primary-btn">Encrypt & Upload</button>
+            <button v-bind:disabled="uploadingInProgress" @click="processUploads" class="primary-btn">Encrypt & Upload</button>
           </div>
         </div>
       </div>
@@ -65,7 +66,8 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import { mapGetters, mapMutations, useStore } from 'vuex'
+import Spinner from '@/components/Spinner.vue'
+import { mapGetters, mapMutations } from 'vuex'
 import { truncate, saveDir, singleUpload, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
 
@@ -76,10 +78,12 @@ import { updateBalance } from '@/helpers/money'
   },
   components: {
     UploadIcon,
-    WalletIcon
+    WalletIcon,
+    Spinner
   },
   data: () => ({
-    store: null,
+    uploadingInProgress: false,
+    dragging: false,
     intItems: [
       {
         title: 'Integration Title',
@@ -102,9 +106,18 @@ import { updateBalance } from '@/helpers/money'
       'updateCurrentFolders',
       'updateQueue'
     ]),
+    dragover (e: any) {
+      e.preventDefault()
+      this.dragging = true
+    },
+    dragleave (e: any) {
+      e.preventDefault()
+      this.dragging = false
+    },
     async doDrop (e: DragEvent) {
       e.preventDefault()
-      console.dir(e.dataTransfer)
+      // for .dropzone styling
+      this.dragging = false
 
       const preQueue: any[] = []
       if (e.dataTransfer?.items) {
@@ -126,10 +139,18 @@ import { updateBalance } from '@/helpers/money'
             status: 'Queued'
           })))
       } else {
-        console.log('trouble')
+        console.log('something is wrong in doDrop ???')
         // do nothing
       }
-      this.updateQueue(preQueue)
+
+      // Add more files in queue instead of replacing
+      const newQueue = this.getQueue
+      if (preQueue) {
+        preQueue.map(e => {
+          newQueue.push(e)
+        })
+      }
+      this.updateQueue(newQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -156,6 +177,7 @@ import { updateBalance } from '@/helpers/money'
       this.updateQueue(filter)
     },
     async processUploads () {
+      this.uploadingInProgress = true
       // Short circuit
       if (!this.getQueue.length) {
         return false
@@ -207,12 +229,15 @@ import { updateBalance } from '@/helpers/money'
               this.afterContractSave(pkey)
             })
 
+            // Update current files to an empty array to make it looks like the page refreshes
+            await this.updateCurrentFiles([])
             // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
             loadDirContents(this.getActiveDir)
           })
       }
       updateBalance(this.getAddress)
       this.updateQueue([])
+      this.uploadingInProgress = false
     },
     afterContractSave (pkey: string) {
       const data = new FormData()
@@ -337,6 +362,9 @@ h3 {
   background: #040D21;
   border-radius: 14px;
 }
+.dropzone.active{
+  border: 1px dashed #078286;
+}
 .waiting {
   height: 100%;
   width: 100%;
@@ -345,6 +373,11 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  filter: blur(0px);
+  transition: ease-in-out 0.1s;
+}
+.waiting.active{
+  filter: blur(5px);
 }
 .dragndrop{
   display: flex;
