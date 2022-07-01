@@ -104,7 +104,8 @@ import { updateBalance } from '@/helpers/money'
     ...mapMutations([
       'updateCurrentFiles',
       'updateCurrentFolders',
-      'updateQueue'
+      'updateQueue',
+      'updateLoadingStatus'
     ]),
     dragover (e: any) {
       e.preventDefault()
@@ -178,6 +179,7 @@ import { updateBalance } from '@/helpers/money'
     },
     async processUploads () {
       this.uploadingInProgress = true
+      this.updateLoadingStatus(true)
       // Short circuit
       if (!this.getQueue.length) {
         return false
@@ -238,6 +240,7 @@ import { updateBalance } from '@/helpers/money'
       updateBalance(this.getAddress)
       this.updateQueue([])
       this.uploadingInProgress = false
+      this.updateLoadingStatus(false)
     },
     afterContractSave (pkey: string) {
       const data = new FormData()

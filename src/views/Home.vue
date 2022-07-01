@@ -89,7 +89,8 @@ onAccountChange(() => {
     ...mapMutations([
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir'
+      'updateActiveDir',
+      'updateLoadingStatus'
     ]),
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
@@ -243,11 +244,11 @@ onAccountChange(() => {
       if (folderName === null || folderName.length === 0) {
         // do nothing
       } else {
-        this.loading = true
+        this.updateLoadingStatus(true)
         const newDirectory = `${this.getActiveDir}/${folderName}/`
         await buildDir(newDirectory)
         loadDirContents(this.getActiveDir)
-        this.loading = false
+        this.updateLoadingStatus(false)
       }
     },
     breadSelection (data) {

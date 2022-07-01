@@ -32,7 +32,7 @@ import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
 import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
-import { mapGetters } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
 import { loadDirContents, saveDir } from '@/helpers/util'
@@ -92,6 +92,9 @@ import { loadDirContents, saveDir } from '@/helpers/util'
     ]
   }),
   methods: {
+    ...mapMutations([
+      'updateLoadingStatus'
+    ]),
     async downloadFile () {
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
@@ -119,6 +122,7 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       console.log('getLink')
     },
     async deleteFile () {
+      this.updateLoadingStatus(true)
       const currentDir = this.getCurrentDir
       const fileToRemove = this.filePath
       // Remove File on the Contract
@@ -128,7 +132,8 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       // save currentDir as new Dir
       await saveDir(currentDir)
       // Refresh page
-      loadDirContents(this.getActiveDir)
+      await loadDirContents(this.getActiveDir)
+      this.updateLoadingStatus(false)
     },
     tag () {
       //  !todo
