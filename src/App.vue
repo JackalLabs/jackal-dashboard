@@ -1,5 +1,6 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
+  <ProgressLinear v-if="getLoadingStatus"/>
     <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
     <router-view />
     <RightMenu />
@@ -13,6 +14,8 @@ import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
+import ProgressLinear from '@/components/ProgressLinear.vue'
+
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
@@ -23,6 +26,7 @@ import { useRoute } from 'vue-router'
   components: {
     LeftMenu,
     RightMenu,
+    ProgressLinear,
     Test
   },
   data: () => ({
@@ -85,7 +89,8 @@ import { useRoute } from 'vue-router'
     ...mapGetters([
       'getJackalContract',
       'getJackalContractName',
-      'getJackalContractAddress'
+      'getJackalContractAddress',
+      'getLoadingStatus'
     ]),
     contract () {
       return genContract(this.getJackalContractName, this.getJackalContractAddress)

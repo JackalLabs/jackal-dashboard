@@ -17,6 +17,9 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   },
   getCurrentDir (state: MiscState): any {
     return state.currentDir || {}
+  },
+  getLoadingStatus (state: MiscState): any {
+    return state.loadingStatus || false
   }
 }
 

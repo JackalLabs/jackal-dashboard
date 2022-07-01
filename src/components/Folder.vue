@@ -66,7 +66,8 @@ import { loadDirContents, saveDir } from '@/helpers/util'
     ...mapMutations([
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir'
+      'updateActiveDir',
+      'updateLoadingStatus'
     ]),
     async selectFolder () {
       const e = this.path.replace(/\/+/g, '/')
@@ -83,6 +84,7 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       this.dropDownActive = status
     },
     async deleteFolder () {
+      this.updateLoadingStatus(true)
       const currentDir = this.getCurrentDir
       const folderToRemove = this.getAddress + this.path
       // // Remove Folder on the contract
@@ -92,7 +94,8 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       // // save currentDir as new Dir
       await saveDir(currentDir)
       // // Refresh page
-      loadDirContents(this.getActiveDir)
+      await loadDirContents(this.getActiveDir)
+      this.updateLoadingStatus(false)
     }
   },
   computed: {

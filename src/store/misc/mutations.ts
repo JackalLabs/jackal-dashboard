@@ -16,7 +16,11 @@ const mutations: MutationTree<MiscState> = {
   },
   updateCurrentDir: (state: MiscState, payload: any): void => {
     state.currentDir = payload
+  },
+  updateLoadingStatus: (state: MiscState, payload: any): void => {
+    state.loadingStatus = payload
   }
+
 }
 
 export default mutations
