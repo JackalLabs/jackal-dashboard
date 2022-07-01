@@ -73,12 +73,14 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       const e = this.path.replace(/\/+/g, '/')
       // Set loading and refresh the folder section
       this.loading = true
+      this.updateLoadingStatus(true)
       this.updateCurrentFiles([])
       this.updateCurrentFolders([])
       const folder = e.slice(0, -1)
       this.updateActiveDir(folder)
       await loadDirContents(folder)
       this.loading = false
+      this.updateLoadingStatus(false)
     },
     toggleDropDown (status) {
       this.dropDownActive = status

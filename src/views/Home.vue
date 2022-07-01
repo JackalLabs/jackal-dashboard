@@ -288,10 +288,11 @@ onAccountChange(() => {
         }, 500)
         return null
       }
+      this.updateLoadingStatus(true)
       await this.initAddress()
       this.updateActiveDir('/beta')
-      console.log('getActiveDir: ', this.getActiveDir)
       loadDirContents(this.getActiveDir)
+      this.updateLoadingStatus(false)
     }
     init()
   }
