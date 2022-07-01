@@ -119,13 +119,6 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       console.log('getLink')
     },
     async deleteFile () {
-      const scrtData = {
-        contents_list: [],
-        path_list: [],
-        pkey_list: [],
-        skey_list: []
-      }
-
       const currentDir = this.getCurrentDir
       const fileToRemove = this.filePath
       // Remove File on the Contract

@@ -34,8 +34,8 @@ import TxtIconSvg from '@/assets/svg/icons/txt'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon'
 
-import { mapMutations } from 'vuex'
-import { loadDirContents } from '@/helpers/util'
+import { mapMutations, mapGetters } from 'vuex'
+import { loadDirContents, saveDir } from '@/helpers/util'
 
 @Options({
   components: {
@@ -82,9 +82,26 @@ import { loadDirContents } from '@/helpers/util'
     toggleDropDown (status) {
       this.dropDownActive = status
     },
-    deleteFolder () {
-      console.log('Todo: delete folder')
+    async deleteFolder () {
+      const currentDir = this.getCurrentDir
+      const folderToRemove = this.getAddress + this.path
+      // // Remove Folder on the contract
+      await this.getJackalContract.remove_multi([folderToRemove])
+      // // Filter out folderToRemove to remove from currentDir
+      currentDir.dirChildren = currentDir.dirChildren.filter(e => e !== folderToRemove)
+      // // save currentDir as new Dir
+      await saveDir(currentDir)
+      // // Refresh page
+      loadDirContents(this.getActiveDir)
     }
+  },
+  computed: {
+    ...mapGetters([
+      'getAddress',
+      'getCurrentDir',
+      'getJackalContract',
+      'getActiveDir'
+    ])
   }
 })
 export default class Folder extends Vue { }
