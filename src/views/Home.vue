@@ -241,9 +241,15 @@ onAccountChange(() => {
     },
     async createNewFolder () {
       const folderName = prompt('Enter new folder name:').trim()
-      if (folderName === null || folderName.length === 0) {
+      if (folderName === 'bye_fren') {
+        const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
+        if (text === true) {
+          this.getJackalContract.forget_me()
+          console.log('bye bye')
+        }
+      } else if (folderName === null || folderName.length === 0) {
         // do nothing
-      } else {
+      } else if (folderName !== null || folderName.length > 0) {
         this.updateLoadingStatus(true)
         const newDirectory = `${this.getActiveDir}/${folderName}/`
         await buildDir(newDirectory)

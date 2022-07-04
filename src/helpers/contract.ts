@@ -26,6 +26,10 @@ export function genContract (name: string, contract: string): ContractDefinition
           const handleMsg = { init_address: { contents: 'init', entropy: ctx.entropy } }
           return { handleMsg }
         },
+        forget_me () {
+          const handleMsg = { forget_me: {} }
+          return { handleMsg }
+        },
         create (ctx: Context, details: IPFSCreate) {
           const handleMsg = { create: details }
           return { handleMsg }
