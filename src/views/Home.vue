@@ -217,10 +217,10 @@ onAccountChange(() => {
             console.log('Init Needed')
             await this.contract.init_address()
               .then(async (resp) => {
-                console.dir(resp)
-                const parsed = resp.parse()
-                console.dir(parsed)
-                await this.processVk(parsed.create_viewing_key.key)
+                const respObj = resp.parse()
+                // Save viewing key to localStorage
+                const refCon = refContract(this.contract.id)
+                viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
               })
               .catch(err => {
                 console.error('Init Failed')
