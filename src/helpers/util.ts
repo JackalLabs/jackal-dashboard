@@ -122,6 +122,7 @@ export const saveDir = async (config: any) => {
     pkey: uploadResult!.pkey,
     skey: uploadResult!.skey
   }
+  console.log('===>', forScrt)
 
   await store.getters.getJackalContract.create(forScrt)
     .then((resp: any) => console.dir(resp))
