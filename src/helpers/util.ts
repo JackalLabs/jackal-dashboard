@@ -76,13 +76,21 @@ export function mkDir (whoAmI: string): DirFile {
 }
 
 export const buildDir = async (name: string) => {
-  const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
-  const bitz = whoAmI.replace(/\/+$/, '').split('/')
+  const newPath = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
+  const bitz = newPath.replace(/\/+$/, '').split('/')
   bitz.pop()
 
   const vk = getViewingKey()
   const nodeUrl = store.getters.getNodeUrl
 
+  const scrtData = {
+    contents_list: [] as string[],
+    path_list: [] as string[],
+    pkey_list: [] as string[],
+    skey_list: [] as string[]
+  }
+
+  // bitz.length > 1 is when u are creating a folder inside of default folders (ex: beta/)
   if (bitz.length > 1) {
     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
       .then(async (resp: any) => {
@@ -94,21 +102,46 @@ export const buildDir = async (name: string) => {
           .then(async (resp: any) => {
             const read = await readFile(resp.data, 'text')
             const tempDir = JSON.parse(read as string)
-            tempDir.dirChildren.push(whoAmI)
+            tempDir.dirChildren.push(newPath)
             tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
             tempDir.dirChildren.sort()
-            await saveDir(tempDir)
+
+            // First we update current dir to have the new folder
+            const { whoAmI } = tempDir
+            const tmpFile = new File([JSON.stringify(tempDir)], whoAmI)
+            const uploadResult = await singleUpload(tmpFile, true)
+            scrtData.contents_list.push(uploadResult!.contents)
+            scrtData.path_list.push(whoAmI)
+            scrtData.pkey_list.push(uploadResult!.pkey)
+            scrtData.skey_list.push(uploadResult!.skey)
+
+            // Second we create a new empty folder
+            const config = {
+              whoAmI: newPath,
+              dirChildren: [],
+              fileChildren: []
+            }
+            const secondTmpFile = new File([JSON.stringify(config)], config.whoAmI)
+            const secondUploadResult = await singleUpload(secondTmpFile, true)
+            scrtData.contents_list.push(secondUploadResult!.contents)
+            scrtData.path_list.push(config.whoAmI)
+            scrtData.pkey_list.push(secondUploadResult!.pkey)
+            scrtData.skey_list.push(secondUploadResult!.skey)
+
+            // Then upload both to contract
+            await store.getters.getJackalContract.create_multi(scrtData)
           })
           .catch(err => handleError(err, 'Get parent dir contents failed'))
       })
       .catch((err: any) => handleError(err, 'Find parent dir failed'))
+  } else {
+    // this only happens for first time user
+    await saveDir({
+      whoAmI: newPath,
+      dirChildren: [],
+      fileChildren: []
+    })
   }
-
-  await saveDir({
-    whoAmI,
-    dirChildren: [],
-    fileChildren: []
-  })
 }
 
 export const saveDir = async (config: any) => {
@@ -122,7 +155,6 @@ export const saveDir = async (config: any) => {
     pkey: uploadResult!.pkey,
     skey: uploadResult!.skey
   }
-  console.log('===>', forScrt)
 
   await store.getters.getJackalContract.create(forScrt)
     .then((resp: any) => console.dir(resp))
@@ -306,3 +338,41 @@ export const testnetConfig: TestnetConfig = {
   },
   features: ['secretwasm']
 }
+
+// OLD buildDir that requires 2txs
+// export const buildDir = async (name: string) => {
+//   const whoAmI = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
+//   const bitz = whoAmI.replace(/\/+$/, '').split('/')
+//   bitz.pop()
+
+//   const vk = getViewingKey()
+//   const nodeUrl = store.getters.getNodeUrl
+
+//   console.log('===>', bitz)
+//   if (bitz.length > 1) {
+//     await store.getters.getJackalContract.get_contents(vk, `${bitz.join('/')}/`)
+//       .then(async (resp: any) => {
+//         const record = {
+//           ...JSON.parse(resp.file.contents),
+//           name: 'fetchedDirectory'
+//         }
+//         await fetchFile(record, nodeUrl)
+//           .then(async (resp: any) => {
+//             const read = await readFile(resp.data, 'text')
+//             const tempDir = JSON.parse(read as string)
+//             tempDir.dirChildren.push(whoAmI)
+//             tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
+//             tempDir.dirChildren.sort()
+//             await saveDir(tempDir)
+//           })
+//           .catch(err => handleError(err, 'Get parent dir contents failed'))
+//       })
+//       .catch((err: any) => handleError(err, 'Find parent dir failed'))
+//   }
+
+//   await saveDir({
+//     whoAmI,
+//     dirChildren: [],
+//     fileChildren: []
+//   })
+// }
