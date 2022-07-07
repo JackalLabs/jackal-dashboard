@@ -163,6 +163,20 @@ export const saveDir = async (config: any) => {
     })
 }
 
+export const getSaveDirData = async (config: any) => {
+  const { whoAmI } = config
+  const tmpFile = new File([JSON.stringify(config)], whoAmI)
+  const uploadResult = await singleUpload(tmpFile, true)
+
+  const forScrt = {
+    contents: uploadResult!.contents,
+    path: whoAmI,
+    pkey: uploadResult!.pkey,
+    skey: uploadResult!.skey
+  }
+  return forScrt
+}
+
 export const loadDirContents = async (dirPath: string) => {
   const vk = getViewingKey()
   const contract = store.getters.getJackalContract

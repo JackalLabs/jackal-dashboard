@@ -35,7 +35,8 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import { mapGetters, mapMutations } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
-import { loadDirContents, saveDir } from '@/helpers/util'
+import { getSaveDirData, loadDirContents } from '@/helpers/util'
+import { SigningCosmWasmClient } from 'secretjs'
 
 @Options({
   props: {
@@ -125,12 +126,40 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       this.updateLoadingStatus(true)
       const currentDir = this.getCurrentDir
       const fileToRemove = this.filePath
-      // Remove File on the Contract
-      await this.getJackalContract.remove_multi([fileToRemove])
+
       // Filter out fileToRemove to remove from currentDir
       currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e !== fileToRemove)
-      // save currentDir as new Dir
-      await saveDir(currentDir)
+      // Get currentDir data to upload to contract
+      const scrtData = await getSaveDirData(currentDir)
+
+      // Calling the Contract
+      // @ts-ignore
+      const offlineSigner = window.getOfflineSigner(this.getChainId)
+      // @ts-ignore
+      const enigmaUtils = window.getEnigmaUtils(this.getChainId)
+      const accounts = await offlineSigner.getAccounts()
+
+      const secretjs = new SigningCosmWasmClient(
+        'https://testnet-api.roninventures.io',
+        accounts[0].address,
+        offlineSigner,
+        enigmaUtils
+      )
+      const contractAddress = this.getJackalContractAddress
+      const removeMsg = { remove: { path: fileToRemove } }
+      const createMsg = { create: scrtData }
+      await secretjs.multiExecute(
+        [
+          {
+            contractAddress,
+            handleMsg: removeMsg
+          },
+          {
+            contractAddress,
+            handleMsg: createMsg
+          }
+        ]
+      )
       // Refresh page
       await loadDirContents(this.getActiveDir)
       this.updateLoadingStatus(false)
@@ -147,7 +176,9 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       'getCurrentDir',
       'getCurrentFolders',
       'getCurrentFiles',
-      'getJackalContract'
+      'getJackalContract',
+      'getChainId',
+      'getJackalContractAddress'
     ])
   }
 })
