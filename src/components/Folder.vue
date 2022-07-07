@@ -35,7 +35,8 @@ import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon'
 
 import { mapMutations, mapGetters } from 'vuex'
-import { loadDirContents, saveDir } from '@/helpers/util'
+import { loadDirContents, getSaveDirData } from '@/helpers/util'
+import { SigningCosmWasmClient } from 'secretjs'
 
 @Options({
   components: {
@@ -89,13 +90,41 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       this.updateLoadingStatus(true)
       const currentDir = this.getCurrentDir
       const folderToRemove = this.getAddress + this.path
-      // // Remove Folder on the contract
-      await this.getJackalContract.remove_multi([folderToRemove])
-      // // Filter out folderToRemove to remove from currentDir
+
+      // Filter out folderToRemove to remove from currentDir
       currentDir.dirChildren = currentDir.dirChildren.filter(e => e !== folderToRemove)
-      // // save currentDir as new Dir
-      await saveDir(currentDir)
-      // // Refresh page
+      // Get currentDir data to upload to contract
+      const scrtData = await getSaveDirData(currentDir)
+
+      // Calling the Contract
+      // @ts-ignore
+      const offlineSigner = window.getOfflineSigner(this.getChainId)
+      // @ts-ignore
+      const enigmaUtils = window.getEnigmaUtils(this.getChainId)
+      const accounts = await offlineSigner.getAccounts()
+
+      const secretjs = new SigningCosmWasmClient(
+        'https://testnet-api.roninventures.io',
+        accounts[0].address,
+        offlineSigner,
+        enigmaUtils
+      )
+      const contractAddress = this.getJackalContractAddress
+      const removeMsg = { remove: { path: folderToRemove } }
+      const createMsg = { create: scrtData }
+      await secretjs.multiExecute(
+        [
+          {
+            contractAddress,
+            handleMsg: removeMsg
+          },
+          {
+            contractAddress,
+            handleMsg: createMsg
+          }
+        ]
+      )
+      // Refresh page
       await loadDirContents(this.getActiveDir)
       this.updateLoadingStatus(false)
     }
@@ -105,7 +134,9 @@ import { loadDirContents, saveDir } from '@/helpers/util'
       'getAddress',
       'getCurrentDir',
       'getJackalContract',
-      'getActiveDir'
+      'getActiveDir',
+      'getChainId',
+      'getJackalContractAddress'
     ])
   }
 })
