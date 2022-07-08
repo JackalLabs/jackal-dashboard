@@ -3,9 +3,9 @@
  * https://github.com/JoshK2/vue-spinners-css
  */
 
-import GenericStringsObject from "@/interfaces/IGenericStringsObject";
+import GenericStringsObject from '@/interfaces/IGenericStringsObject'
 
-export default function(propName: string, originalValue: string, modificator: number): GenericStringsObject {
+export default function (propName: string, originalValue: string, modificator: number): GenericStringsObject {
   const computedStyle: GenericStringsObject = {}
   const origNum = originalValue.match(/^\d*\.?\d+/) || []
   const timeQuantityOuter = Number(origNum[0]) || 0

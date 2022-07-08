@@ -2,15 +2,19 @@
   <div class="home">
     <div class="content">
       <div class="topper">
-        <Breadcrumbs :location="getActiveDir.substring(1)"/>
+        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
       </div>
       <div>
-        <h2>Available Folders</h2>
-        <Folders @new-loc="updateDir" :dirs="getCurrentFolders" :mode="mode"/>
+        <div class="folder-top">
+          <h2>Available Folders</h2>
+          <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
+        </div>
+        <Folders @new-loc="selectFolder" :dirs="getCurrentFolders" :mode="mode"/>
       </div>
+      <h3 v-if="loading">Loading...</h3>
       <div>
         <div class="filebar">
           <h2>Files</h2>
@@ -32,7 +36,8 @@
             </button>
           </div>
         </div>
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :contract="contract" :url="getNodeUrl" />
+        <h3 v-if="getCurrentFiles.length == 0">Empty...</h3>
+        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
       </div>
     </div>
   </div>
@@ -50,7 +55,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { readFile, deleteTarget, buildDir, saveDir } from '@/helpers/util'
+import { deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
@@ -72,65 +77,42 @@ onAccountChange(() => {
       tileMode: TileModeSvg,
       sortOrder: SortOrderSvg
     },
-    mode: 'list',
-    buf1: '',
-    buf2: '',
-    myKeplr: null,
-    walletData: {
-      address: '',
-      balance: 0,
-      name: ''
-    },
-    addressBase: '',
-    chainId: '',
-    hoverOpacity: '',
-    pendQueue: [],
-    dDir: '/beta',
     dirData: {
       dirChildren: [],
       fileChildren: [],
       whoAmI: ''
     },
-    dirContents: {},
-    displayClear: false,
-    loading: true,
-    processing: false,
-    nodes: [],
-    activeNode: '',
-    cbSets: {
-      dirs: [],
-      files: []
-    }
+    loading: false
+    // dDir: '/beta'
   }),
   methods: {
     ...mapMutations([
       'updateCurrentFolders',
       'updateCurrentFiles',
-      'updateActiveDir',
-      'updateCurrentDir'
+      'updateActiveDir'
     ]),
-    async updateDir (location) {
-      this.dDir = location.replace(/\/+$/, '')
-      let skip = false
+    // async updateDir (location) {
+    //   this.dDir = location.replace(/\/+$/, '')
+    //   let skip = false
 
-      await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
-        .then(async (resp) => {
-          skip = true
-          const parsed = JSON.parse(resp.file.contents)
-          if (parsed.dir) {
-            this.dirContents = await this.loadDirContents(this.dDir)
-          } else {
-            this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
-          }
-        })
-        .catch(err => this.handleError(err, 'Invalid Path'))
-      if (skip) {
-        return
-      }
-      await buildDir(`${this.dDir}/`, this.viewingKey())
-        .catch(err => this.handleError(err, 'Build Dir Failed'))
-      this.dirContents = await this.loadDirContents(this.dDir)
-    },
+    //   await this.contract.get_contents(this.viewingKey(), `${this.addressBase}${this.dDir}/`)
+    //     .then(async (resp) => {
+    //       skip = true
+    //       const parsed = JSON.parse(resp.file.contents)
+    //       if (parsed.dir) {
+    //         this.dirContents = await loadDirContents(this.dDir)
+    //       } else {
+    //         this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
+    //       }
+    //     })
+    //     .catch(err => this.handleError(err, 'Invalid Path'))
+    //   if (skip) {
+    //     return
+    //   }
+    //   await buildDir(`${this.dDir}/`)
+    //     .catch(err => this.handleError(err, 'Build Dir Failed'))
+    //   this.dirContents = await loadDirContents(this.dDir)
+    // },
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
@@ -229,12 +211,10 @@ onAccountChange(() => {
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
     },
-    // TODO
     async initAddress () {
       await this.contract.you_up_bro()
         .then(async (resp) => {
-          console.log('you_up_bro')
-          console.dir(resp)
+          console.log('you_up_bro?', resp)
           if (resp.init) {
             console.log('Already Init')
             const vk = this.viewingKey()
@@ -244,15 +224,16 @@ onAccountChange(() => {
             let skip = false
             await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
               .then(() => {
-                console.log('/beta Exists')
+                console.log('/beta/ Exists')
                 skip = true
               })
               .catch(err => this.handleError(err, '/beta folder does not exist'))
             if (skip) {
               return
             }
-            await buildDir('/beta/', this.viewingKey())
+            await buildDir('/beta/')
               .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
+            loadDirContents(this.getActiveDir)
           } else {
             console.log('Init Needed')
             await this.contract.init_address()
@@ -266,7 +247,7 @@ onAccountChange(() => {
                 console.error('Init Failed')
                 console.error(err)
               })
-            await buildDir('/beta/', this.viewingKey())
+            await buildDir('/beta/')
               .catch(err => {
                 console.error('/beta Creation Failed')
                 console.error(err)
@@ -274,48 +255,48 @@ onAccountChange(() => {
           }
         })
     },
-    async loadDirContents (dirPath) {
-      await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${dirPath}/`)
-        .then(async (resp) => {
-          console.dir(resp.file)
-          const s = resp.file.contents
-          const js = JSON.parse(s)
-          const record = {
-            ...js,
-            name: 'fetchedDirectory'
-          }
-
-          await fetchFile(record, this.getNodeUrl)
-            .then(async (resp) => {
-              console.log(resp.data)
-              const read = await readFile(resp.data, 'text')
-              console.log(read)
-              const workingData = JSON.parse(read)
-              const dirs = workingData.dirChildren
-                .map(item => ({
-                  name: item.replace(/\/+$/, '').split('/').pop(),
-                  path: item.replace(this.addressBase, '')
-                })) || []
-              const files = workingData.fileChildren
-                .map(item => {
-                  const filename = item.split('/').slice(-1).pop()
-                  return {
-                    name: filename,
-                    type: filename.split('.').slice(-1).pop(),
-                    size: 0,
-                    path: item
-                  }
-                }) || []
-              this.updateCurrentDir(workingData)
-              this.updateCurrentFolders(dirs)
-              this.updateCurrentFiles(files)
-            })
-        })
-    },
     handleError (err, msg) {
       console.warn(msg)
       console.error(err)
       this.processing = false
+    },
+    async createNewFolder () {
+      const folderName = prompt('Enter new folder name:').trim()
+      if (folderName === null || folderName.length === 0) {
+        // do nothing
+      } else {
+        this.loading = true
+        const newDirectory = `${this.getActiveDir}/${folderName}/`
+        await buildDir(newDirectory)
+        loadDirContents(this.getActiveDir)
+        this.loading = false
+      }
+    },
+    async selectFolder (e) {
+      // Set loading and refresh the folder section
+      this.loading = true
+      this.updateCurrentFiles([])
+      this.updateCurrentFolders([])
+
+      const folder = e.slice(0, -1)
+      this.updateActiveDir(folder)
+      await loadDirContents(folder)
+
+      this.loading = false
+    },
+    breadSelection (data) {
+      const { index, location } = data
+      let newPath = ''
+      location.map((e, i) => {
+        if (i <= index) {
+          newPath = `${newPath}/${e}`
+        } else {
+          this.updateCurrentFiles([])
+          this.updateCurrentFolders([])
+          this.updateActiveDir(newPath)
+          loadDirContents(newPath)
+        }
+      })
     }
   },
   computed: {
@@ -342,8 +323,8 @@ onAccountChange(() => {
       }
       await this.initAddress()
       this.updateActiveDir('/beta')
-      console.log(this.getActiveDir)
-      this.loadDirContents(this.getActiveDir)
+      console.log('getActiveDir: ', this.getActiveDir)
+      loadDirContents(this.getActiveDir)
     }
     init()
   }
@@ -363,6 +344,10 @@ export default class Home extends Vue {}
 }
 h2 {
   margin-bottom: 10px;
+}
+h3 {
+  width: fit-content;
+  margin: 3rem auto;
 }
 .content {
   width: 100%;
@@ -412,6 +397,17 @@ h2 {
   height: 23.5px;
   width: 21px;
   background: #757B87;
+}
+.folder-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.new-folder-btn{
+  color: #C0C5CE;
+  background: none;
+  border: none;
 }
 .listmode {
   height: 46px;

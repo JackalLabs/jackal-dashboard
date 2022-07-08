@@ -24,28 +24,6 @@ import { mapGetters, mapMutations } from 'vuex'
     newLoc (path) {
       this.$emit('newLoc', path.replace(/\/+/g, '/'))
     }
-    // async updateDir (location) {
-    //   this.updateActiveDir(location.replace(/\/+$/, ''))
-    //   let skip = false
-    //
-    //   await this.contract.get_contents(this.viewingKey(), `${this.getAddress}${this.getActiveDir}/`)
-    //     .then(async (resp) => {
-    //       skip = true
-    //       const parsed = JSON.parse(resp.file.contents)
-    //       if (parsed.dir) {
-    //         this.dirContents = await this.loadDirContents(this.dDir)
-    //       } else {
-    //         this.mkDownload({ name: this.dDir.split('/').slice(-1)[0], longName: `${this.addressBase}${this.dDir}/` })
-    //       }
-    //     })
-    //     .catch(err => this.handleError(err, 'Invalid Path'))
-    //   if (skip) {
-    //     return
-    //   }
-    //   await this.buildDir(`${this.dDir}/`)
-    //     .catch(err => this.handleError(err, 'Build Dir Failed'))
-    //   this.dirContents = await this.loadDirContents(this.dDir)
-    // },
   },
   computed: {
     ...mapGetters([
@@ -59,10 +37,12 @@ export default class Folders extends Vue {}
 
 <style scoped lang="scss">
 .folders{
+  margin-left: 2rem;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-evenly;
-  gap: 60px;
+  // justify-content: space-evenly;
+  gap: 40px;
+  width: fit-content;
 }
 
 </style>

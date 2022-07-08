@@ -1,10 +1,14 @@
-import { coinConvert, useBank } from '@stakeordie/griptape.js'
-import GenericObject from '@/interfaces/IGenericObject'
+import { coinConvert, useBank, BankBalanceResponse } from '@stakeordie/griptape.js'
+import store from '../store'
 
-export async function updateScrtBalance (store: any): Promise<void> {
-  await useBank().getBalance(store.getters.getAddress)
-    .then((allBalances: GenericObject) => {
-      const raw = allBalances.result.filter((tkn: GenericObject) => tkn.denom === 'uscrt')[0].amount
-      store.commit('updateBalance', coinConvert(raw, 6, 'human'))
-    })
+export const updateBalance = async (walletAddress:string) => {
+  try {
+    const allBalances = await useBank().getBalance(walletAddress) as BankBalanceResponse
+    const rawBalance = allBalances.result.filter((tkn: { denom: string; }) => tkn.denom === 'uscrt')[0].amount
+    const convert = coinConvert(rawBalance, 6, 'human')
+    store.commit('updateBalance', convert)
+  } catch (err) {
+    console.log(err, 'Get balance failed')
+    return 'N/A'
+  }
 }
