@@ -277,7 +277,7 @@ import { updateBalance } from '@/helpers/money'
 
       if (scrtData.path_list.length) {
         const dir = this.getCurrentDir
-        dir.fileChildren = [...fosterKids]
+        dir.fileChildren = [...new Set(fosterKids)]
         // saveDir here
         const { whoAmI } = dir
         const tmpFile = new File([JSON.stringify(dir)], whoAmI)
