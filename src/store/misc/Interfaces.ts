@@ -3,7 +3,8 @@ export interface MiscState {
   jackalContractName: string,
   jackalContractAddress: string,
   jackalContract: any,
-  currentDir: any
+  currentDir: any,
+  loadingStatus: boolean
 }
 
 export interface MiscGetters {
@@ -12,4 +13,5 @@ export interface MiscGetters {
   getJackalContractAddress(state: MiscState): string;
   getJackalContract(state: MiscState): any;
   getCurrentDir(state: MiscState): any;
+  getLoadingStatus(state: MiscState): boolean;
 }

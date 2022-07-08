@@ -1,5 +1,5 @@
 <template>
-<div class="dropdown-content">
+<div class="dropdown-content" :class=" folder && 'folder' ">
     <div class="sub-menu">
         <div v-for="(item, i) in items" :key="i" class="menu-item" @click="emitEvent(item.action)">
             <component :is="item.svg"/>
@@ -13,7 +13,7 @@
 
 export default {
   name: 'dropdown',
-  props: ['items'],
+  props: ['items', 'folder'],
   methods: {
     emitEvent (e) {
       this.$emit(e)
@@ -40,6 +40,14 @@ export default {
   background-color: #0B152C;
   box-shadow: 0px 4px 30px #000000;
   border-radius: 12px;
+}
+
+.folder .sub-menu{
+  padding: 5px;
+}
+.folder .menu-item{
+  justify-content: center;
+  padding: 5px;
 }
 
 .menu-item {
