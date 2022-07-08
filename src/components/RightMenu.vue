@@ -42,7 +42,7 @@
                 <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <button v-bind:disabled="uploadingInProgress" @click="processUploads" class="primary-btn">Encrypt & Upload</button>
+            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">Encrypt & Upload</button>
           </div>
         </div>
       </div>
@@ -104,7 +104,8 @@ import { updateBalance } from '@/helpers/money'
     ...mapMutations([
       'updateCurrentFiles',
       'updateCurrentFolders',
-      'updateQueue'
+      'updateQueue',
+      'updateLoadingStatus'
     ]),
     dragover (e: any) {
       e.preventDefault()
@@ -176,17 +177,83 @@ import { updateBalance } from '@/helpers/money'
       const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
       this.updateQueue(filter)
     },
-    async processUploads () {
+    // async processUploads () {
+    //   this.uploadingInProgress = true
+    //   this.updateLoadingStatus(true)
+    //   // Short circuit
+    //   if (!this.getQueue.length) {
+    //     return false
+    //   }
+    //   const scrtData = {
+    //     contents_list: [],
+    //     path_list: [],
+    //     pkey_list: [],
+    //     skey_list: []
+    //   }
+    //   const sessionContract = this.getJackalContract
+    //   const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
+    //   for (let i = 0; i < this.getQueue.length; i++) {
+    //     const curr = this.getQueue[i]
+    //     if (curr.status !== 'Encrypted') {
+    //       console.log('Encrypting...')
+    //       const uploadResult = await singleUpload(curr.file, false)
+    //       const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
+
+    //       // @ts-ignore
+    //       scrtData.contents_list.push(uploadResult.contents)
+    //       // @ts-ignore
+    //       scrtData.path_list.push(storagePath)
+    //       // @ts-ignore
+    //       scrtData.pkey_list.push(uploadResult.pkey)
+    //       // @ts-ignore
+    //       scrtData.skey_list.push(uploadResult.skey)
+
+    //       fosterKids.push(storagePath)
+    //     } else {
+    //       console.log('Already Encrypted')
+    //     }
+    //   }
+
+    //   if (scrtData.path_list.length) {
+    //     console.dir(scrtData)
+    //     const dir = this.getCurrentDir
+
+    //     await sessionContract.create_multi(scrtData)
+    //       .then(async (resp: any) => {
+    //         dir.fileChildren = [
+    //           ...fosterKids
+    //         ]
+
+    //         console.log('processUploads - dir', dir)
+    //         await saveDir(dir)
+
+    //         scrtData.pkey_list.forEach(pkey => {
+    //           this.afterContractSave(pkey)
+    //         })
+
+    //         // Update current files to an empty array to make it looks like the page refreshes
+    //         await this.updateCurrentFiles([])
+    //         // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
+    //         loadDirContents(this.getActiveDir)
+    //       })
+    //   }
+    //   updateBalance(this.getAddress)
+    //   this.updateQueue([])
+    //   this.uploadingInProgress = false
+    //   this.updateLoadingStatus(false)
+    // },
+    async betterProcessUploads () {
       this.uploadingInProgress = true
-      // Short circuit
+      this.updateLoadingStatus(true)
+
       if (!this.getQueue.length) {
         return false
       }
       const scrtData = {
-        contents_list: [],
-        path_list: [],
-        pkey_list: [],
-        skey_list: []
+        contents_list: [] as string[],
+        path_list: [] as string[],
+        pkey_list: [] as string[],
+        skey_list: [] as string[]
       }
       const sessionContract = this.getJackalContract
       const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
@@ -197,14 +264,10 @@ import { updateBalance } from '@/helpers/money'
           const uploadResult = await singleUpload(curr.file, false)
           const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
 
-          // @ts-ignore
-          scrtData.contents_list.push(uploadResult.contents)
-          // @ts-ignore
+          scrtData.contents_list.push(uploadResult!.contents)
           scrtData.path_list.push(storagePath)
-          // @ts-ignore
-          scrtData.pkey_list.push(uploadResult.pkey)
-          // @ts-ignore
-          scrtData.skey_list.push(uploadResult.skey)
+          scrtData.pkey_list.push(uploadResult!.pkey)
+          scrtData.skey_list.push(uploadResult!.skey)
 
           fosterKids.push(storagePath)
         } else {
@@ -213,31 +276,33 @@ import { updateBalance } from '@/helpers/money'
       }
 
       if (scrtData.path_list.length) {
-        console.dir(scrtData)
         const dir = this.getCurrentDir
+        dir.fileChildren = [...new Set(fosterKids)]
+        // saveDir here
+        const { whoAmI } = dir
+        const tmpFile = new File([JSON.stringify(dir)], whoAmI)
+        const uploadResult = await singleUpload(tmpFile, true)
+        scrtData.contents_list.push(uploadResult!.contents)
+        scrtData.path_list.push(whoAmI)
+        scrtData.pkey_list.push(uploadResult!.pkey)
+        scrtData.skey_list.push(uploadResult!.skey)
 
         await sessionContract.create_multi(scrtData)
-          .then(async (resp: any) => {
-            dir.fileChildren = [
-              ...fosterKids
-            ]
 
-            console.log('processUploads - dir', dir)
-            await saveDir(dir)
-
-            scrtData.pkey_list.forEach(pkey => {
-              this.afterContractSave(pkey)
-            })
-
-            // Update current files to an empty array to make it looks like the page refreshes
-            await this.updateCurrentFiles([])
-            // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
-            loadDirContents(this.getActiveDir)
-          })
+        // For node's reward
+        scrtData.pkey_list.forEach(pkey => {
+          this.afterContractSave(pkey)
+        })
+        // Update current files to an empty array to make it looks like the page refreshes
+        await this.updateCurrentFiles([])
+        // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
+        loadDirContents(this.getActiveDir)
       }
+
       updateBalance(this.getAddress)
       this.updateQueue([])
       this.uploadingInProgress = false
+      this.updateLoadingStatus(false)
     },
     afterContractSave (pkey: string) {
       const data = new FormData()
