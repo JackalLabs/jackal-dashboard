@@ -19,9 +19,16 @@
           class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
-    <div v-if="previewImg" class="preview-container">
-      <img v-bind:src="previewImg">
-      <!-- <iframe v-bind:src="previewImg" frameborder="0" height="100%" width="100%"/> -->
+    <div v-if="previewImg || previewPdf || previewTxt" class="preview-container">
+      <img v-if="previewImg" v-bind:src="previewImg">
+      <iframe
+        v-if="previewPdf"
+        v-bind:src="previewPdf"
+        frameborder="0"
+        height="100%"
+        width="80%"
+      />
+      <article v-if="previewTxt">{{previewTxt}}</article>
     </div>
   </div>
 </template>
@@ -61,7 +68,9 @@ import { SigningCosmWasmClient } from 'secretjs'
     Dropdown
   },
   data: () => ({
+    previewTxt: '',
     previewImg: '',
+    previewPdf: '',
     isOpen: false,
     svg: {
       pdf: PdfIconSvg,
@@ -124,15 +133,21 @@ import { SigningCosmWasmClient } from 'secretjs'
 
       if (!status) {
         this.previewImg = ''
+        this.previewPdf = ''
+        this.previewTxt = ''
       } else {
         const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
         const data = JSON.parse(res.file.contents)
         const file: any = await fetchFile(data, this.url)
-        const newBlob = new Blob([file.data], { type: 'application/pdf' })
-        const fileUrl = URL.createObjectURL(newBlob)
 
         if (this.ident === 'pdf') {
-          window.open(fileUrl)
+          const newBlob = new Blob([file.data], { type: 'application/pdf' })
+          const fileUrl = URL.createObjectURL(newBlob)
+          this.previewPdf = fileUrl
+          // window.open(fileUrl)
+        } else if (this.ident === 'txt') {
+          const data = await file.data.text()
+          this.previewTxt = data
         } else {
           const imgUrl = URL.createObjectURL(file.data)
           this.previewImg = imgUrl
@@ -316,6 +331,12 @@ export default class File extends Vue { }
 }
 .preview-container img{
   max-width: 400px;
+}
+
+.preview-container article {
+  width: 50%;
+  background: #172138;
+  padding: 2rem;
 }
 
 .dropdown-container{
