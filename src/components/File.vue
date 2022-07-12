@@ -1,7 +1,13 @@
 <template>
   <div class="file">
-    <div @click="downloadFile" class="svg">
+    <div
+      class="svg"
+      tabindex="0"
+      @click="previewFile(true)"
+      @focusout="previewFile(false)"
+    >
       <component :is="svg[ident]" />
+      <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
@@ -13,6 +19,10 @@
           class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
+    <div v-if="previewImg" class="preview-container">
+      <img v-bind:src="previewImg">
+      <!-- <iframe v-bind:src="previewImg" frameborder="0" height="100%" width="100%"/> -->
+    </div>
   </div>
 </template>
 
@@ -21,6 +31,7 @@ import { Options, Vue } from 'vue-class-component'
 import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
 import TxtIconSvg from '@/assets/svg/icons/txt.vue'
 import ImgIconSvg from '@/assets/svg/icons/img.vue'
+import GIFIconSvg from '@/assets/svg/icons/gif.vue'
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DocIconSvg from '@/assets/svg/icons/doc.vue'
 import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
@@ -50,6 +61,7 @@ import { SigningCosmWasmClient } from 'secretjs'
     Dropdown
   },
   data: () => ({
+    previewImg: '',
     isOpen: false,
     svg: {
       pdf: PdfIconSvg,
@@ -58,6 +70,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       png: ImgIconSvg,
       svg: ImgIconSvg,
       jpeg: ImgIconSvg,
+      gif: GIFIconSvg,
       mp4: Mp4IconSvg,
       html: DocIconSvg,
       sh: DocIconSvg,
@@ -99,14 +112,34 @@ import { SigningCosmWasmClient } from 'secretjs'
     async downloadFile () {
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const f = JSON.parse(res.file.contents)
-      const file = await fetchFile(f, this.url)
+      const file: any = await fetchFile(f, this.url)
       const aTag = document.createElement('a')
-      // @ts-ignore
       aTag.href = URL.createObjectURL(file.data)
-      // @ts-ignore
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
+    },
+    async previewFile (status: boolean) {
+      this.updateLoadingStatus(true)
+
+      if (!status) {
+        this.previewImg = ''
+      } else {
+        const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+        const data = JSON.parse(res.file.contents)
+        const file: any = await fetchFile(data, this.url)
+        const newBlob = new Blob([file.data], { type: 'application/pdf' })
+        const fileUrl = URL.createObjectURL(newBlob)
+
+        if (this.ident === 'pdf') {
+          window.open(fileUrl)
+        } else {
+          const imgUrl = URL.createObjectURL(file.data)
+          this.previewImg = imgUrl
+        }
+      }
+
+      this.updateLoadingStatus(false)
     },
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContract.at)
@@ -217,6 +250,25 @@ export default class File extends Vue { }
     width: 100%;
     height: 100%;
     align-items: center;
+    position: relative;
+}
+.svg .tooltiptext {
+  opacity: 0;
+  width: 120px;
+  bottom: -12px;
+  left: 50%;
+  margin-left: -60px;
+  position: absolute;
+  z-index: 1;
+  background: #078286;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 13px;
+  padding: 2px;
+  transition: all 0.3s ease-out;
+}
+.svg:hover .tooltiptext {
+  opacity: 70%;
 }
 
 .file > .svg > svg {
@@ -248,6 +300,24 @@ export default class File extends Vue { }
   background-color: rgba(255, 255, 255, 0.5);
   border-radius: 8px;
 }
+
+.preview-container{
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  margin: auto;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: #040D2185;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-container img{
+  max-width: 400px;
+}
+
 .dropdown-container{
   position: relative;
   display: flex;
