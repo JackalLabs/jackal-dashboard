@@ -10,8 +10,8 @@
         <div class="token">
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
-            <p>Jackal Network</p>
-            <p class="grey-text">42 JKL</p>
+            <p>Jackal</p>
+            <p class="grey-text">0 JKL</p>
           </div>
         </div>
         <div class="token">
