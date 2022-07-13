@@ -196,21 +196,23 @@ export const loadDirContents = async (dirPath: string) => {
           // @ts-ignore
           const read: any = await readFile(res.data, 'text')
           const dirData = JSON.parse(read)
+
           const dirs = dirData.dirChildren
             .map((item: any) => ({
               name: item.replace(/\/+$/, '').split('/').pop(),
               path: item.replace(userAddress, '')
             })) || []
+
           const files = dirData.fileChildren
             .map((item: any) => {
-              const filename = item.split('/').slice(-1).pop()
               return {
-                name: filename,
-                type: filename.split('.').slice(-1).pop(),
-                size: 0,
-                path: item
+                name: item.name,
+                type: item.type,
+                size: item.size,
+                path: item.path
               }
             }) || []
+
           store.commit('updateCurrentDir', dirData)
           store.commit('updateCurrentFolders', dirs)
           store.commit('updateCurrentFiles', files)

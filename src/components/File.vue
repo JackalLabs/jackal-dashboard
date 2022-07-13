@@ -6,12 +6,12 @@
       @click="previewFile(true)"
       @focusout="previewFile(false)"
     >
-      <component :is="svg[ident]" />
+      <component :is="svg[ident.split('/')[1]]" />
       <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
-    <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
-    <div class="filtext file-file-count">{{size + " MB"}}</div>
+    <div class="filtext file-file-count">{{ident == null ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
+    <div class="filtext file-file-count" style="font-size: 12px;">{{size/1000 + " KB"}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
@@ -74,7 +74,7 @@ import { SigningCosmWasmClient } from 'secretjs'
     isOpen: false,
     svg: {
       pdf: PdfIconSvg,
-      txt: TxtIconSvg,
+      plain: TxtIconSvg,
       jpg: ImgIconSvg,
       png: ImgIconSvg,
       svg: ImgIconSvg,
@@ -140,12 +140,13 @@ import { SigningCosmWasmClient } from 'secretjs'
         const data = JSON.parse(res.file.contents)
         const file: any = await fetchFile(data, this.url)
 
-        if (this.ident === 'pdf') {
+        const fileType = this.ident.split('/')[1]
+        if (fileType === 'pdf') {
           const newBlob = new Blob([file.data], { type: 'application/pdf' })
           const fileUrl = URL.createObjectURL(newBlob)
           this.previewPdf = fileUrl
           // window.open(fileUrl)
-        } else if (this.ident === 'txt') {
+        } else if (fileType === 'plain') {
           const data = await file.data.text()
           this.previewTxt = data
         } else {
@@ -176,7 +177,8 @@ import { SigningCosmWasmClient } from 'secretjs'
       const fileToRemove = this.filePath
 
       // Filter out fileToRemove to remove from currentDir
-      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e !== fileToRemove)
+      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e.path !== fileToRemove)
+
       // Get currentDir data to upload to contract
       const scrtData = await getSaveDirData(currentDir)
 
