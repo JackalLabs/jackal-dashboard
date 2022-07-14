@@ -5,6 +5,7 @@
       tabindex="0"
       @click="previewFile(true)"
       @focusout="previewFile(false)"
+      @keydown.esc="previewFile(false)"
     >
       <component :is="svg[ident.split('/')[1]]" />
       <span class="tooltiptext">Click to preview</span>
@@ -19,16 +20,15 @@
           class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
-    <div v-if="previewImg || previewPdf || previewTxt" class="preview-container">
+    <div v-if="previewImg || previewFileSrc" class="preview-container">
       <img v-if="previewImg" v-bind:src="previewImg">
       <iframe
-        v-if="previewPdf"
-        v-bind:src="previewPdf"
+        v-if="previewFileSrc"
+        v-bind:src="previewFileSrc"
         frameborder="0"
         height="100%"
         width="80%"
       />
-      <article v-if="previewTxt">{{previewTxt}}</article>
     </div>
   </div>
 </template>
@@ -68,9 +68,8 @@ import { SigningCosmWasmClient } from 'secretjs'
     Dropdown
   },
   data: () => ({
-    previewTxt: '',
     previewImg: '',
-    previewPdf: '',
+    previewFileSrc: '',
     isOpen: false,
     svg: {
       pdf: PdfIconSvg,
@@ -133,25 +132,20 @@ import { SigningCosmWasmClient } from 'secretjs'
 
       if (!status) {
         this.previewImg = ''
-        this.previewPdf = ''
-        this.previewTxt = ''
+        this.previewFileSrc = ''
       } else {
         const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
         const data = JSON.parse(res.file.contents)
         const file: any = await fetchFile(data, this.url)
 
-        const fileType = this.ident.split('/')[1]
-        if (fileType === 'pdf') {
-          const newBlob = new Blob([file.data], { type: 'application/pdf' })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewPdf = fileUrl
-          // window.open(fileUrl)
-        } else if (fileType === 'plain') {
-          const data = await file.data.text()
-          this.previewTxt = data
-        } else {
+        const fileType = this.ident.split('/')[0]
+        if (fileType === 'image') {
           const imgUrl = URL.createObjectURL(file.data)
           this.previewImg = imgUrl
+        } else {
+          const newBlob = new Blob([file.data], { type: this.ident })
+          const fileUrl = URL.createObjectURL(newBlob)
+          this.previewFileSrc = fileUrl
         }
       }
 
@@ -287,6 +281,9 @@ export default class File extends Vue { }
 .svg:hover .tooltiptext {
   opacity: 70%;
 }
+.svg:focus-visible {
+  outline: none;
+}
 
 .file > .svg > svg {
     height: 60%;
@@ -333,12 +330,6 @@ export default class File extends Vue { }
 }
 .preview-container img{
   max-width: 400px;
-}
-
-.preview-container article {
-  width: 50%;
-  background: #172138;
-  padding: 2rem;
 }
 
 .dropdown-container{
