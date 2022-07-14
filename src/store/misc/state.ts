@@ -5,7 +5,8 @@ const state: MiscState = {
   jackalContractName: '',
   jackalContractAddress: '',
   jackalContract: null,
-  currentDir: {}
+  currentDir: {},
+  loadingStatus: false
 }
 
 export default state

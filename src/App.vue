@@ -1,5 +1,6 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
+  <ProgressLinear v-if="getLoadingStatus"/>
     <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
     <router-view />
     <RightMenu />
@@ -13,6 +14,8 @@ import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
+import ProgressLinear from '@/components/ProgressLinear.vue'
+
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
@@ -23,6 +26,7 @@ import { useRoute } from 'vue-router'
   components: {
     LeftMenu,
     RightMenu,
+    ProgressLinear,
     Test
   },
   data: () => ({
@@ -61,8 +65,13 @@ import { useRoute } from 'vue-router'
       this.updateAddress(sesh.bech32Address)
       updateBalance(sesh.bech32Address)
 
-      const name = 'beta1'
-      const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
+      // const name = 'beta1'
+      // const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
+
+      // deployed on June 28, 2022
+      const name = 'open beta'
+      const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
+
       this.updateJackalContractName(name)
       this.updateJackalContractAddress(address)
       this.updateJackalContract(genContract(name, address))
@@ -71,7 +80,9 @@ import { useRoute } from 'vue-router'
       this.updateActiveDir(dir)
       loadDirContents(dir)
 
-      await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
+      // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
+      // hard code node url value because new contract doesnt have any registered node
+      await this.updateNodeUrl('jackal.squirrellogic.com')
     },
     handleError (err: any, msg: string) {
       console.warn(msg)
@@ -85,7 +96,8 @@ import { useRoute } from 'vue-router'
     ...mapGetters([
       'getJackalContract',
       'getJackalContractName',
-      'getJackalContractAddress'
+      'getJackalContractAddress',
+      'getLoadingStatus'
     ]),
     contract () {
       return genContract(this.getJackalContractName, this.getJackalContractAddress)
