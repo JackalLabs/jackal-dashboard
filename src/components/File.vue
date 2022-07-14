@@ -12,7 +12,7 @@
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{ident == null ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
-    <div class="filtext file-file-count" style="font-size: 12px;">{{size/1000 + " KB"}}</div>
+    <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(size)}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
@@ -86,16 +86,16 @@ import { SigningCosmWasmClient } from 'secretjs'
       zip: ZipIcon
     },
     dropDownItems: [
-      {
-        svg: ShareIcon,
-        name: 'Share',
-        action: 'share'
-      },
-      {
-        svg: GetLinkIcon,
-        name: 'Get link',
-        action: 'getLink'
-      },
+      // {
+      //   svg: ShareIcon,
+      //   name: 'Share',
+      //   action: 'share'
+      // },
+      // {
+      //   svg: GetLinkIcon,
+      //   name: 'Get link',
+      //   action: 'getLink'
+      // },
       {
         svg: DownloadIcon,
         name: 'Download',
@@ -105,12 +105,12 @@ import { SigningCosmWasmClient } from 'secretjs'
         svg: DeleteIcon,
         name: 'Delete',
         action: 'deleteFile'
-      },
-      {
-        svg: TaggedIcon,
-        name: 'Tag',
-        action: 'tag'
       }
+      // {
+      //   svg: TaggedIcon,
+      //   name: 'Tag',
+      //   action: 'tag'
+      // }
     ]
   }),
   methods: {
@@ -150,6 +150,25 @@ import { SigningCosmWasmClient } from 'secretjs'
       }
 
       this.updateLoadingStatus(false)
+    },
+    formatFileSize (size: number) {
+      // raw size is in Bytes
+      let fileSize
+      let fileUnit
+      if (size > 1073741824) {
+        fileSize = size / 1073741824
+        fileUnit = 'GB'
+      } else if (size > 1048576) {
+        fileSize = size / 1048576
+        fileUnit = 'MB'
+      } else if (size > 1024) {
+        fileSize = size / 1024
+        fileUnit = 'KB'
+      } else {
+        fileSize = size
+        fileUnit = 'B'
+      }
+      return `${fileSize.toFixed(2)} ${fileUnit}`
     },
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContract.at)
