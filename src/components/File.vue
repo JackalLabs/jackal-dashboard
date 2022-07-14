@@ -5,13 +5,14 @@
       tabindex="0"
       @click="previewFile(true)"
       @focusout="previewFile(false)"
+      @keydown.esc="previewFile(false)"
     >
-      <component :is="svg[ident]" />
+      <component :is="svg[ident.split('/')[1]]" />
       <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
-    <div class="filtext file-file-count">{{ident == null ? "" : ident.toUpperCase() + " File"}}</div>
-    <div class="filtext file-file-count">{{size + " MB"}}</div>
+    <div class="filtext file-file-count">{{ident == null ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
+    <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(size)}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
@@ -19,16 +20,15 @@
           class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
-    <div v-if="previewImg || previewPdf || previewTxt" class="preview-container">
+    <div v-if="previewImg || previewFileSrc" class="preview-container">
       <img v-if="previewImg" v-bind:src="previewImg">
       <iframe
-        v-if="previewPdf"
-        v-bind:src="previewPdf"
+        v-if="previewFileSrc"
+        v-bind:src="previewFileSrc"
         frameborder="0"
         height="100%"
         width="80%"
       />
-      <article v-if="previewTxt">{{previewTxt}}</article>
     </div>
   </div>
 </template>
@@ -68,13 +68,12 @@ import { SigningCosmWasmClient } from 'secretjs'
     Dropdown
   },
   data: () => ({
-    previewTxt: '',
     previewImg: '',
-    previewPdf: '',
+    previewFileSrc: '',
     isOpen: false,
     svg: {
       pdf: PdfIconSvg,
-      txt: TxtIconSvg,
+      plain: TxtIconSvg,
       jpg: ImgIconSvg,
       png: ImgIconSvg,
       svg: ImgIconSvg,
@@ -87,16 +86,16 @@ import { SigningCosmWasmClient } from 'secretjs'
       zip: ZipIcon
     },
     dropDownItems: [
-      {
-        svg: ShareIcon,
-        name: 'Share',
-        action: 'share'
-      },
-      {
-        svg: GetLinkIcon,
-        name: 'Get link',
-        action: 'getLink'
-      },
+      // {
+      //   svg: ShareIcon,
+      //   name: 'Share',
+      //   action: 'share'
+      // },
+      // {
+      //   svg: GetLinkIcon,
+      //   name: 'Get link',
+      //   action: 'getLink'
+      // },
       {
         svg: DownloadIcon,
         name: 'Download',
@@ -106,12 +105,12 @@ import { SigningCosmWasmClient } from 'secretjs'
         svg: DeleteIcon,
         name: 'Delete',
         action: 'deleteFile'
-      },
-      {
-        svg: TaggedIcon,
-        name: 'Tag',
-        action: 'tag'
       }
+      // {
+      //   svg: TaggedIcon,
+      //   name: 'Tag',
+      //   action: 'tag'
+      // }
     ]
   }),
   methods: {
@@ -133,28 +132,43 @@ import { SigningCosmWasmClient } from 'secretjs'
 
       if (!status) {
         this.previewImg = ''
-        this.previewPdf = ''
-        this.previewTxt = ''
+        this.previewFileSrc = ''
       } else {
         const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
         const data = JSON.parse(res.file.contents)
         const file: any = await fetchFile(data, this.url)
 
-        if (this.ident === 'pdf') {
-          const newBlob = new Blob([file.data], { type: 'application/pdf' })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewPdf = fileUrl
-          // window.open(fileUrl)
-        } else if (this.ident === 'txt') {
-          const data = await file.data.text()
-          this.previewTxt = data
-        } else {
+        const fileType = this.ident.split('/')[0]
+        if (fileType === 'image') {
           const imgUrl = URL.createObjectURL(file.data)
           this.previewImg = imgUrl
+        } else {
+          const newBlob = new Blob([file.data], { type: this.ident })
+          const fileUrl = URL.createObjectURL(newBlob)
+          this.previewFileSrc = fileUrl
         }
       }
 
       this.updateLoadingStatus(false)
+    },
+    formatFileSize (size: number) {
+      // raw size is in Bytes
+      let fileSize
+      let fileUnit
+      if (size > 1073741824) {
+        fileSize = size / 1073741824
+        fileUnit = 'GB'
+      } else if (size > 1048576) {
+        fileSize = size / 1048576
+        fileUnit = 'MB'
+      } else if (size > 1024) {
+        fileSize = size / 1024
+        fileUnit = 'KB'
+      } else {
+        fileSize = size
+        fileUnit = 'B'
+      }
+      return `${fileSize.toFixed(2)} ${fileUnit}`
     },
     viewingKey () {
       return viewingKeyManager.get(this.getJackalContract.at)
@@ -176,7 +190,8 @@ import { SigningCosmWasmClient } from 'secretjs'
       const fileToRemove = this.filePath
 
       // Filter out fileToRemove to remove from currentDir
-      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e !== fileToRemove)
+      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e.path !== fileToRemove)
+
       // Get currentDir data to upload to contract
       const scrtData = await getSaveDirData(currentDir)
 
@@ -285,6 +300,9 @@ export default class File extends Vue { }
 .svg:hover .tooltiptext {
   opacity: 70%;
 }
+.svg:focus-visible {
+  outline: none;
+}
 
 .file > .svg > svg {
     height: 60%;
@@ -331,12 +349,6 @@ export default class File extends Vue { }
 }
 .preview-container img{
   max-width: 400px;
-}
-
-.preview-container article {
-  width: 50%;
-  background: #172138;
-  padding: 2rem;
 }
 
 .dropdown-container{

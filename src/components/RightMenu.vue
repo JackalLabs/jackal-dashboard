@@ -10,8 +10,8 @@
         <div class="token">
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
-            <p>Jackal Network</p>
-            <p class="grey-text">42 JKL</p>
+            <p>Jackal</p>
+            <p class="grey-text">0 JKL</p>
           </div>
         </div>
         <div class="token">
@@ -128,6 +128,8 @@ import { updateBalance } from '@/helpers/money'
           .map(file => ({
             file: file.getAsFile(),
             name: file.getAsFile()?.name,
+            size: file.getAsFile()?.size,
+            type: file.getAsFile()?.type,
             status: 'Queued'
           })))
       } else if (e.dataTransfer?.files) {
@@ -137,6 +139,8 @@ import { updateBalance } from '@/helpers/money'
           .map(file => ({
             file: file,
             name: file.name,
+            size: file.size,
+            type: file.type,
             status: 'Queued'
           })))
       } else {
@@ -177,71 +181,6 @@ import { updateBalance } from '@/helpers/money'
       const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
       this.updateQueue(filter)
     },
-    // async processUploads () {
-    //   this.uploadingInProgress = true
-    //   this.updateLoadingStatus(true)
-    //   // Short circuit
-    //   if (!this.getQueue.length) {
-    //     return false
-    //   }
-    //   const scrtData = {
-    //     contents_list: [],
-    //     path_list: [],
-    //     pkey_list: [],
-    //     skey_list: []
-    //   }
-    //   const sessionContract = this.getJackalContract
-    //   const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-    //   for (let i = 0; i < this.getQueue.length; i++) {
-    //     const curr = this.getQueue[i]
-    //     if (curr.status !== 'Encrypted') {
-    //       console.log('Encrypting...')
-    //       const uploadResult = await singleUpload(curr.file, false)
-    //       const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
-
-    //       // @ts-ignore
-    //       scrtData.contents_list.push(uploadResult.contents)
-    //       // @ts-ignore
-    //       scrtData.path_list.push(storagePath)
-    //       // @ts-ignore
-    //       scrtData.pkey_list.push(uploadResult.pkey)
-    //       // @ts-ignore
-    //       scrtData.skey_list.push(uploadResult.skey)
-
-    //       fosterKids.push(storagePath)
-    //     } else {
-    //       console.log('Already Encrypted')
-    //     }
-    //   }
-
-    //   if (scrtData.path_list.length) {
-    //     console.dir(scrtData)
-    //     const dir = this.getCurrentDir
-
-    //     await sessionContract.create_multi(scrtData)
-    //       .then(async (resp: any) => {
-    //         dir.fileChildren = [
-    //           ...fosterKids
-    //         ]
-
-    //         console.log('processUploads - dir', dir)
-    //         await saveDir(dir)
-
-    //         scrtData.pkey_list.forEach(pkey => {
-    //           this.afterContractSave(pkey)
-    //         })
-
-    //         // Update current files to an empty array to make it looks like the page refreshes
-    //         await this.updateCurrentFiles([])
-    //         // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
-    //         loadDirContents(this.getActiveDir)
-    //       })
-    //   }
-    //   updateBalance(this.getAddress)
-    //   this.updateQueue([])
-    //   this.uploadingInProgress = false
-    //   this.updateLoadingStatus(false)
-    // },
     async betterProcessUploads () {
       this.uploadingInProgress = true
       this.updateLoadingStatus(true)
@@ -256,7 +195,9 @@ import { updateBalance } from '@/helpers/money'
         skey_list: [] as string[]
       }
       const sessionContract = this.getJackalContract
-      const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
+      // const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
+      const fosterKids = this.getCurrentFiles.map((file: any) => file)
+
       for (let i = 0; i < this.getQueue.length; i++) {
         const curr = this.getQueue[i]
         if (curr.status !== 'Encrypted') {
@@ -269,7 +210,26 @@ import { updateBalance } from '@/helpers/money'
           scrtData.pkey_list.push(uploadResult!.pkey)
           scrtData.skey_list.push(uploadResult!.skey)
 
-          fosterKids.push(storagePath)
+          // Check if file with the same name already exist
+          const currentFileName = curr.name
+          let nameExist = false
+
+          fosterKids.map((e: any) => {
+            if (currentFileName === e.name) {
+              nameExist = true
+            }
+          })
+
+          const newKid = {
+            name: curr.name,
+            size: curr.size,
+            type: curr.type,
+            path: storagePath
+          }
+
+          if (!nameExist) {
+            fosterKids.push(newKid)
+          }
         } else {
           console.log('Already Encrypted')
         }
@@ -277,7 +237,8 @@ import { updateBalance } from '@/helpers/money'
 
       if (scrtData.path_list.length) {
         const dir = this.getCurrentDir
-        dir.fileChildren = [...new Set(fosterKids)]
+        dir.fileChildren = [...fosterKids]
+
         // saveDir here
         const { whoAmI } = dir
         const tmpFile = new File([JSON.stringify(dir)], whoAmI)
