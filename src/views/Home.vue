@@ -1,6 +1,10 @@
 <template>
   <div class="home">
-    <div class="content">
+    <div v-if="!alreadyInit" class="new-user-prompt">
+      <h3>Hello there, looks like you are new here!</h3>
+      <button @click="createAccount">Create Account</button>
+    </div>
+    <div v-if="alreadyInit" class="content">
       <div class="topper">
         <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
         <button class="settings btn">
@@ -14,7 +18,6 @@
         </div>
         <Folders :dirs="getCurrentFolders" :mode="mode"/>
       </div>
-      <h3 v-if="loading">Loading...</h3>
       <div>
         <div class="filebar">
           <h2>Files</h2>
@@ -82,8 +85,7 @@ onAccountChange(() => {
       fileChildren: [],
       whoAmI: ''
     },
-    loading: false
-    // dDir: '/beta'
+    alreadyInit: true
   }),
   methods: {
     ...mapMutations([
@@ -109,50 +111,11 @@ onAccountChange(() => {
           aTag.click()
         })
     },
-    async deleteDir (path) {
-      this.processing = true
-      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
-        .catch(err => this.handleError(err, 'Single deleteTarget build failed'))
-      console.log('toDelete')
-      console.dir(toDelete)
-      await this.contract.remove_multi(toDelete)
-        .catch(err => this.handleError(err, 'Single remove_multi failed'))
-
-      this.dirData.dirChildren = this.dirData.dirChildren.filter(dir => dir !== path)
-      await saveDir(this.dirData)
-
-      this.processing = false
-    },
-    async deleteList () {
-      this.processing = true
-      const { dirs, files } = this.cbSets
-      const deletionList = []
-      for (let i = 0; i < dirs.length; i++) {
-        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.get_contents)
-          .catch(err => this.handleError(err, 'List deleteTarget build failed'))
-        deletionList.push(...toDelete)
-      }
-      deletionList.push(...files)
-
-      console.log('deletionList')
-      console.dir(deletionList)
-
-      await this.contract.remove_multi(deletionList)
-        .catch(err => this.handleError(err, 'List remove_multi failed'))
-
-      const { fileChildren, dirChildren } = this.dirData
-      this.dirData.fileChildren = fileChildren.filter(file => !files.includes(file))
-      this.dirData.dirChildren = dirChildren.filter(dir => !dirs.includes(dir))
-      await saveDir(this.dirData)
-
-      this.processing = false
-    },
     async setVk (exists) {
       const refCon = refContract(this.contract.id)
       await refCon.create_viewing_key()
         .then(resp => {
           const respObj = resp.parse()
-          console.dir(respObj)
           if (exists) {
             viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
           } else {
@@ -160,12 +123,11 @@ onAccountChange(() => {
           }
         })
         .catch(() => console.warn('Set viewing key failed'))
+      location.reload()
     },
     async verifyVk () {
-      console.log(`this : ${this.getAddress}/`)
       return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
         .then(resp => {
-          console.dir(resp)
           return true
         })
         .catch(() => {
@@ -176,9 +138,8 @@ onAccountChange(() => {
     async processVk (key) {
       if (key) {
         const valid = await this.verifyVk()
-        console.log(valid)
         if (valid) {
-          // do nothing
+          return true
         } else {
           await this.setVk(true)
         }
@@ -190,49 +151,26 @@ onAccountChange(() => {
     viewingKey () {
       return viewingKeyManager.get(this.contract.at)
     },
-    async initAddress () {
-      await this.contract.you_up_bro()
-        .then(async (resp) => {
-          console.log('you_up_bro?', resp)
-          if (resp.init) {
-            console.log('Already Init')
-            const vk = this.viewingKey()
-            console.log(vk)
-            const vks = await this.processVk(vk)
-            console.log(vk)
-            let skip = false
-            await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
-              .then(() => {
-                console.log('/beta/ Exists')
-                skip = true
-              })
-              .catch(err => this.handleError(err, '/beta folder does not exist'))
-            if (skip) {
-              return
-            }
-            await buildDir('/beta/')
-              .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
-            loadDirContents(this.getActiveDir)
-          } else {
-            console.log('Init Needed')
-            await this.contract.init_address()
-              .then(async (resp) => {
-                const respObj = resp.parse()
-                // Save viewing key to localStorage
-                const refCon = refContract(this.contract.id)
-                viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-              })
-              .catch(err => {
-                console.error('Init Failed')
-                console.error(err)
-              })
-            await buildDir('/beta/')
-              .catch(err => {
-                console.error('/beta Creation Failed')
-                console.error(err)
-              })
-          }
-        })
+    async checkYouUpBro () {
+      const res = await this.contract.you_up_bro()
+      this.alreadyInit = res.init
+      return res.init
+    },
+    async createAccount () {
+      this.updateLoadingStatus(true)
+      const res = await this.contract.init_address()
+      const resObj = res.parse()
+      // Save viewing key to localStorage
+      const refCon = refContract(this.contract.id)
+      const vkInLocalStorage = this.viewingKey()
+      // set() for overwriting existing vk, add() when there is no vk in localstorage :shrug:
+      if (vkInLocalStorage) {
+        viewingKeyManager.set(refCon, resObj.create_viewing_key.key)
+      } else {
+        viewingKeyManager.add(refCon, resObj.create_viewing_key.key)
+      }
+      // Reload Page
+      location.reload()
     },
     handleError (err, msg) {
       console.warn(msg)
@@ -244,8 +182,9 @@ onAccountChange(() => {
       if (folderName === 'bye_fren') {
         const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
         if (text === true) {
-          this.getJackalContract.forget_me()
+          await this.getJackalContract.forget_me()
           console.log('bye bye')
+          location.reload()
         }
       } else if (folderName === null || folderName.length === 0) {
         // do nothing
@@ -287,19 +226,41 @@ onAccountChange(() => {
   },
   mounted () {
     const init = async () => {
-      console.log('initializing account...')
       if (this.getAddress === '' || this.getAddress == null) {
         setTimeout(() => {
           init()
         }, 500)
         return null
       }
+
       this.updateLoadingStatus(true)
-      await this.initAddress()
-      this.updateActiveDir('/beta')
-      loadDirContents(this.getActiveDir)
+
+      // Check if user already init
+      const imUp = await this.checkYouUpBro()
+      if (imUp) {
+        // Check vk
+        const vk = await this.processVk(this.viewingKey())
+        if (vk) {
+          // check if beta/ folder has already been made
+          let betaFolder
+          try {
+            betaFolder = await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
+          } catch (error) {
+            betaFolder = false
+          }
+          // if beta folder doesn't exist, go ahead and create
+          betaFolder || await buildDir('/beta/')
+            .catch(err => {
+              console.error('/beta Creation Failed', err)
+            })
+
+          loadDirContents(this.getActiveDir)
+        }
+      }
+
       this.updateLoadingStatus(false)
     }
+
     init()
   }
 })

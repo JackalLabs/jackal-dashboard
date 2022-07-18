@@ -78,7 +78,6 @@ import { useRoute } from 'vue-router'
 
       const dir = '/beta'
       this.updateActiveDir(dir)
-      loadDirContents(dir)
 
       // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       // hard code node url value because new contract doesnt have any registered node
