@@ -71,17 +71,19 @@ import { SigningCosmWasmClient } from 'secretjs'
       'updateLoadingStatus'
     ]),
     async selectFolder () {
-      const e = this.path.replace(/\/+/g, '/')
-      // Set loading and refresh the folder section
-      this.loading = true
-      this.updateLoadingStatus(true)
-      this.updateCurrentFiles([])
-      this.updateCurrentFolders([])
-      const folder = e.slice(0, -1)
-      this.updateActiveDir(folder)
-      await loadDirContents(folder)
-      this.loading = false
-      this.updateLoadingStatus(false)
+      if (this.path) {
+        const e = this.path.replace(/\/+/g, '/')
+        // Set loading and refresh the folder section
+        this.loading = true
+        this.updateLoadingStatus(true)
+        this.updateCurrentFiles([])
+        this.updateCurrentFolders([])
+        const folder = e.slice(0, -1)
+        this.updateActiveDir(folder)
+        await loadDirContents(folder)
+        this.loading = false
+        this.updateLoadingStatus(false)
+      }
     },
     toggleDropDown (status) {
       this.dropDownActive = status
@@ -179,8 +181,8 @@ export default class Folder extends Vue { }
 
     }
 
-    .folder:hover > .folder-name {
-        text-decoration: underline;
+    .folder:hover .folder-icon{
+      opacity: 0.8;
     }
 
     .folder-name {
@@ -215,5 +217,14 @@ export default class Folder extends Vue { }
     transform: translateY(-20px);
     opacity: 0;
   }
+
+.placeholder .folder-icon {
+  opacity: 0.2;
+  border: 0.5px dashed;
+  transition: all 0.1s ease-out;
+}
+.placeholder:hover .folder-icon {
+  opacity: 0.8;
+}
 
 </style>
