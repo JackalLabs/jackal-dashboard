@@ -85,7 +85,7 @@ export default class Folders extends Vue {}
 }
 
 .info-text{
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   color: #757B87;
   margin: auto;
 }

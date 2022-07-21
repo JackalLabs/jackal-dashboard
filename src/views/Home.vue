@@ -39,7 +39,7 @@
             </button>
           </div>
         </div>
-        <h3 v-if="getCurrentFiles.length == 0">Empty...</h3>
+        <!-- <h3 v-if="getCurrentFiles.length == 0">Empty...</h3> -->
         <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
       </div>
     </div>
