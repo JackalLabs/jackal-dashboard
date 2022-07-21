@@ -9,9 +9,9 @@
       :ident="file.type"
       :url="url" />
   </div>
-  <div>
+  <div v-if="files.length == 0">
     <p class="info-text">Click "Browse Files" to start uploading</p>
-    <div class="placeholder" v-if="files.length == 0">
+    <div class="placeholder" >
       <File
         v-for="(file, index) in placeholderFiles"
         :key="index"
