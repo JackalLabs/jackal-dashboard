@@ -20,6 +20,9 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   },
   getLoadingStatus (state: MiscState): any {
     return state.loadingStatus || false
+  },
+  getAllMessages (state: MiscState): any {
+    return state.allMessages || []
   }
 }
 
