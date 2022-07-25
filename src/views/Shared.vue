@@ -1,9 +1,17 @@
 <template>
   <div class="shared">
     <p>Shared</p>
-    <button @click="deleteAll">Delete All Messages</button>
+    <button @click="deleteAll">[test]deleteAll </button>
     <p>hi</p>
-    <div
+    <div class="files">
+      <SharedFile
+        v-for="(message, index) in getAllMessages"
+        :key="index"
+        :message="message"
+      />
+    </div>
+
+    <!-- <div
       v-for="(message, index) in getAllMessages"
       :key="index"
     >
@@ -25,7 +33,7 @@
         height="100%"
         width="80%"
       />
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -34,8 +42,12 @@ import { Options, Vue } from 'vue-class-component'
 import { mapGetters, mapMutations } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
 import { getViewingKey } from '@/helpers/util'
+import SharedFile from '@/components/SharedFile.vue'
 
 @Options({
+  components: {
+    SharedFile
+  },
   props: {},
   data: () => ({
     previewImg: '',
@@ -43,7 +55,8 @@ import { getViewingKey } from '@/helpers/util'
   }),
   methods: {
     ...mapMutations([
-      'updateLoadingStatus'
+      'updateLoadingStatus',
+      'updateAllMessages'
     ]),
     async previewFile (status, index) {
       this.updateLoadingStatus(true)
@@ -54,6 +67,7 @@ import { getViewingKey } from '@/helpers/util'
       } else {
         const json = this.getAllMessages[index].contents
         const message = JSON.parse(json)
+
         const res = await this.getJackalContract.get_contents(getViewingKey(), message.path)
         const data = JSON.parse(res.file.contents)
         const file = await fetchFile(data, this.getNodeUrl)
@@ -82,12 +96,34 @@ import { getViewingKey } from '@/helpers/util'
       'getAllMessages',
       'getNodeUrl'
     ])
+  },
+  mounted () {
+    // query all messages (this fn should prolly be on its own in util :D )
+    const queryAllMessages = async () => {
+      this.updateLoadingStatus(true)
+      try {
+        const res = await this.getJackalContract?.get_messages(getViewingKey())
+        const messages = res && res.messages.filter((e, i) => {
+          return i !== 0 && e
+        })
+        await this.updateAllMessages(messages)
+      } catch (error) {
+        console.log(error)
+      }
+      this.updateLoadingStatus(false)
+    }
+    queryAllMessages()
   }
 })
 export default class Shared extends Vue {}
 </script>
 
 <style scoped>
+
+.files {
+  min-height: 50vh;
+  height: fit-content;
+}
 
 .preview-container{
   position: absolute;

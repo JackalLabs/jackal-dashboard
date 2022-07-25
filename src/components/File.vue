@@ -77,6 +77,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       jpg: ImgIconSvg,
       png: ImgIconSvg,
       svg: ImgIconSvg,
+      webp: ImgIconSvg,
       jpeg: ImgIconSvg,
       gif: GIFIconSvg,
       mp4: Mp4IconSvg,
