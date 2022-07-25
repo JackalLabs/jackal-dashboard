@@ -92,7 +92,8 @@ onAccountChange(() => {
       'updateCurrentFolders',
       'updateCurrentFiles',
       'updateActiveDir',
-      'updateLoadingStatus'
+      'updateLoadingStatus',
+      'updateAllMessages'
     ]),
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
@@ -255,6 +256,17 @@ onAccountChange(() => {
             })
 
           loadDirContents(this.getActiveDir)
+
+          // query all messages (this fn should prolly be on its own in util :D )
+          try {
+            const res = await this.getJackalContract?.get_messages(this.viewingKey())
+            const messages = res && res.messages.filter((e, i) => {
+              return i !== 0 && e
+            })
+            await this.updateAllMessages(messages)
+          } catch (error) {
+            console.log(error)
+          }
         }
       }
 

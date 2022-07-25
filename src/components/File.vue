@@ -86,11 +86,11 @@ import { SigningCosmWasmClient } from 'secretjs'
       zip: ZipIcon
     },
     dropDownItems: [
-      // {
-      //   svg: ShareIcon,
-      //   name: 'Share',
-      //   action: 'share'
-      // },
+      {
+        svg: ShareIcon,
+        name: 'Share',
+        action: 'share'
+      },
       // {
       //   svg: GetLinkIcon,
       //   name: 'Get link',
@@ -176,9 +176,24 @@ import { SigningCosmWasmClient } from 'secretjs'
     toggleDropDown (status: boolean) {
       this.isOpen = status
     },
-    share () {
-      //  !todo
-      console.log('share')
+    async share () {
+      const recipientAddr = prompt('Enter an address you are sharing this with:')!.trim()
+      if (recipientAddr === null || recipientAddr.length === 0) {
+        // do nothing
+      } else {
+        this.updateLoadingStatus(true)
+        const messageObject = {
+          path: this.filePath,
+          type: this.ident
+        }
+        const forScrt = {
+          path: this.filePath,
+          address_list: [recipientAddr],
+          message: JSON.stringify(messageObject)
+        }
+        await this.getJackalContract.allow_read(forScrt)
+        this.updateLoadingStatus(false)
+      }
     },
     getLink () {
       //  !todo
