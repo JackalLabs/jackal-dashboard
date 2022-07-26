@@ -46,16 +46,16 @@
           </div>
         </div>
       </div>
-      <div class="integrations">
-        <h3>Active Integrations</h3>
-        <div v-for="(item, index) in intItems" :key="index" class="integration-list">
-          <img class="integration-icon" src="../../public/jkl_token_icon.png" />
-          <div class="integration-info">
-            <p>{{ item.title }}</p>
-            <p class="grey-text">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
+<!--      <div class="integrations">-->
+<!--        <h3>Active Integrations</h3>-->
+<!--        <div v-for="(item, index) in intItems" :key="index" class="integration-list">-->
+<!--          <img class="integration-icon" src="../../public/jkl_token_icon.png" />-->
+<!--          <div class="integration-info">-->
+<!--            <p>{{ item.title }}</p>-->
+<!--            <p class="grey-text">{{ item.description }}</p>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 </template>
