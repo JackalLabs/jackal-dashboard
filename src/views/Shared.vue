@@ -11,36 +11,12 @@
       />
     </div>
 
-    <!-- <div
-      v-for="(message, index) in getAllMessages"
-      :key="index"
-    >
-      <p
-        tabindex="0"
-        @click="previewFile(true, index)"
-        @focusout="previewFile(false)"
-        @keydown.esc="previewFile(false)"
-      >
-        {{message.contents}}
-      </p>
-    </div>
-    <div v-if="previewImg || previewFileSrc" class="preview-container">
-      <img v-if="previewImg" v-bind:src="previewImg">
-      <iframe
-        v-if="previewFileSrc"
-        v-bind:src="previewFileSrc"
-        frameborder="0"
-        height="100%"
-        width="80%"
-      />
-    </div> -->
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
 import { mapGetters, mapMutations } from 'vuex'
-import { fetchFile } from '@/helpers/fetch'
 import { getViewingKey } from '@/helpers/util'
 import SharedFile from '@/components/SharedFile.vue'
 
@@ -50,41 +26,12 @@ import SharedFile from '@/components/SharedFile.vue'
   },
   props: {},
   data: () => ({
-    previewImg: '',
-    previewFileSrc: ''
   }),
   methods: {
     ...mapMutations([
       'updateLoadingStatus',
       'updateAllMessages'
     ]),
-    async previewFile (status, index) {
-      this.updateLoadingStatus(true)
-
-      if (!status) {
-        this.previewImg = ''
-        this.previewFileSrc = ''
-      } else {
-        const json = this.getAllMessages[index].contents
-        const message = JSON.parse(json)
-
-        const res = await this.getJackalContract.get_contents(getViewingKey(), message.path)
-        const data = JSON.parse(res.file.contents)
-        const file = await fetchFile(data, this.getNodeUrl)
-
-        const fileType = message.type.split('/')[0]
-        if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file?.data)
-          this.previewImg = imgUrl
-        } else {
-          const newBlob = new Blob([file?.data], { type: message.type })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewFileSrc = fileUrl
-        }
-      }
-
-      this.updateLoadingStatus(false)
-    },
     async deleteAll () {
       const res = await this.getJackalContract.delete_all_messages()
       console.log(res)
@@ -103,19 +50,60 @@ import SharedFile from '@/components/SharedFile.vue'
       this.updateLoadingStatus(true)
       try {
         const res = await this.getJackalContract?.get_messages(getViewingKey())
-        const messages = res && res.messages.filter((e, i) => {
+
+        // Filter out the first placeholder message
+        let messages = await res && res.messages.filter((e, i) => {
           return i !== 0 && e
         })
-        await this.updateAllMessages(messages)
+
+        // parse JSON contents
+        messages = messages && messages.map(e => {
+          return {
+            contents: JSON.parse(e.contents),
+            owner: e.owner
+          }
+        })
+
+        // Filter files that got access revoked
+        const filtered = filterMessages(messages)
+
+        console.log('before: ', messages)
+        console.log('final: ', filtered)
+
+        await this.updateAllMessages(filtered)
       } catch (error) {
         console.log(error)
       }
       this.updateLoadingStatus(false)
     }
+
+    const filterMessages = (sample) => {
+      const math = {}
+      const result = []
+      sample && sample.map(
+        e => {
+          const { path, value } = e.contents
+          math[path] = math[path] || 0
+          math[path] = math[path] + value
+        }
+      )
+      sample && sample.map(
+        e => {
+          const { path, value } = e.contents
+          if (math[path] === 1) {
+            result.push(e)
+          }
+        }
+      )
+      return result
+    }
+
     queryAllMessages()
   }
 })
+
 export default class Shared extends Vue {}
+
 </script>
 
 <style scoped>

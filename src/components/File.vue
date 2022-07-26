@@ -17,7 +17,7 @@
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
         <Dropdown
-          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag, unshare}" v-if="isOpen"/>
       </transition>
     </div>
     <div v-if="previewImg || previewFileSrc" class="preview-container">
@@ -106,6 +106,11 @@ import { SigningCosmWasmClient } from 'secretjs'
         svg: DeleteIcon,
         name: 'Delete',
         action: 'deleteFile'
+      },
+      {
+        svg: null,
+        name: 'Unshare',
+        action: 'unshare'
       }
       // {
       //   svg: TaggedIcon,
@@ -185,7 +190,8 @@ import { SigningCosmWasmClient } from 'secretjs'
         this.updateLoadingStatus(true)
         const messageObject = {
           path: this.filePath,
-          type: this.ident
+          type: this.ident,
+          value: 1
         }
         const forScrt = {
           path: this.filePath,
@@ -193,6 +199,35 @@ import { SigningCosmWasmClient } from 'secretjs'
           message: JSON.stringify(messageObject)
         }
         await this.getJackalContract.allow_read(forScrt)
+        this.updateLoadingStatus(false)
+      }
+    },
+    async unshare () {
+      // Popup to show all the addresses in allow_read_list and user can choose the addresses to remove
+      // for now, just manual input to test :)
+
+      const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+      const readList = res.file.allow_read_list
+      console.log('pick one from these:', readList)
+
+      const addressToRemove = prompt('Enter an address to unshare this file')!.trim()
+      if (addressToRemove === null || addressToRemove.length === 0) {
+        // do nothing
+      } else {
+        this.updateLoadingStatus(true)
+        const messageObject = {
+          path: this.filePath,
+          type: this.ident,
+          // minus one because we are removing permission
+          value: -1
+        }
+        const forScrt = {
+          path: this.filePath,
+          address_list: [addressToRemove],
+          message: JSON.stringify(messageObject),
+          notify: true
+        }
+        await this.getJackalContract.disallow_read(forScrt)
         this.updateLoadingStatus(false)
       }
     },

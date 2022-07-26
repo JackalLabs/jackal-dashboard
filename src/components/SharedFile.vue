@@ -118,7 +118,7 @@ import { getViewingKey } from '@/helpers/util'
     ])
   },
   mounted () {
-    const messageContents = JSON.parse(this.message.contents)
+    const messageContents = this.message.contents
     this.filePath = messageContents.path
     this.fileType = messageContents.type
     const split = messageContents.path.split('/')
