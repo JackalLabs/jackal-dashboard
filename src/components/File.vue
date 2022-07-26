@@ -11,7 +11,7 @@
       <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
-    <div class="filtext file-file-count">{{ident == null ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
+    <div class="filtext file-file-count">{{!ident ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(size)}}</div>
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
