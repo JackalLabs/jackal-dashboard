@@ -11,6 +11,9 @@ export function genContract (name: string, contract: string): ContractDefinition
           const m = { get_contents: { behalf: ctx.address, key: vk, path: filePath } }
           return m
         },
+        get_messages (ctx: Context, vk: string) {
+          return { get_messages: { behalf: ctx.address, key: vk } }
+        },
         get_node_list_size () {
           return { get_node_list_size: {} }
         },
@@ -76,6 +79,10 @@ export function genContract (name: string, contract: string): ContractDefinition
         },
         reset_write (ctx: Context, details: IPFSRemoveReset) {
           const handleMsg = { reset_write: details }
+          return { handleMsg }
+        },
+        delete_all_messages () {
+          const handleMsg = { delete_all_messages: {} }
           return { handleMsg }
         }
       }
