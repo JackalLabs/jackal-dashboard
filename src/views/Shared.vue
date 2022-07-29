@@ -1,8 +1,6 @@
 <template>
   <div class="shared">
-    <p>Shared</p>
-    <button @click="deleteAll">[test]deleteAll </button>
-    <p>hi</p>
+    <h2>Shared with me</h2>
     <div class="files">
       <SharedFile
         v-for="(message, index) in getAllMessages"
@@ -107,6 +105,12 @@ export default class Shared extends Vue {}
 </script>
 
 <style scoped>
+.shared {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 50px;
+}
 
 .files {
   min-height: 50vh;

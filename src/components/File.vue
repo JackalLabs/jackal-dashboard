@@ -26,10 +26,14 @@
 
     <!-- Permission Popup -->
     <div class="popup" v-if="permissionPopup" >
-      <div class="popup-content" tabindex="0" @keydown.esc="togglePermissionPopUp(false)" @focusout="togglePermissionPopUp(false)" ref="popupContent">
+      <div class="popup-content" tabindex="0" @keydown.esc="togglePermissionPopUp(false)" ref="popupContent" >
+        <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
+        <p class="sharing-file-name">Share "{{ name }}"</p>
         <div class="allow-section">
           <p>Enter an address you are sharing this with: </p>
           <input
+            tabindex="0"
+            @keydown.esc="togglePermissionPopUp(false)"
             ref="addressInput"
             placeholder="secret1..."
           >
@@ -468,9 +472,11 @@ export default class File extends Vue { }
   align-items: center;
   justify-content: center;
   z-index: 20;
+  color: #cdcdcd;
 }
 .popup-content {
-  padding: 3rem;
+  padding: 1.5rem 2rem;
+  padding-right: 3rem;
   z-index: 1;
   background: #0B152C;
   border: 1px solid #078286;
@@ -480,12 +486,27 @@ export default class File extends Vue { }
   align-items: flex-start;
   justify-content: center;
   gap: 1rem;
+  position: relative;
+}
+.popup-content:focus-visible {
+  outline: none;
 }
 
 .allow-section input {
   width: 70%;
   height: 25px;
+  background:#172138;
+  border: 1px solid #757B87;
+  padding: 1px;
+  padding-left: 10px;
+  border-radius: 5px;
+  color:#E6E6E6;
 }
+.allow-section input:focus-visible{
+  outline: none;
+  border-bottom: 1px solid white;
+}
+
 .allow-section button {
   width: 20%;
   margin: 10px;
@@ -495,5 +516,18 @@ export default class File extends Vue { }
   gap: 1rem;
   justify-content: space-between;
   margin: 10px 0;
+}
+.sharing-file-name{
+  color: white;
+  border-bottom: 1px solid white;
+}
+.close-popup {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 6px;
+    margin-right: 14px;
+    font-weight: 800;
+    font-size: 19px;
 }
 </style>
