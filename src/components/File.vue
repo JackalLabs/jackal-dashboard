@@ -7,7 +7,7 @@
       @focusout="previewFile(false)"
       @keydown.esc="previewFile(false)"
     >
-      <component :is="svg[ident.split('/')[1]]" />
+      <component :is="svg[ident.split('/')[1]] || svg.fallback" />
       <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
@@ -75,6 +75,7 @@ import GIFIconSvg from '@/assets/svg/icons/gif.vue'
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DocIconSvg from '@/assets/svg/icons/doc.vue'
 import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
+import FallBackIcon from '@/assets/svg/icons/fallback.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
@@ -120,7 +121,8 @@ import { SigningCosmWasmClient } from 'secretjs'
       html: DocIconSvg,
       sh: DocIconSvg,
       optionsIcon: OptionsIcon,
-      zip: ZipIcon
+      zip: ZipIcon,
+      fallback: FallBackIcon
     },
     dropDownItems: [
       {
