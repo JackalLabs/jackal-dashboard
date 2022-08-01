@@ -3,6 +3,12 @@
     <div v-if="!alreadyInit" class="new-user-prompt">
       <h3>Hello there, looks like you are new here!</h3>
       <button @click="createAccount">Create Account</button>
+      <button @click="togglePricing(true)">Show Pricing</button>
+      <PricingModule
+        tabindex="0"
+        @keydown.esc="togglePricing(false)"
+        v-if="showPricing"
+      />
     </div>
     <div v-if="alreadyInit" class="content">
       <div class="topper">
@@ -51,6 +57,8 @@ import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Folders from '@/components/Folders'
 import Files from '@/components/Files'
+import PricingModule from '@/components/PricingModule.vue'
+
 import SettingsSvg from '@/assets/svg/SettingsIcon'
 import ListModeSvg from '@/assets/svg/ListIcon'
 import TileModeSvg from '@/assets/svg/SquaresIcon'
@@ -58,7 +66,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
+import { buildDir, loadDirContents } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
@@ -70,7 +78,8 @@ onAccountChange(() => {
   components: {
     Breadcrumbs,
     Folders,
-    Files
+    Files,
+    PricingModule
   },
   props: {},
   data: () => ({
@@ -85,7 +94,8 @@ onAccountChange(() => {
       fileChildren: [],
       whoAmI: ''
     },
-    alreadyInit: true
+    alreadyInit: true,
+    showPricing: false
   }),
   methods: {
     ...mapMutations([
@@ -210,6 +220,9 @@ onAccountChange(() => {
           loadDirContents(newPath)
         }
       })
+    },
+    togglePricing (status) {
+      this.showPricing = status
     }
   },
   computed: {

@@ -1,0 +1,228 @@
+<template>
+<div class="pricing-container" >
+  <div class="month-yearly">
+    <p>  </p>
+    <p>Monthly</p>
+    <label class="switch">
+    <input
+      type="checkbox"
+      ref="billedAnnually"
+      @click="toggle()"
+      checked
+    />
+    <span class="slider round"></span>
+    </label>
+    <p>Annually</p>
+  </div>
+  <div class="pricing-content">
+    <div class="option-column" v-for="(option, index) in pricingOptions" :key="index">
+      <h3 class="option-name"> {{ option.name }} </h3>
+      <h2 class="storage"> {{ option.storage }} </h2>
+      <p class="price-tag"> {{billedAnnually ? option.price : option.monthlyPrice }} </p>
+      <p class="disclaimer" v-if="billedAnnually && option.name !== 'Basic'">billed annually</p>
+      <p class="description"> {{ option.description }} </p>
+      <div class="cta" :class="option.name === 'Basic' && 'basic-cta'"> Get Started</div>
+      <div class="feature" v-for="(feature, i) in option.features" :key="i" >
+        - {{ feature }}
+      </div>
+    </div>
+  </div>
+</div>
+</template>
+
+<script>
+import { features } from 'process'
+
+export default {
+  name: 'PricingModule',
+  data: () => ({
+    billedAnnually: '',
+    pricingOptions: [
+      {
+        name: 'Basic',
+        storage: '2GB',
+        price: 'Free',
+        monthlyPrice: 'Free',
+        description: '2GB of storage to help you store of share a few files for a quick project.',
+        features: ['Feature 1', 'Feature 2']
+      },
+      {
+        name: 'Pro',
+        storage: '1TB',
+        price: '$  / month',
+        monthlyPrice: '$69 / month',
+        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        features: ['Feature 1', 'Feature 2', 'Feature 3']
+      },
+      {
+        name: 'Chad',
+        storage: '5TB',
+        price: '$$ / month',
+        monthlyPrice: '$69 / month',
+        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
+      },
+      {
+        name: 'Gigachad',
+        storage: '100TB',
+        price: '$$$ / month',
+        monthlyPrice: '$69 / month',
+        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
+      }
+    ]
+  }),
+  methods: {
+    toggle () {
+      this.billedAnnually = this.$refs.billedAnnually.checked
+    }
+  },
+  mounted () {
+    this.billedAnnually = this.$refs.billedAnnually.checked
+  }
+}
+
+</script>
+
+<style scoped lang="scss">
+.pricing-container {
+  top: 0;
+  left: 0;
+  position:absolute;
+  background:#040d21d1;
+  width:100vw;
+  height: 100vw;
+  z-index: 30;
+}
+
+.pricing-content {
+  background:#040D21;
+  width: 90vw;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pricing-content:last-child{
+  border-right: 1px solid #cdcdcd6b;
+}
+.option-column {
+  min-height: 500px;
+  padding: 2rem;
+  border: 1px solid #cdcdcd6b;
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.option-name {
+  border: 1px solid white;
+  padding: 3px 15px;
+  border-radius: 12px;
+}
+
+.storage {
+  margin-bottom: -15px;
+}
+
+.disclaimer{
+  color: #f7f7f763;
+  margin-top: -12px;
+  font-size: 12px;
+}
+
+.description{
+ font-size: 15px;
+  min-height: 120px;
+}
+
+.cta {
+  background: #078286;
+  width: 80%;
+  padding: 10px 20px;
+  border-radius: 7px;
+  text-align: center;
+  margin: 1rem 0;
+}
+.cta {
+  cursor: pointer;
+}
+.basic-cta {
+  background: #040D21;
+  border: 1px solid #078286
+}
+
+// Toggle Btn
+.month-yearly{
+  background:#040D21;
+  width: 90vw;
+  max-width: 1400px;
+  margin: 0 auto;
+  margin-top: 3rem;
+  display:flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #cdcdcd6b;
+  border-bottom: none;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 23px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 15px;
+  width: 15px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #078286;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #078286;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+.slider.round {
+  border-radius: 25px;
+}
+.slider.round:before {
+  border-radius: 50%;
+}
+
+</style>
