@@ -14,7 +14,7 @@ export async function readFile (file: File): Promise<FileBuffer> {
         content: (reader.result) ? reader.result as ArrayBuffer : new ArrayBuffer(0)
       })
     }
-    reader.onerror = reject;
+    reader.onerror = reject
     reader.readAsArrayBuffer(file)
   })
 }

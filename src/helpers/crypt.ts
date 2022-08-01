@@ -51,11 +51,11 @@
 //   return encodeURIComponent(longName.replaceAll(/%|\./g, '').substring(0, Math.min(30, longName.length)))
 // }
 
-import {randomCaseString} from "make-random";
+import { randomCaseString } from 'make-random'
 
 const keyAlgo = {
   name: 'AES-GCM',
-  length: 256,
+  length: 256
 }
 
 export function genIv (length = 16): Uint8Array {
@@ -88,9 +88,9 @@ export async function aesCrypt (data: ArrayBuffer, iv: Uint8Array, key: CryptoKe
 export async function buildEncrypted (fileData: ArrayBuffer, iv: Uint8Array, key: CryptoKey): Promise<ArrayBuffer> {
   return aesCrypt(new Uint8Array(fileData), iv, key, 'encrypt')
 }
-export async function buildDecrypted () {
+// export async function buildDecrypted () {
 
-}
+// }
 
 export async function oneWayString (toHash: string): Promise<string> {
   return crypto.subtle.digest('sha-256', (new TextEncoder()).encode(toHash).buffer)

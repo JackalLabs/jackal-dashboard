@@ -5,10 +5,10 @@ import { UploadResp } from '@/interfaces/IUploadResp'
 // import { DownloadedFileBundle } from '@/interfaces/IDownloadedFileBundle'
 import { DirFile } from '@/interfaces/IDirFile'
 import { fetchFile } from '@/helpers/fetch'
-import {aesCrypt, genIv, genKey, oneWayString} from '@/helpers/crypt'
+import { aesCrypt, genIv, genKey, oneWayString } from '@/helpers/crypt'
 import store from '../store'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
-import {chunky, readFile, strip} from "@/helpers/teardown";
+import { chunky, readFile, strip } from '@/helpers/teardown'
 
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
@@ -23,7 +23,7 @@ function sleep (ms: number): Promise<void> {
   const defaultDelay = 1000
   return new Promise(resolve => setTimeout(resolve, ms || defaultDelay))
 }
-async function fileAsText(file: File) {
+async function fileAsText (file: File) {
   const read = await readFile(file)
   return (new TextDecoder()).decode(read.content)
 }
@@ -250,9 +250,9 @@ async function assembleEncryptedFile (parts: ArrayBuffer[], name: string): Promi
   const staged: ArrayBuffer[] = []
   for (let i = 0; i < parts.length; i++) {
     staged.push(
-        (new TextEncoder()).encode(parts[i].byteLength.toString().padStart(8, '0')).buffer,
-        parts[i]
-      )
+      (new TextEncoder()).encode(parts[i].byteLength.toString().padStart(8, '0')).buffer,
+      parts[i]
+    )
   }
   return new File(staged, `${await oneWayString(name)}.jkl`, { type: 'text/plain' })
 }
@@ -264,7 +264,7 @@ export const singleUpload = async (file: any, isDir = false) => {
     contents: '',
     meta: ''
   }
-  const { encFile, iv, key} = await convertToEncryptedFile(file as File)
+  const { encFile, iv, key } = await convertToEncryptedFile(file as File)
 
   // const { meta, eFile } = await encrypt(file, key)
   return await upload(encFile, store.getters.getNodeUrl, {

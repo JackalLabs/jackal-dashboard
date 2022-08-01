@@ -1,4 +1,4 @@
-import {convertToOriginalFile, download} from '@/helpers/util'
+import { convertToOriginalFile, download } from '@/helpers/util'
 // import { decrypt, aesCrypt } from '@/helpers/crypt'
 
 // export async function off (record: any, url: string) {

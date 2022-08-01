@@ -1,5 +1,5 @@
 export default interface FileMeta {
-    lastMod: number,
+    lastModified: number,
     name: string,
     type: string
 }
