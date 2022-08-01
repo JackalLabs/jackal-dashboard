@@ -2,13 +2,13 @@ import { TestnetConfig } from '@/interfaces/ITestnetConfig'
 import { UploadCfg } from '@/interfaces/IUploadCfg'
 import { FileDetails } from '@/interfaces/IFileDetails'
 import { UploadResp } from '@/interfaces/IUploadResp'
-import { DownloadedFileBundle } from '@/interfaces/IDownloadedFileBundle'
+// import { DownloadedFileBundle } from '@/interfaces/IDownloadedFileBundle'
 import { DirFile } from '@/interfaces/IDirFile'
 import { fetchFile } from '@/helpers/fetch'
-import { randomCaseString } from 'make-random'
-import { encrypt } from '@/helpers/crypt'
+import {aesCrypt, genIv, genKey, oneWayString} from '@/helpers/crypt'
 import store from '../store'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
+import {chunky, readFile, strip} from "@/helpers/teardown";
 
 export async function retry (fn: any, retries = 3, delay = 250, err: Error|null = null): Promise<any> {
   if (!retries) {
@@ -23,16 +23,20 @@ function sleep (ms: number): Promise<void> {
   const defaultDelay = 1000
   return new Promise(resolve => setTimeout(resolve, ms || defaultDelay))
 }
-export async function readFile (file: Blob, mode: string): Promise<ArrayBuffer | string | null> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      resolve(reader.result)
-    }
-    reader.onerror = reject;
-    (mode.toLowerCase() === 'buffer') ? reader.readAsArrayBuffer(file) : reader.readAsText(file)
-  })
+async function fileAsText(file: File) {
+  const read = await readFile(file)
+  return (new TextDecoder()).decode(read.content)
 }
+// export async function readFile (file: Blob, mode: string): Promise<ArrayBuffer | string | null> {
+//   return new Promise((resolve, reject) => {
+//     const reader = new FileReader()
+//     reader.onload = () => {
+//       resolve(reader.result)
+//     }
+//     reader.onerror = reject;
+//     (mode.toLowerCase() === 'buffer') ? reader.readAsArrayBuffer(file) : reader.readAsText(file)
+//   })
+// }
 export function upload (file: File, url: string, cfg: UploadCfg): Promise<UploadResp> {
   const data = new FormData()
   data.append('upload_file', file)
@@ -54,13 +58,13 @@ export function upload (file: File, url: string, cfg: UploadCfg): Promise<Upload
       }
     })
 }
-export function download (record: FileDetails, url: string): Promise<DownloadedFileBundle> {
+export function download (record: FileDetails, url: string): Promise<ArrayBuffer> {
   return fetch(`https://${url}/download?cid=${record.cid}&dataId=${record.dataId}`)
-    .then(resp => resp.blob())
-    .then(resp => ({
-      file: resp,
-      name: record.name
-    }))
+    .then(resp => resp.arrayBuffer())
+    // .then(resp => ({
+    //   file: resp,
+    //   name: record.name
+    // }))
 }
 
 export function truncate (str: string, chars = 20): string {
@@ -99,8 +103,8 @@ export const buildDir = async (name: string) => {
           name: 'fetchedDirectory'
         }
         await fetchFile(record, nodeUrl)
-          .then(async (resp: any) => {
-            const read = await readFile(resp.data, 'text')
+          .then(async (resp: File) => {
+            const read = await fileAsText(resp)
             const tempDir = JSON.parse(read as string)
             tempDir.dirChildren.push(newPath)
             tempDir.dirChildren = [...new Set(tempDir.dirChildren)]
@@ -194,7 +198,7 @@ export const loadDirContents = async (dirPath: string) => {
       await fetchFile(record, nodeUrl)
         .then(async (res) => {
           // @ts-ignore
-          const read: any = await readFile(res.data, 'text')
+          const read: any = await fileAsText(res)
           const dirData = JSON.parse(read)
 
           const dirs = dirData.dirChildren
@@ -220,6 +224,39 @@ export const loadDirContents = async (dirPath: string) => {
     })
 }
 
+async function convertToEncryptedFile (file: File) {
+  const iv = genIv()
+  const key = await genKey()
+  const read = await readFile(file)
+  const chunks = chunky(read.content)
+  chunks.unshift((new TextEncoder()).encode(JSON.stringify(read.meta)).buffer)
+  const encChunks: ArrayBuffer[] = await Promise.all(chunks.map(chunk => aesCrypt(chunk, iv, key, 'encrypt')))
+  return {
+    encFile: await assembleEncryptedFile(encChunks, read.meta.name),
+    iv,
+    key
+  }
+}
+
+export async function convertToOriginalFile (source: ArrayBuffer, iv: Uint8Array, key: CryptoKey) {
+  const decChunks: ArrayBuffer[] = await Promise.all(strip(source).map(chunk => aesCrypt(chunk, iv, key, 'decrypt')))
+  const rawMeta = decChunks[0]
+  const data = decChunks.slice(1)
+  const meta = JSON.parse((new TextDecoder()).decode(rawMeta))
+  return new File(data, meta.name, meta)
+}
+
+async function assembleEncryptedFile (parts: ArrayBuffer[], name: string): Promise<File> {
+  const staged: ArrayBuffer[] = []
+  for (let i = 0; i < parts.length; i++) {
+    staged.push(
+        (new TextEncoder()).encode(parts[i].byteLength.toString().padStart(8, '0')).buffer,
+        parts[i]
+      )
+  }
+  return new File(staged, `${await oneWayString(name)}.jkl`, { type: 'text/plain' })
+}
+
 export const singleUpload = async (file: any, isDir = false) => {
   const ret = {
     pkey: '',
@@ -227,11 +264,10 @@ export const singleUpload = async (file: any, isDir = false) => {
     contents: '',
     meta: ''
   }
-  const key = await randomCaseString(128)
-  ret.pkey = await randomCaseString(16)
-  ret.skey = await randomCaseString(16)
-  const { meta, eFile } = await encrypt(file, key)
-  return await upload(eFile, store.getters.getNodeUrl, {
+  const { encFile, iv, key} = await convertToEncryptedFile(file as File)
+
+  // const { meta, eFile } = await encrypt(file, key)
+  return await upload(encFile, store.getters.getNodeUrl, {
     address: store.getters.getAddress,
     pkey: ret.pkey,
     skey: ret.skey
@@ -242,12 +278,11 @@ export const singleUpload = async (file: any, isDir = false) => {
         handleError(resp.statusText, 'Upload Network Error')
         return
       }
-      // @ts-ignore
+      resp.json.iv = iv
       resp.json.key = key
-      // @ts-ignore
       resp.json.dir = isDir
       ret.contents = JSON.stringify(resp.json)
-      ret.meta = meta
+      ret.meta = ''
       return ret
     })
     .catch(err => {
@@ -272,7 +307,7 @@ export async function recursiveList (baseDir: DirFile, url: string, vk: string, 
           }
           return await fetchFile(record, url)
             .then(async (blob) => {
-              const read = (blob) ? await readFile(blob.data, 'text') : ''
+              const read = (blob) ? await fileAsText(blob) : ''
               const workingRecord = JSON.parse(read as string)
               return await recursiveList(workingRecord, url, vk, cFunc)
             })
@@ -292,7 +327,7 @@ export async function deleteTarget (targetDir: string, url: string, vk: string, 
       }
       return await fetchFile(record, url)
         .then(async (blob) => {
-          const read = (blob) ? await readFile(blob.data, 'text') : ''
+          const read = (blob) ? await fileAsText(blob) : ''
           const workingRecord = JSON.parse(read as string)
           return await recursiveList(workingRecord, url, vk, cFunc)
         })
