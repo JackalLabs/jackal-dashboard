@@ -8,6 +8,7 @@
         tabindex="0"
         @keydown.esc="togglePricing(false)"
         v-if="showPricing"
+        v-on:closePricing="togglePricing(false)"
       />
     </div>
     <div v-if="alreadyInit" class="content">

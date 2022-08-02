@@ -1,18 +1,21 @@
 <template>
 <div class="pricing-container" >
   <div class="month-yearly">
-    <p>  </p>
-    <p>Monthly</p>
-    <label class="switch">
-    <input
-      type="checkbox"
-      ref="billedAnnually"
-      @click="toggle()"
-      checked
-    />
-    <span class="slider round"></span>
-    </label>
-    <p>Annually</p>
+    <div class="toggle-btn">
+      <p>  </p>
+      <p>Monthly</p>
+      <label class="switch">
+      <input
+        type="checkbox"
+        ref="billedAnnually"
+        @click="toggle()"
+        checked
+      />
+      <span class="slider round"></span>
+      </label>
+      <p>Annually</p>
+    </div>
+    <div class="close-btn" @click="closeBtnClick">x</div>
   </div>
   <div class="pricing-content">
     <div class="option-column" v-for="(option, index) in pricingOptions" :key="index">
@@ -75,6 +78,9 @@ export default {
   methods: {
     toggle () {
       this.billedAnnually = this.$refs.billedAnnually.checked
+    },
+    closeBtnClick () {
+      this.$emit('closePricing')
     }
   },
   mounted () {
@@ -161,11 +167,25 @@ export default {
   max-width: 1400px;
   margin: 0 auto;
   margin-top: 3rem;
+  border: 1px solid #cdcdcd6b;
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toggle-btn {
   display:flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #cdcdcd6b;
-  border-bottom: none;
+}
+
+.close-btn {
+  margin-top: -30px;
+  margin-right: 9px;
+  font-weight: 800;
+  font-size: 20px;
+  cursor: pointer;
 }
 
 .switch {
