@@ -190,9 +190,7 @@ import { updateBalance } from '@/helpers/money'
       }
       const scrtData = {
         contents_list: [] as string[],
-        path_list: [] as string[],
-        pkey_list: [] as string[],
-        skey_list: [] as string[]
+        path_list: [] as string[]
       }
       const sessionContract = this.getJackalContract
       // const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
@@ -205,10 +203,10 @@ import { updateBalance } from '@/helpers/money'
           const uploadResult = await singleUpload(curr.file, false)
           const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
 
+          console.log(uploadResult!.contents)
+
           scrtData.contents_list.push(uploadResult!.contents)
           scrtData.path_list.push(storagePath)
-          scrtData.pkey_list.push(uploadResult!.pkey)
-          scrtData.skey_list.push(uploadResult!.skey)
 
           // Check if file with the same name already exist
           const currentFileName = curr.name
@@ -245,15 +243,9 @@ import { updateBalance } from '@/helpers/money'
         const uploadResult = await singleUpload(tmpFile, true)
         scrtData.contents_list.push(uploadResult!.contents)
         scrtData.path_list.push(whoAmI)
-        scrtData.pkey_list.push(uploadResult!.pkey)
-        scrtData.skey_list.push(uploadResult!.skey)
 
         await sessionContract.create_multi(scrtData)
 
-        // For node's reward
-        scrtData.pkey_list.forEach(pkey => {
-          this.afterContractSave(pkey)
-        })
         // Update current files to an empty array to make it looks like the page refreshes
         await this.updateCurrentFiles([])
         // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
@@ -265,20 +257,20 @@ import { updateBalance } from '@/helpers/money'
       this.uploadingInProgress = false
       this.updateLoadingStatus(false)
     },
-    afterContractSave (pkey: string) {
-      const data = new FormData()
-      data.append('pkey', pkey)
-      fetch(`https://${this.getNodeUrl}/finish_upload`, {
-        method: 'POST',
-        body: data
-      })
-        .then(resp => resp.json())
-        .then(resp => {
-          console.dir(resp)
-
-          console.log('upload complete')
-        })
-    },
+    // afterContractSave (pkey: string) {
+    //   const data = new FormData()
+    //   data.append('pkey', pkey)
+    //   fetch(`https://${this.getNodeUrl}/finish_upload`, {
+    //     method: 'POST',
+    //     body: data
+    //   })
+    //     .then(resp => resp.json())
+    //     .then(resp => {
+    //       console.dir(resp)
+    //
+    //       console.log('upload complete')
+    //     })
+    // },
     doTruncate (str: string) {
       return truncate(str)
     }

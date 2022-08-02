@@ -58,7 +58,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
+import { deleteTarget, buildDir, saveDir, loadDirContents, initDirs } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
@@ -160,6 +160,7 @@ onAccountChange(() => {
     async createAccount () {
       this.updateLoadingStatus(true)
       const res = await this.contract.init_address()
+      // const res = await this.contract.init_address(['','','',''],['beta/', 'www/', 'tmp/'])
       const resObj = res.parse()
       // Save viewing key to localStorage
       const refCon = refContract(this.contract.id)
@@ -250,7 +251,8 @@ onAccountChange(() => {
             betaFolder = false
           }
           // if beta folder doesn't exist, go ahead and create
-          betaFolder || await buildDir('/beta/')
+          // betaFolder || await buildDir('/beta/')
+          betaFolder || await initDirs(['/beta/', '/www/'])
             .catch(err => {
               console.error('/beta Creation Failed', err)
             })

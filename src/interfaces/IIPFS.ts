@@ -1,14 +1,10 @@
 export interface IPFSCreate {
 	contents: string,
-	path: string,
-	pkey: string,
-	skey: string
+	path: string
 }
 export interface IPFSMultiCreate {
 	contents_list: string[],
-	path_list: string[],
-	pkey_list: string[],
-	skey_list: string[]
+	path_list: string[]
 }
 export interface IPFSMove {
 	new_path: string,

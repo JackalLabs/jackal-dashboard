@@ -70,8 +70,12 @@ import { useRoute } from 'vue-router'
       // const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
 
       // deployed on Jul 20, 2022
-      const name = 'public beta'
-      const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
+      // const name = 'public beta'
+      // const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
+
+      // deployed on Aug 1, 2022
+      const name = 'public beta2'
+      const address = 'secret1zsrea2tv8u2x9flhngcye59vqwkf5jw7ydeqyd'
 
       this.updateJackalContractName(name)
       this.updateJackalContractAddress(address)

@@ -26,7 +26,8 @@ export function genContract (name: string, contract: string): ContractDefinition
       },
       messages: {
         init_address (ctx: Context) {
-          const handleMsg = { init_address: { contents: 'init', entropy: ctx.entropy } }
+          // const handleMsg = { init_address: { contents_list: folders, path_list: paths, entropy: ctx.entropy } }
+          const handleMsg = { init_address: { contents_list: [''], path_list: [], entropy: ctx.entropy } }
           return { handleMsg }
         },
         forget_me () {

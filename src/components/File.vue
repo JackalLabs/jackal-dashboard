@@ -161,7 +161,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       const f = JSON.parse(res.file.contents)
       const file: any = await fetchFile(f, this.url)
       const aTag = document.createElement('a')
-      aTag.href = URL.createObjectURL(file.data)
+      aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
@@ -179,10 +179,10 @@ import { SigningCosmWasmClient } from 'secretjs'
 
         const fileType = this.ident.split('/')[0]
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file.data)
+          const imgUrl = URL.createObjectURL(file)
           this.previewImg = imgUrl
         } else {
-          const newBlob = new Blob([file.data], { type: this.ident })
+          const newBlob = new Blob([file], { type: this.ident })
           const fileUrl = URL.createObjectURL(newBlob)
           this.previewFileSrc = fileUrl
         }
@@ -305,7 +305,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       )
       const contractAddress = this.getJackalContractAddress
       const removeMsg = { remove: { path: fileToRemove } }
-      const createMsg = { create: scrtData }
+      const createMsg = { create_multi: scrtData }
       await secretjs.multiExecute(
         [
           {
