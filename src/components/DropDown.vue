@@ -3,7 +3,11 @@
     <div class="sub-menu">
         <div v-for="(item, i) in items" :key="i" class="menu-item" @click="emitEvent(item.action)">
             <component :is="item.svg"/>
-            <div>{{item.name}}</div>
+            <div
+              :class="item.action === 'deleteFile' && 'red-text'"
+            >
+              {{item.name}}
+            </div>
         </div>
     </div>
 </div>
@@ -24,6 +28,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+
+.red-text{
+  color: #c93636;
+}
 .dropdown-content{
   position: absolute;
   top: 60px;

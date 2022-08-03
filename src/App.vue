@@ -65,12 +65,13 @@ import { useRoute } from 'vue-router'
       this.updateAddress(sesh.bech32Address)
       updateBalance(sesh.bech32Address)
 
-      // const name = 'beta1'
-      // const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
-
       // deployed on June 28, 2022
-      const name = 'open beta'
-      const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
+      // const name = 'open beta'
+      // const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
+
+      // deployed on Jul 20, 2022
+      const name = 'public beta'
+      const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
 
       this.updateJackalContractName(name)
       this.updateJackalContractAddress(address)
@@ -78,7 +79,6 @@ import { useRoute } from 'vue-router'
 
       const dir = '/beta'
       this.updateActiveDir(dir)
-      loadDirContents(dir)
 
       // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       // hard code node url value because new contract doesnt have any registered node

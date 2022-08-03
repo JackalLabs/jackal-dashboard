@@ -1,5 +1,6 @@
 import { MutationTree } from 'vuex'
 import { MiscState } from '@/store/misc/Interfaces'
+import state from './state'
 
 const mutations: MutationTree<MiscState> = {
   updateNodeUrl: (state: MiscState, payload: string): void => {
@@ -19,6 +20,9 @@ const mutations: MutationTree<MiscState> = {
   },
   updateLoadingStatus: (state: MiscState, payload: any): void => {
     state.loadingStatus = payload
+  },
+  updateAllMessages: (state: MiscState, payload: any): void => {
+    state.allMessages = payload
   }
 
 }

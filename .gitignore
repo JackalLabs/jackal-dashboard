@@ -22,4 +22,8 @@ pnpm-debug.log*
 *.sln
 *.sw?
 
+<<<<<<< HEAD
 yarn.lock
+=======
+yarn.lock
+>>>>>>> 34669c9044fd42eabc0d5b64a9a27dfaf06c6596
