@@ -22,6 +22,11 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
   },
   {
+    path: '/governance',
+    name: 'Governance',
+    component: () => import(/* webpackChunkName: "contact" */ '../views/Governance.vue')
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'Home',
     component: () => import(/* webpackChunkName: "tagged" */ '../views/Home.vue')

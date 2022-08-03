@@ -70,6 +70,11 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
         label: 'Contact',
         svg: ContactIcon,
         path: '/contact'
+      },
+      {
+        label: 'Governance',
+        svg: IntegrationsIcon,
+        path: '/governance'
       }
     ]
   }),
