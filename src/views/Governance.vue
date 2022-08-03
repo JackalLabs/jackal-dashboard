@@ -69,7 +69,9 @@ export default class Governance extends Vue {}
   overflow-y: auto;
   padding: 0 50px;
 }
-
+.governance::-webkit-scrollbar {
+    display: none;
+}
 .content {
   width: 100%;
   display: flex;
