@@ -35,27 +35,27 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <Spinner class="loading-spinner" v-if="uploadingInProgress"/>
+            <img v-if="uploadingInProgress" class="loading-animation" src="../../public/jackal_loader_light.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(item, index) in getQueue" :key="index" class="file" >
                 <span>{{ doTruncate(item.name) }}</span>
                 <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">Encrypt & Upload</button>
+            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
       </div>
-      <div class="integrations">
-        <h3>Active Integrations</h3>
-        <div v-for="(item, index) in intItems" :key="index" class="integration-list">
-          <img class="integration-icon" src="../../public/jkl_token_icon.png" />
-          <div class="integration-info">
-            <p>{{ item.title }}</p>
-            <p class="grey-text">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
+<!--      <div class="integrations">-->
+<!--        <h3>Active Integrations</h3>-->
+<!--        <div v-for="(item, index) in intItems" :key="index" class="integration-list">-->
+<!--          <img class="integration-icon" src="../../public/jkl_token_icon.png" />-->
+<!--          <div class="integration-info">-->
+<!--            <p>{{ item.title }}</p>-->
+<!--            <p class="grey-text">{{ item.description }}</p>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 </template>
@@ -66,9 +66,8 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import Spinner from '@/components/Spinner.vue'
 import { mapGetters, mapMutations } from 'vuex'
-import { truncate, saveDir, singleUpload, loadDirContents } from '@/helpers/util'
+import { truncate, singleUpload, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
 
 @Options({
@@ -78,8 +77,7 @@ import { updateBalance } from '@/helpers/money'
   },
   components: {
     UploadIcon,
-    WalletIcon,
-    Spinner
+    WalletIcon
   },
   data: () => ({
     uploadingInProgress: false,
@@ -474,5 +472,11 @@ h3 {
 }
 .integration-info{
   line-height: 20px;
+}
+.loading-animation{
+  margin-left: 17%;
+  margin-bottom: 10%;
+  opacity: 85%;
+  max-width: 70%;
 }
 </style>

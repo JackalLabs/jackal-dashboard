@@ -61,15 +61,20 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
         svg: SharedIcon,
         path: '/shared'
       },
-      {
-        label: 'Integrations',
-        svg: IntegrationsIcon,
-        path: '/integrations'
-      },
+      // {
+      //   label: 'Integrations',
+      //   svg: IntegrationsIcon,
+      //   path: '/integrations'
+      // },
       {
         label: 'Contact',
         svg: ContactIcon,
         path: '/contact'
+      },
+      {
+        label: 'Governance',
+        svg: IntegrationsIcon,
+        path: '/governance'
       }
     ]
   }),

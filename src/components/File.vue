@@ -7,19 +7,50 @@
       @focusout="previewFile(false)"
       @keydown.esc="previewFile(false)"
     >
-      <component :is="svg[ident.split('/')[1]]" />
+      <component :is="svg[ident.split('/')[1]] || svg.fallback" />
       <span class="tooltiptext">Click to preview</span>
     </div>
     <div @click="downloadFile" class="filtext file-name">{{name}}</div>
     <div class="filtext file-file-count">{{!ident ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
     <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(size)}}</div>
+
+    <!-- Dropdown -->
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
       <component class="optionIcon" :is="svg.optionsIcon"/>
       <transition name="fade" appear>
         <Dropdown
-          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag, unshare}" v-if="isOpen"/>
+          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
       </transition>
     </div>
+    <!-- Dropdown -->
+
+    <!-- Permission Popup -->
+    <div class="popup" v-if="permissionPopup" >
+      <div class="popup-content" tabindex="0" @keydown.esc="togglePermissionPopUp(false)" ref="popupContent" >
+        <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
+        <p class="sharing-file-name">Share "{{ name }}"</p>
+        <div class="allow-section">
+          <p>Enter an address you are sharing this with: </p>
+          <input
+            tabindex="0"
+            @keydown.esc="togglePermissionPopUp(false)"
+            ref="addressInput"
+            placeholder="secret1..."
+          >
+          <button @click="shareBtnClick">Share</button>
+        </div>
+        <div class="disallow-section" v-if="allowReadList.length > 0">
+          <p>This file is currently being shared with: </p>
+          <div class="recipient" v-for="(address, index) in allowReadList" :key="index" >
+              <p style="font-size: 12px;"> {{address}} </p>
+                <button class= "unshareBtn" style="color: red;" @click="unshare(address)">unshare</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Permission Popup -->
+
+    <!-- Preview Popup -->
     <div v-if="previewImg || previewFileSrc" class="preview-container">
       <img v-if="previewImg" v-bind:src="previewImg">
       <iframe
@@ -30,6 +61,8 @@
         width="80%"
       />
     </div>
+    <!-- Preview Popup -->
+
   </div>
 </template>
 
@@ -42,13 +75,15 @@ import GIFIconSvg from '@/assets/svg/icons/gif.vue'
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DocIconSvg from '@/assets/svg/icons/doc.vue'
 import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
+import FallBackIcon from '@/assets/svg/icons/fallback.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
-import Dropdown from '@/components/DropDown.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
 import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
+
+import Dropdown from '@/components/DropDown.vue'
 
 import { mapGetters, mapMutations } from 'vuex'
 import { fetchFile } from '@/helpers/fetch'
@@ -68,6 +103,8 @@ import { SigningCosmWasmClient } from 'secretjs'
     Dropdown
   },
   data: () => ({
+    allowReadList: [],
+    permissionPopup: false,
     previewImg: '',
     previewFileSrc: '',
     isOpen: false,
@@ -84,7 +121,8 @@ import { SigningCosmWasmClient } from 'secretjs'
       html: DocIconSvg,
       sh: DocIconSvg,
       optionsIcon: OptionsIcon,
-      zip: ZipIcon
+      zip: ZipIcon,
+      fallback: FallBackIcon
     },
     dropDownItems: [
       {
@@ -106,11 +144,6 @@ import { SigningCosmWasmClient } from 'secretjs'
         svg: DeleteIcon,
         name: 'Delete',
         action: 'deleteFile'
-      },
-      {
-        svg: null,
-        name: 'Unshare',
-        action: 'unshare'
       }
       // {
       //   svg: TaggedIcon,
@@ -182,35 +215,45 @@ import { SigningCosmWasmClient } from 'secretjs'
     toggleDropDown (status: boolean) {
       this.isOpen = status
     },
-    async share () {
-      const recipientAddr = prompt('Enter an address you are sharing this with:')!.trim()
+    togglePermissionPopUp (status:boolean) {
+      this.permissionPopup = status
+    },
+    async shareBtnClick () {
+      const recipientAddr = this.$refs.addressInput.value.trim()
       if (recipientAddr === null || recipientAddr.length === 0) {
         // do nothing
       } else {
-        this.updateLoadingStatus(true)
-        const messageObject = {
-          path: this.filePath,
-          type: this.ident,
-          value: 1
+        const alreadyShare = this.allowReadList.includes(recipientAddr)
+        if (!alreadyShare) {
+          this.updateLoadingStatus(true)
+          const messageObject = {
+            path: this.filePath,
+            type: this.ident,
+            value: 1
+          }
+          const forScrt = {
+            path: this.filePath,
+            address_list: [recipientAddr],
+            message: JSON.stringify(messageObject)
+          }
+          await this.getJackalContract.allow_read(forScrt)
+          this.updateLoadingStatus(false)
+        } else {
+          alert(`You already share this file with ${recipientAddr}`)
         }
-        const forScrt = {
-          path: this.filePath,
-          address_list: [recipientAddr],
-          message: JSON.stringify(messageObject)
-        }
-        await this.getJackalContract.allow_read(forScrt)
-        this.updateLoadingStatus(false)
       }
+      this.togglePermissionPopUp(false)
     },
-    async unshare () {
-      // Popup to show all the addresses in allow_read_list and user can choose the addresses to remove
-      // for now, just manual input to test :)
-
+    async share () {
+      await this.togglePermissionPopUp(true)
+      // focus on this element for @focusout to work
+      this.$refs.popupContent.focus()
+      // Query allow_read_list to see what sup
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
       const readList = res.file.allow_read_list
-      console.log('pick one from these:', readList)
-
-      const addressToRemove = prompt('Enter an address to unshare this file')!.trim()
+      this.allowReadList = readList.data
+    },
+    async unshare (addressToRemove: string) {
       if (addressToRemove === null || addressToRemove.length === 0) {
         // do nothing
       } else {
@@ -229,6 +272,7 @@ import { SigningCosmWasmClient } from 'secretjs'
         }
         await this.getJackalContract.disallow_read(forScrt)
         this.updateLoadingStatus(false)
+        this.togglePermissionPopUp(false)
       }
     },
     getLink () {
@@ -327,11 +371,12 @@ export default class File extends Vue { }
 }
 
 .svg{
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  position: relative;
+  z-index: 0;
 }
 .svg .tooltiptext {
   opacity: 0;
@@ -340,7 +385,6 @@ export default class File extends Vue { }
   left: 50%;
   margin-left: -60px;
   position: absolute;
-  z-index: 1;
   background: #078286;
   border-radius: 16px;
   text-align: center;
@@ -417,5 +461,75 @@ export default class File extends Vue { }
 .fade-leave-to {
   transform: translateY(-20px);
   opacity: 0;
+}
+
+.popup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #040D2185;
+  width: 100vw;
+  height: 100vh;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  color: #cdcdcd;
+}
+.popup-content {
+  padding: 1.5rem 2rem;
+  padding-right: 3rem;
+  z-index: 1;
+  background: #0B152C;
+  border: 1px solid #078286;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  position: relative;
+}
+.popup-content:focus-visible {
+  outline: none;
+}
+
+.allow-section input {
+  width: 70%;
+  height: 25px;
+  background:#172138;
+  border: 1px solid #757B87;
+  padding: 1px;
+  padding-left: 10px;
+  border-radius: 5px;
+  color:#E6E6E6;
+}
+.allow-section input:focus-visible{
+  outline: none;
+  border-bottom: 1px solid white;
+}
+
+.allow-section button {
+  width: 20%;
+  margin: 10px;
+}
+.recipient{
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.sharing-file-name{
+  color: white;
+  border-bottom: 1px solid white;
+}
+.close-popup {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 6px;
+    margin-right: 14px;
+    font-weight: 800;
+    font-size: 19px;
 }
 </style>

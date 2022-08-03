@@ -17,7 +17,7 @@ export default class ProgressLinear extends Vue { }
     -moz-appearance: none;
     appearance: none;
     border: none;
-    height: 0.20em;
+    height: 8px;
     color: #078286;
     background-color: rgba(var(--pure-material-primary-rgb, 33, 150, 243), 0.12);
     font-size: 16px;
