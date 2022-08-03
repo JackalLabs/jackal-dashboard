@@ -476,7 +476,7 @@ h3 {
 .loading-animation{
   margin-left: 17%;
   margin-bottom: 10%;
-  opacity: 85%;
+  opacity: 0.85;
   max-width: 70%;
 }
 </style>
