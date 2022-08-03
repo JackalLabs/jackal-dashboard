@@ -21,12 +21,12 @@
     <div class="option-column" v-for="(option, index) in pricingOptions" :key="index">
       <h3 class="option-name"> {{ option.name }} </h3>
       <h2 class="storage"> {{ option.storage }} </h2>
-      <p class="price-tag"> {{billedAnnually ? option.price : option.monthlyPrice }} </p>
-      <p class="disclaimer" v-if="billedAnnually && option.name !== 'Basic'">billed annually</p>
+      <p class="price-tag"> {{ billedAnnually ? option.price : option.monthlyPrice }} </p>
+      <p class="disclaimer" >{{ billedAnnually && option.price !== 'Free' ? 'billed annually' : '' }}</p>
+      <div class="cta" :class="option.name === 'BASIC' && 'basic-cta'"> Get Started</div>
       <p class="description"> {{ option.description }} </p>
-      <div class="cta" :class="option.name === 'Basic' && 'basic-cta'"> Get Started</div>
       <div class="feature" v-for="(feature, i) in option.features" :key="i" >
-        - {{ feature }}
+        <!-- - {{ feature }} -->
       </div>
     </div>
   </div>
@@ -42,7 +42,7 @@ export default {
     billedAnnually: '',
     pricingOptions: [
       {
-        name: 'Basic',
+        name: 'BASIC',
         storage: '2GB',
         price: 'Free',
         monthlyPrice: 'Free',
@@ -50,27 +50,27 @@ export default {
         features: ['Feature 1', 'Feature 2']
       },
       {
-        name: 'Pro',
+        name: 'ADVANCED',
         storage: '1TB',
         price: '$  / month',
         monthlyPrice: '$69 / month',
-        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        description: 'Enough space for most individual users to conveniently store and share most of their documents and personal projects.',
         features: ['Feature 1', 'Feature 2', 'Feature 3']
       },
       {
-        name: 'Chad',
+        name: 'ELITE',
         storage: '5TB',
         price: '$$ / month',
         monthlyPrice: '$69 / month',
-        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        description: 'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
         features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
       },
       {
-        name: 'Gigachad',
+        name: 'PRO',
         storage: '100TB',
         price: '$$$ / month',
         monthlyPrice: '$69 / month',
-        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
         features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
       }
     ]
@@ -137,11 +137,11 @@ export default {
   color: #f7f7f763;
   margin-top: -12px;
   font-size: 12px;
+  min-height: 20px;
 }
 
 .description{
  font-size: 15px;
-  min-height: 120px;
 }
 
 .cta {
@@ -151,13 +151,13 @@ export default {
   border-radius: 7px;
   text-align: center;
   margin: 1rem 0;
-}
-.cta {
   cursor: pointer;
 }
+
 .basic-cta {
   background: #040D21;
   border: 1px solid #078286
+
 }
 
 // Toggle Btn
