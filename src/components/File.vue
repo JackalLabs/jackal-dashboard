@@ -220,8 +220,9 @@ import { SigningCosmWasmClient } from 'secretjs'
     },
     async shareBtnClick () {
       const recipientAddr = this.$refs.addressInput.value.trim()
-      if (recipientAddr === null || recipientAddr.length === 0) {
-        // do nothing
+      const addressPrefix = recipientAddr.substring(0, 7)
+      if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45) {
+        alert('Please enter a valid address')
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
         if (!alreadyShare) {
@@ -236,7 +237,7 @@ import { SigningCosmWasmClient } from 'secretjs'
             address_list: [recipientAddr],
             message: JSON.stringify(messageObject)
           }
-          await this.getJackalContract.allow_read(forScrt)
+          // await this.getJackalContract.allow_read(forScrt)
           this.updateLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
