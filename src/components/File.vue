@@ -237,7 +237,7 @@ import { SigningCosmWasmClient } from 'secretjs'
             address_list: [recipientAddr],
             message: JSON.stringify(messageObject)
           }
-          // await this.getJackalContract.allow_read(forScrt)
+          await this.getJackalContract.allow_read(forScrt)
           this.updateLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
