@@ -36,6 +36,7 @@
             @keydown.esc="togglePermissionPopUp(false)"
             ref="addressInput"
             placeholder="secret1..."
+            @keydown.enter="shareBtnClick"
           >
           <button @click="shareBtnClick">Share</button>
         </div>
@@ -179,7 +180,8 @@ import { SigningCosmWasmClient } from 'secretjs'
 
         const fileType = this.ident.split('/')[0]
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file)
+          const newBlob = new Blob([file], { type: this.ident })
+          const imgUrl = URL.createObjectURL(newBlob)
           this.previewImg = imgUrl
         } else {
           const newBlob = new Blob([file], { type: this.ident })
@@ -220,8 +222,9 @@ import { SigningCosmWasmClient } from 'secretjs'
     },
     async shareBtnClick () {
       const recipientAddr = this.$refs.addressInput.value.trim()
-      if (recipientAddr === null || recipientAddr.length === 0) {
-        // do nothing
+      const addressPrefix = recipientAddr.substring(0, 7)
+      if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45 || recipientAddr === this.getAddress) {
+        alert('Please enter a valid address')
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
         if (!alreadyShare) {
@@ -236,7 +239,8 @@ import { SigningCosmWasmClient } from 'secretjs'
             address_list: [recipientAddr],
             message: JSON.stringify(messageObject)
           }
-          await this.getJackalContract.allow_read(forScrt)
+          const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
+          console.log(contractTxResponse)
           this.updateLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
@@ -246,7 +250,6 @@ import { SigningCosmWasmClient } from 'secretjs'
     },
     async share () {
       await this.togglePermissionPopUp(true)
-      // focus on this element for @focusout to work
       this.$refs.popupContent.focus()
       // Query allow_read_list to see what sup
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
@@ -393,7 +396,7 @@ export default class File extends Vue { }
   transition: all 0.3s ease-out;
 }
 .svg:hover .tooltiptext {
-  opacity: 70%;
+  opacity: 0.7;
 }
 .svg:focus-visible {
   outline: none;
@@ -437,7 +440,7 @@ export default class File extends Vue { }
   top: 0;
   left: 0;
   z-index: 1;
-  background: #040D2185;
+  background: rgba(4, 13, 32, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
