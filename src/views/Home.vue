@@ -67,7 +67,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
-import { deleteTarget, buildDir, saveDir, loadDirContents, initDirs } from '@/helpers/util'
+import { buildDir, loadDirContents, initDirs } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
@@ -138,7 +138,7 @@ onAccountChange(() => {
     },
     async verifyVk () {
       return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then(resp => {
+        .then(() => {
           return true
         })
         .catch(() => {

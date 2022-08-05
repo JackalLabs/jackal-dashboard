@@ -84,7 +84,7 @@ import SharedFile from '@/components/SharedFile.vue'
       )
       sample && sample.map(
         e => {
-          const { path, value } = e.contents
+          const { path } = e.contents
           if (math[path] === 1) {
             result.push(e)
           }

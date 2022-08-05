@@ -34,8 +34,6 @@
 </template>
 
 <script>
-import { features } from 'process'
-
 export default {
   name: 'PricingModule',
   data: () => ({

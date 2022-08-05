@@ -45,7 +45,7 @@ async function convertToEncryptedFile (file: File) {
     key: await exportJackalKey(key)
   }
 }
-export async function convertToOriginalFile (source: ArrayBuffer, iv: Uint8Array, key: Uint8Array) {
+export async function convertToOriginalFile (source: ArrayBuffer, iv: Uint8Array, key: Uint8Array): Promise<File> {
   const preppedKey = await importJackalKey(key)
   const preppedIv = Uint8Array.from(Object.values(iv))
   const decChunks: ArrayBuffer[] = await Promise.all(strip(source).map(chunk => aesCrypt(chunk, preppedIv, preppedKey, 'decrypt')))
@@ -87,7 +87,7 @@ export function upload (file: File, url: string, address: string): Promise<Uploa
       }
     })
 }
-export async function singleUpload (file: File, isDir = false) {
+export async function singleUpload (file: File, isDir = false): Promise<{contents: string, meta: string;} | undefined> {
   const { encFile, iv, key } = await convertToEncryptedFile(file)
   return await upload(encFile, store.getters.getNodeUrl, store.getters.getAddress)
     .then(async (resp) => {
@@ -124,7 +124,7 @@ export function mkDir (whoAmI: string): DirFile {
     fileChildren: []
   }
 }
-export async function initDirs (names: string[]) {
+export async function initDirs (names: string[]): Promise<void> {
   const list = await Promise.all(names.map(async (name) => {
     const newPath = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
     return await getSaveDirData(mkDir(newPath))
@@ -142,7 +142,7 @@ export async function initDirs (names: string[]) {
       console.error(err)
     })
 }
-export async function buildDir (name: string) {
+export async function buildDir (name: string): Promise<void> {
   const newPath = (name.startsWith('secret1')) ? name : `${store.getters.getAddress}${name}`
   const bitz = newPath.replace(/\/+$/, '').split('/')
   bitz.pop()
@@ -174,15 +174,15 @@ export async function buildDir (name: string) {
             // First we update current dir to have the new folder
             const { whoAmI } = tempDir
             const tmpFile = new File([JSON.stringify(tempDir)], whoAmI)
-            const uploadResult = await singleUpload(tmpFile, true)
-            scrtData.contents_list.push(uploadResult!.contents)
+            const uploadResult = await singleUpload(tmpFile, true) || { contents: '', meta: '' }
+            scrtData.contents_list.push(uploadResult.contents)
             scrtData.path_list.push(whoAmI)
 
             // Second we create a new empty folder
             const config = mkDir(newPath)
             const secondTmpFile = new File([JSON.stringify(config)], config.whoAmI)
-            const secondUploadResult = await singleUpload(secondTmpFile, true)
-            scrtData.contents_list.push(secondUploadResult!.contents)
+            const secondUploadResult = await singleUpload(secondTmpFile, true) || { contents: '', meta: '' }
+            scrtData.contents_list.push(secondUploadResult.contents)
             scrtData.path_list.push(config.whoAmI)
 
             // Then upload both to contract
@@ -199,21 +199,22 @@ export async function buildDir (name: string) {
 export async function getSaveDirData (config: DirFile) {
   const { whoAmI } = config
   const tmpFile = new File([JSON.stringify(config)], whoAmI)
-  const uploadResult = await singleUpload(tmpFile, true)
+  const uploadResult = await singleUpload(tmpFile, true) || { contents: '', meta: '' }
 
   return {
-    contents_list: [uploadResult!.contents],
+    contents_list: [uploadResult.contents],
     path_list: [whoAmI]
   }
 }
-export async function saveDir (config: DirFile) {
+export async function saveDir (config: DirFile): Promise<void> {
   await store.getters.getJackalContract.create_multi(getSaveDirData(config))
     .then((resp: any) => console.dir(resp))
     .catch((err: any) => {
       console.error(err)
     })
 }
-export async function loadDirContents (dirPath: string) {
+
+export async function loadDirContents (dirPath: string): Promise<void> {
   const vk = getViewingKey()
   const { getJackalContract, getAddress, getNodeUrl } = store.getters
 
@@ -296,10 +297,10 @@ export async function deleteTarget (targetDir: string, url: string, vk: string, 
         })
     })
 }
-export function getViewingKey () {
+export function getViewingKey (): string | undefined {
   return viewingKeyManager.get(store.getters.getJackalContractAddress)
 }
-export function handleError (err: any, msg: string) {
+export function handleError (err: any, msg: string): void {
   console.warn(msg)
   console.error(err)
 }
