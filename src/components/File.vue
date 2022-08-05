@@ -36,6 +36,7 @@
             @keydown.esc="togglePermissionPopUp(false)"
             ref="addressInput"
             placeholder="secret1..."
+            @keydown.enter="shareBtnClick"
           >
           <button @click="shareBtnClick">Share</button>
         </div>
@@ -221,7 +222,7 @@ import { SigningCosmWasmClient } from 'secretjs'
     async shareBtnClick () {
       const recipientAddr = this.$refs.addressInput.value.trim()
       const addressPrefix = recipientAddr.substring(0, 7)
-      if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45) {
+      if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45 || recipientAddr === this.getAddress) {
         alert('Please enter a valid address')
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
@@ -237,7 +238,8 @@ import { SigningCosmWasmClient } from 'secretjs'
             address_list: [recipientAddr],
             message: JSON.stringify(messageObject)
           }
-          await this.getJackalContract.allow_read(forScrt)
+          const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
+          console.log(contractTxResponse)
           this.updateLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
@@ -247,7 +249,6 @@ import { SigningCosmWasmClient } from 'secretjs'
     },
     async share () {
       await this.togglePermissionPopUp(true)
-      // focus on this element for @focusout to work
       this.$refs.popupContent.focus()
       // Query allow_read_list to see what sup
       const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
@@ -394,7 +395,7 @@ export default class File extends Vue { }
   transition: all 0.3s ease-out;
 }
 .svg:hover .tooltiptext {
-  opacity: 70%;
+  opacity: 0.7;
 }
 .svg:focus-visible {
   outline: none;

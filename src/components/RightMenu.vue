@@ -62,11 +62,13 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { mapGetters, mapMutations } from 'vuex'
+
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '../assets/svg/UploadIcon.vue'
-import { mapGetters, mapMutations } from 'vuex'
+
 import { truncate, singleUpload, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
 
@@ -246,12 +248,19 @@ import { updateBalance } from '@/helpers/money'
         scrtData.pkey_list.push(uploadResult!.pkey)
         scrtData.skey_list.push(uploadResult!.skey)
 
-        await sessionContract.create_multi(scrtData)
+        try {
+          const contractTxResponse = await sessionContract.create_multi(scrtData)
+          console.log('here: ', contractTxResponse)
+          this.triggerNotification('Upload Completed')
+        } catch (error: any) {
+          this.triggerNotification(error.cause, true)
+        }
 
         // For node's reward
         scrtData.pkey_list.forEach(pkey => {
           this.afterContractSave(pkey)
         })
+
         // Update current files to an empty array to make it looks like the page refreshes
         await this.updateCurrentFiles([])
         // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
@@ -279,6 +288,12 @@ import { updateBalance } from '@/helpers/money'
     },
     doTruncate (str: string) {
       return truncate(str)
+    },
+    triggerNotification (message: string, error:boolean) {
+      this.$emit('notification', {
+        message,
+        error
+      })
     }
   },
   computed: {

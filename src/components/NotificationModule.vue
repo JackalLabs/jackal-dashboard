@@ -33,7 +33,7 @@ export default class NotificationModule extends Vue {
 }
 
 aside {
-  animation: notify ease-in-out 2.5s;
+  animation: notify ease-in-out 5s;
   border-radius: 5px;
   bottom: 0;
   font-size: 12px;

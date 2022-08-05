@@ -1,9 +1,10 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
-  <ProgressLinear v-if="getLoadingStatus"/>
+    <ProgressLinear v-if="getLoadingStatus"/>
     <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
     <router-view />
-    <RightMenu />
+    <RightMenu v-on:notification="notificationEventListener"/>
+    <NotificationModule v-if="showNotification" :message="notification.message" :error="notification.error" />
   </div>
 </template>
 
@@ -15,6 +16,7 @@ import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import Test from '@/components/test.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
+import NotificationModule from '@/components/NotificationModule.vue'
 
 import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
 import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
@@ -27,9 +29,15 @@ import { useRoute } from 'vue-router'
     LeftMenu,
     RightMenu,
     ProgressLinear,
-    Test
+    Test,
+    NotificationModule
   },
   data: () => ({
+    notification: {
+      message: 'placeholder',
+      error: false
+    },
+    showNotification: false,
     store: null,
     betaVersion: '6_7_23.2',
     leftMenuActive: true
@@ -90,6 +98,18 @@ import { useRoute } from 'vue-router'
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
+    },
+    async notificationEventListener (data: any) {
+      this.showNotification = true
+      const { message, error } = data
+      this.notification = {
+        message: message,
+        error: error
+      }
+
+      // wait 5sec before unmounting NotificationModule
+      await new Promise(resolve => setTimeout(resolve, 5000))
+      this.showNotification = false
     }
   },
   computed: {
