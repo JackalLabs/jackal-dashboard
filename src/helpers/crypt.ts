@@ -71,7 +71,6 @@ export async function exportJackalKey (key: CryptoKey): Promise<Uint8Array> {
 }
 export async function importJackalKey (rawExport: Uint8Array): Promise<CryptoKey> {
   const test = Uint8Array.from(Object.values(rawExport))
-  console.log(test)
   // const buf = rawExport.buffer.slice(rawExport.byteOffset, rawExport.byteLength + rawExport.byteOffset)
   return crypto.subtle.importKey('raw', test, 'AES-GCM', true, ['encrypt', 'decrypt'])
 }
@@ -81,7 +80,6 @@ export async function aesCrypt (data: ArrayBuffer, iv: Uint8Array, key: CryptoKe
     name: 'AES-GCM',
     iv
   }
-  console.log(data)
   if (data.byteLength < 1) {
     return new ArrayBuffer(0)
   } else if (mode?.toLowerCase() === 'encrypt') {

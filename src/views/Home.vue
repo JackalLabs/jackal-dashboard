@@ -98,7 +98,6 @@ onAccountChange(() => {
     async mkDownload (record) {
       await this.contract.get_contents(this.viewingKey(), record.longName)
         .then(async (resp) => {
-          console.dir(resp)
           const fullRecord = {
             ...JSON.parse(resp.file.contents),
             name: record.name

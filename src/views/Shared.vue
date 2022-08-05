@@ -65,9 +65,6 @@ import SharedFile from '@/components/SharedFile.vue'
         // Filter files that got access revoked
         const filtered = filterMessages(messages)
 
-        console.log('before: ', messages)
-        console.log('final: ', filtered)
-
         await this.updateAllMessages(filtered)
       } catch (error) {
         console.log(error)

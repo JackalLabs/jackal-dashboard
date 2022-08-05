@@ -46,6 +46,5 @@ export function strip (source: ArrayBuffer): ArrayBuffer[] {
     parts.push(segment)
     i = last
   }
-  console.log(parts)
   return parts
 }

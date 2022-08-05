@@ -203,8 +203,6 @@ import { updateBalance } from '@/helpers/money'
           const uploadResult = await singleUpload(curr.file, false)
           const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
 
-          console.log(uploadResult!.contents)
-
           scrtData.contents_list.push(uploadResult!.contents)
           scrtData.path_list.push(storagePath)
 

@@ -39,7 +39,6 @@ async function convertToEncryptedFile (file: File) {
   const chunks = chunky(read.content)
   chunks.unshift((new TextEncoder()).encode(JSON.stringify(read.meta)).buffer)
   const encChunks: ArrayBuffer[] = await Promise.all(chunks.map(chunk => aesCrypt(chunk, iv, key, 'encrypt')))
-  console.log(key)
   return {
     encFile: await assembleEncryptedFile(encChunks, read.meta.name),
     iv,
@@ -47,7 +46,6 @@ async function convertToEncryptedFile (file: File) {
   }
 }
 export async function convertToOriginalFile (source: ArrayBuffer, iv: Uint8Array, key: Uint8Array) {
-  console.log(source)
   const preppedKey = await importJackalKey(key)
   const preppedIv = Uint8Array.from(Object.values(iv))
   const decChunks: ArrayBuffer[] = await Promise.all(strip(source).map(chunk => aesCrypt(chunk, preppedIv, preppedKey, 'decrypt')))
@@ -93,7 +91,6 @@ export async function singleUpload (file: File, isDir = false) {
   const { encFile, iv, key } = await convertToEncryptedFile(file)
   return await upload(encFile, store.getters.getNodeUrl, store.getters.getAddress)
     .then(async (resp) => {
-      console.dir(resp)
       if (!resp.ok) {
         handleError(resp.statusText, 'Upload Network Error')
         return
@@ -109,7 +106,7 @@ export async function singleUpload (file: File, isDir = false) {
     })
     .catch(err => {
       handleError(err, 'JACKAL requires adblock to be disabled')
-      throw new Error('Disable AdBlocker')
+      throw new Error('Something is wrong with singleUpload')
     })
 }
 export function download (record: FileDetails, url: string): Promise<ArrayBuffer> {
