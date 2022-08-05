@@ -180,7 +180,8 @@ import { SigningCosmWasmClient } from 'secretjs'
 
         const fileType = this.ident.split('/')[0]
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file.data)
+          const newBlob = new Blob([file.data], { type: this.ident })
+          const imgUrl = URL.createObjectURL(newBlob)
           this.previewImg = imgUrl
         } else {
           const newBlob = new Blob([file.data], { type: this.ident })
@@ -439,7 +440,7 @@ export default class File extends Vue { }
   top: 0;
   left: 0;
   z-index: 1;
-  background: #040D2185;
+  background: rgba(4, 13, 32, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
