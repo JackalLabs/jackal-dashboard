@@ -79,7 +79,7 @@ import { getViewingKey } from '@/helpers/util'
       const f = JSON.parse(res.file.contents)
       const file = await fetchFile(f, this.getNodeUrl)
       const aTag = document.createElement('a')
-      aTag.href = URL.createObjectURL(file.data)
+      aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
@@ -97,10 +97,10 @@ import { getViewingKey } from '@/helpers/util'
 
         const fileType = this.fileType.split('/')[0]
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file?.data)
+          const imgUrl = URL.createObjectURL(file)
           this.previewImg = imgUrl
         } else {
-          const newBlob = new Blob([file?.data], { type: this.fileType })
+          const newBlob = new Blob([file], { type: this.fileType })
           const fileUrl = URL.createObjectURL(newBlob)
           this.previewFileSrc = fileUrl
         }
