@@ -38,9 +38,15 @@
       </div>
       <div class="my-validators">
         <h2>My Validators</h2>
+
       </div>
       <div class="all-validators">
         <h2>All Validators</h2>
+        <Validator
+          v-for="(validator, index) in validators"
+          :key="index"
+          :info="validator"
+        />
       </div>
 
     </div>
@@ -49,15 +55,38 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+
 import SettingsSvg from '@/assets/svg/SettingsIcon'
+import Validator from '@/components/Governance/Validator.vue'
 
 @Options({
-  components: {},
+  components: {
+    Validator
+  },
   data: () => ({
+    validators: [],
     svg: {
       settings: SettingsSvg
     }
-  })
+  }),
+  methods: {
+    testBoi () {
+      console.log(this.validators)
+    },
+    async getValidatorList () {
+      try {
+        const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
+        const data = await res.json()
+        const randomSort = await data.result.sort(() => 0.5 - Math.random())
+        this.validators = await randomSort.slice(0, 10)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+  },
+  created () {
+    this.getValidatorList()
+  }
 })
 export default class Governance extends Vue {}
 </script>
