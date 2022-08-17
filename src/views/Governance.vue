@@ -29,19 +29,36 @@
         </div>
         <div class="info-panel claimable">
           <p>Claimable Rewards</p>
-          <p class="token-amount">26.39 <span>SCRT</span></p>
+          <p class="token-amount"> {{ totalClaimableRewards }} <span>JKL</span></p>
           <div class="bottom">
-            <p class="dollar-value">$35</p>
+            <p class="dollar-value">$...</p>
             <div class="info-panel-btn">Claim</div>
           </div>
         </div>
       </div>
       <div class="my-validators">
-        <h2>My Validators</h2>
-
+        <div class="text-bar">
+          <h2>My Validators</h2>
+          <div class="more-info" >
+            <p>Amount Staked</p>
+            <p>Claimable Rewards</p>
+          </div>
+        </div>
+        <Validator
+          v-for="(validator, index) in myValidators"
+          :key="index"
+          :info="validator"
+        />
       </div>
       <div class="all-validators">
-        <h2>All Validators</h2>
+        <div class="text-bar">
+          <h2>All Validators</h2>
+          <div class="more-info" >
+            <p>Voting Power</p>
+            <p>Commission Rate</p>
+          </div>
+        </div>
+
         <Validator
           v-for="(validator, index) in validators"
           :key="index"
@@ -55,23 +72,67 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+import { SigningStargateClient } from '@cosmjs/stargate'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon'
 import Validator from '@/components/Governance/Validator.vue'
+
+const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
 
 @Options({
   components: {
     Validator
   },
   data: () => ({
+    signingClient: '',
+    walletAddress: '',
     validators: [],
+    myValidators: [],
+    totalClaimableRewards: 0,
     svg: {
       settings: SettingsSvg
     }
   }),
   methods: {
-    testBoi () {
-      console.log(this.validators)
+    async initKeplr () {
+      const chainId = 'canine-1'
+      // Request user for keplr access
+      await window.keplr.enable(chainId)
+      const offlineSigner = await window.getOfflineSigner(chainId)
+      const accounts = await offlineSigner.getAccounts()
+
+      this.walletAddress = await accounts[0].address
+
+      // Initialize the gaia api with the offline signer that is injected by Keplr extension.
+      this.signingClient = await SigningStargateClient.connectWithSigner(
+        'http://51.222.154.115:26657',
+        offlineSigner
+      )
+
+      this.getStakingInfo()
+    },
+    async getStakingInfo () {
+      const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
+      const res = await fetch(url)
+      const data = await res.json()
+
+      // get rewards info
+      const { denom, amount } = data.total[0]
+      this.totalClaimableRewards = denom === 'ujkl' && (amount / 1000000).toFixed(0)
+
+      // get myValidators
+      const rewardsList = data.rewards
+      rewardsList.map(e => {
+        const url = `${JACKAL_RPC_URL}/cosmos/staking/v1beta1/validators/${e.validator_address}`
+
+        const fetchValidatorInfo = async () => {
+          const res = await fetch(url)
+          const data = await res.json()
+          data.validator.amount_staked = await e.reward[0].amount
+          this.myValidators.push(data.validator)
+        }
+        fetchValidatorInfo()
+      })
     },
     async getValidatorList () {
       try {
@@ -82,10 +143,22 @@ import Validator from '@/components/Governance/Validator.vue'
       } catch (error) {
         console.log(error)
       }
+    },
+    async txTest () {
+      // Claim rewards tx
+      const delegatorAddr = 'jkl12fzrm8sqcd3jce5fp4dxqzufqmv8fz63fc3vs6'
+      const validatorAddr = 'jklvaloper1vvjuz20086ujjwk3rmnfhy677lxn7hrvfxzt36'
+      // const result = await client.withdrawRewards(delegatorAddr, validatorAddr, fee, '')
+      // query test
+      // const query = await client.getBalanceStaked(this.walletAddress)
     }
   },
   created () {
     this.getValidatorList()
+    this.initKeplr()
+  },
+  mounted () {
+    console.log('mounted')
   }
 })
 export default class Governance extends Vue {}
@@ -207,5 +280,16 @@ export default class Governance extends Vue {}
   padding: 2px 30px;
   border-radius: 8px;
   font-weight: 600;
+}
+.text-bar {
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.more-info {
+  display: flex;
+  gap: 3rem;
+  font-size: 12px;
+  color: #757B87;
 }
 </style>

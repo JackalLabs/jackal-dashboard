@@ -3,7 +3,8 @@
     <img v-if="avatarUrl" v-bind:src="avatarUrl"/>
     <DefaultValidatorAvatar v-if=!avatarUrl />
     <p class="name">{{ info.description.moniker }}</p>
-    <p class="voting-power">{{ formatToken(info.tokens) }}</p>
+    <!-- <p class="voting-power">{{ formatToken(info.tokens) }}</p> -->
+    <p class="amount-staked">{{ formatToken(info.amount_staked) }}</p>
     <p class="commission-rate">{{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%'}}</p>
 
     <!-- Dropdown -->
