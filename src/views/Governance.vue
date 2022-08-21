@@ -292,9 +292,9 @@ export default class Governance extends Vue {}
   font-weight: 600;
 }
 .text-bar {
-  display:flex;
-  justify-content: space-between;
   align-items: center;
+  display: grid;
+  grid-template-columns: auto 320px;
 }
 .more-info {
   display: flex;

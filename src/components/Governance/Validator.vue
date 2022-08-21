@@ -15,7 +15,7 @@
       <transition name="fade" appear>
         <Dropdown
           class="dropdown"
-          :items="dropDownItems"
+          :items="myValidator ? dropDownItems : smolDropDownItems "
           :page=" 'governance' "
           v-on="{delegate, redelegate, undelegate}"
           v-show="isOpen"/>
@@ -70,6 +70,16 @@ const keybase = async (identity) => {
         name: 'Unlegate',
         action: 'undelegate'
       }
+    ],
+    smolDropDownItems: [
+      {
+        name: 'Delegate',
+        action: 'delegate'
+      },
+      {
+        name: 'Redelegate',
+        action: 'redelegate'
+      }
     ]
   }),
   mounted () {
@@ -112,7 +122,7 @@ export default class Validator extends Vue {}
 <style scoped>
 .validator{
   display: grid;
-  grid-template-columns: 80px auto 200px 70px 50px;
+  grid-template-columns: 80px auto 180px 90px 50px;
   align-items: center;
   height: 60px;
   width: 100%;
