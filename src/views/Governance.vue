@@ -48,6 +48,7 @@
           v-for="(validator, index) in myValidators"
           :key="index"
           :info="validator"
+          :myValidator="true"
         />
       </div>
       <div class="all-validators">
@@ -123,14 +124,23 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
       // get myValidators
       const rewardsList = data.rewards
       rewardsList.map(e => {
-        const url = `${JACKAL_RPC_URL}/cosmos/staking/v1beta1/validators/${e.validator_address}`
-
-        const fetchValidatorInfo = async () => {
+        const fetchAmountStaked = async () => {
+          const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
           const res = await fetch(url)
           const data = await res.json()
-          data.validator.amount_staked = await e.reward[0].amount
+          return data.result.balance.amount
+        }
+
+        const fetchValidatorInfo = async () => {
+          const url = `${JACKAL_RPC_URL}/cosmos/staking/v1beta1/validators/${e.validator_address}`
+          const res = await fetch(url)
+          const data = await res.json()
+          // added claimable_reward
+          data.validator.claimable_rewards = await e.reward[0].amount
+          data.validator.amount_staked = await fetchAmountStaked()
           this.myValidators.push(data.validator)
         }
+
         fetchValidatorInfo()
       })
     },
@@ -154,8 +164,8 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     }
   },
   created () {
-    this.getValidatorList()
     this.initKeplr()
+    this.getValidatorList()
   },
   mounted () {
     console.log('mounted')
