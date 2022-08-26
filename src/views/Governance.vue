@@ -31,8 +31,8 @@
           <p>Claimable Rewards</p>
           <p class="token-amount"> {{ totalClaimableRewards }} <span>JKL</span></p>
           <div class="bottom">
-            <p class="dollar-value">$...</p>
-            <div class="info-panel-btn">Claim</div>
+            <p class="dollar-value"> $... </p>
+            <div class="info-panel-btn" @click="txTest"> Claim </div>
           </div>
         </div>
       </div>
@@ -109,6 +109,8 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         'http://51.222.154.115:26657',
         offlineSigner
       )
+      const balance = await this.signingClient.getBalance(this.walletAddress, 'ujkl')
+      console.log(balance)
 
       this.getStakingInfo()
     },
@@ -158,9 +160,15 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
       // Claim rewards tx
       const delegatorAddr = 'jkl12fzrm8sqcd3jce5fp4dxqzufqmv8fz63fc3vs6'
       const validatorAddr = 'jklvaloper1vvjuz20086ujjwk3rmnfhy677lxn7hrvfxzt36'
-      // const result = await client.withdrawRewards(delegatorAddr, validatorAddr, fee, '')
-      // query test
-      // const query = await client.getBalanceStaked(this.walletAddress)
+      const fee = {
+          amount: [{
+              denom: 'ujkl',
+              amount: '5000',
+          }, ],
+          gas: '200000',
+      }
+      await this.signingClient.withdrawRewards(delegatorAddr, validatorAddr, fee)
+      location.reload()
     }
   },
   created () {
@@ -248,6 +256,9 @@ export default class Governance extends Vue {}
 }
 .available {
   background: #101c3e;
+}
+.info-panel-btn:hover{
+  cursor: pointer;
 }
 .available .info-panel-btn{
   background: #3e57b3;
