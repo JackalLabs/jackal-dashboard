@@ -11,7 +11,7 @@
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
-            <p class="grey-text">0 JKL</p>
+            <p class="grey-text">{{ getJKLBalance }} JKL</p>
           </div>
         </div>
         <div class="token">
@@ -289,6 +289,7 @@ import { updateBalance } from '@/helpers/money'
     ...mapGetters([
       'getName',
       'getBalance',
+      'getJKLBalance',
       'getQueue',
       'getAddress',
       'getNodeUrl',

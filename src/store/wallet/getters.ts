@@ -11,6 +11,9 @@ const getters: GetterTree<WalletState, RootState> & WalletGetters = {
   },
   getBalance: (state: WalletState): number => {
     return state.scrtBalance || 0
+  },
+  getJKLBalance: (state: WalletState): number => {
+    return state.jklBalance || 0
   }
 }
 

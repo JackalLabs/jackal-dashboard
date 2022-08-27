@@ -16,14 +16,14 @@
       <div class="staking-info">
         <div class="info-panel total">
           <p>Total Staked</p>
-          <p class="token-amount">38,172.62 <span>SCRT</span></p>
-          <p class="dollar-value">$40,882</p>
+          <p class="token-amount">38,172.62 <span>JKL</span></p>
+          <p class="dollar-value">$ N/A</p>
         </div>
         <div class="info-panel available">
           <p>Available to Stake</p>
-          <p class="token-amount">692.47 <span>SCRT</span></p>
+          <p class="token-amount">{{ getJKLBalance.toLocaleString(undefined, {maximumFractionDigits: 2}) }} <span>JKL</span></p>
           <div class="bottom">
-            <p class="dollar-value">$728</p>
+            <p class="dollar-value">$ N/A</p>
             <div class="info-panel-btn">Stake</div>
           </div>
         </div>
@@ -31,8 +31,8 @@
           <p>Claimable Rewards</p>
           <p class="token-amount"> {{ totalClaimableRewards }} <span>JKL</span></p>
           <div class="bottom">
-            <p class="dollar-value"> $... </p>
-            <div class="info-panel-btn" @click="txTest"> Claim </div>
+            <p class="dollar-value"> $ N/A </p>
+            <div class="info-panel-btn" @click="claimRewardsClick"> Claim </div>
           </div>
         </div>
       </div>
@@ -73,6 +73,7 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+import { mapGetters, mapMutations } from 'vuex'
 import { SigningStargateClient } from '@cosmjs/stargate'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon'
@@ -95,6 +96,9 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     }
   }),
   methods: {
+    ...mapMutations([
+      'updateJKLBalance'
+    ]),
     async initKeplr () {
       const chainId = 'canine-1'
       // Request user for keplr access
@@ -109,8 +113,10 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         'http://51.222.154.115:26657',
         offlineSigner
       )
+
+      // Get JKL Balance
       const balance = await this.signingClient.getBalance(this.walletAddress, 'ujkl')
-      console.log(balance)
+      this.updateJKLBalance(balance.amount / 1000000)
 
       this.getStakingInfo()
     },
@@ -156,16 +162,16 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         console.log(error)
       }
     },
-    async txTest () {
+    async claimRewardsClick () {
       // Claim rewards tx
       const delegatorAddr = 'jkl12fzrm8sqcd3jce5fp4dxqzufqmv8fz63fc3vs6'
       const validatorAddr = 'jklvaloper1vvjuz20086ujjwk3rmnfhy677lxn7hrvfxzt36'
       const fee = {
-          amount: [{
-              denom: 'ujkl',
-              amount: '5000',
-          }, ],
-          gas: '200000',
+        amount: [{
+          denom: 'ujkl',
+          amount: '5000'
+        }],
+        gas: '200000'
       }
       await this.signingClient.withdrawRewards(delegatorAddr, validatorAddr, fee)
       location.reload()
@@ -177,6 +183,11 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
   },
   mounted () {
     console.log('mounted')
+  },
+  computed: {
+    ...mapGetters([
+      'getJKLBalance'
+    ])
   }
 })
 export default class Governance extends Vue {}
