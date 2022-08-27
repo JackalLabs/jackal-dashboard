@@ -16,7 +16,7 @@
       <div class="staking-info">
         <div class="info-panel total">
           <p>Total Staked</p>
-          <p class="token-amount">38,172.62 <span>JKL</span></p>
+          <p class="token-amount">{{ totalStaked }} <span>JKL</span></p>
           <p class="dollar-value">$ N/A</p>
         </div>
         <div class="info-panel available">
@@ -91,6 +91,7 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     validators: [],
     myValidators: [],
     totalClaimableRewards: 0,
+    totalStaked: 0,
     svg: {
       settings: SettingsSvg
     }
@@ -147,6 +148,9 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
           data.validator.claimable_rewards = await e.reward[0].amount
           data.validator.amount_staked = await fetchAmountStaked()
           this.myValidators.push(data.validator)
+
+          // add to total staked amount
+          this.totalStaked = this.totalStaked + (data.validator.amount_staked / 1000000)
         }
 
         fetchValidatorInfo()
