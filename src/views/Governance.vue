@@ -24,7 +24,7 @@
           <p class="token-amount">{{ getJKLBalance.toLocaleString(undefined, {maximumFractionDigits: 2}) }} <span>JKL</span></p>
           <div class="bottom">
             <p class="dollar-value">$ N/A</p>
-            <div class="info-panel-btn">Stake</div>
+            <div class="info-panel-btn" @click="delegateClick"> Stake </div>
           </div>
         </div>
         <div class="info-panel claimable">
@@ -167,9 +167,20 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
       }
     },
     async claimRewardsClick () {
-      // Claim rewards tx
-      const delegatorAddr = 'jkl12fzrm8sqcd3jce5fp4dxqzufqmv8fz63fc3vs6'
-      const validatorAddr = 'jklvaloper1vvjuz20086ujjwk3rmnfhy677lxn7hrvfxzt36'
+      const txMsgs = []
+      // Loop through each validator in order to claim all the rewards
+      this.myValidators.map(
+        e => {
+          txMsgs.push({
+            typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
+            value: {
+              delegatorAddress: this.walletAddress,
+              validatorAddress: e.operator_address
+            }
+          })
+        }
+      )
+
       const fee = {
         amount: [{
           denom: 'ujkl',
@@ -177,8 +188,12 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         }],
         gas: '200000'
       }
-      await this.signingClient.withdrawRewards(delegatorAddr, validatorAddr, fee)
+
+      await this.signingClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
       location.reload()
+    },
+    async delegateClick () {
+      console.log('click')
     }
   },
   created () {
