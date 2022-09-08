@@ -27,6 +27,8 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+import { mapGetters } from 'vuex'
+
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
 
@@ -45,7 +47,8 @@ const keybase = async (identity) => {
 @Options({
   props: {
     info: Object,
-    myValidator: Boolean
+    myValidator: Boolean,
+    walletAddress: String
   },
   components: {
     Dropdown,
@@ -96,6 +99,28 @@ const keybase = async (identity) => {
         }))
       }
     },
+    async delegate () {
+      const fee = {
+        amount: [{
+          denom: 'ujkl',
+          amount: '5000'
+        }],
+        gas: '200000'
+      }
+      const delegateMsg = {
+        typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
+        value: {
+          delegatorAddress: this.walletAddress,
+          validatorAddress: this.info.operator_address,
+          amount: {
+            denom: 'ujkl',
+            amount: '10000000'
+          }
+        }
+      }
+      await this.getSigningClient.signAndBroadcast(this.walletAddress, [delegateMsg], fee)
+      location.reload()
+    },
     avatar (identity, resolve) {
       keybase(identity).then(d => {
         resolve()
@@ -113,6 +138,11 @@ const keybase = async (identity) => {
     toggleDropDown (status) {
       this.isOpen = status
     }
+  },
+  computed: {
+    ...mapGetters([
+      'getSigningClient'
+    ])
   }
 })
 export default class Validator extends Vue {}

@@ -13,6 +13,9 @@ const mutations: MutationTree<WalletState> = {
   },
   updateJKLBalance: (state: WalletState, payload: number): void => {
     state.jklBalance = Number(payload) || 0
+  },
+  updateSigningClient: (state: WalletState, payload: number): void => {
+    state.signingClient = payload
   }
 }
 

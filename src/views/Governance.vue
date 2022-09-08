@@ -49,6 +49,7 @@
           :key="index"
           :info="validator"
           :myValidator="true"
+          :walletAddress="this.walletAddress"
         />
       </div>
       <div class="all-validators">
@@ -64,6 +65,7 @@
           v-for="(validator, index) in validators"
           :key="index"
           :info="validator"
+          :walletAddress="this.walletAddress"
         />
       </div>
 
@@ -98,7 +100,8 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
   }),
   methods: {
     ...mapMutations([
-      'updateJKLBalance'
+      'updateJKLBalance',
+      'updateSigningClient'
     ]),
     async initKeplr () {
       const chainId = 'canine-1'
@@ -114,6 +117,7 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         'http://51.222.154.115:26657',
         offlineSigner
       )
+      this.updateSigningClient(this.signingClient)
 
       // Get JKL Balance
       const balance = await this.signingClient.getBalance(this.walletAddress, 'ujkl')
@@ -158,7 +162,9 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     },
     async getValidatorList () {
       try {
-        const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
+        // test url
+        // const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
+        const res = await fetch(`${JACKAL_RPC_URL}staking/validators`)
         const data = await res.json()
         const randomSort = await data.result.sort(() => 0.5 - Math.random())
         this.validators = await randomSort.slice(0, 10)

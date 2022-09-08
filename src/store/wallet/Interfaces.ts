@@ -2,7 +2,8 @@ export interface WalletState {
   name: string,
   address: string,
   scrtBalance: number,
-  jklBalance: number
+  jklBalance: number,
+  signingClient: any,
 }
 
 export interface WalletGetters {
@@ -10,4 +11,5 @@ export interface WalletGetters {
   getAddress(state: WalletState): string;
   getBalance(state: WalletState): number;
   getJKLBalance(state: WalletState): number;
+  getSigningClient(state: WalletState): any;
 }

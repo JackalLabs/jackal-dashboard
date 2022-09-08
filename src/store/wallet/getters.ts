@@ -14,6 +14,9 @@ const getters: GetterTree<WalletState, RootState> & WalletGetters = {
   },
   getJKLBalance: (state: WalletState): number => {
     return state.jklBalance || 0
+  },
+  getSigningClient: (state: WalletState): any => {
+    return state.signingClient || ''
   }
 }
 
