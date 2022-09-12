@@ -100,26 +100,33 @@ const keybase = async (identity) => {
       }
     },
     async delegate () {
-      const fee = {
-        amount: [{
-          denom: 'ujkl',
-          amount: '5000'
-        }],
-        gas: '200000'
-      }
-      const delegateMsg = {
-        typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
-        value: {
-          delegatorAddress: this.walletAddress,
-          validatorAddress: this.info.operator_address,
-          amount: {
-            denom: 'ujkl',
-            amount: '10000000'
+      const delegateAmount = await prompt('How much JKL do you want to delegate:').trim()
+      if (delegateAmount === !null || delegateAmount > 0) {
+        const delegateMsg = {
+          typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
+          value: {
+            delegatorAddress: this.walletAddress,
+            validatorAddress: this.info.operator_address,
+            amount: {
+              denom: 'ujkl',
+              amount: (delegateAmount * 1000000).toString()
+            }
           }
         }
+
+        const fee = {
+          amount: [{
+            denom: 'ujkl',
+            amount: '5000'
+          }],
+          gas: '200000'
+        }
+
+        await this.getSigningClient.signAndBroadcast(this.walletAddress, [delegateMsg], fee)
+        location.reload()
+      } else {
+        // do nothing
       }
-      await this.getSigningClient.signAndBroadcast(this.walletAddress, [delegateMsg], fee)
-      location.reload()
     },
     avatar (identity, resolve) {
       keybase(identity).then(d => {
