@@ -5,14 +5,8 @@
         <JackalLogo v-if="this.menuActive" />
         <JackalHead v-else />
       </div>
-      <router-link
-        v-for="(item, index) in items"
-        :key="index"
-        class="option"
-        :to="item.path"
-        :class="{ active: item.path === current }"
-      >
-        <button>
+      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: item.path === current}">
+        <button >
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
@@ -20,8 +14,8 @@
         </button>
       </router-link>
       <button @click="toggleMenu">
-        <div class="svg collapse-btn">
-          <CollapseIcon />
+        <div class="svg collapse-btn" >
+          <CollapseIcon/>
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
@@ -30,42 +24,42 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from "vue-class-component";
-import JackalLogo from "@/assets/svg/JackalLogo.vue";
-import JackalHead from "@/assets/svg/JackalHead.vue";
-import HomeIcon from "@/assets/svg/HomeIcon.vue";
-import TaggedIcon from "@/assets/svg/TaggedIcon.vue";
-import SharedIcon from "@/assets/svg/SharedIcon.vue";
-import IntegrationsIcon from "@/assets/svg/IntegrationsIcon.vue";
-import ContactIcon from "@/assets/svg/ContactIcon.vue";
-import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
+import { Options, Vue } from 'vue-class-component'
+import JackalLogo from '@/assets/svg/JackalLogo.vue'
+import JackalHead from '@/assets/svg/JackalHead.vue'
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import SharedIcon from '@/assets/svg/SharedIcon.vue'
+import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
+import ContactIcon from '@/assets/svg/ContactIcon.vue'
+import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 
 @Options({
   props: {
-    current: String,
+    current: String
   },
   components: {
     JackalLogo,
     JackalHead,
-    CollapseIcon,
+    CollapseIcon
   },
   data: () => ({
     menuActive: true,
     items: [
       {
-        label: "Home",
+        label: 'Home',
         svg: HomeIcon,
-        path: "/",
+        path: '/'
       },
       {
-        label: "Tagged",
+        label: 'Tagged',
         svg: TaggedIcon,
-        path: "/tagged",
+        path: '/tagged'
       },
       {
-        label: "Shared",
+        label: 'Shared',
         svg: SharedIcon,
-        path: "/shared",
+        path: '/shared'
       },
       // {
       //   label: 'Integrations',
@@ -73,23 +67,23 @@ import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
       //   path: '/integrations'
       // },
       {
-        label: "Contact",
+        label: 'Contact',
         svg: ContactIcon,
-        path: "/contact",
+        path: '/contact'
       },
       {
-        label: "Governance",
+        label: 'Governance',
         svg: IntegrationsIcon,
-        path: "/governance",
-      },
-    ],
+        path: '/governance'
+      }
+    ]
   }),
   methods: {
-    toggleMenu() {
-      this.$emit("toggleMenu");
-      this.menuActive = !this.menuActive;
-    },
-  },
+    toggleMenu () {
+      this.$emit('toggleMenu')
+      this.menuActive = !this.menuActive
+    }
+  }
 })
 export default class LeftMenu extends Vue {}
 </script>
@@ -102,14 +96,14 @@ $ButtonRadius: 14px;
   display: flex;
   justify-content: center;
   flex-direction: row;
-  background: #0b152c;
+  background: #0B152C;
   overflow-y: auto;
 
   transition: ease-in-out 0.3s;
   height: 100vh;
-  width: 258px;
+  width: 258px
 }
-.no-left-menu {
+.no-left-menu{
   width: 6vw;
   min-width: 80px;
 }
@@ -119,7 +113,7 @@ $ButtonRadius: 14px;
 }
 
 .no-left-menu .option {
-  width: 85%;
+width: 85%;
 }
 
 .no-left-menu .svg,
@@ -145,12 +139,12 @@ $ButtonRadius: 14px;
 button {
   height: 58px;
   width: 100%;
-  color: #c0c5ce;
+  color: #C0C5CE;
   border: 0;
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
-  border: 1px solid #0b152c;
+  border: 1px solid #0B152C;
   padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
@@ -166,7 +160,7 @@ button {
   justify-content: center;
 }
 
-.collapse-btn {
+.collapse-btn{
   transition: ease-in-out 0.3s;
 }
 .no-left-menu .collapse-btn {
@@ -182,17 +176,18 @@ button {
   width: 100%;
 }
 
-.menu-label {
+.menu-label{
   text-align: left;
 }
 
 .active {
   background: #078286;
-  color: #ffffff;
+  color: #FFFFFF;
   border-radius: $ButtonRadius;
 }
 
 .active > * > .menu-label {
-  color: #ffffff;
+  color: #FFFFFF;
+
 }
 </style>
