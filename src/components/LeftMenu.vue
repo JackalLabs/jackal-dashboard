@@ -30,42 +30,42 @@
 </template>
 
 <script lang="ts">
-import { Options, Vue } from "vue-class-component";
-import JackalLogo from "@/assets/svg/JackalLogo.vue";
-import JackalHead from "@/assets/svg/JackalHead.vue";
-import HomeIcon from "@/assets/svg/HomeIcon.vue";
-import TaggedIcon from "@/assets/svg/TaggedIcon.vue";
-import SharedIcon from "@/assets/svg/SharedIcon.vue";
-import IntegrationsIcon from "@/assets/svg/IntegrationsIcon.vue";
-import ContactIcon from "@/assets/svg/ContactIcon.vue";
-import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
+import { Options, Vue } from 'vue-class-component'
+import JackalLogo from '@/assets/svg/JackalLogo.vue'
+import JackalHead from '@/assets/svg/JackalHead.vue'
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import SharedIcon from '@/assets/svg/SharedIcon.vue'
+import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
+import ContactIcon from '@/assets/svg/ContactIcon.vue'
+import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 
 @Options({
   props: {
-    current: String,
+    current: String
   },
   components: {
     JackalLogo,
     JackalHead,
-    CollapseIcon,
+    CollapseIcon
   },
   data: () => ({
     menuActive: true,
     items: [
       {
-        label: "Home",
+        label: 'Home',
         svg: HomeIcon,
-        path: "/",
+        path: '/'
       },
       {
-        label: "Tagged",
+        label: 'Tagged',
         svg: TaggedIcon,
-        path: "/tagged",
+        path: '/tagged'
       },
       {
-        label: "Shared",
+        label: 'Shared',
         svg: SharedIcon,
-        path: "/shared",
+        path: '/shared'
       },
       // {
       //   label: 'Integrations',
@@ -73,23 +73,23 @@ import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
       //   path: '/integrations'
       // },
       {
-        label: "Contact",
+        label: 'Contact',
         svg: ContactIcon,
-        path: "/contact",
+        path: '/contact'
       },
       {
-        label: "Governance",
+        label: 'Governance',
         svg: IntegrationsIcon,
-        path: "/governance",
-      },
-    ],
+        path: '/governance'
+      }
+    ]
   }),
   methods: {
-    toggleMenu() {
-      this.$emit("toggleMenu");
-      this.menuActive = !this.menuActive;
-    },
-  },
+    toggleMenu () {
+      this.$emit('toggleMenu')
+      this.menuActive = !this.menuActive
+    }
+  }
 })
 export default class LeftMenu extends Vue {}
 </script>
