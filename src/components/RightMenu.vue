@@ -63,6 +63,7 @@
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import { mapGetters, mapMutations } from 'vuex'
+import { IFileHandler, FileHandler } from 'jackal.js'
 
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
@@ -120,42 +121,79 @@ import { updateBalance } from '@/helpers/money'
       // for .dropzone styling
       this.dragging = false
 
-      const preQueue: any[] = []
-      if (e.dataTransfer?.items) {
-        preQueue.push(...[...e.dataTransfer.items]
-          .filter(file => file.kind === 'file')
-          .filter(file => !this.queueBlocklist.includes(file.getAsFile()?.name))
-          .map(file => ({
-            file: file.getAsFile(),
-            name: file.getAsFile()?.name,
-            size: file.getAsFile()?.size,
-            type: file.getAsFile()?.type,
-            status: 'Queued'
-          })))
-      } else if (e.dataTransfer?.files) {
-        const files = e.dataTransfer?.files || []
-        preQueue.push(...[...files]
-          .filter(file => !this.queueBlocklist.includes(file.name))
-          .map(file => ({
-            file: file,
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            status: 'Queued'
-          })))
+      const
+      const preQueue: File[] = []
+
+      if (e.dataTransfer?.items?.length) {
+        const { items } = e.dataTransfer
+        preQueue.push(
+          ...[...items].filter(file => file.kind === 'file' && !this.queueBlocklist.includes(file.getAsFile()?.name))
+          .map(item => item.getAsFile() as File)
+        )
+      } else if (e.dataTransfer?.files?.length) {
+        const { files } = e.dataTransfer
+
+        preQueue.push(
+          ...[...files].filter(file => !this.queueBlocklist.includes(file.name))
+        )
       } else {
-        console.log('something is wrong in doDrop ???')
-        // do nothing
+        console.warn('is something wrong in doDrop ???')
       }
 
-      // Add more files in queue instead of replacing
-      const newQueue = this.getQueue
-      if (preQueue) {
-        preQueue.map(e => {
-          newQueue.push(e)
-        })
+      const basicFileConfig = {
+        creator: '',
+        hashpath: '',
+        contents: '',
+        viewers: {},
+        editors: {}
       }
-      this.updateQueue(newQueue)
+
+      const preppedQueue = await Promise.all(
+        preQueue.map(async (file) => {
+          return await FileHandler.trackFile(file, {...basicFileConfig}, this.getWhoAmI) as IFileHandler
+        }))
+        await this.getFileIo
+
+
+
+        // preQueue.push(...[]
+        //   .filter(file => file.kind === 'file')
+        //   .filter(file => !this.queueBlocklist.includes(file.getAsFile()?.name))
+        //     .map(async (file) => {
+        //       return await FileHandler.trackFile(file, {...basicFileConfig}, this.getActiveDir)
+        //       })
+          // .map(file => ({
+          //   file: file.getAsFile(),
+          //   name: file.getAsFile()?.name,
+          //   size: file.getAsFile()?.size,
+          //   type: file.getAsFile()?.type,
+          //   status: 'Queued'
+          // })
+      //     ))
+      // } else if (e.dataTransfer?.files) {
+      //   const files = e.dataTransfer?.files || []
+      //   preQueue.push(...[...files]
+      //     .filter(file => !this.queueBlocklist.includes(file.name))
+      //     .map(file => ({
+      //       file: file,
+      //       name: file.name,
+      //       size: file.size,
+      //       type: file.type,
+      //       status: 'Queued'
+      //     })))
+      // } else {
+      //   console.log('something is wrong in doDrop ???')
+      //   // do nothing
+      // }
+      //
+      // // Add more files in queue instead of replacing
+      // const newQueue = this.getQueue
+      // if (preQueue) {
+      //   preQueue.map(e => {
+      //     newQueue.push(e)
+      //   })
+      // }
+      // this.updateQueue(newQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -287,6 +325,8 @@ import { updateBalance } from '@/helpers/money'
   },
   computed: {
     ...mapGetters([
+      'getFileIo',
+      // cutoff
       'getName',
       'getBalance',
       'getJKLBalance',

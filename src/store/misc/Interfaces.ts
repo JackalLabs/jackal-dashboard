@@ -5,7 +5,8 @@ export interface MiscState {
   jackalContract: any,
   currentDir: any,
   loadingStatus: boolean,
-  allMessages: any
+  allMessages: any,
+  fileIo: any
 }
 
 export interface MiscGetters {

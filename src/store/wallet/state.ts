@@ -5,7 +5,8 @@ const state: WalletState = {
   address: '',
   scrtBalance: 0,
   jklBalance: 0,
-  signingClient: null
+  signingClient: null,
+  session: null
 }
 
 export default state

@@ -117,7 +117,11 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         'http://51.222.154.115:26657',
         offlineSigner
       )
+      // remove
       this.updateSigningClient(this.signingClient)
+
+      // todo finish this
+      // this.bootwallet
 
       // Get JKL Balance
       const balance = await this.signingClient.getBalance(this.walletAddress, 'ujkl')

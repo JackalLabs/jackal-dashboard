@@ -8,6 +8,9 @@ const getters: GetterTree<FolderState, RootState> & FolderGetters = {
   },
   getActiveDir (state: FolderState): string {
     return state.activeDir || ''
+  },
+  getWhoAmI (state: FolderState): string {
+    return state.activeDir.getWhoAmI()
   }
 }
 

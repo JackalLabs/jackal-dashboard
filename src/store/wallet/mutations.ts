@@ -1,4 +1,5 @@
 import { MutationTree } from 'vuex'
+import { WalletHandler } from 'jackal.js'
 import { WalletState } from '@/store/wallet/Interfaces'
 
 const mutations: MutationTree<WalletState> = {
@@ -16,6 +17,11 @@ const mutations: MutationTree<WalletState> = {
   },
   updateSigningClient: (state: WalletState, payload: number): void => {
     state.signingClient = payload
+  },
+  bootWallet: async (state: WalletState): Promise<void> => {
+    const session = await WalletHandler.trackWallet()
+    state.session = session
+    state.signingClient = session.getSigner()
   }
 }
 

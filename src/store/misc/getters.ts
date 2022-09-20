@@ -1,6 +1,7 @@
 import { RootState } from '@/store/StoreInterfaces'
 import { MiscGetters, MiscState } from '@/store/misc/Interfaces'
 import { GetterTree } from 'vuex'
+import { IFileIo } from 'jackal.js'
 
 const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   getNodeUrl (state: MiscState): string {
@@ -23,6 +24,9 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   },
   getAllMessages (state: MiscState): any {
     return state.allMessages || []
+  },
+  getFileIo (state: MiscState): IFileIo | null {
+    return state.fileIo || null
   }
 }
 

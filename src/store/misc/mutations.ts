@@ -1,6 +1,6 @@
 import { MutationTree } from 'vuex'
 import { MiscState } from '@/store/misc/Interfaces'
-import state from './state'
+import { FileIo } from 'jackal.js'
 
 const mutations: MutationTree<MiscState> = {
   updateNodeUrl: (state: MiscState, payload: string): void => {
@@ -23,6 +23,9 @@ const mutations: MutationTree<MiscState> = {
   },
   updateAllMessages: (state: MiscState, payload: any): void => {
     state.allMessages = payload
+  },
+  bootFileIo: async (state: MiscState, signer: any, txAddr?: string, queryAddr?: string): Promise<void> => {
+    state.fileIo = await FileIo.trackIo(signer, txAddr, queryAddr)
   }
 
 }
