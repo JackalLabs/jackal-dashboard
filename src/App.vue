@@ -62,7 +62,7 @@ import { FolderFileHandler } from 'jackal.js'
       'updateNodeUrl'
     ]),
     async initPackage () {
-      //todo - remove after testnet
+      // todo - remove after testnet
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
       this.updateKeplr(kep)
@@ -74,8 +74,7 @@ import { FolderFileHandler } from 'jackal.js'
       updateBalance(this.getAddress)
 
       // todo - finish this logic
-      this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
-
+      // this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
 
       // const kep = await getKeplr()
       //   .catch(err => this.handleError(err, 'Get Keplr failed'))
