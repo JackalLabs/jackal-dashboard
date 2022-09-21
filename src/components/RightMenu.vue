@@ -127,7 +127,7 @@ import { updateBalance } from '@/helpers/money'
         const { items } = e.dataTransfer
         preQueue.push(
           ...[...items].filter(file => file.kind === 'file' && !this.queueBlocklist.includes(file.getAsFile()?.name))
-          .map(item => item.getAsFile() as File)
+            .map(item => item.getAsFile() as File)
         )
       } else if (e.dataTransfer?.files?.length) {
         const { files } = e.dataTransfer
@@ -148,7 +148,7 @@ import { updateBalance } from '@/helpers/money'
 
       const preppedQueue: TFileOrFFile[] = await Promise.all(
         preQueue.map(async (file) => {
-          return await FileHandler.trackFile(file, {...basicFileConfig}, this.getWhoAmI) as IFileHandler
+          return await FileHandler.trackFile(file, { ...basicFileConfig }, this.getWhoAmI) as IFileHandler
         }))
       this.addToQueue(preppedQueue)
     },
