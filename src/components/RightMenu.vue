@@ -25,7 +25,7 @@
       <div class="uploads">
         <h3>Upload Files</h3>
         <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
-          <div v-if="!getQueue.length" class="waiting" :class="dragging && 'active'">
+          <div v-if="!getUploadQueueNames.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
@@ -34,12 +34,12 @@
             <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
-          <div v-else-if="getQueue.length" class="ready">
+          <div v-else-if="getUploadQueueNames.length" class="ready">
             <img v-if="uploadingInProgress" class="loading-animation" src="../../public/jackal_loader_light.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
-              <div v-for="(item, index) in getQueue" :key="index" class="file" >
-                <span>{{ doTruncate(item.name) }}</span>
-                <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
+              <div v-for="(name, index) in getUploadQueueNames" :key="index" class="file" >
+                <span>{{ doTruncate(name) }}</span>
+                <button @click="removeFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
@@ -63,7 +63,7 @@
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import { mapGetters, mapMutations } from 'vuex'
-import { IFileHandler, FileHandler } from 'jackal.js'
+import { IFileHandler, FileHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
 
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
@@ -103,10 +103,10 @@ import { updateBalance } from '@/helpers/money'
   }),
   methods: {
     ...mapMutations([
-      'updateCurrentFiles',
-      'updateCurrentFolders',
-      'updateQueue',
-      'updateLoadingStatus'
+      'addToQueue',
+      'removeQueueItem',
+      'addChildFiles',
+      'resetUploadQueue'
     ]),
     dragover (e: any) {
       e.preventDefault()
@@ -121,7 +121,6 @@ import { updateBalance } from '@/helpers/money'
       // for .dropzone styling
       this.dragging = false
 
-      const
       const preQueue: File[] = []
 
       if (e.dataTransfer?.items?.length) {
@@ -132,7 +131,6 @@ import { updateBalance } from '@/helpers/money'
         )
       } else if (e.dataTransfer?.files?.length) {
         const { files } = e.dataTransfer
-
         preQueue.push(
           ...[...files].filter(file => !this.queueBlocklist.includes(file.name))
         )
@@ -148,52 +146,11 @@ import { updateBalance } from '@/helpers/money'
         editors: {}
       }
 
-      const preppedQueue = await Promise.all(
+      const preppedQueue: TFileOrFFile[] = await Promise.all(
         preQueue.map(async (file) => {
           return await FileHandler.trackFile(file, {...basicFileConfig}, this.getWhoAmI) as IFileHandler
         }))
-        await this.getFileIo
-
-
-
-        // preQueue.push(...[]
-        //   .filter(file => file.kind === 'file')
-        //   .filter(file => !this.queueBlocklist.includes(file.getAsFile()?.name))
-        //     .map(async (file) => {
-        //       return await FileHandler.trackFile(file, {...basicFileConfig}, this.getActiveDir)
-        //       })
-          // .map(file => ({
-          //   file: file.getAsFile(),
-          //   name: file.getAsFile()?.name,
-          //   size: file.getAsFile()?.size,
-          //   type: file.getAsFile()?.type,
-          //   status: 'Queued'
-          // })
-      //     ))
-      // } else if (e.dataTransfer?.files) {
-      //   const files = e.dataTransfer?.files || []
-      //   preQueue.push(...[...files]
-      //     .filter(file => !this.queueBlocklist.includes(file.name))
-      //     .map(file => ({
-      //       file: file,
-      //       name: file.name,
-      //       size: file.size,
-      //       type: file.type,
-      //       status: 'Queued'
-      //     })))
-      // } else {
-      //   console.log('something is wrong in doDrop ???')
-      //   // do nothing
-      // }
-      //
-      // // Add more files in queue instead of replacing
-      // const newQueue = this.getQueue
-      // if (preQueue) {
-      //   preQueue.map(e => {
-      //     newQueue.push(e)
-      //   })
-      // }
-      // this.updateQueue(newQueue)
+      this.addToQueue(preppedQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -215,108 +172,30 @@ import { updateBalance } from '@/helpers/money'
       this.doDrop(toDrop)
     },
     removeFromQueue (e: any) {
-      const fileToRemove = e.currentTarget.id
-      const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
-      this.updateQueue(filter)
+      this.removeQueueItem(e.currentTarget.getName())
     },
     async betterProcessUploads () {
       this.uploadingInProgress = true
       this.updateLoadingStatus(true)
 
-      if (!this.getQueue.length) {
+      if (!this.getUploadQueue.length) {
         return false
       }
-      const scrtData = {
-        contents_list: [] as string[],
-        path_list: [] as string[]
-      }
-      const sessionContract = this.getJackalContract
-      // const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-      const fosterKids = this.getCurrentFiles.map((file: any) => file)
 
-      for (let i = 0; i < this.getQueue.length; i++) {
-        const curr = this.getQueue[i]
-        if (curr.status !== 'Encrypted') {
-          console.log('Encrypting...')
-          const uploadResult = await singleUpload(curr.file, false)
-          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
-
-          scrtData.contents_list.push(uploadResult!.contents)
-          scrtData.path_list.push(storagePath)
-
-          // Check if file with the same name already exist
-          const currentFileName = curr.name
-          let nameExist = false
-
-          fosterKids.map((e: any) => {
-            if (currentFileName === e.name) {
-              nameExist = true
-            }
-          })
-
-          const newKid = {
-            name: curr.name,
-            size: curr.size,
-            type: curr.type,
-            path: storagePath
-          }
-
-          if (!nameExist) {
-            fosterKids.push(newKid)
-          }
-        } else {
-          console.log('Already Encrypted')
-        }
-      }
-
-      if (scrtData.path_list.length) {
-        const dir = this.getCurrentDir
-        dir.fileChildren = [...fosterKids]
-
-        // saveDir here
-        const { whoAmI } = dir
-        const tmpFile = new File([JSON.stringify(dir)], whoAmI)
-        const uploadResult = await singleUpload(tmpFile, true)
-        scrtData.contents_list.push(uploadResult!.contents)
-        scrtData.path_list.push(whoAmI)
-
-        try {
-          const contractTxResponse = await sessionContract.create_multi(scrtData)
-          console.log('here: ', contractTxResponse)
-          this.triggerNotification('Upload Completed')
-        } catch (error: any) {
-          this.triggerNotification(error.cause, true)
-        }
-
-        // Update current files to an empty array to make it looks like the page refreshes
-        await this.updateCurrentFiles([])
-        // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
-        loadDirContents(this.getActiveDir)
-      }
+      const metas = this.getUploadQueue.map((handler: IFileHandler) => handler.getMetadata())
+      await this.getFileIo?.uploadFiles([this.extractFolder(), ...this.getUploadQueue], this.getSigningClient)
+      this.addChildFiles(metas)
+      this.resetUploadQueue()
 
       updateBalance(this.getAddress)
-      this.updateQueue([])
       this.uploadingInProgress = false
       this.updateLoadingStatus(false)
+      this.triggerNotification('Upload Completed')
     },
-    // afterContractSave (pkey: string) {
-    //   const data = new FormData()
-    //   data.append('pkey', pkey)
-    //   fetch(`https://${this.getNodeUrl}/finish_upload`, {
-    //     method: 'POST',
-    //     body: data
-    //   })
-    //     .then(resp => resp.json())
-    //     .then(resp => {
-    //       console.dir(resp)
-    //
-    //       console.log('upload complete')
-    //     })
-    // },
     doTruncate (str: string) {
       return truncate(str)
     },
-    triggerNotification (message: string, error:boolean) {
+    triggerNotification (message: string, error: boolean) {
       this.$emit('notification', {
         message,
         error
@@ -325,25 +204,19 @@ import { updateBalance } from '@/helpers/money'
   },
   computed: {
     ...mapGetters([
+      'extractFolder',
       'getFileIo',
-      // cutoff
-      'getName',
-      'getBalance',
-      'getJKLBalance',
-      'getQueue',
-      'getAddress',
-      'getNodeUrl',
-      'getActiveDir',
-      'getCurrentFiles',
-      'getJackalContract',
-      'getCurrentDir'
+      'getUploadQueue',
+      'getUploadQueueNames',
+      'getSigningClient',
+      'getAddress'
     ]),
     queueBlocklist () {
-      return this.getQueue.map((file: any) => file.name)
+      return this.getUploadQueue.map((meta: IFileMeta) => meta.name)
     }
   }
 })
-export default class HelloWorld extends Vue {}
+export default class RightMenu extends Vue {}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
