@@ -23,6 +23,7 @@ import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'
 import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
+import { FolderFileHandler } from 'jackal.js'
 
 @Options({
   components: {
@@ -44,6 +45,10 @@ import { useRoute } from 'vue-router'
   }),
   methods: {
     ...mapMutations([
+      'bootWallet',
+      'bootFileIo',
+      'loadFolder',
+      // old
       'updateKeplr',
       'updateChainId',
       'updateName',
@@ -57,21 +62,36 @@ import { useRoute } from 'vue-router'
       'updateNodeUrl'
     ]),
     async initPackage () {
+      //todo - remove after testnet
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
       this.updateKeplr(kep)
-
       await kep.experimentalSuggestChain(testnetConfig)
+      // end todo
 
-      await retry(bootstrap, 3, 500)
+      await this.bootWallet()
+      await this.bootFileIo()
+      updateBalance(this.getAddress)
 
-      const id = await getClient().getChainId()
-      this.updateChainId(id)
+      // todo - finish this logic
+      this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
 
-      const sesh = await kep.getKey(id)
-      this.updateName(sesh.name)
-      this.updateAddress(sesh.bech32Address)
-      updateBalance(sesh.bech32Address)
+
+      // const kep = await getKeplr()
+      //   .catch(err => this.handleError(err, 'Get Keplr failed'))
+      // this.updateKeplr(kep)
+      //
+      // await kep.experimentalSuggestChain(testnetConfig)
+      //
+      // await retry(bootstrap, 3, 500)
+      //
+      // const id = await getClient().getChainId()
+      // this.updateChainId(id)
+      //
+      // const sesh = await kep.getKey(id)
+      // this.updateName(sesh.name)
+      // this.updateAddress(sesh.bech32Address)
+      // updateBalance(sesh.bech32Address)
 
       // deployed on June 28, 2022
       // const name = 'open beta'
@@ -82,19 +102,19 @@ import { useRoute } from 'vue-router'
       // const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
 
       // deployed on Aug 1, 2022
-      const name = 'public beta2'
-      const address = 'secret1zsrea2tv8u2x9flhngcye59vqwkf5jw7ydeqyd'
+      // const name = 'public beta2'
+      // const address = 'secret1zsrea2tv8u2x9flhngcye59vqwkf5jw7ydeqyd'
 
-      this.updateJackalContractName(name)
-      this.updateJackalContractAddress(address)
-      this.updateJackalContract(genContract(name, address))
-
-      const dir = '/beta'
-      this.updateActiveDir(dir)
+      // this.updateJackalContractName(name)
+      // this.updateJackalContractAddress(address)
+      // this.updateJackalContract(genContract(name, address))
+      //
+      // const dir = '/beta'
+      // this.updateActiveDir(dir)
 
       // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
       // hard code node url value because new contract doesnt have any registered node
-      await this.updateNodeUrl('jackal.squirrellogic.com')
+      // await this.updateNodeUrl('jackal.squirrellogic.com')
     },
     handleError (err: any, msg: string) {
       console.warn(msg)
@@ -118,6 +138,9 @@ import { useRoute } from 'vue-router'
   },
   computed: {
     ...mapGetters([
+      'getFileIo',
+      'getAddress',
+      // old
       'getJackalContract',
       'getJackalContractName',
       'getJackalContractAddress',
