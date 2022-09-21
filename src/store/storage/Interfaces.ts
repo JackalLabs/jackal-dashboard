@@ -2,7 +2,7 @@ import { IFolderFileHandler, IFileMeta, TFileOrFFile, IFileHandler } from 'jacka
 
 export interface StorageState {
   currentDir: IFolderFileHandler | null,
-  uploadQueue: TFileOrFFile[]
+  uploadQueue: IFileHandler[]
   activeFiles: IFileHandler[]
 }
 
@@ -11,6 +11,6 @@ export interface StorageGetters {
   getChildFolders(state: StorageState): string[];
   getFileNames(state: StorageState): string[];
   getFileDetails(state: StorageState, name: string): IFileMeta;
-  getUploadQueue(state: StorageState): TFileOrFFile[];
+  getUploadQueue(state: StorageState): IFileHandler[];
   extractFolder(state: StorageState): IFolderFileHandler;
 }

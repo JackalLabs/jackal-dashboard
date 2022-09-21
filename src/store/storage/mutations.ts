@@ -1,5 +1,5 @@
 import { MutationTree } from 'vuex'
-import { IFileMeta, IFolderFileHandler, TFileOrFFile } from 'jackal.js'
+import { IFileMeta, IFolderFileHandler, IFileHandler } from 'jackal.js'
 import { StorageState } from '@/store/storage/Interfaces'
 
 const mutations: MutationTree<StorageState> = {
@@ -7,22 +7,26 @@ const mutations: MutationTree<StorageState> = {
     state.currentDir = payload
   },
   addChildFolders (state: StorageState, payload: string[]) {
-    state.currentDir?.addChildDirs(payload)
+    if (!state.currentDir) throw new Error()
+    state.currentDir.addChildDirs(payload)
   },
   addFiles (state: StorageState, payload: IFileMeta[]) {
-    state.currentDir?.addChildFiles(payload)
+    if (!state.currentDir) throw new Error()
+    state.currentDir.addChildFiles(payload)
   },
   removeChildFolders (state: StorageState, payload: string[]) {
-    state.currentDir?.removeChildDirs(payload)
+    if (!state.currentDir) throw new Error()
+    state.currentDir.removeChildDirs(payload)
   },
   removeFiles (state: StorageState, payload: string[]) {
-    state.currentDir?.removeChildFiles(payload)
+    if (!state.currentDir) throw new Error()
+    state.currentDir.removeChildFiles(payload)
   },
-  addToQueue (state: StorageState, toAdd: TFileOrFFile[]) {
+  addToQueue (state: StorageState, toAdd: IFileHandler[]) {
     state.uploadQueue.push(...toAdd)
   },
   removeQueueItem (state: StorageState, toRemove: string) {
-    state.uploadQueue = state.uploadQueue.filter((handler: TFileOrFFile) => handler.getName() !== toRemove)
+    state.uploadQueue = state.uploadQueue.filter((handler: IFileHandler) => handler.getName() !== toRemove)
   },
   resetUploadQueue (state: StorageState) {
     state.uploadQueue = []

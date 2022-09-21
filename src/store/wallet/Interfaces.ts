@@ -1,4 +1,4 @@
-import { IFileIo } from 'jackal.js'
+import { IWalletHandler } from 'jackal.js'
 
 export interface WalletState {
   name: string,
@@ -6,7 +6,7 @@ export interface WalletState {
   scrtBalance: number,
   jklBalance: number,
   signingClient: any,
-  session: IFileIo | null,
+  session: IWalletHandler | null,
 }
 
 export interface WalletGetters {
