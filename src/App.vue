@@ -24,13 +24,7 @@ import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 import { FolderFileHandler } from 'jackal.js'
 
-import { Window as KeplrWindow } from '@keplr-wallet/types'
 import INotificationEvent from '@/interfaces/INotificationEvent'
-
-declare global {
-  // @ts-ignore
-  interface Window extends KeplrWindow {}
-}
 
 @Options({
   components: {
@@ -68,18 +62,18 @@ declare global {
       'updateNodeUrl'
     ]),
     async initPackage () {
-      if (!window.keplr) await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
+      if (!window.keplr) {
+        await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
+        throw new Error('Keplr must be installed!')
+      }
 
       // todo - remove after testnet
-      const kep = await getKeplr()
-        .catch(err => this.handleError(err, 'Get Keplr failed'))
-      this.updateKeplr(kep)
-      await kep.experimentalSuggestChain(testnetConfig)
+      await window.keplr.experimentalSuggestChain(testnetConfig)
       // end todo
 
       await this.bootWallet()
       await this.bootFileIo()
-      updateBalance(this.getAddress)
+      await updateBalance(this.getAddress)
 
       // todo - finish this logic
       // this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
