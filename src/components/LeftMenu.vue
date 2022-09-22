@@ -25,6 +25,12 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
+      <button>
+        <div class="svg collapse-btn">
+          <CollapseIcon />
+        </div>
+        <div v-if="this.menuActive" class="menu-label">TEMP</div>
+      </button>
     </div>
   </div>
 </template>
