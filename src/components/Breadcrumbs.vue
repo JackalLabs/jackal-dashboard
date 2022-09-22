@@ -17,7 +17,7 @@ import { Options, Vue } from 'vue-class-component'
 @Options({
   props: [
     'location' // string
-    ],
+  ],
   methods: {
     newLoc (index: number, location: string[]) {
       this.$emit('newLoc', { index, location })

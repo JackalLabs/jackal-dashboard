@@ -18,9 +18,9 @@ import { Options, Vue } from 'vue-class-component'
 
 @Options({
   props: [
-    'items',  // string
+    'items', // string
     'folder', // string
-    'page'    // string
+    'page' // string
   ],
   methods: {
     emitEvent (e: Event) {

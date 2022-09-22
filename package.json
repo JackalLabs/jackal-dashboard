@@ -42,7 +42,7 @@
     "@types/sweetalert": "^2.0.4",
     "core-js": "^3.6.5",
     "crypto-js": "^4.1.1",
-    "jackal.js": "^0.1.9",
+    "jackal.js": "^0.1.10",
     "make-random": "^3.0.0",
     "secretjs": "^0.17.5",
     "sweetalert2": "^11.4.0",

@@ -36,7 +36,7 @@ import { changeFolder } from '@/helpers/util'
   ],
   methods: {
     ...mapMutations([
-      'makeAndLoadChild',
+      'makeAndLoadChild'
     ]),
     // todo - reconcile with Folder version
     async newLoc (path: string) {
@@ -63,7 +63,7 @@ import { changeFolder } from '@/helpers/util'
   },
   computed: {
     ...mapGetters([
-      'getChildFolders',
+      'getChildFolders'
     ])
   }
 })

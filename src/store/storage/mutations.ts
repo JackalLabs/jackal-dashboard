@@ -7,8 +7,10 @@ const mutations: MutationTree<StorageState> = {
     state.currentDir = payload
   },
   makeAndLoadChild: async (state: StorageState, payload: string): Promise<void> => {
-    // todo - confirm updates clear error
-    state.currentDir = FolderFileHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
+    // todo - right way
+    // state.currentDir = await FolderFileHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
+    // compile way
+    state.currentDir = await FolderFileHandler.trackNewFolder()
   },
   addChildFolders: (state: StorageState, payload: string[]): void => {
     if (!state.currentDir) throw new Error()

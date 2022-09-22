@@ -106,22 +106,22 @@ onAccountChange(() => {
       'updateLoadingStatus',
       'updateAllMessages'
     ]),
-    async mkDownload (record) {
-      await this.contract.get_contents(this.viewingKey(), record.longName)
-        .then(async (resp) => {
-          const fullRecord = {
-            ...JSON.parse(resp.file.contents),
-            name: record.name
-          }
-          const fileData = await fetchFile(fullRecord, this.nodeUrl)
-          const file = new File([fileData.data], fileData.name)
-          const aTag = document.createElement('a')
-          aTag.href = URL.createObjectURL(file)
-          aTag.download = fileData.name
-          aTag.target = '_blank'
-          aTag.click()
-        })
-    },
+    // async mkDownload (record) {
+    //   await this.contract.get_contents(this.viewingKey(), record.longName)
+    //     .then(async (resp) => {
+    //       const fullRecord = {
+    //         ...JSON.parse(resp.file.contents),
+    //         name: record.name
+    //       }
+    //       const fileData = await fetchFile(fullRecord, this.nodeUrl)
+    //       const file = new File([fileData.data], fileData.name)
+    //       const aTag = document.createElement('a')
+    //       aTag.href = URL.createObjectURL(file)
+    //       aTag.download = fileData.name
+    //       aTag.target = '_blank'
+    //       aTag.click()
+    //     })
+    // },
     // async setVk (exists) {
     //   const refCon = refContract(this.contract.id)
     //   await refCon.create_viewing_key()
@@ -167,62 +167,63 @@ onAccountChange(() => {
       this.alreadyInit = res.init
       return res.init
     },
-    async createAccount () {
-      this.updateLoadingStatus(true)
-      const res = await this.contract.init_address()
-      // const res = await this.contract.init_address(['','','',''],['beta/', 'www/', 'tmp/'])
-      const resObj = res.parse()
-      // Save viewing key to localStorage
-      const refCon = refContract(this.contract.id)
-      const vkInLocalStorage = this.viewingKey()
-      // set() for overwriting existing vk, add() when there is no vk in localstorage :shrug:
-      if (vkInLocalStorage) {
-        viewingKeyManager.set(refCon, resObj.create_viewing_key.key)
-      } else {
-        viewingKeyManager.add(refCon, resObj.create_viewing_key.key)
-      }
-      // Reload Page
-      location.reload()
+    // async createAccount () {
+    //   this.updateLoadingStatus(true)
+    //   const res = await this.contract.init_address()
+    //   // const res = await this.contract.init_address(['','','',''],['beta/', 'www/', 'tmp/'])
+    //   const resObj = res.parse()
+    //   // Save viewing key to localStorage
+    //   const refCon = refContract(this.contract.id)
+    //   const vkInLocalStorage = this.viewingKey()
+    //   // set() for overwriting existing vk, add() when there is no vk in localstorage :shrug:
+    //   if (vkInLocalStorage) {
+    //     viewingKeyManager.set(refCon, resObj.create_viewing_key.key)
+    //   } else {
+    //     viewingKeyManager.add(refCon, resObj.create_viewing_key.key)
+    //   }
+    //   // Reload Page
+    //   location.reload()
+    // },
+    // handleError (err, msg) {
+    //   console.warn(msg)
+    //   console.error(err)
+    //   this.processing = false
+    // },
+    // async createNewFolder () {
+    //   const folderName = prompt('Enter new folder name:').trim()
+    //   if (folderName === 'bye_fren') {
+    //     const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
+    //     if (text === true) {
+    //       await this.getJackalContract.forget_me()
+    //       console.log('bye bye')
+    //       location.reload()
+    //     }
+    //   } else if (folderName === null || folderName.length === 0) {
+    //     // do nothing
+    //   } else if (folderName !== null || folderName.length > 0) {
+    //     this.updateLoadingStatus(true)
+    //     const newDirectory = `${this.getActiveDir}/${folderName}/`
+    //     await buildDir(newDirectory)
+    //     loadDirContents(this.getActiveDir)
+    //     this.updateLoadingStatus(false)
+    //   }
+    // },
+    // todo - might need to make this a component?
+    breadSelection (data: any) {
+      // const { index, location } = data
+      // let newPath = ''
+      // location.map((e, i) => {
+      //   if (i <= index) {
+      //     newPath = `${newPath}/${e}`
+      //   } else {
+      //     this.updateCurrentFiles([])
+      //     this.updateCurrentFolders([])
+      //     this.updateActiveDir(newPath)
+      //     loadDirContents(newPath)
+      //   }
+      // })
     },
-    handleError (err, msg) {
-      console.warn(msg)
-      console.error(err)
-      this.processing = false
-    },
-    async createNewFolder () {
-      const folderName = prompt('Enter new folder name:').trim()
-      if (folderName === 'bye_fren') {
-        const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
-        if (text === true) {
-          await this.getJackalContract.forget_me()
-          console.log('bye bye')
-          location.reload()
-        }
-      } else if (folderName === null || folderName.length === 0) {
-        // do nothing
-      } else if (folderName !== null || folderName.length > 0) {
-        this.updateLoadingStatus(true)
-        const newDirectory = `${this.getActiveDir}/${folderName}/`
-        await buildDir(newDirectory)
-        loadDirContents(this.getActiveDir)
-        this.updateLoadingStatus(false)
-      }
-    },
-    breadSelection (data) {
-      const { index, location } = data
-      let newPath = ''
-      location.map((e, i) => {
-        if (i <= index) {
-          newPath = `${newPath}/${e}`
-        } else {
-          this.updateCurrentFiles([])
-          this.updateCurrentFolders([])
-          this.updateActiveDir(newPath)
-          loadDirContents(newPath)
-        }
-      })
-    },
-    togglePricing (status) {
+    togglePricing (status: boolean) {
       this.showPricing = status
     }
   },

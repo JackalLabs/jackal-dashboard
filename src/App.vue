@@ -28,6 +28,7 @@ import { Window as KeplrWindow } from '@keplr-wallet/types'
 import INotificationEvent from '@/interfaces/INotificationEvent'
 
 declare global {
+  // @ts-ignore
   interface Window extends KeplrWindow {}
 }
 
@@ -69,7 +70,7 @@ declare global {
     async initPackage () {
       if (!window.keplr) await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
 
-      //todo - remove after testnet
+      // todo - remove after testnet
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
       this.updateKeplr(kep)

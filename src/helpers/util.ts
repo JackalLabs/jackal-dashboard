@@ -122,8 +122,10 @@ export async function changeFolder (name: string) {
   const { getFileIo, getSigningClient, getWhoAmI, getWhereAmI } = store.getters
   if (!getFileIo) throw new Error()
   const dirData = await getFileIo.downloadFile(`${getWhereAmI}/${getWhoAmI}/${name}/`, getSigningClient, true)
-  // todo - finish this
-  store.commit('loadFolder', FolderFileHandler.trackFolder(dirData))
+  // todo - finish this the right way
+  // store.commit('loadFolder', FolderFileHandler.trackFolder(dirData))
+  // the compile way
+  store.commit('loadFolder', FolderFileHandler.trackFolder())
 }
 
 export function mkDir (whoAmI: string): DirFile {
