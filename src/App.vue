@@ -14,7 +14,6 @@ import { mapGetters, mapMutations } from 'vuex'
 import { Options, Vue } from 'vue-class-component'
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
-import Test from '@/components/test.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
@@ -25,12 +24,18 @@ import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 import { FolderFileHandler } from 'jackal.js'
 
+import { Window as KeplrWindow } from '@keplr-wallet/types'
+import INotificationEvent from '@/interfaces/INotificationEvent'
+
+declare global {
+  interface Window extends KeplrWindow {}
+}
+
 @Options({
   components: {
     LeftMenu,
     RightMenu,
     ProgressLinear,
-    Test,
     NotificationModule
   },
   data: () => ({
@@ -62,7 +67,9 @@ import { FolderFileHandler } from 'jackal.js'
       'updateNodeUrl'
     ]),
     async initPackage () {
-      // todo - remove after testnet
+      if (!window.keplr) await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
+
+      //todo - remove after testnet
       const kep = await getKeplr()
         .catch(err => this.handleError(err, 'Get Keplr failed'))
       this.updateKeplr(kep)
@@ -122,13 +129,9 @@ import { FolderFileHandler } from 'jackal.js'
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
     },
-    async notificationEventListener (data: any) {
+    async notificationEventListener (data: INotificationEvent) {
       this.showNotification = true
-      const { message, error } = data
-      this.notification = {
-        message: message,
-        error: error
-      }
+      this.notification = data
 
       // wait 5sec before unmounting NotificationModule
       await new Promise(resolve => setTimeout(resolve, 5000))

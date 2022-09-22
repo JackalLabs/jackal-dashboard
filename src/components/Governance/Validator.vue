@@ -25,7 +25,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import { mapGetters } from 'vuex'
 
@@ -34,7 +34,7 @@ import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
 
 import Dropdown from '@/components/DropDown.vue'
 
-const keybase = async (identity) => {
+const keybase = async (identity: string) => {
   try {
     const res = await fetch(`https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`)
     return await res.json()
@@ -121,7 +121,7 @@ const keybase = async (identity) => {
       await this.getSigningClient.signAndBroadcast(this.walletAddress, [delegateMsg], fee)
       location.reload()
     },
-    avatar (identity, resolve) {
+    avatar (identity: string, resolve: any) {
       keybase(identity).then(d => {
         resolve()
         if (Array.isArray(d.them) && d.them.length > 0) {
@@ -130,12 +130,12 @@ const keybase = async (identity) => {
         }
       })
     },
-    formatToken (amount) {
+    formatToken (amount: number) {
       // Please replace correct conversion
-      const math = (amount / 10000000000000).toFixed(0) * 1
+      const math = Number((amount / 10000000000000)).toFixed(0)
       return math.toLocaleString()
     },
-    toggleDropDown (status) {
+    toggleDropDown (status: boolean) {
       this.isOpen = status
     }
   },
@@ -148,7 +148,6 @@ const keybase = async (identity) => {
 export default class Validator extends Vue {}
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
 .validator{
   display: grid;

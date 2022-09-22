@@ -13,18 +13,22 @@
 </div>
 </template>
 
-<script>
+<script lang="ts">
+import { Options, Vue } from 'vue-class-component'
 
-export default {
-  name: 'dropdown',
-  props: ['items', 'folder', 'page'],
+@Options({
+  props: [
+    'items',  // string
+    'folder', // string
+    'page'    // string
+  ],
   methods: {
-    emitEvent (e) {
+    emitEvent (e: Event) {
       this.$emit(e)
     }
   }
-}
-
+})
+export default class DropDown extends Vue {}
 </script>
 
 <style scoped lang="scss">

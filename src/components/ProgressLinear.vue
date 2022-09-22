@@ -2,13 +2,11 @@
   <progress class="pure-material-progress-linear"/>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 
-@Options({
-
-})
-export default class ProgressLinear extends Vue { }
+@Options({})
+export default class ProgressLinear extends Vue {}
 </script>
 
 <style scoped lang="scss">

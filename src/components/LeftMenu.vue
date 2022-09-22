@@ -88,7 +88,6 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 export default class LeftMenu extends Vue {}
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped lang="scss">
 $ButtonRadius: 14px;
 

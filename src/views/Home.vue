@@ -53,17 +53,17 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import Folders from '@/components/Folders'
-import Files from '@/components/Files'
+import Breadcrumbs from '@/components/Breadcrumbs.vue'
+import Folders from '@/components/Folders.vue'
+import Files from '@/components/Files.vue'
 import PricingModule from '@/components/PricingModule.vue'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon'
-import ListModeSvg from '@/assets/svg/ListIcon'
-import TileModeSvg from '@/assets/svg/SquaresIcon'
-import SortOrderSvg from '@/assets/svg/SortIcon'
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
+import ListModeSvg from '@/assets/svg/ListIcon.vue'
+import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
+import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
 import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
 
@@ -122,46 +122,46 @@ onAccountChange(() => {
           aTag.click()
         })
     },
-    async setVk (exists) {
-      const refCon = refContract(this.contract.id)
-      await refCon.create_viewing_key()
-        .then(resp => {
-          const respObj = resp.parse()
-          if (exists) {
-            viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
-          } else {
-            viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-          }
-        })
-        .catch(() => console.warn('Set viewing key failed'))
-      location.reload()
-    },
-    async verifyVk () {
-      return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then(() => {
-          return true
-        })
-        .catch(() => {
-          console.warn('Viewing key verification failed')
-          return false
-        })
-    },
-    async processVk (key) {
-      if (key) {
-        const valid = await this.verifyVk()
-        if (valid) {
-          return true
-        } else {
-          await this.setVk(true)
-        }
-      } else {
-        console.warn('No Viewing Key Saved, Creating...')
-        await this.setVk(false)
-      }
-    },
-    viewingKey () {
-      return viewingKeyManager.get(this.contract.at)
-    },
+    // async setVk (exists) {
+    //   const refCon = refContract(this.contract.id)
+    //   await refCon.create_viewing_key()
+    //     .then(resp => {
+    //       const respObj = resp.parse()
+    //       if (exists) {
+    //         viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
+    //       } else {
+    //         viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
+    //       }
+    //     })
+    //     .catch(() => console.warn('Set viewing key failed'))
+    //   location.reload()
+    // },
+    // async verifyVk () {
+    //   return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
+    //     .then(() => {
+    //       return true
+    //     })
+    //     .catch(() => {
+    //       console.warn('Viewing key verification failed')
+    //       return false
+    //     })
+    // },
+    // async processVk (key) {
+    //   if (key) {
+    //     const valid = await this.verifyVk()
+    //     if (valid) {
+    //       return true
+    //     } else {
+    //       await this.setVk(true)
+    //     }
+    //   } else {
+    //     console.warn('No Viewing Key Saved, Creating...')
+    //     await this.setVk(false)
+    //   }
+    // },
+    // viewingKey () {
+    //   return viewingKeyManager.get(this.contract.at)
+    // },
     async checkYouUpBro () {
       const res = await this.contract.you_up_bro()
       this.alreadyInit = res.init

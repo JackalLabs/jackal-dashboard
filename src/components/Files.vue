@@ -1,66 +1,62 @@
 <template>
-  <div v-if="files.length > 0" class="files">
-    <File
-      v-for="(file, index) in files"
-      :key="index"
-      :filePath="file.path"
-      :name="file.name"
-      :size="file.size"
-      :ident="file.type"
-      :url="url" />
+  <div v-if="exposeFiles().length > 0" class="files">
+    <File v-for="(fileMeta, index) in exposeFiles()" :key="index" :meta="fileMeta"/>
   </div>
-  <div v-if="files.length == 0">
+  <div v-else>
     <p class="info-text">Click "Browse Files" to start uploading</p>
     <div class="placeholder" >
-      <File
-        v-for="(file, index) in placeholderFiles"
-        :key="index"
-        :name="file.name"
-        :size="file.size"
-        :ident="file.ident"
-      />
+      <File v-for="(fileMeta, index) in placeholderFiles" :key="index" :meta="fileMeta"/>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import File from '@/components/File'
+import SingleFile from '@/components/SingleFile.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import { mapGetters } from 'vuex'
 
 @Options({
   components: {
-    File
+    File: SingleFile
   },
   props: [
-    'files',
-    'mode',
-    'fetch',
-    'url'
+    'files'
   ],
   data: () => ({
+    ...mapGetters([
+      'getFileNames'
+    ]),
     svg: {
       menuIcon: TaggedIcon
     },
     placeholderFiles: [
       {
         name: 'Important Doc',
+        lastModified: 0,
         size: '10000000',
-        ident: 'application/pdf'
+        type: 'application/pdf'
       },
       {
         name: 'Jackal Whitepaper',
+        lastModified: 0,
         size: '550000',
-        ident: 'application/pdf'
+        type: 'application/pdf'
       },
       {
         name: 'Spicy Meme',
+        lastModified: 0,
         size: '90000',
-        ident: 'image/jpeg'
+        type: 'image/jpeg'
       }
 
     ]
-  })
+  }),
+  methods: {
+    exposeFiles () {
+      return this.getFileNames
+    }
+  }
 })
 export default class Files extends Vue {}
 </script>

@@ -33,9 +33,10 @@
 </div>
 </template>
 
-<script>
-export default {
-  name: 'PricingModule',
+<script lang="ts">
+import { Options, Vue } from 'vue-class-component'
+
+@Options({
   data: () => ({
     billedAnnually: '',
     pricingOptions: [
@@ -84,8 +85,8 @@ export default {
   mounted () {
     this.billedAnnually = this.$refs.billedAnnually.checked
   }
-}
-
+})
+export default class PricingModule extends Vue {}
 </script>
 
 <style scoped lang="scss">

@@ -11,15 +11,15 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 
 @Options({
-  props: {
-    location: String
-  },
+  props: [
+    'location' // string
+    ],
   methods: {
-    newLoc (index, location) {
+    newLoc (index: number, location: string[]) {
       this.$emit('newLoc', { index, location })
     }
   }

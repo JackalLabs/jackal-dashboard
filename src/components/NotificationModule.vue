@@ -7,7 +7,6 @@
         <div>Just now</div>
       </footer>
     </aside>
-
   </div>
 </template>
 
@@ -21,9 +20,7 @@ import { Options, Vue } from 'vue-class-component'
   }
 })
 
-export default class NotificationModule extends Vue {
-  msg!: string
-}
+export default class NotificationModule extends Vue {}
 </script>
 
 <style scoped>

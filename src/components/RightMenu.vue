@@ -68,7 +68,7 @@ import { IFileHandler, FileHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
-import UploadIcon from '../assets/svg/UploadIcon.vue'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 import { truncate, singleUpload, loadDirContents } from '@/helpers/util'
 import { updateBalance } from '@/helpers/money'

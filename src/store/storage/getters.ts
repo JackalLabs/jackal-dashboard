@@ -8,6 +8,10 @@ const getters: GetterTree<StorageState, RootState> & StorageGetters = {
     if (!state.currentDir) throw new Error()
     return state.currentDir.getWhoAmI()
   },
+  getWhereAmI (state: StorageState): string {
+    if (!state.currentDir) throw new Error()
+    return state.currentDir.getWhereAmI()
+  },
   getChildFolders (state: StorageState): string[] {
     if (!state.currentDir) throw new Error()
     return state.currentDir.getChildDirs()

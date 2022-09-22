@@ -24,28 +24,22 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import GrabFileIcon from '@/components/GrabFileIcon'
 import Dropdown from '@/components/DropDown.vue'
 
-import PdfIconSvg from '@/assets/svg/icons/pdf'
-import TxtIconSvg from '@/assets/svg/icons/txt'
-import ZipIcon from '@/assets/svg/ZipIcon.vue'
-import FolderIcon from '@/assets/svg/FolderIcon'
+import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
 import { mapMutations, mapGetters } from 'vuex'
-import { loadDirContents, getSaveDirData } from '@/helpers/util'
-import { SigningCosmWasmClient } from 'secretjs'
+import { FolderFileHandler } from 'jackal.js'
+import { changeFolder } from '@/helpers/util'
 
 @Options({
   components: {
-    GrabFileIcon,
     Dropdown
   },
   props: {
-    name: String,
-    path: String
+    name: String
   },
   data: () => ({
     dropDownActive: false,
@@ -56,89 +50,38 @@ import { SigningCosmWasmClient } from 'secretjs'
       }
     ],
     svg: {
-      folder: FolderIcon,
-      pdf: PdfIconSvg,
-      txt: TxtIconSvg,
-      zip: ZipIcon
+      folder: FolderIcon
     },
     folder: true
   }),
   methods: {
     ...mapMutations([
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
+      'loadFolder',
+      'removeChildFolders',
       'updateLoadingStatus'
     ]),
+    // todo - reconcile with Folders version
     async selectFolder () {
-      if (this.path) {
-        const e = this.path.replace(/\/+/g, '/')
-        // Set loading and refresh the folder section
-        this.loading = true
-        this.updateLoadingStatus(true)
-        this.updateCurrentFiles([])
-        this.updateCurrentFolders([])
-        const folder = e.slice(0, -1)
-        this.updateActiveDir(folder)
-        await loadDirContents(folder)
-        this.loading = false
-        this.updateLoadingStatus(false)
-      }
+      await changeFolder(this.name)
     },
-    toggleDropDown (status) {
+    toggleDropDown (status: boolean) {
       this.dropDownActive = status
     },
     async deleteFolder () {
       this.updateLoadingStatus(true)
-      const currentDir = this.getCurrentDir
-      const folderToRemove = this.getAddress + this.path
 
-      // Filter out folderToRemove to remove from currentDir
-      currentDir.dirChildren = currentDir.dirChildren.filter(e => e !== folderToRemove)
-      // Get currentDir data to upload to contract
-      const scrtData = await getSaveDirData(currentDir)
+      // todo - verify logic
+      this.removeChildFolders([this.name])
 
-      // Calling the Contract
-      // @ts-ignore
-      const offlineSigner = window.getOfflineSigner(this.getChainId)
-      // @ts-ignore
-      const enigmaUtils = window.getEnigmaUtils(this.getChainId)
-      const accounts = await offlineSigner.getAccounts()
-
-      const secretjs = new SigningCosmWasmClient(
-        'https://testnet-api.roninventures.io',
-        accounts[0].address,
-        offlineSigner,
-        enigmaUtils
-      )
-      const contractAddress = this.getJackalContractAddress
-      const removeMsg = { remove: { path: folderToRemove } }
-      const createMsg = { create: scrtData }
-      await secretjs.multiExecute(
-        [
-          {
-            contractAddress,
-            handleMsg: removeMsg
-          },
-          {
-            contractAddress,
-            handleMsg: createMsg
-          }
-        ]
-      )
-      // Refresh page
-      await loadDirContents(this.getActiveDir)
       this.updateLoadingStatus(false)
     }
   },
   computed: {
     ...mapGetters([
-      'getAddress',
-      'getCurrentDir',
-      'getJackalContract',
-      'getActiveDir',
-      'getChainId',
-      'getJackalContractAddress'
+      'getWhoAmI',
+      'getWhereAmI',
+      'getFileIo',
+      'getSigningClient'
     ])
   }
 })

@@ -1,34 +1,38 @@
 import { MutationTree } from 'vuex'
-import { IFileMeta, IFolderFileHandler, IFileHandler } from 'jackal.js'
+import { IFileMeta, IFolderFileHandler, IFileHandler, FolderFileHandler } from 'jackal.js'
 import { StorageState } from '@/store/storage/Interfaces'
 
 const mutations: MutationTree<StorageState> = {
-  loadFolder (state: StorageState, payload: IFolderFileHandler) {
+  loadFolder: (state: StorageState, payload: IFolderFileHandler): void => {
     state.currentDir = payload
   },
-  addChildFolders (state: StorageState, payload: string[]) {
+  makeAndLoadChild: async (state: StorageState, payload: string): Promise<void> => {
+    // todo - confirm updates clear error
+    state.currentDir = FolderFileHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
+  },
+  addChildFolders: (state: StorageState, payload: string[]): void => {
     if (!state.currentDir) throw new Error()
     state.currentDir.addChildDirs(payload)
   },
-  addFiles (state: StorageState, payload: IFileMeta[]) {
+  addFiles: (state: StorageState, payload: IFileMeta[]): void => {
     if (!state.currentDir) throw new Error()
     state.currentDir.addChildFiles(payload)
   },
-  removeChildFolders (state: StorageState, payload: string[]) {
+  removeChildFolders: (state: StorageState, payload: string[]): void => {
     if (!state.currentDir) throw new Error()
     state.currentDir.removeChildDirs(payload)
   },
-  removeFiles (state: StorageState, payload: string[]) {
+  removeFiles: (state: StorageState, payload: string[]): void => {
     if (!state.currentDir) throw new Error()
     state.currentDir.removeChildFiles(payload)
   },
-  addToQueue (state: StorageState, toAdd: IFileHandler[]) {
+  addToQueue: (state: StorageState, toAdd: IFileHandler[]): void => {
     state.uploadQueue.push(...toAdd)
   },
-  removeQueueItem (state: StorageState, toRemove: string) {
+  removeQueueItem: (state: StorageState, toRemove: string): void => {
     state.uploadQueue = state.uploadQueue.filter((handler: IFileHandler) => handler.getName() !== toRemove)
   },
-  resetUploadQueue (state: StorageState) {
+  resetUploadQueue: (state: StorageState): void => {
     state.uploadQueue = []
   }
 }

@@ -7,6 +7,7 @@ import { aesCrypt, exportJackalKey, genIv, genKey, importJackalKey, oneWayString
 import store from '../store'
 import { viewingKeyManager } from '@stakeordie/griptape.js'
 import { chunky, readFile, strip } from '@/helpers/teardown'
+import { FolderFileHandler } from 'jackal.js'
 
 /**
  * Fundamentals
@@ -117,6 +118,14 @@ export function download (record: FileDetails, url: string): Promise<ArrayBuffer
 /**
  * Folders
  */
+export async function changeFolder (name: string) {
+  const { getFileIo, getSigningClient, getWhoAmI, getWhereAmI } = store.getters
+  if (!getFileIo) throw new Error()
+  const dirData = await getFileIo.downloadFile(`${getWhereAmI}/${getWhoAmI}/${name}/`, getSigningClient, true)
+  // todo - finish this
+  store.commit('loadFolder', FolderFileHandler.trackFolder(dirData))
+}
+
 export function mkDir (whoAmI: string): DirFile {
   return {
     whoAmI,

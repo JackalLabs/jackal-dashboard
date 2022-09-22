@@ -12,12 +12,9 @@ import { Options, Vue } from 'vue-class-component'
 @Options({
   props: {}
 })
-export default class LeftMenu extends Vue {
-  msg!: string
-}
+export default class LeftMenuCollapsed extends Vue {}
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped lang="scss">
 .logo {
   height: 50px;
