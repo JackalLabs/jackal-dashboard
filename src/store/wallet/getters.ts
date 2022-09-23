@@ -8,7 +8,8 @@ const getters: GetterTree<WalletState, RootState> & WalletGetters = {
     return state.name || ''
   },
   getAddress: (state: WalletState): string => {
-    return state.address || ''
+    if (!state.session) throw new Error()
+    return state.session.getJackalAddress()
   },
   getBalance: (state: WalletState): number => {
     return state.scrtBalance || 0

@@ -26,6 +26,12 @@ import { FolderFileHandler } from 'jackal.js'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
 
+window.addEventListener("keplr_keystorechange", () => {
+  console.log("Key store in Keplr is changed. Refreshing...")
+  window.location.reload()
+})
+
+
 @Options({
   components: {
     LeftMenu,
@@ -72,7 +78,7 @@ import INotificationEvent from '@/interfaces/INotificationEvent'
       // end todo
 
       await this.bootWallet()
-      await this.bootFileIo()
+      await this.bootFileIo(this.getSigningClient)
       await updateBalance(this.getAddress)
 
       // todo - finish this logic
@@ -137,6 +143,7 @@ import INotificationEvent from '@/interfaces/INotificationEvent'
     ...mapGetters([
       'getFileIo',
       'getAddress',
+      'getSigningClient',
       // old
       'getJackalContract',
       'getJackalContractName',

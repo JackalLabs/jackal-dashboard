@@ -65,15 +65,9 @@ import ListModeSvg from '@/assets/svg/ListIcon.vue'
 import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
 import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
-
 import { buildDir, loadDirContents, initDirs } from '@/helpers/util'
 import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
-
-onAccountChange(() => {
-  window.location.reload()
-})
 
 @Options({
   components: {
