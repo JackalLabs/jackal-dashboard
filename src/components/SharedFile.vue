@@ -32,9 +32,10 @@
 import { Options, Vue } from 'vue-class-component'
 
 import { mapGetters, mapMutations } from 'vuex'
-import { fetchFile } from '@/helpers/fetch'
-import { getViewingKey } from '@/helpers/util'
+// import { fetchFile } from '@/helpers/fetch'
+// import { getViewingKey } from '@/helpers/util'
 import { svgMasterList } from '@/helpers/globals'
+import { IFileHandler } from 'jackal.js'
 
 @Options({
   props: {
@@ -54,9 +55,8 @@ import { svgMasterList } from '@/helpers/globals'
       'updateLoadingStatus'
     ]),
     async downloadFile () {
-      const res = await this.getJackalContract.get_contents(getViewingKey(), this.filePath)
-      const f = JSON.parse(res.file.contents)
-      const file = await fetchFile(f, this.getNodeUrl)
+      const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+      const file = await handler.getFile()
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
@@ -65,26 +65,20 @@ import { svgMasterList } from '@/helpers/globals'
     },
     async previewFile (status: boolean) {
       this.updateLoadingStatus(true)
-
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const res = await this.getJackalContract.get_contents(getViewingKey(), this.filePath)
-        const data = JSON.parse(res.file.contents)
-        const file = await fetchFile(data, this.getNodeUrl)
-
-        const fileType = this.fileType.split('/')[0]
+        const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+        const file = await handler.getFile()
+        const fileType = file.type.split('/')[0]
+        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file)
-          this.previewImg = imgUrl
+          this.previewImg = URL.createObjectURL(newBlob)
         } else {
-          const newBlob = new Blob([file], { type: this.fileType })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewFileSrc = fileUrl
+          this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-
       this.updateLoadingStatus(false)
     }
   },
@@ -182,7 +176,7 @@ export default class File extends Vue { }
     cursor: pointer;
     display: flex;
     align-items: center;
-    overflow-wrap: 'break-word';
+    overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-all;
 

@@ -70,8 +70,7 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
-import { truncate, singleUpload, loadDirContents } from '@/helpers/util'
-import { updateBalance } from '@/helpers/money'
+import { truncate } from '@/helpers/util'
 
 @Options({
   props: {
@@ -187,7 +186,8 @@ import { updateBalance } from '@/helpers/money'
       this.addChildFiles(metas)
       this.resetUploadQueue()
 
-      updateBalance(this.getAddress)
+      // todo - replace with store version
+      // updateBalance(this.getAddress)
       this.uploadingInProgress = false
       this.updateLoadingStatus(false)
       this.triggerNotification('Upload Completed')

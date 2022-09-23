@@ -1,16 +1,14 @@
 import { MutationTree } from 'vuex'
-import { IFileMeta, IFolderFileHandler, IFileHandler, FolderFileHandler } from 'jackal.js'
+import { IFileMeta, IFolderHandler, IFileHandler, FolderHandler } from 'jackal.js'
 import { StorageState } from '@/store/storage/Interfaces'
 
 const mutations: MutationTree<StorageState> = {
-  loadFolder: (state: StorageState, payload: IFolderFileHandler): void => {
+  loadFolder: (state: StorageState, payload: IFolderHandler): void => {
     state.currentDir = payload
   },
   makeAndLoadChild: async (state: StorageState, payload: string): Promise<void> => {
-    // todo - right way
-    // state.currentDir = await FolderFileHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
-    // compile way
-    state.currentDir = await FolderFileHandler.trackNewFolder()
+    if (!state.currentDir) throw new Error()
+    state.currentDir = await FolderHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
   },
   addChildFolders: (state: StorageState, payload: string[]): void => {
     if (!state.currentDir) throw new Error()

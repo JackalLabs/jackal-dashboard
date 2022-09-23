@@ -65,8 +65,6 @@ import ListModeSvg from '@/assets/svg/ListIcon.vue'
 import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
 import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { buildDir, loadDirContents, initDirs } from '@/helpers/util'
-import { fetchFile } from '@/helpers/fetch'
 import { mapGetters, mapMutations } from 'vuex'
 
 @Options({
@@ -245,29 +243,31 @@ import { mapGetters, mapMutations } from 'vuex'
 
       this.updateLoadingStatus(true)
 
-      // Check if user already init
-      const imUp = await this.checkYouUpBro()
-      if (imUp) {
-        // Check vk
-        const vk = await this.processVk(this.viewingKey())
-        if (vk) {
-          // check if beta/ folder has already been made
-          let betaFolder
-          try {
-            betaFolder = await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
-          } catch (error) {
-            betaFolder = false
-          }
-          // if beta folder doesn't exist, go ahead and create
-          // betaFolder || await buildDir('/beta/')
-          betaFolder || await initDirs(['/beta/', '/www/'])
-            .catch(err => {
-              console.error('/beta Creation Failed', err)
-            })
+      // todo - write startup once Bi finishes it
 
-          loadDirContents(this.getActiveDir)
-        }
-      }
+      // // Check if user already init
+      // const imUp = await this.checkYouUpBro()
+      // if (imUp) {
+      //   // Check vk
+      //   const vk = await this.processVk(this.viewingKey())
+      //   if (vk) {
+      //     // check if beta/ folder has already been made
+      //     let betaFolder
+      //     try {
+      //       betaFolder = await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
+      //     } catch (error) {
+      //       betaFolder = false
+      //     }
+      //     // if beta folder doesn't exist, go ahead and create
+      //     // betaFolder || await buildDir('/beta/')
+      //     betaFolder || await initDirs(['/beta/', '/www/'])
+      //       .catch((err: Error) => {
+      //         console.error('/beta Creation Failed', err)
+      //       })
+      //
+      //     loadDirContents(this.getActiveDir)
+      //   }
+      // }
 
       this.updateLoadingStatus(false)
     }

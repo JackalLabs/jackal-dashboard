@@ -71,16 +71,16 @@
 import { Options, Vue } from 'vue-class-component'
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
-import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+// import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
 
 import { mapGetters, mapMutations } from 'vuex'
-import { fetchFile } from '@/helpers/fetch'
-import { viewingKeyManager } from '@stakeordie/griptape.js'
-import { getSaveDirData, loadDirContents } from '@/helpers/util'
-import { SigningCosmWasmClient } from 'secretjs'
+// import { fetchFile } from '@/helpers/fetch'
+// import { viewingKeyManager } from '@stakeordie/griptape.js'
+// import { getSaveDirData, loadDirContents } from '@/helpers/util'
+// import { SigningCosmWasmClient } from 'secretjs'
 import { FileIo, IFileHandler } from 'jackal.js'
 import { svgMasterList } from '@/helpers/globals'
 
@@ -347,7 +347,7 @@ export default class SingleFile extends Vue { }
     cursor: pointer;
     display: flex;
     align-items: center;
-    overflow-wrap: 'break-word';
+    overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-all;
 

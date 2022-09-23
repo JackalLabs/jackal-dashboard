@@ -17,12 +17,12 @@ import RightMenu from '@/components/RightMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
-import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
-import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
-import { updateBalance } from '@/helpers/money'
-import { genContract } from '@/helpers/contract'
+// import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
+// import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
+// import { updateBalance } from '@/helpers/money'
+// import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
-import { FolderFileHandler } from 'jackal.js'
+import { FolderHandler } from 'jackal.js'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
 
@@ -74,12 +74,13 @@ window.addEventListener("keplr_keystorechange", () => {
       }
 
       // todo - remove after testnet
-      await window.keplr.experimentalSuggestChain(testnetConfig)
-      // end todo
+      // todo - update to jackal testnet
+      // await window.keplr.experimentalSuggestChain(testnetConfig)
 
       await this.bootWallet()
       await this.bootFileIo(this.getSigningClient)
-      await updateBalance(this.getAddress)
+      // todo - update with store
+      // await updateBalance(this.getAddress)
 
       // todo - finish this logic
       // this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
@@ -151,7 +152,7 @@ window.addEventListener("keplr_keystorechange", () => {
       'getLoadingStatus'
     ]),
     contract () {
-      return genContract(this.getJackalContractName, this.getJackalContractAddress)
+      // return genContract(this.getJackalContractName, this.getJackalContractAddress)
     },
     currPath () {
       return useRoute().path || '/'

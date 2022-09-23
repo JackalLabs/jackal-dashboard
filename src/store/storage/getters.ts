@@ -1,5 +1,5 @@
 import { GetterTree } from 'vuex'
-import { IFolderFileHandler, IFileHandler, IFileMeta } from 'jackal.js'
+import { IFolderHandler, IFileHandler, IFileMeta } from 'jackal.js'
 import { RootState } from '@/store/StoreInterfaces'
 import { StorageGetters, StorageState } from '@/store/storage/Interfaces'
 
@@ -31,7 +31,7 @@ const getters: GetterTree<StorageState, RootState> & StorageGetters = {
   getUploadQueueNames (state: StorageState): string[] {
     return state.uploadQueue.map((handler: IFileHandler) => handler.getName())
   },
-  extractFolder (state: StorageState): IFolderFileHandler {
+  extractFolder (state: StorageState): IFolderHandler {
     if (!state.currentDir) throw new Error()
     return state.currentDir
   }

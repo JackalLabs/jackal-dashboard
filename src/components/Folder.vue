@@ -31,7 +31,7 @@ import Dropdown from '@/components/DropDown.vue'
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
 import { mapMutations, mapGetters } from 'vuex'
-import { FolderFileHandler } from 'jackal.js'
+import { FolderHandler } from 'jackal.js'
 import { changeFolder } from '@/helpers/util'
 
 @Options({
