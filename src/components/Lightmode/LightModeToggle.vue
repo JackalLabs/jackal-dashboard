@@ -143,6 +143,20 @@
   </template>
 
 <script>
+import { Options, Vue } from 'vue-class-component'
+
+@Options({
+  data: () => ({
+    dark: true
+  }),
+  methods: {
+    toggleDark () {
+      this.$emit('toggleDark')
+      this.dark = !this.dark
+    }
+  }
+})
+export default class LightModeBtn extends Vue {}
 </script>
 
   <style scoped>
