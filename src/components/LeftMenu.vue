@@ -25,9 +25,10 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <button>
-        <div class="svg collapse-btn">
-          <CollapseIcon />
+      <button class="lightmode">
+        <div class="svg">
+          <JackalHead />
+          <!-- <SUN/MOON GOES HERE TO REPLACE TEMP JACKAL HEAD /> -->
         </div>
         <div v-if="this.menuActive" class="menu-label">TEMP</div>
       </button>
@@ -200,5 +201,11 @@ button {
 
 .active > * > .menu-label {
   color: #ffffff;
+}
+
+.lightmode {
+  position: absolute;
+  bottom: 0px;
+  height: 100px;
 }
 </style>
