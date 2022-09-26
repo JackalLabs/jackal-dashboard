@@ -25,6 +25,7 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
+      <LightModeBtn />
       <button class="lightmode">
         <div class="svg">
           <CollapseIcon />
@@ -46,6 +47,7 @@ import SharedIcon from '@/assets/svg/SharedIcon.vue'
 import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
+import LightModeBtn from '@/assets/svg/LightModeButton.vue'
 
 @Options({
   props: {
@@ -54,7 +56,8 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
   components: {
     JackalLogo,
     JackalHead,
-    CollapseIcon
+    CollapseIcon,
+    LightModeBtn
   },
   data: () => ({
     menuActive: true,
