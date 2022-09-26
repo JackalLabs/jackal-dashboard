@@ -27,7 +27,7 @@
       </button>
       <button class="lightmode">
         <div class="svg">
-          <JackalHead />
+          <CollapseIcon />
           <!-- <SUN/MOON GOES HERE TO REPLACE TEMP JACKAL HEAD /> -->
         </div>
         <div v-if="this.menuActive" class="menu-label">TEMP</div>
@@ -204,8 +204,6 @@ button {
 }
 
 .lightmode {
-  position: absolute;
-  bottom: 0px;
-  height: 100px;
+  margin-top: auto;
 }
 </style>
