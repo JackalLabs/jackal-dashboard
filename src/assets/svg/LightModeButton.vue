@@ -2,8 +2,8 @@
     <button @click="toggleDark">
         <!-- edit width/height when implementing into LeftMenu, scales all elements -->
       <svg
-        width="200px"
-        height="94px"
+        width="75px"
+        height="37.5px"
         viewBox="0 0 200 94"
         version="1.1"
         xmlns="http://www.w3.org/2000/svg"
@@ -28,8 +28,8 @@
               fill-rule="nonzero"
               x="0"
               y="0"
-              width="189"
-              height="88"
+              width="200"
+              height="94"
               rx="44"
             ></rect>
             <circle
@@ -38,7 +38,7 @@
               fill-rule="nonzero"
               cx="46"
               cy="44"
-              r="25"
+              r="30"
             ></circle>
             <g id="moon-accents" transform="translate(21.000000, 19.000000)">
               <mask id="mask-2" fill="white">

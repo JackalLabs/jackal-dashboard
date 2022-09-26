@@ -25,14 +25,7 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <LightModeBtn />
-      <button class="lightmode">
-        <div class="svg">
-          <CollapseIcon />
-          <!-- <SUN/MOON GOES HERE TO REPLACE TEMP JACKAL HEAD /> -->
-        </div>
-        <div v-if="this.menuActive" class="menu-label">TEMP</div>
-      </button>
+      <LightModeBtn class="lightmode" />
     </div>
   </div>
 </template>
@@ -208,5 +201,26 @@ button {
 
 .lightmode {
   margin-top: auto;
+  padding: 0;
+  border-radius: 0;
+  width: 100px;
+  height: 50px;
 }
+
+button {
+  height: 58px;
+  width: 100%;
+  color: #c0c5ce;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: $ButtonRadius;
+  border: 1px solid #0b152c;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  align-items: center;
+  transition: ease-out 0.2s;
+}
+
 </style>
