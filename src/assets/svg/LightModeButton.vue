@@ -1,5 +1,4 @@
 <template>
-    <button @click="toggleDark">
         <!-- edit width/height when implementing into LeftMenu, scales all elements -->
       <svg
         width="75px"
@@ -8,7 +7,6 @@
         version="1.1"
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
-        :class="{ dark: dark }"
       >
         <!-- Generator: Sketch 63.1 (92452) - https://sketch.com -->
         <defs>
@@ -139,23 +137,11 @@
           </g>
         </g>
       </svg>
-    </button>
   </template>
 
 <script>
-import { Options, Vue } from 'vue-class-component'
+import { Vue } from 'vue-class-component'
 
-@Options({
-  data: () => ({
-    dark: true
-  }),
-  methods: {
-    toggleDark () {
-      this.$emit('toggleDark')
-      this.dark = !this.dark
-    }
-  }
-})
 export default class LightModeBtn extends Vue {}
 </script>
 
