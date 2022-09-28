@@ -25,6 +25,7 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
+      <p v-if="!this.menuActive" class="svg">wasd</p>
       <button @click="toggleDark" class="lightmode">
         <LightModeBtn :class="{ dark: dark }"/>
       </button>
