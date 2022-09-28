@@ -28,8 +28,8 @@
       <button v-if="this.menuActive" @click="toggleDark" class="lightmode">
         <LightModeBtn :class="{ dark: dark }"/>
       </button>
-      <button v-if="!this.menuActive" @click="toggleDark" class="light-icon">
-        <CollapseIcon />
+      <button v-if="!this.menuActive" @click="toggleDark" class="lightmode-icon">
+        <LightModeIcon :class="{ dark: dark }"/>
       </button>
     </div>
   </div>
@@ -46,6 +46,7 @@ import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeBtn from '@/assets/svg/LightModeButton.vue'
+import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 
 @Options({
   props: {
@@ -55,7 +56,8 @@ import LightModeBtn from '@/assets/svg/LightModeButton.vue'
     JackalLogo,
     JackalHead,
     CollapseIcon,
-    LightModeBtn
+    LightModeBtn,
+    LightModeIcon
   },
   data: () => ({
     menuActive: true,
@@ -214,14 +216,15 @@ button {
   margin: auto auto 1rem auto;
   height: auto;
   width: 101px;
-  height: 48px;
 }
 
-.light-icon {
+.lightmode-icon {
   display: flex;
-  width: auto;
-  margin-top: auto;
+  padding: 0;
+  margin: auto auto 1rem auto;
   align-items: center;
+  height: auto;
+  width: 24px;
 }
 
 </style>
