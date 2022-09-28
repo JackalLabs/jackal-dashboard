@@ -18,13 +18,16 @@ export default class LightModeIcon extends Vue {}
 </script>
 
 <style scoped lang="scss">
+/* sun color based on if it was in light mode, thus needs to be dark (black) */
+.sun {
+    color: black;
+}
+/* HIDE SUN FOR DARKMODE */
 svg.dark .sun {
   opacity: 0;
 }
+/* HIDE MOON FOR LIGHTMODE */
 svg:not(.dark) .moon {
     opacity: 0;
-}
-.sun {
-    color: black;
 }
 </style>
