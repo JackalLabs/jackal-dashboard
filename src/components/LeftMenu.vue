@@ -207,11 +207,11 @@ button {
 }
 
 .lightmode {
-  margin-top: auto;
   padding: 0;
-  border-radius: 0;
-  width: 100px;
-  height: 50px;
+  margin: auto auto 1rem auto;
+  height: auto;
+  width: 101px;
+  height: 48px;
 }
 
 </style>
