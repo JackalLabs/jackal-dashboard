@@ -25,9 +25,11 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <p v-if="!this.menuActive" class="svg">wasd</p>
-      <button @click="toggleDark" class="lightmode">
+      <button v-if="this.menuActive" @click="toggleDark" class="lightmode">
         <LightModeBtn :class="{ dark: dark }"/>
+      </button>
+      <button v-if="!this.menuActive" @click="toggleDark" class="light-icon">
+        <CollapseIcon />
       </button>
     </div>
   </div>
@@ -213,6 +215,13 @@ button {
   height: auto;
   width: 101px;
   height: 48px;
+}
+
+.light-icon {
+  display: flex;
+  width: auto;
+  margin-top: auto;
+  align-items: center;
 }
 
 </style>
