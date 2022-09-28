@@ -223,8 +223,13 @@ button {
   padding: 0;
   margin: auto auto 1rem auto;
   align-items: center;
-  height: auto;
-  width: 24px;
+  height: 32px;
+  width: 32px;
+}
+
+.lightmode-icon:hover {
+  filter: brightness(150%);
+  background-color: #24304b;
 }
 
 </style>
