@@ -20,7 +20,7 @@
         <g id="dark-mode-toggle">
           <rect
             id="bg"
-            fill="#364050"
+            fill="#3B4D6E"
             fill-rule="nonzero"
             x="0"
             y="0"
@@ -154,7 +154,7 @@ export default class LightModeBtn extends Vue {}
   }
   /* BACKGROUND */
   svg:not(.dark) #bg {
-    fill: #AFDFEA;
+    fill: #44A1A4;
   }
   /* SUN STYLES */
   svg:not(.dark) #main-circle {
