@@ -5,7 +5,8 @@ export interface MiscState {
   jackalContract: any,
   currentDir: any,
   loadingStatus: boolean,
-  allMessages: any
+  allMessages: any,
+  lightMode: boolean
 }
 
 export interface MiscGetters {
@@ -16,4 +17,5 @@ export interface MiscGetters {
   getCurrentDir(state: MiscState): any;
   getLoadingStatus(state: MiscState): boolean;
   getAllMessages(state: MiscState): any;
+  getLightMode(state: MiscState): boolean;
 }

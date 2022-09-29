@@ -7,7 +7,8 @@ const state: MiscState = {
   jackalContract: null,
   currentDir: {},
   loadingStatus: false,
-  allMessages: []
+  allMessages: [],
+  lightMode: false
 }
 
 export default state

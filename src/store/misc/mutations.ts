@@ -23,6 +23,9 @@ const mutations: MutationTree<MiscState> = {
   },
   updateAllMessages: (state: MiscState, payload: any): void => {
     state.allMessages = payload
+  },
+  updateLightMode: (state: MiscState, payload: boolean): void => {
+    state.lightMode = payload
   }
 
 }
