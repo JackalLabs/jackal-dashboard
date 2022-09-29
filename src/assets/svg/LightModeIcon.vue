@@ -23,11 +23,11 @@ export default class LightModeIcon extends Vue {}
     // color: black;
 }
 /* HIDE SUN FOR DARKMODE */
-svg.dark .sun {
+svg:not(.light) .sun {
   opacity: 0;
 }
 /* HIDE MOON FOR LIGHTMODE */
-svg:not(.dark) .moon {
+svg.light .moon {
     opacity: 0;
 }
 </style>

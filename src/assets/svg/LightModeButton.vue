@@ -153,26 +153,26 @@ export default class LightModeBtn extends Vue {}
     transition: all 0.3s ease-out;
   }
   /* BACKGROUND */
-  svg:not(.dark) #bg {
+  svg.light #bg {
     fill: #44A1A4;
   }
   /* SUN STYLES */
-  svg:not(.dark) #main-circle {
+  svg.light #main-circle {
     transform: translateX(100px);
     fill: #fee253;
   }
   /* HIDE MOON ACCENTS FOR LIGHT */
-  svg:not(.dark) #moon-accents {
+  svg.light #moon-accents {
     transform: translate(121px, 19px); /* 100 + 21 */
     opacity: 0;
   }
   /* HIDE STARS ON LIGHT MODE */
-  svg:not(.dark) #stars {
+  svg.light #stars {
     opacity: 0;
     transform: translate(69px, 18px);
   }
   /* HIDE CLOUDS ON DARK MODE */
-  svg.dark #clouds {
+  svg:not(.light) #clouds {
     opacity: 0;
     transform: translate(54px, 17px);
   }

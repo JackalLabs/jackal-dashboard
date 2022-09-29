@@ -25,13 +25,12 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <button v-if="this.menuActive" @click="toggleDark" class="lightmode">
-        <LightModeBtn :class="{ dark: dark }"/>
+      <button v-if="this.menuActive" @click="toggleLight" class="lightmode">
+        <LightModeBtn :class="{ light: getLightMode }"/>
       </button>
-      <button v-if="!this.menuActive" @click="toggleDark" class="lightmode-icon">
-        <LightModeIcon :class="{ dark: dark }"/>
+      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon">
+        <LightModeIcon :class="{ light: getLightMode }"/>
       </button>
-      <button id="wasd" :class="{ light: getLightMode }" @click="toggleDark">temp</button>
     </div>
   </div>
 </template>
@@ -105,10 +104,14 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
     },
-    toggleDark () {
-      this.$emit('toggleDark')
+    toggleLight () {
+      this.$emit('toggleLight')
       this.dark = !this.dark
-      this.updateLightMode(true)
+      if (this.getLightMode) {
+        this.updateLightMode(false)
+      } else {
+        this.updateLightMode(true)
+      }
     }
   },
   computed: {
