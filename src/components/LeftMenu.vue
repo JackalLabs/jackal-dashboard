@@ -31,12 +31,14 @@
       <button v-if="!this.menuActive" @click="toggleDark" class="lightmode-icon">
         <LightModeIcon :class="{ dark: dark }"/>
       </button>
+      <button id="wasd" :class="{ light: getLightMode }" @click="toggleDark">temp</button>
     </div>
   </div>
 </template>
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { mapGetters, mapMutations } from 'vuex'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
@@ -96,6 +98,9 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     ]
   }),
   methods: {
+    ...mapMutations([
+      'updateLightMode'
+    ]),
     toggleMenu () {
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
@@ -103,7 +108,13 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     toggleDark () {
       this.$emit('toggleDark')
       this.dark = !this.dark
+      this.updateLightMode(true)
     }
+  },
+  computed: {
+    ...mapGetters([
+      'getLightMode'
+    ])
   }
 })
 export default class LeftMenu extends Vue {}
