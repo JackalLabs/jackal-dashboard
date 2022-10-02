@@ -12,7 +12,7 @@
         :to="item.path"
         :class="[{ active: item.path === current }, {test: getLightMode }]"
       >
-        <button>
+        <button :class="{test: getLightMode }">
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
@@ -254,5 +254,6 @@ button {
 
 .test {
   background: white;
+  color: black;
 }
 </style>
