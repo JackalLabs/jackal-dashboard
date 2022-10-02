@@ -10,7 +10,7 @@
         :key="index"
         class="option"
         :to="item.path"
-        :class="{ active: item.path === current }"
+        :class="[{ active: item.path === current }, {test: getLightMode }]"
       >
         <button>
           <div class="svg">
@@ -23,7 +23,7 @@
         <div class="svg collapse-btn">
           <CollapseIcon />
         </div>
-        <div v-if="this.menuActive" class="menu-label">Collapse</div>
+        <div v-if="this.menuActive" class="menu-label" :class="{light: getLightMode}">Collapse</div>
       </button>
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode">
         <LightModeBtn :class="{ light: getLightMode }"/>
@@ -109,8 +109,10 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       this.dark = !this.dark
       if (this.getLightMode) {
         this.updateLightMode(false)
+        console.log('LIGHT MODE OFF')
       } else {
         this.updateLightMode(true)
+        console.log('LIGHT MODE ON')
       }
     }
   },
@@ -246,4 +248,11 @@ button {
   background-color: #24304b;
 }
 
+.light {
+  color: black;
+}
+
+.test {
+  background: white;
+}
 </style>
