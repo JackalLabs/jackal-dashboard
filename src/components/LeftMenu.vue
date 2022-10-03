@@ -255,5 +255,6 @@ button {
 .test {
   background: white;
   color: black;
+  transition: 0.3s ease;
 }
 </style>
