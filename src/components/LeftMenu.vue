@@ -175,7 +175,7 @@ $ButtonRadius: 14px;
 button {
   height: 58px;
   width: 100%;
-  color: #c0c5ce;
+  color: var(--button-text-color);
   border: 0;
   background: none;
   box-shadow: none;
@@ -246,8 +246,16 @@ button {
   background-color: #33456c;
 }
 
-// Left Menu lightmode styling (hardcoded, will use css variables)
+// css variables for button text
+:root {
+  --button-text-color: #c0c5ce;
+}
 
+[curr-mode='light'] {
+  --button-text-color: #050D21;
+}
+
+// Left Menu lightmode styling (hardcoded)
 .left-menu.light {
   background: #F6F7FB;
 }
