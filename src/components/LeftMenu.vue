@@ -1,8 +1,10 @@
 <template>
   <div class="left-menu" :class="[!this.menuActive && 'no-left-menu', { light: getLightMode }]">
     <div class="contents">
-      <JackalLogo v-if="this.menuActive" class="logo" :class="{ light: getLightMode }" />
-      <JackalHead v-else class="logo" :class="{ light: getLightMode }" />
+      <div class="logo" :class="{ light: getLightMode }">
+        <JackalLogo v-if="this.menuActive" />
+        <JackalHead v-else />
+      </div>
       <router-link
         v-for="(item, index) in items"
         :key="index"
@@ -10,23 +12,23 @@
         :to="item.path"
         :class="[{ active: item.path === current }]"
       >
-        <button>
+        <button class="nav-button">
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
           <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
-      <button @click="toggleMenu">
+      <button @click="toggleMenu" class="nav-button">
         <div class="svg collapse-btn">
           <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <button v-if="this.menuActive" @click="toggleLight" class="lightmode">
+      <button v-if="this.menuActive" @click="toggleLight" class="lightmode nav-button">
         <LightModeBtn :class="{ light: getLightMode }"/>
       </button>
-      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon" :class="{ light: getLightMode }">
+      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
         <LightModeIcon :class="{ light: getLightMode }"/>
       </button>
     </div>
@@ -172,7 +174,7 @@ $ButtonRadius: 14px;
   margin: 20px auto;
 }
 
-button {
+.nav-button {
   height: 58px;
   width: 100%;
   color: var(--button-text-color);
@@ -260,7 +262,7 @@ button {
   background: #F6F7FB;
 }
 
-.logo.light > path {
+.logo.light > svg > path {
   fill: #050D21;
   transition: ease-in-out 0.3s;
 }
