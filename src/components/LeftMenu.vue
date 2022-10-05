@@ -1,18 +1,16 @@
 <template>
-  <div class="left-menu" :class="!this.menuActive && 'no-left-menu'">
+  <div class="left-menu" :class="[!this.menuActive && 'no-left-menu', { light: getLightMode }]">
     <div class="contents">
-      <div class="logo">
-        <JackalLogo v-if="this.menuActive" />
-        <JackalHead v-else />
-      </div>
+      <JackalLogo v-if="this.menuActive" class="logo" :class="{ light: getLightMode }" />
+      <JackalHead v-else class="logo" :class="{ light: getLightMode }" />
       <router-link
         v-for="(item, index) in items"
         :key="index"
         class="option"
         :to="item.path"
-        :class="[{ active: item.path === current }, {test: getLightMode }]"
+        :class="[{ active: item.path === current }]"
       >
-        <button :class="{test: getLightMode }">
+        <button>
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
@@ -23,12 +21,12 @@
         <div class="svg collapse-btn">
           <CollapseIcon />
         </div>
-        <div v-if="this.menuActive" class="menu-label" :class="{light: getLightMode}">Collapse</div>
+        <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode">
         <LightModeBtn :class="{ light: getLightMode }"/>
       </button>
-      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon">
+      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon" :class="{ light: getLightMode }">
         <LightModeIcon :class="{ light: getLightMode }"/>
       </button>
     </div>
@@ -109,9 +107,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       this.dark = !this.dark
       if (this.getLightMode) {
         this.updateLightMode(false)
+        document.documentElement.setAttribute('curr-mode', 'dark')
         console.log('LIGHT MODE OFF')
       } else {
         this.updateLightMode(true)
+        document.documentElement.setAttribute('curr-mode', 'light')
         console.log('LIGHT MODE ON')
       }
     }
@@ -126,7 +126,7 @@ export default class LeftMenu extends Vue {}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss">
+<style lang="scss">
 $ButtonRadius: 14px;
 
 .left-menu {
@@ -135,7 +135,6 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: #0b152c;
   overflow-y: auto;
-
   transition: ease-in-out 0.3s;
   height: 100vh;
   width: 258px;
@@ -181,7 +180,7 @@ button {
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
-  border: 1px solid #0b152c;
+  border: 1px solid transparent;
   padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
@@ -244,17 +243,21 @@ button {
 }
 
 .lightmode-icon:hover {
-  filter: brightness(150%);
-  background-color: #24304b;
+  background-color: #33456c;
 }
 
-.light {
-  color: black;
+// Left Menu lightmode styling (hardcoded, will use css variables)
+
+.left-menu.light {
+  background: #F6F7FB;
 }
 
-.test {
-  background: white;
-  color: black;
-  transition: 0.3s ease;
+.logo.light > path {
+  fill: #050D21;
+  transition: ease-in-out 0.3s;
+}
+
+.lightmode-icon.light:hover {
+  background-color: #b5c1dc;
 }
 </style>
