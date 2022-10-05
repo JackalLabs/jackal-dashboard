@@ -13,14 +13,14 @@
         :class="[{ active: item.path === current }]"
       >
         <button class="nav-button">
-          <div class="svg">
+          <div class="svg" :class="{ light: getLightMode }">
             <component :is="item['svg']" :key="index" />
           </div>
           <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
       <button @click="toggleMenu" class="nav-button">
-        <div class="svg collapse-btn">
+        <div class="svg collapse-btn" :class="{ light: getLightMode }">
           <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
@@ -262,7 +262,9 @@ $ButtonRadius: 14px;
   background: #F6F7FB;
 }
 
-.logo.light > svg > path {
+.logo.light > svg > path,
+.svg.light > svg > path,
+.svg.light > svg {
   fill: #050D21;
   transition: ease-in-out 0.3s;
 }
