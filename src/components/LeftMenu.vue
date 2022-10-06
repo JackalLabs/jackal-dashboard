@@ -190,7 +190,7 @@ $ButtonRadius: 14px;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-  transition: ease-out 0.3s;
+  transition: ease-in-out 0.3s;
 }
 .option button:hover {
   border: 1px solid #078286;
@@ -268,6 +268,14 @@ $ButtonRadius: 14px;
 .logo.light > svg > path,
 .leftmenu-svg.light > svg > path {
   fill: #050D21;
+  stroke: #050D21;
+  transition: ease-in-out 0.3s;
+}
+
+.logo:not(.light) > svg > path,
+.leftmenu-svg:not(.light) > svg > path {
+  fill: #C0C5CE;
+  stroke: #C0C5CE;
   transition: ease-in-out 0.3s;
 }
 
