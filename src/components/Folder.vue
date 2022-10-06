@@ -6,7 +6,7 @@
     @focusout="toggleDropDown(false)"
   >
     <div
-      class="svg"
+      class="folder-svg"
       @click="selectFolder"
     >
       <component :is="svg['folder']" />
@@ -159,7 +159,7 @@ export default class Folder extends Vue { }
       padding-right: 38px;
       background: rgba(33, 187, 186, 0.2);
     }
-    .svg{
+    .folder-svg {
         display: flex;
         align-items: center;
         border-radius: 10px;
@@ -168,7 +168,7 @@ export default class Folder extends Vue { }
 
     }
 
-    .folder > .svg > svg {
+    .folder > .folder-svg > svg {
         margin-top: auto;
         margin-bottom: auto;
         height: 60%;

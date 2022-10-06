@@ -10,17 +10,17 @@
         :key="index"
         class="option"
         :to="item.path"
-        :class="[{ active: item.path === current }]"
+        :class="[{ 'left-menu-active': item.path === current }]"
       >
         <button class="nav-button">
-          <div class="svg" :class="{ light: getLightMode }">
+          <div class="leftmenu-svg" :class="{ light: getLightMode }">
             <component :is="item['svg']" :key="index" />
           </div>
           <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
       <button @click="toggleMenu" class="nav-button">
-        <div class="svg collapse-btn" :class="{ light: getLightMode }">
+        <div class="leftmenu-svg collapse-btn" :class="{ light: getLightMode }">
           <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
@@ -157,7 +157,7 @@ $ButtonRadius: 14px;
   width: 85%;
 }
 
-.no-left-menu .svg,
+.no-left-menu .leftmenu-svg,
 .no-left-menu a {
   margin: 0 auto;
 }
@@ -208,12 +208,12 @@ $ButtonRadius: 14px;
   transform: rotate(180deg);
 }
 
-.svg {
+.leftmenu-svg {
   width: 22px;
   display: flex;
   align-items: center;
 }
-.svg > * {
+.leftmenu-svg > * {
   width: 100%;
 }
 
@@ -221,13 +221,13 @@ $ButtonRadius: 14px;
   text-align: left;
 }
 
-.active {
+.left-menu-active {
   background: #078286;
   color: #ffffff;
   border-radius: $ButtonRadius;
 }
 
-.active > * > .menu-label {
+.left-menu-active > * > .menu-label {
   color: #ffffff;
 }
 
@@ -266,7 +266,7 @@ $ButtonRadius: 14px;
 }
 
 .logo.light > svg > path,
-.svg.light > svg > path {
+.leftmenu-svg.light > svg > path {
   fill: #050D21;
   transition: ease-in-out 0.3s;
 }

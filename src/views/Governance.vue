@@ -10,7 +10,7 @@
         </button>
       </div>
       <div class="nav-options">
-        <h2 class="active">Staking</h2>
+        <h2 class="staking-active">Staking</h2>
         <h2>Proposals</h2>
       </div>
       <div class="staking-info">
@@ -274,7 +274,7 @@ export default class Governance extends Vue {}
   gap: 2rem;
   color: #757B87;
 }
-.nav-options .active{
+.nav-options .staking-active {
   padding-bottom: 5px;
   border-bottom: 3px solid #068286;
   color: white;
