@@ -139,13 +139,25 @@ export default class LeftMenu extends Vue {}
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style lang="scss">
+:root {
+  --button-text-image-color: #c0c5ce;
+  --lightmode-icon-hover-color: #33456c;
+  --left-menu-background-color: #0b152c;
+}
+
+[curr-mode='light'] {
+  --button-text-image-color: #050D21;
+  --lightmode-icon-hover-color: #b5c1dc;
+  --left-menu-background-color: #F6F7FB;
+}
+
 $ButtonRadius: 14px;
 
 .left-menu {
   display: flex;
   justify-content: center;
   flex-direction: row;
-  background: #0b152c;
+  background: var(--left-menu-background-color);
   overflow-y: auto;
   transition: width 0.3s ease-in-out;
   height: 100vh;
@@ -187,7 +199,7 @@ $ButtonRadius: 14px;
 .nav-button {
   height: 58px;
   width: 100%;
-  color: var(--button-text-color);
+  color: var(--button-text-image-color);
   border: 0;
   background: none;
   box-shadow: none;
@@ -240,13 +252,6 @@ $ButtonRadius: 14px;
 
 .left-menu-active > .nav-button > .leftmenu-svg > svg > path {
   fill: #ffffff;
-  transition: 0s;
-}
-
-// 2 - thicken contactIcon.svg without creating a stroke for other svg's
-.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
-  stroke: #ffffff;
-  transition: 0s;
 }
 
 .lightmode {
@@ -266,41 +271,21 @@ $ButtonRadius: 14px;
 }
 
 .lightmode-icon:hover {
-  background-color: #33456c;
+  background-color: var(--lightmode-icon-hover-color);
 }
 
-// css variables for button text
-:root {
-  --button-text-color: #c0c5ce;
-}
-
-[curr-mode='light'] {
-  --button-text-color: #050D21;
-}
-
-// Left Menu lightmode styling (hardcoded)
-.left-menu.light {
-  background: #F6F7FB;
-}
-
-.logo.light > svg > path,
-.leftmenu-svg.light > svg > path {
-  fill: #050D21;
-  // transition: ease-in-out 0.3s;
-}
-
-.logo:not(.light) > svg > path,
-.leftmenu-svg:not(.light) > svg > path {
-  fill: #C0C5CE;
+.logo > svg > path,
+.leftmenu-svg > svg > path {
+  fill: var(--button-text-image-color);
   // transition: ease-in-out 0.3s;
 }
 
 // thicken contactIcon.svg without creating a stroke for other svg's
-.leftmenu-svg.light > svg > path.contactIcon {
-  stroke: #050D21;
+.leftmenu-svg > svg > path.contactIcon {
+  stroke: var(--button-text-image-color);
 }
 
-.leftmenu-svg:not(.light) > svg > path.contactIcon {
-    stroke: #C0C5CE;
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
+  stroke: #ffffff;
 }
 </style>
