@@ -118,6 +118,9 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       }
     }
   },
+  mounted () {
+    console.log('LIGHT MODE: ' + this.getLightMode)
+  },
   computed: {
     ...mapGetters([
       'getLightMode'
