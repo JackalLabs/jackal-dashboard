@@ -26,10 +26,10 @@
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode nav-button">
-        <LightModeBtn />
+        <LightModeBtn :class="{ light: getLightMode }"/>
       </button>
-      <button v-else @click="toggleLight" class="lightmode-icon nav-button" >
-        <LightModeIcon />
+      <button v-else @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
+        <LightModeIcon :class="{ light: getLightMode }"/>
       </button>
     </div>
   </div>
