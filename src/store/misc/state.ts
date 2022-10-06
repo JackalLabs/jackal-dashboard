@@ -8,7 +8,8 @@ const state: MiscState = {
   currentDir: {},
   loadingStatus: false,
   allMessages: [],
-  fileIo: null
+  fileIo: null,
+  rnsHandler: null
 }
 
 export default state

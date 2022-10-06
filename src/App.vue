@@ -22,15 +22,21 @@ import NotificationModule from '@/components/NotificationModule.vue'
 // import { updateBalance } from '@/helpers/money'
 // import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
+import { Window as KeplrWindow } from '@keplr-wallet/types'
 import { FolderHandler } from 'jackal.js'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
 
-window.addEventListener("keplr_keystorechange", () => {
-  console.log("Key store in Keplr is changed. Refreshing...")
+window.addEventListener('keplr_keystorechange', () => {
+  console.log('Key store in Keplr is changed. Refreshing...')
   window.location.reload()
 })
 
+declare global {
+  interface Window extends KeplrWindow {
+    xxx?: null
+  }
+}
 
 @Options({
   components: {
@@ -53,7 +59,9 @@ window.addEventListener("keplr_keystorechange", () => {
     ...mapMutations([
       'bootWallet',
       'bootFileIo',
+      'bootRnsHandler',
       'loadFolder',
+      'initAccount',
       // old
       'updateKeplr',
       'updateChainId',
@@ -77,13 +85,34 @@ window.addEventListener("keplr_keystorechange", () => {
       // todo - update to jackal testnet
       // await window.keplr.experimentalSuggestChain(testnetConfig)
 
-      await this.bootWallet()
-      await this.bootFileIo(this.getSigningClient)
+      await this.bootWallet({queryAddr: '', txAddr: ''})
+      await this.bootFileIo(this.getFullWallet)
+      await this.bootRnsHandler(this.getFullWallet)
+
+      if (!this.getFileIo) throw new Error()
+      if (!this.getRnsHandler) throw new Error()
+
+      if (!this.getInitStatus) {
+        alert('New Account Detected, please click ok to initialize the account')
+        await this.initAccount()
+        const tmp = this.getRnsHandler.findExistingNames()
+        let primary = ''
+        if (tmp.length > 1) {
+          alert('you need to select a primary rns name! (todo)')
+        } else {
+          primary = tmp[0]
+        }
+        await this.getFileIo.generateInitialDirs(primary)
+      }
+
+
       // todo - update with store
       // await updateBalance(this.getAddress)
 
       // todo - finish this logic
-      // this.loadFolder(await FolderFileHandler.trackFolder(await this.getFileIo.downloadFile()))
+      // hex/hash('' + 'Home') === 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
+      const homePath = 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
+      this.loadFolder(await this.getFileIo.downloadFile(homePath, this.getHexAddress, true))
 
       // const kep = await getKeplr()
       //   .catch(err => this.handleError(err, 'Get Keplr failed'))
@@ -142,9 +171,12 @@ window.addEventListener("keplr_keystorechange", () => {
   },
   computed: {
     ...mapGetters([
+      'getFullWallet',
       'getFileIo',
+      'getRnsHandler',
       'getAddress',
-      'getSigningClient',
+      'getInitStatus',
+      'getHexAddress',
       // old
       'getJackalContract',
       'getJackalContractName',

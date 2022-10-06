@@ -1,5 +1,5 @@
 import { MutationTree } from 'vuex'
-import { IFileMeta, IFolderHandler, IFileHandler, FolderHandler } from 'jackal.js'
+import { IFileMeta, IFolderHandler, IFileUploadHandler, FolderHandler } from 'jackal.js'
 import { StorageState } from '@/store/storage/Interfaces'
 
 const mutations: MutationTree<StorageState> = {
@@ -26,11 +26,11 @@ const mutations: MutationTree<StorageState> = {
     if (!state.currentDir) throw new Error()
     state.currentDir.removeChildFiles(payload)
   },
-  addToQueue: (state: StorageState, toAdd: IFileHandler[]): void => {
+  addToQueue: (state: StorageState, toAdd: IFileUploadHandler[]): void => {
     state.uploadQueue.push(...toAdd)
   },
   removeQueueItem: (state: StorageState, toRemove: string): void => {
-    state.uploadQueue = state.uploadQueue.filter((handler: IFileHandler) => handler.getName() !== toRemove)
+    state.uploadQueue = state.uploadQueue.filter((handler: IFileUploadHandler) => handler.getWhoAmI() !== toRemove)
   },
   resetUploadQueue: (state: StorageState): void => {
     state.uploadQueue = []

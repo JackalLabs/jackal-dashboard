@@ -1,6 +1,6 @@
 import { MutationTree } from 'vuex'
 import { MiscState } from '@/store/misc/Interfaces'
-import { FileIo } from 'jackal.js'
+import { FileIo, RnsHandler } from 'jackal.js'
 
 const mutations: MutationTree<MiscState> = {
   updateNodeUrl: (state: MiscState, payload: string): void => {
@@ -24,8 +24,11 @@ const mutations: MutationTree<MiscState> = {
   updateAllMessages: (state: MiscState, payload: any): void => {
     state.allMessages = payload
   },
-  bootFileIo: async (state: MiscState, signer: any, txAddr?: string, queryAddr?: string): Promise<void> => {
-    state.fileIo = await FileIo.trackIo(signer, txAddr, queryAddr)
+  bootFileIo: async (state: MiscState, wallet: any): Promise<void> => {
+    state.fileIo = await FileIo.trackIo(wallet)
+  },
+  bootRnsHandler: async (state: MiscState, wallet: any): Promise<void> => {
+    state.fileIo = await RnsHandler.trackRns(wallet)
   }
 
 }
