@@ -1,7 +1,7 @@
 <template>
-  <div class="left-menu" :class="[!this.menuActive && 'no-left-menu', { light: getLightMode }]">
+  <div class="left-menu" :class="[!this.menuActive && 'no-left-menu']">
     <div class="contents">
-      <div class="logo" :class="{ light: getLightMode }">
+      <div class="logo" >
         <JackalLogo v-if="this.menuActive" />
         <JackalHead v-else />
       </div>
@@ -13,23 +13,23 @@
         :class="[{ 'left-menu-active': item.path === current }]"
       >
         <button class="nav-button">
-          <div class="leftmenu-svg" :class="{ light: getLightMode }">
+          <div class="leftmenu-svg" >
             <component :is="item['svg']" :key="index" />
           </div>
           <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
       <button @click="toggleMenu" class="nav-button">
-        <div class="leftmenu-svg collapse-btn" :class="{ light: getLightMode }">
+        <div class="leftmenu-svg collapse-btn" >
           <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode nav-button">
-        <LightModeBtn :class="{ light: getLightMode }"/>
+        <LightModeBtn />
       </button>
-      <button v-else @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
-        <LightModeIcon :class="{ light: getLightMode }"/>
+      <button v-else @click="toggleLight" class="lightmode-icon nav-button" >
+        <LightModeIcon />
       </button>
     </div>
   </div>
@@ -159,7 +159,7 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: var(--left-menu-background-color);
   overflow-y: auto;
-  transition: width 0.3s ease-in-out;
+  transition: background-color 0.3s, width 0.3s;
   height: 100vh;
   width: 258px;
 }
@@ -209,7 +209,6 @@ $ButtonRadius: 14px;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-  // transition: ease-in-out 0.3s;
 }
 .option button:hover {
   border: 1px solid #078286;
@@ -254,6 +253,11 @@ $ButtonRadius: 14px;
   fill: #ffffff;
 }
 
+// change stroke color without giving stroke to other svg's
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
+  stroke: #ffffff;
+}
+
 .lightmode {
   padding: 0;
   margin: auto auto 1rem auto;
@@ -277,15 +281,10 @@ $ButtonRadius: 14px;
 .logo > svg > path,
 .leftmenu-svg > svg > path {
   fill: var(--button-text-image-color);
-  // transition: ease-in-out 0.3s;
 }
 
 // thicken contactIcon.svg without creating a stroke for other svg's
 .leftmenu-svg > svg > path.contactIcon {
   stroke: var(--button-text-image-color);
-}
-
-.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
-  stroke: #ffffff;
 }
 </style>
