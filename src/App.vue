@@ -1,7 +1,7 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
     <ProgressLinear v-if="getLoadingStatus"/>
-    <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
+    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu"/>
     <router-view />
     <RightMenu v-on:notification="notificationEventListener"/>
     <NotificationModule v-if="showNotification" :message="notification.message" :error="notification.error" />
@@ -17,15 +17,10 @@ import RightMenu from '@/components/RightMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
-// import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
-// import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
-// import { updateBalance } from '@/helpers/money'
-// import { genContract } from '@/helpers/contract'
 import { useRoute } from 'vue-router'
 import { Window as KeplrWindow } from '@keplr-wallet/types'
-import { FolderHandler } from 'jackal.js'
 
-import INotificationEvent from '@/interfaces/INotificationEvent'
+import INotificationEvent from './interfaces/INotificationEvent'
 
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
@@ -51,7 +46,6 @@ declare global {
       error: false
     },
     showNotification: false,
-    store: null,
     betaVersion: '6_7_23.2',
     leftMenuActive: true
   }),
@@ -61,19 +55,7 @@ declare global {
       'bootFileIo',
       'bootRnsHandler',
       'loadFolder',
-      'initAccount',
-      // old
-      'updateKeplr',
-      'updateChainId',
-      'updateName',
-      'updateAddress',
-      'updateJackalContractName',
-      'updateJackalContractAddress',
-      'updateJackalContract',
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
-      'updateNodeUrl'
+      'initAccount'
     ]),
     async initPackage () {
       if (!window.keplr) {
@@ -113,49 +95,6 @@ declare global {
       // hex/hash('' + 'Home') === 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
       const homePath = 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
       this.loadFolder(await this.getFileIo.downloadFile(homePath, this.getHexAddress, true))
-
-      // const kep = await getKeplr()
-      //   .catch(err => this.handleError(err, 'Get Keplr failed'))
-      // this.updateKeplr(kep)
-      //
-      // await kep.experimentalSuggestChain(testnetConfig)
-      //
-      // await retry(bootstrap, 3, 500)
-      //
-      // const id = await getClient().getChainId()
-      // this.updateChainId(id)
-      //
-      // const sesh = await kep.getKey(id)
-      // this.updateName(sesh.name)
-      // this.updateAddress(sesh.bech32Address)
-      // updateBalance(sesh.bech32Address)
-
-      // deployed on June 28, 2022
-      // const name = 'open beta'
-      // const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
-
-      // deployed on Jul 20, 2022
-      // const name = 'public beta'
-      // const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
-
-      // deployed on Aug 1, 2022
-      // const name = 'public beta2'
-      // const address = 'secret1zsrea2tv8u2x9flhngcye59vqwkf5jw7ydeqyd'
-
-      // this.updateJackalContractName(name)
-      // this.updateJackalContractAddress(address)
-      // this.updateJackalContract(genContract(name, address))
-      //
-      // const dir = '/beta'
-      // this.updateActiveDir(dir)
-
-      // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
-      // hard code node url value because new contract doesnt have any registered node
-      // await this.updateNodeUrl('jackal.squirrellogic.com')
-    },
-    handleError (err: any, msg: string) {
-      console.warn(msg)
-      console.error(err)
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
@@ -176,17 +115,9 @@ declare global {
       'getRnsHandler',
       'getAddress',
       'getInitStatus',
-      'getHexAddress',
-      // old
-      'getJackalContract',
-      'getJackalContractName',
-      'getJackalContractAddress',
-      'getLoadingStatus'
+      'getHexAddress'
     ]),
-    contract () {
-      // return genContract(this.getJackalContractName, this.getJackalContractAddress)
-    },
-    currPath () {
+    currNavPath () {
       return useRoute().path || '/'
     }
   },
