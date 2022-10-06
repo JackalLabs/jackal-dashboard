@@ -25,11 +25,11 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   getAllMessages (state: MiscState): any {
     return state.allMessages || []
   },
-  getFileIo (state: MiscState): IFileIo | null {
-    return state.fileIo || null
+  getFileIo (state: MiscState): IFileIo {
+    return state.fileIo
   },
-  getRnsHandler (state: MiscState): IRnsHandler | null {
-    return state.fileIo || null
+  getRnsHandler (state: MiscState): IRnsHandler {
+    return state.rnsHandler
   }
 }
 

@@ -1,9 +1,9 @@
-import { IFolderHandler, IFileMeta, IFileHandler } from 'jackal.js'
+import { IFolderHandler, IFileMeta, IFileUploadHandler, IFileDownloadHandler } from 'jackal.js'
 
 export interface StorageState {
-  currentDir: IFolderHandler | null,
-  uploadQueue: IFileHandler[]
-  activeFiles: IFileHandler[]
+  currentDir: IFolderHandler,
+  uploadQueue: IFileUploadHandler[]
+  activeFiles: IFileDownloadHandler[]
 }
 
 export interface StorageGetters {
@@ -11,6 +11,6 @@ export interface StorageGetters {
   getChildFolders(state: StorageState): string[];
   getFileNames(state: StorageState): string[];
   getFileDetails(state: StorageState, name: string): IFileMeta;
-  getUploadQueue(state: StorageState): IFileHandler[];
+  getUploadQueue(state: StorageState): IFileUploadHandler[];
   extractFolder(state: StorageState): IFolderHandler;
 }

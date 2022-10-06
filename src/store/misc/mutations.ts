@@ -28,7 +28,7 @@ const mutations: MutationTree<MiscState> = {
     state.fileIo = await FileIo.trackIo(wallet)
   },
   bootRnsHandler: async (state: MiscState, wallet: any): Promise<void> => {
-    state.fileIo = await RnsHandler.trackRns(wallet)
+    state.rnsHandler = await RnsHandler.trackRns(wallet)
   }
 
 }

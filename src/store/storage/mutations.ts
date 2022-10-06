@@ -7,23 +7,21 @@ const mutations: MutationTree<StorageState> = {
     state.currentDir = payload
   },
   makeAndLoadChild: async (state: StorageState, payload: string): Promise<void> => {
-    if (!state.currentDir) throw new Error()
     state.currentDir = await FolderHandler.trackNewFolder(state.currentDir.makeChildDirInfo(payload))
   },
+  determineChildMerkle (state: StorageState, payload: string): Promise<string> {
+    return state.currentDir.getChildMerkle(payload)
+  },
   addChildFolders: (state: StorageState, payload: string[]): void => {
-    if (!state.currentDir) throw new Error()
     state.currentDir.addChildDirs(payload)
   },
   addFiles: (state: StorageState, payload: IFileMeta[]): void => {
-    if (!state.currentDir) throw new Error()
     state.currentDir.addChildFiles(payload)
   },
   removeChildFolders: (state: StorageState, payload: string[]): void => {
-    if (!state.currentDir) throw new Error()
     state.currentDir.removeChildDirs(payload)
   },
   removeFiles: (state: StorageState, payload: string[]): void => {
-    if (!state.currentDir) throw new Error()
     state.currentDir.removeChildFiles(payload)
   },
   addToQueue: (state: StorageState, toAdd: IFileUploadHandler[]): void => {

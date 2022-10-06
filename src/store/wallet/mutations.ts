@@ -1,5 +1,5 @@
 import { MutationTree } from 'vuex'
-import { WalletHandler } from 'jackal.js'
+import { OfflineSigner, WalletHandler } from 'jackal.js'
 import { WalletState } from '@/store/wallet/Interfaces'
 import GenericObject from '@/interfaces/IGenericObject'
 
@@ -17,10 +17,9 @@ const mutations: MutationTree<WalletState> = {
     state.jklBalance = Number(payload) || 0
   },
   initAccount: async (state: WalletState): Promise<void> => {
-    if (!state.session) throw new Error()
     await state.session.initAccount()
   },
-  updateSigningClient: (state: WalletState, payload: number): void => {
+  updateSigningClient: (state: WalletState, payload: OfflineSigner): void => {
     state.signingClient = payload
   },
   bootWallet: async (state: WalletState, payload: GenericObject): Promise<void> => {

@@ -1,7 +1,7 @@
 import { StorageState } from '@/store/storage/Interfaces'
 
 const state: StorageState = {
-  currentDir: null,
+  currentDir: {} as any,
   uploadQueue: [],
   activeFiles: []
 }

@@ -8,8 +8,8 @@ export interface MiscState {
   currentDir: any,
   loadingStatus: boolean,
   allMessages: any,
-  fileIo: any,
-  rnsHandler: any
+  fileIo: IFileIo,
+  rnsHandler: IRnsHandler
 }
 
 export interface MiscGetters {

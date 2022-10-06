@@ -1,12 +1,12 @@
-import { IWalletHandler } from 'jackal.js'
+import { IWalletHandler, OfflineSigner } from 'jackal.js'
 
 export interface WalletState {
   name: string,
   address: string,
   scrtBalance: number,
   jklBalance: number,
-  signingClient: any,
-  session: IWalletHandler | null,
+  signingClient: OfflineSigner,
+  session: IWalletHandler,
 }
 
 export interface WalletGetters {
