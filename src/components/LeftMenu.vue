@@ -28,7 +28,7 @@
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode nav-button">
         <LightModeBtn :class="{ light: getLightMode }"/>
       </button>
-      <button v-if="!this.menuActive" @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
+      <button v-else @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
         <LightModeIcon :class="{ light: getLightMode }"/>
       </button>
     </div>
@@ -124,7 +124,8 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       }
     }
   },
-  mounted () {
+  beforeMount () {
+    document.documentElement.setAttribute('curr-mode', 'dark')
     console.log('LIGHT MODE: ' + this.getLightMode)
   },
   computed: {
@@ -146,7 +147,7 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: #0b152c;
   overflow-y: auto;
-  transition: ease-in-out 0.3s;
+  transition: width 0.3s ease-in-out;
   height: 100vh;
   width: 258px;
 }
@@ -280,10 +281,6 @@ $ButtonRadius: 14px;
 // Left Menu lightmode styling (hardcoded)
 .left-menu.light {
   background: #F6F7FB;
-}
-
-.lightmode-icon.light:hover {
-  background-color: #b5c1dc;
 }
 
 .logo.light > svg > path,
