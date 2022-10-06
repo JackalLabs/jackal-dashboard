@@ -265,21 +265,28 @@ $ButtonRadius: 14px;
   background: #F6F7FB;
 }
 
+.lightmode-icon.light:hover {
+  background-color: #b5c1dc;
+}
+
 .logo.light > svg > path,
 .leftmenu-svg.light > svg > path {
   fill: #050D21;
-  stroke: #050D21;
   transition: ease-in-out 0.3s;
 }
 
 .logo:not(.light) > svg > path,
 .leftmenu-svg:not(.light) > svg > path {
   fill: #C0C5CE;
-  stroke: #C0C5CE;
   transition: ease-in-out 0.3s;
 }
 
-.lightmode-icon.light:hover {
-  background-color: #b5c1dc;
+// thicken contactIcon.svg without creating a stroke for other svg's
+.leftmenu-svg.light > svg > path.contactIcon {
+  stroke: #050D21;
+}
+
+.leftmenu-svg:not(.light) > svg > path.contactIcon {
+    stroke: #C0C5CE;
 }
 </style>
