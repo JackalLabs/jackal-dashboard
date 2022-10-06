@@ -231,6 +231,17 @@ $ButtonRadius: 14px;
   color: #ffffff;
 }
 
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path {
+  fill: #ffffff;
+  transition: 0s;
+}
+
+// 2 - thicken contactIcon.svg without creating a stroke for other svg's
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
+  stroke: #ffffff;
+  transition: 0s;
+}
+
 .lightmode {
   padding: 0;
   margin: auto auto 1rem auto;
