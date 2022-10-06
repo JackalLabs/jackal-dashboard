@@ -1,4 +1,5 @@
 <template>
+  <Transition>
   <svg
     v-if="!this.getLightMode"
     width="22"
@@ -59,6 +60,7 @@
       />
     </defs>
   </svg>
+</Transition>
 </template>
 
 <script>
@@ -76,4 +78,14 @@ import { mapGetters } from 'vuex'
 export default class ContactIcon extends Vue {}
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.3s ease-in-out;
+}
+.v-enter-to,
+.v-leave-from {
+  opacity: 0;
+}
+
+</style>
