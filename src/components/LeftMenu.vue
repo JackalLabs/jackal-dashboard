@@ -110,11 +110,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       if (this.getLightMode) {
         this.updateLightMode(false)
         document.documentElement.setAttribute('curr-mode', 'dark')
-        console.log('LIGHT MODE OFF')
+        console.log('LIGHT MODE: ' + this.getLightMode)
       } else {
         this.updateLightMode(true)
         document.documentElement.setAttribute('curr-mode', 'light')
-        console.log('LIGHT MODE ON')
+        console.log('LIGHT MODE: ' + this.getLightMode)
       }
     }
   },
@@ -187,7 +187,7 @@ $ButtonRadius: 14px;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-  transition: ease-out 0.2s;
+  transition: ease-out 0.3s;
 }
 .option button:hover {
   border: 1px solid #078286;
@@ -263,8 +263,7 @@ $ButtonRadius: 14px;
 }
 
 .logo.light > svg > path,
-.svg.light > svg > path,
-.svg.light > svg {
+.svg.light > svg > path {
   fill: #050D21;
   transition: ease-in-out 0.3s;
 }
