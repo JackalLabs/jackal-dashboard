@@ -147,12 +147,20 @@ html body {
   --app-background-color: #040D21;
   --app-text-color: #C0C5CE;
   --governance-staking-text-color: #FFFFFF;
+  --rightmenu-contents-background-color: #0B152C;
+  --rightmenu-wallet-background-color: #0B152C;
+  --rightmenu-wallet-border: 2px solid #19202E;
+  --rightmenu-dropzone-background-color: #040D21;
 }
 
 [curr-mode='light'] {
   --app-background-color: #FFFFFF;
   --app-text-color: #040D21;
   --governance-staking-text-color: #040D21;
+  --rightmenu-contents-background-color: #F6F7FB;
+  --rightmenu-wallet-background-color: #FFFFFF;
+  --rightmenu-wallet-border: 2px solid #F6F7FB;
+  --rightmenu-dropzone-background-color: #ECF4F8;
 }
 
 @font-face {
@@ -204,6 +212,23 @@ button {
   // should be kept in app.vue or component vue files?
 .staking-active {
   color: var(--governance-staking-text-color);
+  transition: 0.3s;
+}
+
+.right-menu > .contents > * {
+  background: var(--rightmenu-contents-background-color);
+  color: var(--app-text-color);
+  transition: 0.3s;
+}
+
+#app-wallet {
+  background: var(--rightmenu-wallet-background-color);
+  border: var(--rightmenu-wallet-border);
+  color: var(--app-text-color);
+}
+
+.dropzone {
+  background: var(--rightmenu-dropzone-background-color);
   transition: 0.3s;
 }
 </style>
