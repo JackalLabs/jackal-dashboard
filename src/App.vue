@@ -143,6 +143,18 @@ html body {
   padding: 0;
 }
 
+:root {
+  --app-background-color: #040D21;
+  --app-text-color: #C0C5CE;
+  --governance-staking-text-color: #FFFFFF;
+}
+
+[curr-mode='light'] {
+  --app-background-color: #FFFFFF;
+  --app-text-color: #040D21;
+  --governance-staking-text-color: #040D21;
+}
+
 @font-face {
   font-family: "Poppins";
   src: local("Poppins"),
@@ -160,10 +172,11 @@ html body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  background: #040D21;
+  background: var(--app-background-color);
+  transition: 0.3s;
   height: 100vh;
   width: 100vw;
-  color: #C0C5CE;
+  color: var( --app-text-color);
 
   position: absolute;
   top: 0;
@@ -185,5 +198,12 @@ button {
   font-family: PoppinsSemi;
   font-size: medium;
   cursor: pointer;
+}
+
+// component specific styles
+  // should be kept in app.vue or component vue files?
+.staking-active {
+  color: var(--governance-staking-text-color);
+  transition: 0.3s;
 }
 </style>

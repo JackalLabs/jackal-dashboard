@@ -249,6 +249,7 @@ export default class Governance extends Vue {}
   border-radius: 14px;
   gap: 10px;
   padding-left: 20px;
+  color: #C0C5CE;
 }
 .btn {
   border: 0;
@@ -277,7 +278,7 @@ export default class Governance extends Vue {}
 .nav-options .staking-active {
   padding-bottom: 5px;
   border-bottom: 3px solid #068286;
-  color: white;
+  /* color: white; */
 }
 
 .staking-info{
@@ -312,6 +313,7 @@ export default class Governance extends Vue {}
   /* padding-right: 1.2rem; */
   display: flex;
   flex-direction: column;
+  color: #C0C5CE;
 }
 .info-panel p {
   margin: 5px 0;
