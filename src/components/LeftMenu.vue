@@ -98,11 +98,8 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
   }),
   watch: {
     getLightMode: function () {
-      if (this.getLightMode) {
-        document.documentElement.setAttribute('curr-mode', 'light')
-      } else {
-        document.documentElement.setAttribute('curr-mode', 'dark')
-      }
+      const attribute = (this.getLightMode) ? 'light' : 'dark'
+      document.documentElement.setAttribute('curr-mode', attribute)
     }
   },
   methods: {
@@ -115,18 +112,13 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     },
     toggleLight () {
       this.$emit('toggleLight')
-      if (this.getLightMode) {
-        this.updateLightMode(false)
-        console.log('LIGHT MODE: ' + this.getLightMode)
-      } else {
-        this.updateLightMode(true)
-        console.log('LIGHT MODE: ' + this.getLightMode)
-      }
+      this.updateLightMode(!this.getLightMode)
+      console.log('LIGHT MODE: ' + this.getLightMode)
+    },
+    beforeMount () {
+      document.documentElement.setAttribute('curr-mode', 'dark')
+      console.log('LIGHT MODE: ' + this.getLightMode)
     }
-  },
-  beforeMount () {
-    document.documentElement.setAttribute('curr-mode', 'dark')
-    console.log('LIGHT MODE: ' + this.getLightMode)
   },
   computed: {
     ...mapGetters([
