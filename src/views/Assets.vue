@@ -31,15 +31,55 @@
         <p>Hide zero balances</p>
         <input placeholder="Search assets" />
       </div>
+      <div class="details">
+        <div class="details-bar">
+          <p>Asset/Chain</p>
+          <p>Balance</p>
+          <p>Deposit</p>
+          <p>Withdraw</p>
+        </div>
+        <div
+          v-for="(eachToken, index) in assetList"
+          :key="index"
+          class="each-token"
+        >
+          <p>
+            <span><img :src="eachToken.icon" /></span>{{ eachToken.name }}
+          </p>
+          <p>{{ eachToken.balance }}</p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
+import jklTokenIcon from '../../public/jkl_token_icon.png'
+import usdcTokenIcon from '../../public/usdc_token_icon.png'
+import atomTokenIcon from '../../public/atom_token_icon.png'
 
 @Options({
-  props: {}
+  props: {},
+  data: () => ({
+    assetList: [
+      {
+        name: 'Atom',
+        balance: 5,
+        icon: atomTokenIcon
+      },
+      {
+        name: 'JKL',
+        balance: 10,
+        icon: jklTokenIcon
+      },
+      {
+        name: 'USDC',
+        balance: 10,
+        icon: usdcTokenIcon
+      }
+    ]
+  })
 })
 export default class Assets extends Vue {}
 </script>
@@ -108,5 +148,39 @@ h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.details-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: row;
+  background: #2c3d56;
+  padding: 8px 20px;
+  border-top-right-radius: 15px;
+  border-top-left-radius: 15px;
+  border-bottom: 1px solid #7c797c;
+}
+.details-bar p {
+  color: #7c797c;
+}
+.details-bar p:first-child {
+  min-width: 250px;
+}
+.each-token {
+  display: flex;
+  align-items: center;
+  font-size: 1.2rem;
+  padding: 0 20px;
+  border-bottom: 1px solid #7c797c;
+}
+
+.each-token p:first-child {
+  min-width: 350px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.each-token img {
+  max-width: 40px;
 }
 </style>
