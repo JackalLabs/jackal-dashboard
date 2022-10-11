@@ -2,34 +2,46 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 
 const routes: Array<RouteRecordRaw> = [
   {
+    path: '/assets',
+    name: 'Assets',
+    component: () =>
+      import(/* webpackChunkName: "tagged" */ '../views/Assets.vue')
+  },
+  {
     path: '/tagged',
     name: 'Tagged',
-    component: () => import(/* webpackChunkName: "tagged" */ '../views/Tagged.vue')
+    component: () =>
+      import(/* webpackChunkName: "tagged" */ '../views/Tagged.vue')
   },
   {
     path: '/shared',
     name: 'Shared',
-    component: () => import(/* webpackChunkName: "shared" */ '../views/Shared.vue')
+    component: () =>
+      import(/* webpackChunkName: "shared" */ '../views/Shared.vue')
   },
   {
     path: '/integrations',
     name: 'Integrations',
-    component: () => import(/* webpackChunkName: "integrations" */ '../views/Integrations.vue')
+    component: () =>
+      import(/* webpackChunkName: "integrations" */ '../views/Integrations.vue')
   },
   {
     path: '/contact',
     name: 'Contact',
-    component: () => import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
+    component: () =>
+      import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
   },
   {
     path: '/governance',
     name: 'Governance',
-    component: () => import(/* webpackChunkName: "contact" */ '../views/Governance.vue')
+    component: () =>
+      import(/* webpackChunkName: "contact" */ '../views/Governance.vue')
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'Home',
-    component: () => import(/* webpackChunkName: "tagged" */ '../views/Home.vue')
+    component: () =>
+      import(/* webpackChunkName: "tagged" */ '../views/Home.vue')
   }
 ]
 
