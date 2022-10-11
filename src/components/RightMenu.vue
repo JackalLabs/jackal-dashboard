@@ -428,7 +428,7 @@ h3 {
 .primary-btn{
   padding: 1rem 2rem;
   border-radius: 14px;
-  border: 1px solid #040D21;
+  // border: 1px solid #040D21; in app.vue
   background-color: #078286;
   color: #FFFFFF;
   font-weight: bold;
@@ -436,7 +436,7 @@ h3 {
 
 .primary-btn:hover {
   cursor: pointer;
-  background-color: #0B152C;
+  // background-color: #0B152C; in appvue
   border: 1px solid #078286;
 }
 

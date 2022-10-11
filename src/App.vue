@@ -231,4 +231,13 @@ button {
   background: var(--rightmenu-dropzone-background-color);
   transition: 0.3s;
 }
+
+.primary-btn {
+  border: 1px solid var(--rightmenu-dropzone-background-color);
+}
+
+.primary-btn:hover {
+  background: var(--rightmenu-wallet-background-color);
+  color: var(--governance-staking-text-color);
+}
 </style>
