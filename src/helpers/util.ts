@@ -3,12 +3,12 @@ import store from '../store'
 /**
  * Folders
  */
-export async function changeFolder (name: string) {
-  const { getFileIo, getHexAddress } = store.getters
-  const hexTarget = store.commit('determineChildMerkle', name)
-  const dir = await getFileIo.downloadFile(hexTarget, getHexAddress, true)
-  store.commit('loadFolder', dir)
-}
+// export async function changeFolder (name: string) {
+//   const { getFileIo, getHexAddress } = store.getters
+//   const hexTarget = store.commit('determineChildMerkle', name)
+//   const dir = await getFileIo.downloadFile(hexTarget, getHexAddress, true)
+//   store.commit('loadFolder', dir)
+// }
 
 /**
  * Misc

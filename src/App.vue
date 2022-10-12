@@ -2,25 +2,25 @@
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
     <ProgressLinear v-if="getLoadingStatus"/>
     <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu"/>
-    <router-view />
-    <RightMenu v-on:notification="notificationEventListener"/>
+    <router-view v-if="loadComplete"/>
+    <RightMenu v-if="loadComplete" v-on:notification="notificationEventListener"/>
     <NotificationModule v-if="showNotification" :message="notification.message" :error="notification.error" />
   </div>
 </template>
 
 <script lang="ts">
-import { mapGetters, mapMutations } from 'vuex'
-
 import { Options, Vue } from 'vue-class-component'
+import { useRoute } from 'vue-router'
+import { Window as KeplrWindow } from '@keplr-wallet/types'
+
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
-import { useRoute } from 'vue-router'
-import { Window as KeplrWindow } from '@keplr-wallet/types'
-
-import INotificationEvent from './interfaces/INotificationEvent'
+import INotificationEvent from '@/interfaces/INotificationEvent'
+import { JackalLocalnetConfig } from '@/helpers/globals'
+import { handlers, initFileIo, initRns, initWallet, setCurrentFolder, setPrimaryRns } from '@/pseudostore'
 
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
@@ -47,16 +47,10 @@ declare global {
     },
     showNotification: false,
     betaVersion: '6_7_23.2',
-    leftMenuActive: true
+    leftMenuActive: true,
+    loadComplete: false
   }),
   methods: {
-    ...mapMutations([
-      'bootWallet',
-      'bootFileIo',
-      'bootRnsHandler',
-      'loadFolder',
-      'initAccount'
-    ]),
     async initPackage () {
       if (!window.keplr) {
         await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
@@ -65,36 +59,35 @@ declare global {
 
       // todo - remove after testnet
       // todo - update to jackal testnet
-      // await window.keplr.experimentalSuggestChain(testnetConfig)
+      await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
 
-      await this.bootWallet({queryAddr: '', txAddr: ''})
-      await this.bootFileIo(this.getFullWallet)
-      await this.bootRnsHandler(this.getFullWallet)
+      await initWallet({
+        signerChain: 'canine-1',
+        enabledChains: ['canine-1'],
+        queryAddr: 'http://localhost:1317',
+        txAddr: 'http://localhost:26657'
+      })
 
-      if (!this.getFileIo) throw new Error()
-      if (!this.getRnsHandler) throw new Error()
+      await initFileIo()
+      await initRns()
+      const { globalFileIo, globalRns, globalWallet } = handlers
 
-      if (!this.getInitStatus) {
+      if (!globalFileIo || !globalRns || !globalWallet) throw new Error()
+
+      if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
-        await this.initAccount()
-        const tmp = this.getRnsHandler.findExistingNames()
-        let primary = ''
-        if (tmp.length > 1) {
+        await globalWallet.initAccount()
+        const existingNames = await globalRns.findExistingNames()
+        if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
         } else {
-          primary = tmp[0]
+          setPrimaryRns(existingNames[0])
         }
-        await this.getFileIo.generateInitialDirs(primary)
+        await globalFileIo.generateInitialDirs(['Home'])
       }
 
-
-      // todo - update with store
-      // await updateBalance(this.getAddress)
-
-      // todo - finish this logic
-      // hex/hash('' + 'Home') === 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
-      const homePath = 'c9d27c790456538b28f920a177b100592a3f16b8266dc91b93a94eff9e8f8019'
-      this.loadFolder(await this.getFileIo.downloadFile(homePath, this.getHexAddress, true))
+      // todo - verify this logic
+      setCurrentFolder('s', 'Home')
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
@@ -109,20 +102,15 @@ declare global {
     }
   },
   computed: {
-    ...mapGetters([
-      'getFullWallet',
-      'getFileIo',
-      'getRnsHandler',
-      'getAddress',
-      'getInitStatus',
-      'getHexAddress'
-    ]),
     currNavPath () {
       return useRoute().path || '/'
     }
   },
   async mounted () {
-    await this.initPackage()
+    window.onload = async () => {
+      await this.initPackage()
+      this.loadComplete = true
+    }
   }
 })
 export default class App extends Vue {}

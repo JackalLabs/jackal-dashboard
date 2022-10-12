@@ -5,10 +5,7 @@
     @contextmenu.prevent="toggleDropDown(true)"
     @focusout="toggleDropDown(false)"
   >
-    <div
-      class="svg"
-      @click="selectFolder"
-    >
+    <div class="svg">
       <component :is="svg['folder']" />
     </div>
     <div class="ftext folder-name">{{name}}</div>
@@ -27,12 +24,9 @@
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import Dropdown from '@/components/DropDown.vue'
-
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
-import { mapMutations, mapGetters } from 'vuex'
-import { FolderHandler } from 'jackal.js'
-import { changeFolder } from '@/helpers/util'
+import { setLoadingStatus } from '@/pseudostore'
 
 @Options({
   components: {
@@ -55,35 +49,19 @@ import { changeFolder } from '@/helpers/util'
     folder: true
   }),
   methods: {
-    ...mapMutations([
-      'loadFolder',
-      'removeChildFolders',
-      'updateLoadingStatus'
-    ]),
-    // todo - reconcile with Folders version
-    async selectFolder () {
-      await changeFolder(this.name)
-    },
     toggleDropDown (status: boolean) {
       this.dropDownActive = status
     },
     async deleteFolder () {
-      this.updateLoadingStatus(true)
+      setLoadingStatus(true)
 
       // todo - verify logic
       this.removeChildFolders([this.name])
 
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     }
   },
-  computed: {
-    ...mapGetters([
-      'getWhoAmI',
-      'getWhereAmI',
-      'getFileIo',
-      'getSigningClient'
-    ])
-  }
+  computed: {}
 })
 export default class Folder extends Vue { }
 </script>

@@ -1,11 +1,11 @@
 <template>
   <div v-if="exposeFiles().length > 0" class="files">
-    <File v-for="(fileMeta, index) in exposeFiles()" :key="index" :meta="fileMeta"/>
+    <SingleFile v-for="(fileMeta, index) in exposeFiles()" :key="index" :meta="fileMeta" :location="merkled()"/>
   </div>
   <div v-else>
     <p class="info-text">Click "Browse Files" to start uploading</p>
     <div class="placeholder" >
-      <File v-for="(fileMeta, index) in placeholderFiles" :key="index" :meta="fileMeta"/>
+      <SingleFile v-for="(fileMeta, index) in placeholderFiles" :key="index" :meta="fileMeta"/>
     </div>
   </div>
 </template>
@@ -14,19 +14,16 @@
 import { Options, Vue } from 'vue-class-component'
 import SingleFile from '@/components/SingleFile.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import { mapGetters } from 'vuex'
+import { ecosystem } from '@/pseudostore'
 
 @Options({
   components: {
-    File: SingleFile
+    SingleFile
   },
   props: [
     'files'
   ],
   data: () => ({
-    ...mapGetters([
-      'getFileNames'
-    ]),
     svg: {
       menuIcon: TaggedIcon
     },
@@ -54,7 +51,10 @@ import { mapGetters } from 'vuex'
   }),
   methods: {
     exposeFiles () {
-      return this.getFileNames
+      return ecosystem.currDir.getChildFiles()
+    },
+    merkled () {
+      return ecosystem.currDir.getFullMerkle()
     }
   }
 })

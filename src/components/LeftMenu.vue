@@ -25,6 +25,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'

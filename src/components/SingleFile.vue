@@ -69,32 +69,22 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { IFileDownloadHandler } from 'jackal.js'
+
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
 // import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
-
-import { mapGetters, mapMutations } from 'vuex'
-// import { fetchFile } from '@/helpers/fetch'
-// import { viewingKeyManager } from '@stakeordie/griptape.js'
-// import { getSaveDirData, loadDirContents } from '@/helpers/util'
-// import { SigningCosmWasmClient } from 'secretjs'
-import { FileIo, IFileHandler } from 'jackal.js'
 import { svgMasterList } from '@/helpers/globals'
+import { handlers, setLoadingStatus } from '@/pseudostore'
 
 @Options({
   props: [
-    'meta' // file metadata
+    'meta', // file metadata
+    'location'
   ],
-  // props: {
-  //   ident: String,
-  //   name: String,
-  //   size: String,
-  //   filePath: String,
-  //   url: String
-  // },
   components: {
     Dropdown
   },
@@ -134,12 +124,10 @@ import { svgMasterList } from '@/helpers/globals'
     ]
   }),
   methods: {
-    ...mapMutations([
-      'updateLoadingStatus'
-    ]),
     async downloadFile () {
-      const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
-      const file = await handler.getFile()
+      if (!handlers.globalWallet) throw new Error('No globalWallet')
+      const handler: IFileDownloadHandler = handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress())
+      const file = await handler.receiveBacon()
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
@@ -147,13 +135,14 @@ import { svgMasterList } from '@/helpers/globals'
       aTag.click()
     },
     async previewFile (status: boolean) {
-      this.updateLoadingStatus(true)
+      setLoadingStatus(true)
+      if (!handlers.globalWallet) throw new Error('No globalWallet')
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
-        const file = await handler.getFile()
+        const handler: IFileDownloadHandler = handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress())
+        const file = await handler.receiveBacon()
         const fileType = file.type.split('/')[0]
         const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
         if (fileType === 'image') {
@@ -162,7 +151,7 @@ import { svgMasterList } from '@/helpers/globals'
           this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     },
     formatFileSize (size: number) {
       // raw size is in Bytes
@@ -198,7 +187,7 @@ import { svgMasterList } from '@/helpers/globals'
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
         if (!alreadyShare) {
-          this.updateLoadingStatus(true)
+          setLoadingStatus(true)
           const messageObject = {
             path: this.filePath,
             type: this.ident,
@@ -211,7 +200,7 @@ import { svgMasterList } from '@/helpers/globals'
           }
           const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
           console.log(contractTxResponse)
-          this.updateLoadingStatus(false)
+          setLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
         }
@@ -230,7 +219,7 @@ import { svgMasterList } from '@/helpers/globals'
       if (addressToRemove === null || addressToRemove.length === 0) {
         // do nothing
       } else {
-        this.updateLoadingStatus(true)
+        setLoadingStatus(true)
         const messageObject = {
           path: this.filePath,
           type: this.ident,
@@ -244,7 +233,7 @@ import { svgMasterList } from '@/helpers/globals'
           notify: true
         }
         await this.getJackalContract.disallow_read(forScrt)
-        this.updateLoadingStatus(false)
+        setLoadingStatus(false)
         this.togglePermissionPopUp(false)
       }
     },
@@ -253,25 +242,18 @@ import { svgMasterList } from '@/helpers/globals'
       console.log('getLink')
     },
     async deleteFile () {
-      this.updateLoadingStatus(true)
+      setLoadingStatus(true)
 
       // todo - create file deletion
 
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     },
     tag () {
       //  !todo
       console.log('tag')
     }
   },
-  computed: {
-    ...mapGetters([
-      'getFileIo',
-      'getSigningClient',
-      'getWhoAmI',
-      'getWhereAmI'
-    ])
-  }
+  computed: {}
 })
 export default class SingleFile extends Vue { }
 </script>

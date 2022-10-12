@@ -14,18 +14,18 @@
             <p class="grey-text">{{ getJKLBalance }} JKL</p>
           </div>
         </div>
-        <div class="token">
-          <img class="token-icon" src="../../public/scrt_token_icon.png" />
-          <div class="token-info">
-            <p>Secret Network</p>
-            <p class="grey-text">{{ getBalance }} SCRT</p>
-          </div>
-        </div>
+<!--        <div class="token">-->
+<!--          <img class="token-icon" src="../../public/scrt_token_icon.png" />-->
+<!--          <div class="token-info">-->
+<!--            <p>Secret Network</p>-->
+<!--            <p class="grey-text">{{ getBalance }} SCRT</p>-->
+<!--          </div>-->
+<!--        </div>-->
       </div>
       <div class="uploads">
         <h3>Upload Files</h3>
         <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
-          <div v-if="!getUploadQueueNames.length" class="waiting" :class="dragging && 'active'">
+          <div v-if="!queueBlocklist.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
@@ -34,12 +34,12 @@
             <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
-          <div v-else-if="getUploadQueueNames.length" class="ready">
+          <div v-else-if="queueBlocklist.length" class="ready">
             <img v-if="uploadingInProgress" class="loading-animation" src="../../public/jackal_loader_light.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
-              <div v-for="(name, index) in getUploadQueueNames" :key="index" class="file" >
+              <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span>
-                <button @click="removeFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
+                <button @click="stripFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
             <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
@@ -63,7 +63,7 @@
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import { mapGetters, mapMutations } from 'vuex'
-import { IFileHandler, FileHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
+import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
 
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
@@ -71,6 +71,15 @@ import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 import { truncate } from '@/helpers/util'
+import {
+  addChildFiles,
+  clearQueue,
+  ecosystem, getFullDirPath,
+  getJackalBalance,
+  handlers,
+  pushToQueue,
+  removeFromQueue
+} from '@/pseudostore'
 
 @Options({
   props: {
@@ -101,12 +110,9 @@ import { truncate } from '@/helpers/util'
     }
   }),
   methods: {
-    ...mapMutations([
-      'addToQueue',
-      'removeQueueItem',
-      'addChildFiles',
-      'resetUploadQueue'
-    ]),
+    async getJKLBalance () {
+      return await getJackalBalance()
+    },
     dragover (e: any) {
       e.preventDefault()
       this.dragging = true
@@ -147,9 +153,9 @@ import { truncate } from '@/helpers/util'
 
       const preppedQueue: TFileOrFFile[] = await Promise.all(
         preQueue.map(async (file) => {
-          return await FileHandler.trackFile(file, { ...basicFileConfig }, this.getWhoAmI) as IFileHandler
+          return await FileUploadHandler.trackFile(file, getFullDirPath()) as IFileUploadHandler
         }))
-      this.addToQueue(preppedQueue)
+      pushToQueue(preppedQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -170,24 +176,27 @@ import { truncate } from '@/helpers/util'
       }
       this.doDrop(toDrop)
     },
-    removeFromQueue (e: any) {
-      this.removeQueueItem(e.currentTarget.getName())
+    stripFromQueue (e: any) {
+      removeFromQueue(e.currentTarget.getName())
     },
     async betterProcessUploads () {
       this.uploadingInProgress = true
       this.updateLoadingStatus(true)
 
-      if (!this.getUploadQueue.length) {
+      if (!ecosystem.uploadQueue.length) {
         return false
       }
 
-      const metas = this.getUploadQueue.map((handler: IFileHandler) => handler.getMetadata())
-      await this.getFileIo?.uploadFiles([this.extractFolder(), ...this.getUploadQueue], this.getSigningClient)
-      this.addChildFiles(metas)
-      this.resetUploadQueue()
+      const metas = ecosystem.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
+      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No FileIo!')
+      await handlers.globalFileIo.uploadFiles(
+        ecosystem.uploadQueue,
+        handlers.globalWallet.getJackalAddress(),
+        ecosystem.currDir.fileChildren
+      )
+      addChildFiles(metas)
+      clearQueue()
 
-      // todo - replace with store version
-      // updateBalance(this.getAddress)
       this.uploadingInProgress = false
       this.updateLoadingStatus(false)
       this.triggerNotification('Upload Completed')
@@ -203,16 +212,8 @@ import { truncate } from '@/helpers/util'
     }
   },
   computed: {
-    ...mapGetters([
-      'extractFolder',
-      'getFileIo',
-      'getUploadQueue',
-      'getUploadQueueNames',
-      'getSigningClient',
-      'getAddress'
-    ]),
     queueBlocklist () {
-      return this.getUploadQueue.map((meta: IFileMeta) => meta.name)
+      return ecosystem.uploadQueue.map((meta: IFileMeta) => meta.name)
     }
   }
 })

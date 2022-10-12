@@ -13,7 +13,7 @@
     </div>
     <div v-if="alreadyInit" class="content">
       <div class="topper">
-        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
+<!--        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>-->
         <button class="settings btn">
           <component :is="svg.settings" />
         </button>
@@ -23,7 +23,7 @@
           <h2>Available Folders</h2>
           <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
         </div>
-        <Folders :dirs="getCurrentFolders" :mode="mode"/>
+        <Folders :dirs="childFolders" :mode="mode"/>
       </div>
       <div>
         <div class="filebar">
@@ -46,8 +46,7 @@
             </button>
           </div>
         </div>
-        <!-- <h3 v-if="getCurrentFiles.length == 0">Empty...</h3> -->
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
+        <Files :files="childFiles" />
       </div>
     </div>
   </div>
@@ -65,7 +64,7 @@ import ListModeSvg from '@/assets/svg/ListIcon.vue'
 import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
 import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { mapGetters, mapMutations } from 'vuex'
+import { ecosystem } from '@/pseudostore'
 
 @Options({
   components: {
@@ -91,37 +90,34 @@ import { mapGetters, mapMutations } from 'vuex'
     showPricing: false
   }),
   methods: {
-    ...mapMutations([]),
     // todo - might need to make this a component?
-    breadSelection (data: any) {
-      // const { index, location } = data
-      // let newPath = ''
-      // location.map((e, i) => {
-      //   if (i <= index) {
-      //     newPath = `${newPath}/${e}`
-      //   } else {
-      //     this.updateCurrentFiles([])
-      //     this.updateCurrentFolders([])
-      //     this.updateActiveDir(newPath)
-      //     loadDirContents(newPath)
-      //   }
-      // })
-    },
+    // breadSelection (data: any) {
+    //   const { index, location } = data
+    //   let newPath = ''
+    //   location.map((e, i) => {
+    //     if (i <= index) {
+    //       newPath = `${newPath}/${e}`
+    //     } else {
+    //       this.updateCurrentFiles([])
+    //       this.updateCurrentFolders([])
+    //       this.updateActiveDir(newPath)
+    //       loadDirContents(newPath)
+    //     }
+    //   })
+    // },
     togglePricing (status: boolean) {
       this.showPricing = status
     }
   },
   computed: {
-    ...mapGetters([
-      'getAddress',
-      'getNodeUrl',
-      'getActiveDir',
-      'getCurrentFolders',
-      'getCurrentFiles',
-      'getJackalContract'
-    ]),
-  },
-  mounted () {}
+    childFolders () {
+      return ecosystem.currDir.getChildDirs()
+    },
+    childFiles () {
+      return ecosystem.currDir.getChildFiles()
+    }
+  }
+  // mounted () {}
 })
 export default class Home extends Vue {}
 </script>

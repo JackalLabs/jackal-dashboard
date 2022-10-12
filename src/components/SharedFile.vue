@@ -30,12 +30,10 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { IFileDownloadHandler } from 'jackal.js'
 
-import { mapGetters, mapMutations } from 'vuex'
-// import { fetchFile } from '@/helpers/fetch'
-// import { getViewingKey } from '@/helpers/util'
 import { svgMasterList } from '@/helpers/globals'
-import { IFileHandler } from 'jackal.js'
+import { setLoadingStatus } from '@/pseudostore'
 
 @Options({
   props: {
@@ -51,12 +49,9 @@ import { IFileHandler } from 'jackal.js'
     svg: svgMasterList
   }),
   methods: {
-    ...mapMutations([
-      'updateLoadingStatus'
-    ]),
     async downloadFile () {
-      const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
-      const file = await handler.getFile()
+      const handler: IFileDownloadHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+      const file = await handler.receiveBacon()
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
@@ -64,13 +59,13 @@ import { IFileHandler } from 'jackal.js'
       aTag.click()
     },
     async previewFile (status: boolean) {
-      this.updateLoadingStatus(true)
+      setLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const handler: IFileHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
-        const file = await handler.getFile()
+        const handler: IFileDownloadHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+        const file = await handler.receiveBacon()
         const fileType = file.type.split('/')[0]
         const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
         if (fileType === 'image') {
@@ -79,17 +74,10 @@ import { IFileHandler } from 'jackal.js'
           this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     }
   },
-  computed: {
-    ...mapGetters([
-      'getAddress',
-      'getActiveDir',
-      'getJackalContract',
-      'getNodeUrl'
-    ])
-  },
+  computed: {},
   mounted () {
     const messageContents = this.message.contents
     this.filePath = messageContents.path

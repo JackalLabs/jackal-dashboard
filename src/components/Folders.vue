@@ -17,14 +17,13 @@
       />
       <p class="info-text">You have no folders here</p>
   </div>
-
 </template>
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import Folder from '@/components/Folder.vue'
 import { mapGetters, mapMutations } from 'vuex'
-import { changeFolder } from '@/helpers/util'
+import { ecosystem, setCurrentFolder } from '@/pseudostore'
 
 @Options({
   components: {
@@ -39,8 +38,8 @@ import { changeFolder } from '@/helpers/util'
       'makeAndLoadChild'
     ]),
     // todo - reconcile with Folder version
-    async newLoc (path: string) {
-      await changeFolder(path)
+    async newLoc (dirName: string) {
+      await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
     },
     async createNewFolder () {
       const folderName = prompt('Enter new folder name:')?.trim()
