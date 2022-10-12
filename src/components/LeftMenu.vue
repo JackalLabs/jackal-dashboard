@@ -5,8 +5,14 @@
         <JackalLogo v-if="this.menuActive" />
         <JackalHead v-else />
       </div>
-      <router-link v-for="(item, index) in items" :key="index" class="option" :to="item.path" :class="{active: item.path === current}">
-        <button >
+      <router-link
+        v-for="(item, index) in items"
+        :key="index"
+        class="option"
+        :to="item.path"
+        :class="{ active: item.path === current }"
+      >
+        <button>
           <div class="svg">
             <component :is="item['svg']" :key="index" />
           </div>
@@ -14,8 +20,8 @@
         </button>
       </router-link>
       <button @click="toggleMenu">
-        <div class="svg collapse-btn" >
-          <CollapseIcon/>
+        <div class="svg collapse-btn">
+          <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
@@ -30,7 +36,7 @@ import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import SharedIcon from '@/assets/svg/SharedIcon.vue'
-import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
+import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 
@@ -73,13 +79,13 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
       },
       {
         label: 'Governance',
-        svg: IntegrationsIcon,
+        svg: GovernanceIcon,
         path: '/governance'
       }
     ]
   }),
   methods: {
-    toggleMenu () {
+    toggleMenu() {
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
     }
@@ -96,14 +102,14 @@ $ButtonRadius: 14px;
   display: flex;
   justify-content: center;
   flex-direction: row;
-  background: #0B152C;
+  background: #0b152c;
   overflow-y: auto;
 
   transition: ease-in-out 0.3s;
   height: 100vh;
-  width: 258px
+  width: 258px;
 }
-.no-left-menu{
+.no-left-menu {
   width: 6vw;
   min-width: 80px;
 }
@@ -113,7 +119,7 @@ $ButtonRadius: 14px;
 }
 
 .no-left-menu .option {
-width: 85%;
+  width: 85%;
 }
 
 .no-left-menu .svg,
@@ -139,12 +145,12 @@ width: 85%;
 button {
   height: 58px;
   width: 100%;
-  color: #C0C5CE;
+  color: #c0c5ce;
   border: 0;
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
-  border: 1px solid #0B152C;
+  border: 1px solid #0b152c;
   padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
@@ -160,7 +166,7 @@ button {
   justify-content: center;
 }
 
-.collapse-btn{
+.collapse-btn {
   transition: ease-in-out 0.3s;
 }
 .no-left-menu .collapse-btn {
@@ -176,18 +182,17 @@ button {
   width: 100%;
 }
 
-.menu-label{
+.menu-label {
   text-align: left;
 }
 
 .active {
   background: #078286;
-  color: #FFFFFF;
+  color: #ffffff;
   border-radius: $ButtonRadius;
 }
 
 .active > * > .menu-label {
-  color: #FFFFFF;
-
+  color: #ffffff;
 }
 </style>
