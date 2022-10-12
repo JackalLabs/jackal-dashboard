@@ -327,7 +327,7 @@ h3 {
 }
 //Buttons
 .btn {
-  border: 0;
+  // border: 0;
   box-shadow: none;
   background: none;
   display: flex;
@@ -340,7 +340,7 @@ h3 {
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  // background: #0B152C;
   border-radius: 14px;
   align-items: center;
 }

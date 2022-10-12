@@ -243,9 +243,9 @@ button {
 }
 
 .breadcrumbs, .settings {
-  background: var(--rightmenu-wallet-background-color) !important;
-  color: var(--app-text-color) !important;
-  border: 1px solid var(--rightmenu-dropzone-background-color) !important;
+  background: var(--rightmenu-wallet-background-color);
+  color: var(--app-text-color);
+  border: 1px solid var(--rightmenu-dropzone-background-color);
   transition: 0.3s;
 }
 </style>

@@ -252,7 +252,7 @@ export default class Governance extends Vue {}
   /* color: #C0C5CE; */
 }
 .btn {
-  border: 0;
+  /* border: 0; */
   box-shadow: none;
   background: none;
   display: flex;
@@ -265,7 +265,7 @@ export default class Governance extends Vue {}
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   align-items: center;
 }
