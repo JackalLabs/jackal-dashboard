@@ -234,10 +234,18 @@ button {
 
 .primary-btn {
   border: 1px solid var(--rightmenu-dropzone-background-color);
+  transition: border 0.3s;
 }
 
 .primary-btn:hover {
   background: var(--rightmenu-wallet-background-color);
   color: var(--governance-staking-text-color);
+}
+
+.breadcrumbs, .settings {
+  background: var(--rightmenu-wallet-background-color) !important;
+  color: var(--app-text-color) !important;
+  border: 1px solid var(--rightmenu-dropzone-background-color) !important;
+  transition: 0.3s;
 }
 </style>

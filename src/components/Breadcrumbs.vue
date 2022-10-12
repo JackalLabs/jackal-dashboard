@@ -32,7 +32,7 @@ export default class Breadcrumbs extends Vue {}
   width: calc(100% - 90px);
   display: flex;
   align-items: center;
-  background: #0B152C;
+  // background: #0B152C;
   border-radius: 14px;
   gap: 10px;
   padding-left: 20px;

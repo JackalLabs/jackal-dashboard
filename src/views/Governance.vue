@@ -245,11 +245,11 @@ export default class Governance extends Vue {}
   width: calc(100% - 90px);
   display: flex;
   align-items: center;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   gap: 10px;
   padding-left: 20px;
-  color: #C0C5CE;
+  /* color: #C0C5CE; */
 }
 .btn {
   border: 0;
