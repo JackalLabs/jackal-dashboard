@@ -242,7 +242,7 @@ button {
   color: var(--governance-staking-text-color);
 }
 
-.breadcrumbs, .settings {
+.breadcrumbs, .settings-btn {
   background: var(--rightmenu-wallet-background-color);
   color: var(--app-text-color);
   border: 1px solid var(--rightmenu-dropzone-background-color);

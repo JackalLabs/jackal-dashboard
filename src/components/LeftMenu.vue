@@ -158,6 +158,7 @@ $ButtonRadius: 14px;
 .no-left-menu {
   width: 6vw;
   min-width: 80px;
+  overflow: hidden;
 }
 
 .left-menu::-webkit-scrollbar {

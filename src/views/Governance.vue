@@ -5,7 +5,7 @@
         <div class="breadcrumbs">
           Governance > <span> Staking </span>
         </div>
-        <button class="settings btn">
+        <button class="settings-btn">
           <component :is="svg.settings" />
         </button>
       </div>
@@ -252,7 +252,7 @@ export default class Governance extends Vue {}
   /* color: #C0C5CE; */
 }
 .btn {
-  /* border: 0; */
+  border: 0;
   box-shadow: none;
   background: none;
   display: flex;
@@ -261,13 +261,20 @@ export default class Governance extends Vue {}
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
   /* background: #0B152C; */
   border-radius: 14px;
   align-items: center;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  font-size: large;
 }
 
 .nav-options{

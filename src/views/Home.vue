@@ -14,7 +14,7 @@
     <div v-if="alreadyInit" class="content">
       <div class="topper">
         <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
-        <button class="settings btn">
+        <button class="settings-btn">
           <component :is="svg.settings" />
         </button>
       </div>
@@ -327,7 +327,7 @@ h3 {
 }
 //Buttons
 .btn {
-  // border: 0;
+  border: 0;
   box-shadow: none;
   background: none;
   display: flex;
@@ -336,13 +336,19 @@ h3 {
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
   // background: #0B152C;
   border-radius: 14px;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
   align-items: center;
+  font-size: large;
 }
 .settings component {
   height: 23.5px;
