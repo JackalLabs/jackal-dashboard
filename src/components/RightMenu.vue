@@ -62,7 +62,6 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters, mapMutations } from 'vuex'
 import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
 
 import WalletIcon from '@/assets/svg/WalletIcon.vue'

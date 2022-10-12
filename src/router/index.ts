@@ -21,11 +21,11 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Contact',
     component: () => import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
   },
-  {
-    path: '/governance',
-    name: 'Governance',
-    component: () => import(/* webpackChunkName: "contact" */ '../views/Governance.vue')
-  },
+  // {
+  //   path: '/governance',
+  //   name: 'Governance',
+  //   component: () => import(/* webpackChunkName: "contact" */ '../views/Governance.vue')
+  // },
   {
     path: '/:pathMatch(.*)*',
     name: 'Home',

@@ -6,10 +6,12 @@ import {
   IRnsHandler,
   FileIo,
   RnsHandler,
-  IFolderHandler, TFileOrFFile, IFileUploadHandler, IFileMeta
+  TFileOrFFile,
+  IFileUploadHandler,
+  IFileMeta,
+  FolderHandler
 } from 'jackal.js'
 import GenericObject from '@/interfaces/IGenericObject'
-import store from '@/store'
 
 // type THandlers = IFileIo | IRnsHandler | IWalletHandler
 type TGlobalHandlers = 'globalFileIo' | 'globalRns' | 'globalWallet'
@@ -75,6 +77,9 @@ export function addChildFiles (children: IFileMeta[]): void {
   for (let i = 0; i < children.length; i++) {
     ecosystem.currDir.fileChildren[children[i].name] = children[i]
   }
+}
+export async function makeAndLoadFolder (folderName: string): Promise<void> {
+  ecosystem.currDir = await FolderHandler.trackNewFolder(ecosystem.currDir.makeChildDirInfo(folderName))
 }
 
 /**

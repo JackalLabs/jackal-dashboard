@@ -14,7 +14,6 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters, mapMutations } from 'vuex'
 import { getViewingKey } from '@/helpers/util'
 import SharedFile from '@/components/SharedFile.vue'
 
@@ -26,22 +25,12 @@ import SharedFile from '@/components/SharedFile.vue'
   data: () => ({
   }),
   methods: {
-    ...mapMutations([
-      'updateLoadingStatus',
-      'updateAllMessages'
-    ]),
     async deleteAll () {
       const res = await this.getJackalContract.delete_all_messages()
       console.log(res)
     }
   },
-  computed: {
-    ...mapGetters([
-      'getJackalContract',
-      'getAllMessages',
-      'getNodeUrl'
-    ])
-  },
+  computed: {},
   mounted () {
     // query all messages (this fn should prolly be on its own in util :D )
     const queryAllMessages = async () => {

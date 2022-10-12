@@ -125,8 +125,8 @@ import { handlers, setLoadingStatus } from '@/pseudostore'
   }),
   methods: {
     async downloadFile () {
-      if (!handlers.globalWallet) throw new Error('No globalWallet')
-      const handler: IFileDownloadHandler = handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress())
+      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No globalWallet or no globalFileIo')
+      const handler: IFileDownloadHandler = await handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress(), false) as IFileDownloadHandler
       const file = await handler.receiveBacon()
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
@@ -136,12 +136,12 @@ import { handlers, setLoadingStatus } from '@/pseudostore'
     },
     async previewFile (status: boolean) {
       setLoadingStatus(true)
-      if (!handlers.globalWallet) throw new Error('No globalWallet')
+      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No globalWallet or no globalFileIo')
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const handler: IFileDownloadHandler = handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress())
+        const handler: IFileDownloadHandler = await handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress(), false) as IFileDownloadHandler
         const file = await handler.receiveBacon()
         const fileType = file.type.split('/')[0]
         const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })

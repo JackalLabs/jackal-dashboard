@@ -1,7 +1,7 @@
 <template>
-  <div class="folders" v-if="getChildFolders.length > 0">
+  <div class="folders" v-if="getChildDirs().length > 0">
       <Folder
-        v-for="(dirName, index) of getChildFolders"
+        v-for="(dirName, index) of getChildDirs()"
         :key="index"
         :name="dirName"
         @click="newLoc(dirName)"
@@ -22,8 +22,7 @@
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import Folder from '@/components/Folder.vue'
-import { mapGetters, mapMutations } from 'vuex'
-import { ecosystem, setCurrentFolder } from '@/pseudostore'
+import { ecosystem, makeAndLoadFolder, setCurrentFolder, setLoadingStatus } from '@/pseudostore'
 
 @Options({
   components: {
@@ -34,9 +33,6 @@ import { ecosystem, setCurrentFolder } from '@/pseudostore'
     'mode'
   ],
   methods: {
-    ...mapMutations([
-      'makeAndLoadChild'
-    ]),
     // todo - reconcile with Folder version
     async newLoc (dirName: string) {
       await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
@@ -52,19 +48,18 @@ import { ecosystem, setCurrentFolder } from '@/pseudostore'
           location.reload()
         }
       } else if (folderName && folderName.length !== 0) {
-        this.updateLoadingStatus(true)
-        await this.makeAndLoadChild(folderName)
-        this.updateLoadingStatus(false)
+        setLoadingStatus(true)
+        await makeAndLoadFolder(folderName)
+        setLoadingStatus(false)
       } else {
         // do nothing
       }
+    },
+    getChildDirs () {
+      return ecosystem.currDir.dirChildren
     }
   },
-  computed: {
-    ...mapGetters([
-      'getChildFolders'
-    ])
-  }
+  computed: {}
 })
 export default class Folders extends Vue {}
 </script>
