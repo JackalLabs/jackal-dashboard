@@ -1,10 +1,25 @@
 <template>
   <div class="assets">
+    <PopupModal v-if="showPopup" v-on:click.self="togglePopup(false)">
+      <!-- Deposit window -->
+      <div v-if="depositMode" class="deposit-withdraw-window">
+        <h1>Deposit Asset</h1>
+        <p>[drop down to pick asset here]</p>
+        <button class="primary-btn">Next</button>
+      </div>
+      <!-- Withdraw window -->
+      <div v-else class="deposit-withdraw-window">
+        <h1>Withdraw Asset</h1>
+        <p>[drop down to pick asset here]</p>
+        <button class="primary-btn">Next</button>
+      </div>
+    </PopupModal>
+
     <div class="top">
       <h1>My Jackal Assets</h1>
       <div>
-        <button class="primary-btn">Deposit</button>
-        <button class="secondary-btn">Withdraw</button>
+        <button class="primary-btn" @click="depositClick()">Deposit</button>
+        <button class="secondary-btn" @click="withdrawClick()">Withdraw</button>
       </div>
     </div>
     <div class="summary">
@@ -58,10 +73,16 @@ import { Options, Vue } from 'vue-class-component'
 import jklTokenIcon from '../../public/jkl_token_icon.png'
 import usdcTokenIcon from '../../public/usdc_token_icon.png'
 import atomTokenIcon from '../../public/atom_token_icon.png'
+import PopupModal from '../components/PopupModal.vue'
 
 @Options({
   props: {},
+  components: {
+    PopupModal
+  },
   data: () => ({
+    showPopup: false,
+    depositMode: false,
     assetList: [
       {
         name: 'Atom',
@@ -79,7 +100,20 @@ import atomTokenIcon from '../../public/atom_token_icon.png'
         icon: usdcTokenIcon
       }
     ]
-  })
+  }),
+  methods: {
+    depositClick() {
+      this.togglePopup(true)
+      this.depositMode = true
+    },
+    withdrawClick() {
+      this.togglePopup(true)
+      this.depositMode = false
+    },
+    togglePopup(status) {
+      this.showPopup = status
+    }
+  }
 })
 export default class Assets extends Vue {}
 </script>
@@ -182,5 +216,21 @@ h2 {
 }
 .each-token img {
   max-width: 40px;
+}
+
+.deposit-withdraw-window {
+  padding: 1.5rem 2rem;
+  padding-right: 3rem;
+  z-index: 1;
+  background: #0b152c;
+  border: 1px solid #078286;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  position: relative;
+  min-width: 40vw;
 }
 </style>
