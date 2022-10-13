@@ -23,6 +23,9 @@ const getters: GetterTree<MiscState, RootState> & MiscGetters = {
   },
   getAllMessages (state: MiscState): any {
     return state.allMessages || []
+  },
+  getLightMode (state: MiscState): any {
+    return state.lightMode || false
   }
 }
 

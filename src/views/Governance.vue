@@ -5,12 +5,12 @@
         <div class="breadcrumbs">
           Governance > <span> Staking </span>
         </div>
-        <button class="settings btn">
+        <button class="settings-btn">
           <component :is="svg.settings" />
         </button>
       </div>
       <div class="nav-options">
-        <h2 class="active">Staking</h2>
+        <h2 class="staking-active">Staking</h2>
         <h2>Proposals</h2>
       </div>
       <div class="staking-info">
@@ -245,10 +245,11 @@ export default class Governance extends Vue {}
   width: calc(100% - 90px);
   display: flex;
   align-items: center;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   gap: 10px;
   padding-left: 20px;
+  /* color: #C0C5CE; */
 }
 .btn {
   border: 0;
@@ -260,13 +261,20 @@ export default class Governance extends Vue {}
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   align-items: center;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  font-size: large;
 }
 
 .nav-options{
@@ -274,10 +282,10 @@ export default class Governance extends Vue {}
   gap: 2rem;
   color: #757B87;
 }
-.nav-options .active{
+.nav-options .staking-active {
   padding-bottom: 5px;
   border-bottom: 3px solid #068286;
-  color: white;
+  /* color: white; */
 }
 
 .staking-info{
@@ -312,6 +320,7 @@ export default class Governance extends Vue {}
   /* padding-right: 1.2rem; */
   display: flex;
   flex-direction: column;
+  color: #C0C5CE;
 }
 .info-panel p {
   margin: 5px 0;

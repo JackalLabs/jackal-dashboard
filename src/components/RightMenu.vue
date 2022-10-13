@@ -1,7 +1,7 @@
 <template>
   <div class="right-menu">
     <div class="contents">
-      <div class="wallet">
+      <div id="app-wallet" class="wallet">
         <WalletIcon/>
         <p class="grey-text">{{ getName }}</p>
       </div>
@@ -350,8 +350,8 @@ h3 {
   border-radius: 24px;
 }
 .wallet {
-  background: #040D21;
-  border: 2px solid #19202E;
+  // background: #040D21;
+  // border: 2px solid #19202E; both in App.vue for lightmode toggle
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -388,7 +388,7 @@ h3 {
   height: 250px;
   margin: 24px;
   padding: 1rem 0;
-  background: #040D21;
+  // background: #040D21; in App.vue for lightmode toggle
   border-radius: 14px;
 }
 .dropzone.active{
@@ -428,14 +428,15 @@ h3 {
 .primary-btn{
   padding: 1rem 2rem;
   border-radius: 14px;
-  border: 1px solid #040D21;
+  // border: 1px solid #040D21; in app.vue
   background-color: #078286;
+  color: #FFFFFF;
   font-weight: bold;
 }
 
 .primary-btn:hover {
   cursor: pointer;
-  background-color: #0B152C;
+  // background-color: #0B152C; in appvue
   border: 1px solid #078286;
 }
 

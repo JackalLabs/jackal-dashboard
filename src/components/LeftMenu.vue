@@ -1,5 +1,5 @@
 <template>
-  <div class="left-menu" :class="!this.menuActive && 'no-left-menu'">
+  <div class="left-menu" :class="[!this.menuActive && 'no-left-menu']">
     <div class="contents">
       <div class="logo">
         <JackalLogo v-if="this.menuActive" />
@@ -10,20 +10,35 @@
         :key="index"
         class="option"
         :to="item.path"
-        :class="{ active: item.path === current }"
+        :class="[{ 'left-menu-active': item.path === current }]"
       >
-        <button>
-          <div class="svg">
+        <button class="nav-button">
+          <div class="leftmenu-svg">
             <component :is="item['svg']" :key="index" />
           </div>
           <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
-      <button @click="toggleMenu">
-        <div class="svg collapse-btn">
+      <button @click="toggleMenu" class="nav-button">
+        <div class="leftmenu-svg collapse-btn">
           <CollapseIcon />
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
+      </button>
+      <button
+        v-if="this.menuActive"
+        @click="toggleLight"
+        class="lightmode nav-button"
+      >
+        <LightModeBtn :class="{ light: getLightMode }" />
+      </button>
+      <button
+        v-else
+        @click="toggleLight"
+        class="lightmode-icon nav-button"
+        :class="{ light: getLightMode }"
+      >
+        <LightModeIcon :class="{ light: getLightMode }" />
       </button>
     </div>
   </div>
@@ -31,6 +46,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { mapGetters, mapMutations } from 'vuex'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
@@ -39,6 +55,8 @@ import SharedIcon from '@/assets/svg/SharedIcon.vue'
 import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
+import LightModeBtn from '@/assets/svg/LightModeButton.vue'
+import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 
 @Options({
   props: {
@@ -47,10 +65,13 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
   components: {
     JackalLogo,
     JackalHead,
-    CollapseIcon
+    CollapseIcon,
+    LightModeBtn,
+    LightModeIcon
   },
   data: () => ({
     menuActive: true,
+    dark: true,
     items: [
       {
         label: 'Home',
@@ -84,34 +105,65 @@ import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
       }
     ]
   }),
+  watch: {
+    getLightMode: function () {
+      const attribute = this.getLightMode ? 'light' : 'dark'
+      document.documentElement.setAttribute('curr-mode', attribute)
+    }
+  },
   methods: {
+    ...mapMutations(['updateLightMode']),
     toggleMenu() {
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
+    },
+    toggleLight() {
+      this.$emit('toggleLight')
+      this.updateLightMode(!this.getLightMode)
+      console.log('LIGHT MODE: ' + this.getLightMode)
+    },
+    beforeMount() {
+      document.documentElement.setAttribute('curr-mode', 'dark')
+      console.log('LIGHT MODE: ' + this.getLightMode)
     }
+  },
+  computed: {
+    ...mapGetters(['getLightMode'])
   }
 })
 export default class LeftMenu extends Vue {}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss">
+<style lang="scss">
+:root {
+  --button-text-image-color: #c0c5ce;
+  --lightmode-icon-hover-color: #33456c;
+  --left-menu-background-color: #0b152c;
+}
+
+[curr-mode='light'] {
+  --button-text-image-color: #050d21;
+  --lightmode-icon-hover-color: #b5c1dc;
+  --left-menu-background-color: #f6f7fb;
+}
+
 $ButtonRadius: 14px;
 
 .left-menu {
   display: flex;
   justify-content: center;
   flex-direction: row;
-  background: #0b152c;
+  background: var(--left-menu-background-color);
   overflow-y: auto;
-
-  transition: ease-in-out 0.3s;
+  transition: background-color 0.3s, width 0.3s;
   height: 100vh;
   width: 258px;
 }
 .no-left-menu {
   width: 6vw;
   min-width: 80px;
+  overflow: hidden;
 }
 
 .left-menu::-webkit-scrollbar {
@@ -122,7 +174,7 @@ $ButtonRadius: 14px;
   width: 85%;
 }
 
-.no-left-menu .svg,
+.no-left-menu .leftmenu-svg,
 .no-left-menu a {
   margin: 0 auto;
 }
@@ -142,20 +194,19 @@ $ButtonRadius: 14px;
   margin: 20px auto;
 }
 
-button {
+.nav-button {
   height: 58px;
   width: 100%;
-  color: #c0c5ce;
+  color: var(--button-text-image-color);
   border: 0;
   background: none;
   box-shadow: none;
   border-radius: $ButtonRadius;
-  border: 1px solid #0b152c;
+  border: 1px solid transparent;
   padding: 1rem;
   display: grid;
   grid-template-columns: 50px 1fr;
   align-items: center;
-  transition: ease-out 0.2s;
 }
 .option button:hover {
   border: 1px solid #078286;
@@ -173,12 +224,12 @@ button {
   transform: rotate(180deg);
 }
 
-.svg {
+.leftmenu-svg {
   width: 22px;
   display: flex;
   align-items: center;
 }
-.svg > * {
+.leftmenu-svg > * {
   width: 100%;
 }
 
@@ -186,13 +237,52 @@ button {
   text-align: left;
 }
 
-.active {
+.left-menu-active {
   background: #078286;
   color: #ffffff;
   border-radius: $ButtonRadius;
 }
 
-.active > * > .menu-label {
+.left-menu-active > * > .menu-label {
   color: #ffffff;
+}
+
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path {
+  fill: #ffffff;
+}
+
+// change stroke color without giving stroke to other svg's
+.left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
+  stroke: #ffffff;
+}
+
+.lightmode {
+  padding: 0;
+  margin: auto auto 1rem auto;
+  height: auto;
+  width: 101px;
+}
+
+.lightmode-icon {
+  display: flex;
+  padding: 0;
+  margin: auto auto 1rem auto;
+  align-items: center;
+  height: 32px;
+  width: 32px;
+}
+
+.lightmode-icon:hover {
+  background-color: var(--lightmode-icon-hover-color);
+}
+
+.logo > svg > path,
+.leftmenu-svg > svg > path {
+  fill: var(--button-text-image-color);
+}
+
+// thicken contactIcon.svg without creating a stroke for other svg's
+.leftmenu-svg > svg > path.contactIcon {
+  stroke: var(--button-text-image-color);
 }
 </style>
