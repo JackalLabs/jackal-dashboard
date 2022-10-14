@@ -26,14 +26,6 @@
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <button
-        v-if="this.menuActive"
-        @click="toggleLight"
-        class="lightmode nav-button"
-      >
-        <LightModeBtn :class="{ light: getLightMode }" />
-      </button>
-      <button
-        v-else
         @click="toggleLight"
         class="lightmode-icon nav-button"
         :class="{ light: getLightMode }"
@@ -55,7 +47,6 @@ import SharedIcon from '@/assets/svg/SharedIcon.vue'
 import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
-import LightModeBtn from '@/assets/svg/LightModeButton.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 
 @Options({
@@ -66,7 +57,6 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     JackalLogo,
     JackalHead,
     CollapseIcon,
-    LightModeBtn,
     LightModeIcon
   },
   data: () => ({
@@ -266,10 +256,12 @@ $ButtonRadius: 14px;
 .lightmode-icon {
   display: flex;
   padding: 0;
-  margin: auto auto 1rem auto;
   align-items: center;
   height: 32px;
   width: 32px;
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
 }
 
 .lightmode-icon:hover {
