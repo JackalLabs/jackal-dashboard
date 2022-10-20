@@ -1,5 +1,5 @@
 <template>
-  <div class="folders" v-if="getChildDirs().length > 0">
+  <div class="folders" v-if="dirs.length > 0">
       <Folder
         v-for="(dirName, index) of getChildDirs()"
         :key="index"

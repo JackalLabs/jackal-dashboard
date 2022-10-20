@@ -64,7 +64,8 @@ import ListModeSvg from '@/assets/svg/ListIcon.vue'
 import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
 import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { ecosystem } from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   components: {
@@ -75,6 +76,7 @@ import { ecosystem } from '@/pseudostore'
   },
   props: {},
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     svg: {
       settings: SettingsSvg,
       listMode: ListModeSvg,
@@ -111,13 +113,18 @@ import { ecosystem } from '@/pseudostore'
   },
   computed: {
     childFolders () {
-      return ecosystem.currDir.getChildDirs()
+      return this.activeStore.currDir.getChildDirs()
     },
+    // childFiles () {
+    //   return this.activeStore.currDir.getChildFiles()
+    // },
     childFiles () {
-      return ecosystem.currDir.getChildFiles()
+      if (!this.activeStore.currDir) throw new Error('No currDir')
+      const childfiles = this.activeStore.currDir.getChildFiles()
+      console.dir(childfiles)
+      return Object.values(childfiles)
     }
   }
-  // mounted () {}
 })
 export default class Home extends Vue {}
 </script>

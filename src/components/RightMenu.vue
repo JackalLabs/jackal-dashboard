@@ -11,7 +11,7 @@
           <img class="token-icon" src="../../public/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
-            <p class="grey-text">{{ getJKLBalance }} JKL</p>
+            <p class="grey-text">{{ jklBalance }} JKL</p>
           </div>
         </div>
 <!--        <div class="token">-->
@@ -38,7 +38,7 @@
             <img v-if="uploadingInProgress" class="loading-animation" src="../../public/jackal_loader_light.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
-                <span>{{ doTruncate(name) }}</span>
+                <span>{{ doTruncate(name) }}</span><span>test</span>
                 <button @click="stripFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
@@ -70,26 +70,17 @@ import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 import { truncate } from '@/helpers/util'
-import {
-  addChildFiles,
-  clearQueue,
-  ecosystem, getFullDirPath,
-  getJackalBalance,
-  handlers,
-  pushToQueue,
-  removeFromQueue
-} from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
-  props: {
-    jkl: Number,
-    scrt: Number
-  },
+  props: {},
   components: {
     UploadIcon,
     WalletIcon
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     uploadingInProgress: false,
     dragging: false,
     intItems: [
@@ -106,11 +97,12 @@ import {
     ],
     svg: {
       cancel: CancelIcon
-    }
+    },
+    jklBalance: 0
   }),
   methods: {
     async getJKLBalance () {
-      return await getJackalBalance()
+      return await this.activeStore.getJackalBalance()
     },
     dragover (e: any) {
       e.preventDefault()
@@ -142,19 +134,12 @@ import {
         console.warn('is something wrong in doDrop ???')
       }
 
-      const basicFileConfig = {
-        creator: '',
-        hashpath: '',
-        contents: '',
-        viewers: {},
-        editors: {}
-      }
-
       const preppedQueue: TFileOrFFile[] = await Promise.all(
         preQueue.map(async (file) => {
-          return await FileUploadHandler.trackFile(file, getFullDirPath()) as IFileUploadHandler
+          return await FileUploadHandler.trackFile(file, this.activeStore.getFileParent()) as IFileUploadHandler
         }))
-      pushToQueue(preppedQueue)
+      console.dir(preppedQueue)
+      this.activeStore.addToQueue(preppedQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -176,28 +161,27 @@ import {
       this.doDrop(toDrop)
     },
     stripFromQueue (e: any) {
-      removeFromQueue(e.currentTarget.getName())
+      this.activeStore.removeFromQueue(e.currentTarget.getName())
     },
     async betterProcessUploads () {
       this.uploadingInProgress = true
-      this.updateLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
 
-      if (!ecosystem.uploadQueue.length) {
+      if (!this.activeStore.uploadQueue.length) {
         return false
       }
 
-      const metas = ecosystem.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
-      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No FileIo!')
-      await handlers.globalFileIo.uploadFiles(
-        ecosystem.uploadQueue,
-        handlers.globalWallet.getJackalAddress(),
-        ecosystem.currDir.fileChildren
+      const metas = this.activeStore.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
+      await this.activeStore.globalFileIo.uploadFiles(
+        this.activeStore.uploadQueue,
+        this.activeStore.globalWallet.getJackalAddress(),
+        this.activeStore.currDir.getChildFiles()
       )
-      addChildFiles(metas)
-      clearQueue()
+      this.activeStore.addChildFiles(metas)
+      this.activeStore.resetQueue()
 
       this.uploadingInProgress = false
-      this.updateLoadingStatus(false)
+      this.activeStore.updateLoadingStatus(false)
       this.triggerNotification('Upload Completed')
     },
     doTruncate (str: string) {
@@ -212,8 +196,13 @@ import {
   },
   computed: {
     queueBlocklist () {
-      return ecosystem.uploadQueue.map((meta: IFileMeta) => meta.name)
+      const tmp = this.activeStore.uploadQueue.map((meta: IFileUploadHandler) => meta.getWhoAmI())
+      console.dir(tmp)
+      return tmp
     }
+  },
+  async mounted () {
+    // this.jklBalance = await this.activeStore.getJackalBalance()
   }
 })
 export default class RightMenu extends Vue {}

@@ -1,0 +1,105 @@
+import {
+  FileIo, IFileDownloadHandler,
+  IFileIo,
+  IFileMeta,
+  IFolderHandler,
+  IRnsHandler,
+  IWalletConfig,
+  IWalletHandler,
+  RnsHandler,
+  TFileOrFFile,
+  WalletHandler
+} from 'jackal.js'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import ICoin from '@/interfaces/ICoin'
+
+/* eslint prefer-const: 0 */
+export let activeStore: IPseudovuex | null = null
+export function getStore () {
+  return activeStore
+}
+export function setStore (store: IPseudovuex) {
+  activeStore = store
+}
+
+export default class PStore implements IPseudovuex {
+  readonly globalWallet: IWalletHandler
+  readonly globalFileIo: IFileIo
+  readonly globalRns: IRnsHandler
+  currDir?: IFolderHandler
+  primaryRns?: string
+  uploadQueue: TFileOrFFile[]
+  loadingStatus: boolean
+  downloads: {[key: string]: HTMLAnchorElement}
+
+  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler) {
+    this.globalWallet = w
+    this.globalFileIo = f
+    this.globalRns = r
+    this.uploadQueue = []
+    this.loadingStatus = false
+    this.downloads = {}
+  }
+
+  static async initStore (walletConfig: IWalletConfig) {
+    const wallet = await WalletHandler.trackWallet(walletConfig)
+    const gW = wallet
+    const gF = await FileIo.trackIo(wallet)
+    const gR = await RnsHandler.trackRns(wallet)
+    return new PStore(gW, gF, gR)
+  }
+
+  /**
+   * Setters
+   */
+  async setCurrentFolder (dirPath: string, dest: string): Promise<void> {
+    const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
+    if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
+    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+  }
+
+  setPrimaryRns (newPrimary: any): void {
+    this.primaryRns = newPrimary
+  }
+
+  setCurrDir (newDir: any): void {
+    console.dir(this)
+    this.currDir = newDir
+  }
+
+  addToQueue (toAdd: TFileOrFFile[]): void {
+    console.dir(toAdd)
+    this.uploadQueue.push(...toAdd)
+  }
+
+  removeFromQueue (toRemove: string): void {
+    this.uploadQueue = this.uploadQueue.filter((handler: TFileOrFFile) => handler.getWhoAmI() !== toRemove)
+  }
+
+  resetQueue (): void {
+    this.uploadQueue = []
+  }
+
+  updateLoadingStatus (toSet: boolean): void {
+    this.loadingStatus = toSet
+  }
+
+  addChildFiles (children: IFileMeta[]): void {
+    if (!this.currDir) throw new Error('No currDir')
+    this.currDir.addChildFiles(children)
+  }
+
+  /**
+   * Getters
+   */
+  getFileParent (): string {
+    if (!this.currDir) throw new Error('No currDir')
+    return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
+  }
+
+  async getJackalBalance (): Promise<number> {
+    if (!this.globalWallet) throw new Error('No globalWallet set!')
+    const res: ICoin = await this.globalWallet.getJackalBalance()
+    return Number(res.amount)
+  }
+}

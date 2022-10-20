@@ -1,6 +1,6 @@
 <template>
-  <div v-if="exposeFiles().length > 0" class="files">
-    <SingleFile v-for="(fileMeta, index) in exposeFiles()" :key="index" :meta="fileMeta" :location="merkled()"/>
+  <div v-if="files.length > 0" class="files">
+    <SingleFile v-for="(fileMeta, index) in files" :key="index" :meta="fileMeta" :location="merkled()"/>
   </div>
   <div v-else>
     <p class="info-text">Click "Browse Files" to start uploading</p>
@@ -14,7 +14,8 @@
 import { Options, Vue } from 'vue-class-component'
 import SingleFile from '@/components/SingleFile.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import { ecosystem } from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   components: {
@@ -24,6 +25,7 @@ import { ecosystem } from '@/pseudostore'
     'files'
   ],
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     svg: {
       menuIcon: TaggedIcon
     },
@@ -46,15 +48,11 @@ import { ecosystem } from '@/pseudostore'
         size: '90000',
         type: 'image/jpeg'
       }
-
     ]
   }),
   methods: {
-    exposeFiles () {
-      return ecosystem.currDir.getChildFiles()
-    },
     merkled () {
-      return ecosystem.currDir.getFullMerkle()
+      return this.activeStore.currDir.getFullMerkle()
     }
   }
 })

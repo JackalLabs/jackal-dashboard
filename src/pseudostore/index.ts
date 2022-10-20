@@ -85,10 +85,10 @@ export async function makeAndLoadFolder (folderName: string): Promise<void> {
 /**
  * Getters
  */
-export async function getJackalBalance (): Promise<number> {
-  if (!handlers.globalWallet) throw new Error('No globalWallet set!')
-  return await handlers.globalWallet.getJackalBalance()
-}
+// export async function getJackalBalance (): Promise<number> {
+//   if (!handlers.globalWallet) throw new Error('No globalWallet set!')
+//   return await handlers.globalWallet.getJackalBalance()
+// }
 export function getLoadingStatus (): void {
   return ecosystem.loadingStatus
 }

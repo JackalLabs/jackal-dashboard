@@ -63,7 +63,7 @@
       />
     </div>
     <!-- Preview Popup -->
-
+    <iframe name="download-shell" height="0" width="0" />
   </div>
 </template>
 
@@ -79,16 +79,18 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import Dropdown from '@/components/DropDown.vue'
 import { svgMasterList } from '@/helpers/globals'
 import { handlers, setLoadingStatus } from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   props: [
-    'meta', // file metadata
-    'location'
+    'meta'
   ],
   components: {
     Dropdown
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     allowReadList: [],
     permissionPopup: false,
     previewImg: '',
@@ -125,23 +127,46 @@ import { handlers, setLoadingStatus } from '@/pseudostore'
   }),
   methods: {
     async downloadFile () {
-      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No globalWallet or no globalFileIo')
-      const handler: IFileDownloadHandler = await handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress(), false) as IFileDownloadHandler
+      const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
+        await this.merkleFullPath,
+        this.activeStore.globalWallet.getJackalAddress(),
+        false
+      )
       const file = await handler.receiveBacon()
-      const aTag = document.createElement('a')
+      const aTag: any = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
-      aTag.target = '_blank'
+      aTag.target = 'download-shell'
       aTag.click()
+      // if (this.activeStore.downloads[this.meta.name]) {
+      //   console.log('existing')
+      //   console.dir(this.activeStore.downloads[this.meta.name])
+      //   this.activeStore.downloads[this.meta.name].click()
+      // } else {
+      //   const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
+      //     await this.merkleFullPath,
+      //     this.activeStore.globalWallet.getJackalAddress(),
+      //     false
+      //   )
+      //   const file = await handler.receiveBacon()
+      //   const aTag: any = document.createElement('a')
+      //   aTag.href = URL.createObjectURL(file)
+      //   aTag.download = file.name
+      //   aTag.target = '_blank'
+      //   const dl = document.getElementById('download-links') as HTMLElement
+      //   dl.appendChild(aTag)
+      //   this.activeStore.downloads[this.meta.name] = aTag
+      //   this.activeStore.downloads[this.meta.name].click()
+      //   console.dir(this.activeStore.downloads[this.meta.name])
+      // }
     },
     async previewFile (status: boolean) {
       setLoadingStatus(true)
-      if (!handlers.globalFileIo || !handlers.globalWallet) throw new Error('No globalWallet or no globalFileIo')
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const handler: IFileDownloadHandler = await handlers.globalFileIo.downloadFile(this.location, handlers.globalWallet.getJackalAddress(), false) as IFileDownloadHandler
+        const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(await this.merkleFullPath, this.activeStore.globalWallet.getJackalAddress(), false)
         const file = await handler.receiveBacon()
         const fileType = file.type.split('/')[0]
         const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
@@ -253,7 +278,13 @@ import { handlers, setLoadingStatus } from '@/pseudostore'
       console.log('tag')
     }
   },
-  computed: {}
+  computed: {
+    async merkleFullPath () {
+      const merkle = await this.activeStore.currDir.getChildMerkle(this.meta.name)
+      console.log(merkle)
+      return merkle
+    }
+  }
 })
 export default class SingleFile extends Vue { }
 </script>
@@ -446,5 +477,8 @@ export default class SingleFile extends Vue { }
     margin-right: 14px;
     font-weight: 800;
     font-size: 19px;
+}
+#download-links {
+  visibility: hidden;
 }
 </style>
