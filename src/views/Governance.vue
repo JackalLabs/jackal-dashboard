@@ -2,15 +2,13 @@
   <div class="governance">
     <div class="content">
       <div class="topper">
-        <div class="breadcrumbs">
-          Governance > <span> Staking </span>
-        </div>
-        <button class="settings btn">
+        <div class="breadcrumbs">Governance > <span> Staking </span></div>
+        <button class="settings-btn">
           <component :is="svg.settings" />
         </button>
       </div>
       <div class="nav-options">
-        <h2 class="active">Staking</h2>
+        <h2 class="staking-active">Staking</h2>
         <h2>Proposals</h2>
       </div>
       <div class="staking-info">
@@ -21,25 +19,34 @@
         </div>
         <div class="info-panel available">
           <p>Available to Stake</p>
-          <p class="token-amount">{{ getJKLBalance.toLocaleString(undefined, {maximumFractionDigits: 2}) }} <span>JKL</span></p>
+          <p class="token-amount">
+            {{
+              getJKLBalance.toLocaleString(undefined, {
+                maximumFractionDigits: 2
+              })
+            }}
+            <span>JKL</span>
+          </p>
           <div class="bottom">
             <p class="dollar-value">$ N/A</p>
-            <div class="info-panel-btn" @click="delegateClick"> Stake </div>
+            <div class="info-panel-btn" @click="delegateClick">Stake</div>
           </div>
         </div>
         <div class="info-panel claimable">
           <p>Claimable Rewards</p>
-          <p class="token-amount"> {{ totalClaimableRewards }} <span>JKL</span></p>
+          <p class="token-amount">
+            {{ totalClaimableRewards }} <span>JKL</span>
+          </p>
           <div class="bottom">
-            <p class="dollar-value"> $ N/A </p>
-            <div class="info-panel-btn" @click="claimRewardsClick"> Claim </div>
+            <p class="dollar-value">$ N/A</p>
+            <div class="info-panel-btn" @click="claimRewardsClick">Claim</div>
           </div>
         </div>
       </div>
       <div class="my-validators">
         <div class="text-bar">
           <h2>My Validators</h2>
-          <div class="more-info" >
+          <div class="more-info">
             <p>Amount Staked</p>
             <p>Claimable Rewards</p>
           </div>
@@ -55,7 +62,7 @@
       <div class="all-validators">
         <div class="text-bar">
           <h2>All Validators</h2>
-          <div class="more-info" >
+          <div class="more-info">
             <p>Voting Power</p>
             <p>Commission Rate</p>
           </div>
@@ -68,14 +75,13 @@
           :walletAddress="this.walletAddress"
         />
       </div>
-
     </div>
   </div>
 </template>
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters, mapMutations } from 'vuex'
+// import { mapGetters, mapMutations } from 'vuex'
 import { SigningStargateClient } from '@cosmjs/stargate'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon'
@@ -99,11 +105,8 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     }
   }),
   methods: {
-    ...mapMutations([
-      'updateJKLBalance',
-      'updateSigningClient'
-    ]),
-    async initKeplr () {
+    // ...mapMutations(['updateJKLBalance', 'updateSigningClient']),
+    async initKeplr() {
       const chainId = 'canine-1'
       // Request user for keplr access
       await window.keplr.enable(chainId)
@@ -124,23 +127,27 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
       // this.bootwallet
 
       // Get JKL Balance
-      const balance = await this.signingClient.getBalance(this.walletAddress, 'ujkl')
+      const balance = await this.signingClient.getBalance(
+        this.walletAddress,
+        'ujkl'
+      )
       this.updateJKLBalance(balance.amount / 1000000)
 
       this.getStakingInfo()
     },
-    async getStakingInfo () {
+    async getStakingInfo() {
       const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
       const res = await fetch(url)
       const data = await res.json()
 
       // get rewards info
       const { denom, amount } = data.total[0]
-      this.totalClaimableRewards = denom === 'ujkl' && (amount / 1000000).toFixed(0)
+      this.totalClaimableRewards =
+        denom === 'ujkl' && (amount / 1000000).toFixed(0)
 
       // get myValidators
       const rewardsList = data.rewards
-      rewardsList.map(e => {
+      rewardsList.map((e) => {
         const fetchAmountStaked = async () => {
           const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
           const res = await fetch(url)
@@ -158,13 +165,14 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
           this.myValidators.push(data.validator)
 
           // add to total staked amount
-          this.totalStaked = this.totalStaked + (data.validator.amount_staked / 1000000)
+          this.totalStaked =
+            this.totalStaked + data.validator.amount_staked / 1000000
         }
 
         fetchValidatorInfo()
       })
     },
-    async getValidatorList () {
+    async getValidatorList() {
       try {
         // test url
         // const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
@@ -176,48 +184,46 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
         console.log(error)
       }
     },
-    async claimRewardsClick () {
+    async claimRewardsClick() {
       const txMsgs = []
       // Loop through each validator in order to claim all the rewards
-      this.myValidators.map(
-        e => {
-          txMsgs.push({
-            typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
-            value: {
-              delegatorAddress: this.walletAddress,
-              validatorAddress: e.operator_address
-            }
-          })
-        }
-      )
+      this.myValidators.map((e) => {
+        txMsgs.push({
+          typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
+          value: {
+            delegatorAddress: this.walletAddress,
+            validatorAddress: e.operator_address
+          }
+        })
+      })
 
       const fee = {
-        amount: [{
-          denom: 'ujkl',
-          amount: '5000'
-        }],
+        amount: [
+          {
+            denom: 'ujkl',
+            amount: '5000'
+          }
+        ],
         gas: '200000'
       }
 
       await this.signingClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
       location.reload()
     },
-    async delegateClick () {
+    async delegateClick() {
       console.log('click')
     }
   },
-  created () {
+  created() {
     this.initKeplr()
     this.getValidatorList()
   },
-  mounted () {
+  mounted() {
     console.log('mounted')
-  },
-  computed: {
-    ...mapGetters([
-      'getJKLBalance'
-    ])
   }
+  // computed: {
+  //   ...mapGetters(['getJKLBalance'])
+  // }
 })
 export default class Governance extends Vue {}
 </script>
@@ -230,7 +236,7 @@ export default class Governance extends Vue {}
   padding: 0 50px;
 }
 .governance::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 .content {
   width: 100%;
@@ -249,10 +255,11 @@ export default class Governance extends Vue {}
   width: calc(100% - 90px);
   display: flex;
   align-items: center;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   gap: 10px;
   padding-left: 20px;
+  /* color: #C0C5CE; */
 }
 .btn {
   border: 0;
@@ -264,30 +271,37 @@ export default class Governance extends Vue {}
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  /* background: #0B152C; */
   border-radius: 14px;
   align-items: center;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  font-size: large;
 }
 
-.nav-options{
-  display:flex;
+.nav-options {
+  display: flex;
   gap: 2rem;
-  color: #757B87;
+  color: #757b87;
 }
-.nav-options .active{
+.nav-options .staking-active {
   padding-bottom: 5px;
   border-bottom: 3px solid #068286;
-  color: white;
+  /* color: white; */
 }
 
-.staking-info{
+.staking-info {
   display: flex;
   align-items: center;
-  justify-content: center ;
+  justify-content: center;
   gap: 2rem;
   position: relative;
 }
@@ -297,25 +311,26 @@ export default class Governance extends Vue {}
 .available {
   background: #101c3e;
 }
-.info-panel-btn:hover{
+.info-panel-btn:hover {
   cursor: pointer;
 }
-.available .info-panel-btn{
+.available .info-panel-btn {
   background: #3e57b3;
 }
 .claimable {
   background: #052e3e;
 }
-.claimable .info-panel-btn{
+.claimable .info-panel-btn {
   background: #0bb4b2;
 }
-.info-panel{
+.info-panel {
   width: 25%;
   border-radius: 25px;
   padding: 1rem 1rem;
   /* padding-right: 1.2rem; */
   display: flex;
   flex-direction: column;
+  color: #c0c5ce;
 }
 .info-panel p {
   margin: 5px 0;
@@ -330,10 +345,10 @@ export default class Governance extends Vue {}
   font-size: 25px;
   font-weight: 600;
 }
-.token-amount span{
-  font-size:initial;
+.token-amount span {
+  font-size: initial;
 }
-.info-panel-btn{
+.info-panel-btn {
   color: white;
   font-size: 16px;
   width: fit-content;
@@ -351,6 +366,6 @@ export default class Governance extends Vue {}
   display: flex;
   gap: 3rem;
   font-size: 12px;
-  color: #757B87;
+  color: #757b87;
 }
 </style>

@@ -24,13 +24,15 @@ const mutations: MutationTree<MiscState> = {
   updateAllMessages: (state: MiscState, payload: any): void => {
     state.allMessages = payload
   },
+  updateLightMode: (state: MiscState, payload: boolean): void => {
+    state.lightMode = payload
+  },
   bootFileIo: async (state: MiscState, wallet: any): Promise<void> => {
     state.fileIo = await FileIo.trackIo(wallet)
   },
   bootRnsHandler: async (state: MiscState, wallet: any): Promise<void> => {
     state.rnsHandler = await RnsHandler.trackRns(wallet)
   }
-
 }
 
 export default mutations

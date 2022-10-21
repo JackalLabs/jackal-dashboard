@@ -1,24 +1,37 @@
 <template>
   <div class="validator">
-    <img v-if="avatarUrl" v-bind:src="avatarUrl"/>
-    <DefaultValidatorAvatar v-if=!avatarUrl />
+    <img v-if="avatarUrl" v-bind:src="avatarUrl" />
+    <DefaultValidatorAvatar v-if="!avatarUrl" />
     <p class="name">{{ info.description.moniker }}</p>
-    <p v-if="!myValidator" class="voting-power">{{ formatToken(info.tokens) }}</p>
-    <p v-if="!myValidator" class="commission-rate">{{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%'}}</p>
+    <p v-if="!myValidator" class="voting-power">
+      {{ formatToken(info.tokens) }}
+    </p>
+    <p v-if="!myValidator" class="commission-rate">
+      {{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%' }}
+    </p>
     <!--  -->
-    <p v-if="myValidator" class="amount-staked">{{ (info.amount_staked / 1000000).toFixed(2) }}</p>
-    <p v-if="myValidator" class="claimable-rewards">{{ (info.claimable_rewards / 1000000).toFixed(0) }}</p>
+    <p v-if="myValidator" class="amount-staked">
+      {{ (info.amount_staked / 1000000).toFixed(2) }}
+    </p>
+    <p v-if="myValidator" class="claimable-rewards">
+      {{ (info.claimable_rewards / 1000000).toFixed(0) }}
+    </p>
 
     <!-- Dropdown -->
-    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
-      <component class="optionIcon" :is="svg.optionsIcon"/>
+    <div
+      class="dropdown-container"
+      @mouseenter="toggleDropDown(true)"
+      @mouseleave="toggleDropDown(false)"
+    >
+      <component class="optionIcon" :is="svg.optionsIcon" />
       <transition name="fade" appear>
         <Dropdown
           class="dropdown"
-          :items="myValidator ? dropDownItems : smolDropDownItems "
-          :page=" 'governance' "
-          v-on="{delegate, redelegate, undelegate}"
-          v-show="isOpen"/>
+          :items="myValidator ? dropDownItems : smolDropDownItems"
+          :page="'governance'"
+          v-on="{ delegate, redelegate, undelegate }"
+          v-show="isOpen"
+        />
       </transition>
     </div>
     <!-- Dropdown -->
@@ -27,7 +40,6 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters } from 'vuex'
 
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
@@ -36,10 +48,12 @@ import Dropdown from '@/components/DropDown.vue'
 
 const keybase = async (identity: string) => {
   try {
-    const res = await fetch(`https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`)
+    const res = await fetch(
+      `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
+    )
     return await res.json()
   } catch (error) {
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    await new Promise((resolve) => setTimeout(resolve, 1000))
     keybase(identity)
   }
 }
@@ -85,44 +99,61 @@ const keybase = async (identity: string) => {
       }
     ]
   }),
-  mounted () {
+  mounted() {
     this.initial()
   },
   methods: {
-    initial () {
+    initial() {
       const identity = this.info.description.identity
       if (identity) {
         // fetch avatar from keybase
         let promise = Promise.resolve()
-        promise = promise.then(() => new Promise(resolve => {
-          this.avatar(identity, resolve)
-        }))
+        promise = promise.then(
+          () =>
+            new Promise((resolve) => {
+              this.avatar(identity, resolve)
+            })
+        )
       }
     },
-    async delegate () {
-      const fee = {
-        amount: [{
-          denom: 'ujkl',
-          amount: '5000'
-        }],
-        gas: '200000'
-      }
-      const delegateMsg = {
-        typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
-        value: {
-          delegatorAddress: this.walletAddress,
-          validatorAddress: this.info.operator_address,
-          amount: {
-            denom: 'ujkl',
-            amount: '10000000'
+    async delegate() {
+      // todo: make a popup asking for delegate amount
+      const delegateAmount = 10000
+      if (delegateAmount > 0) {
+        const delegateMsg = {
+          typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
+          value: {
+            delegatorAddress: this.walletAddress,
+            validatorAddress: this.info.operator_address,
+            amount: {
+              denom: 'ujkl',
+              amount: (delegateAmount * 1000000).toString()
+            }
           }
         }
+
+        const fee = {
+          amount: [
+            {
+              denom: 'ujkl',
+              amount: '5000'
+            }
+          ],
+          gas: '200000'
+        }
+
+        await this.getSigningClient.signAndBroadcast(
+          this.walletAddress,
+          [delegateMsg],
+          fee
+        )
+        location.reload()
+      } else {
+        // do nothing
       }
-      await this.getSigningClient.signAndBroadcast(this.walletAddress, [delegateMsg], fee)
-      location.reload()
     },
-    avatar (identity: string, resolve: any) {
-      keybase(identity).then(d => {
+    avatar(identity: string, resolve: any) {
+      keybase(identity).then((d) => {
         resolve()
         if (Array.isArray(d.them) && d.them.length > 0) {
           const pic = d.them[0].pictures.primary.url
@@ -130,26 +161,24 @@ const keybase = async (identity: string) => {
         }
       })
     },
-    formatToken (amount: number) {
+    formatToken(amount: number) {
       // Please replace correct conversion
-      const math = Number((amount / 10000000000000)).toFixed(0)
+      const math = Number(amount / 10000000000000).toFixed(0)
       return math.toLocaleString()
     },
-    toggleDropDown (status: boolean) {
+    toggleDropDown(status: boolean) {
       this.isOpen = status
     }
-  },
-  computed: {
-    ...mapGetters([
-      'getSigningClient'
-    ])
   }
+  // computed: {
+  //   ...mapGetters(['getSigningClient'])
+  // }
 })
 export default class Validator extends Vue {}
 </script>
 
 <style scoped>
-.validator{
+.validator {
   display: grid;
   grid-template-columns: 80px auto 180px 90px 50px;
   align-items: center;
@@ -162,13 +191,13 @@ export default class Validator extends Vue {}
   border-color: rgba(0, 0, 0, 0);
 }
 .validator:hover {
-  background-color: #0B152C;
+  background-color: #0b152c;
   border-style: solid;
   border-width: 1px;
   border-color: #172138;
   color: white;
 }
-.validator .name{
+.validator .name {
   margin-left: 10px;
 }
 .validator img,
@@ -177,11 +206,12 @@ export default class Validator extends Vue {}
   max-width: 40px;
   border-radius: 12px;
 }
-.voting-power, .commission-rate{
+.voting-power,
+.commission-rate {
   font-size: 14px;
 }
 
-.dropdown-container{
+.dropdown-container {
   position: relative;
   display: flex;
   align-items: center;
@@ -191,7 +221,7 @@ export default class Validator extends Vue {}
   transition: all 0.3s ease-out;
 }
 .fade-leave-active {
-    transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
 }
 .fade-enter-from,
 .fade-leave-to {

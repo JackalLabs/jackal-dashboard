@@ -21,18 +21,26 @@
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
-          <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
+          <button class="new-folder-btn" @click="createNewFolder">
+            + New Folder
+          </button>
         </div>
-        <Folders :dirs="childFolders" :mode="mode"/>
+        <Folders :dirs="childFolders" :mode="mode" />
       </div>
       <div>
         <div class="filebar">
           <h2>Files</h2>
           <div class="options">
-            <button class="listmode btn" :class="{activemode: mode == 'list'}">
+            <button
+              class="listmode btn"
+              :class="{ activemode: mode == 'list' }"
+            >
               <component :is="svg.listMode" />
             </button>
-            <button class="tilemode btn" :class="{activemode: mode == 'tile'}">
+            <button
+              class="tilemode btn"
+              :class="{ activemode: mode == 'tile' }"
+            >
               <component :is="svg.tileMode" />
             </button>
             <button class="sortorder btn" @click="firstToLast = !firstToLast">
@@ -68,7 +76,7 @@ import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-function sortStandard (a: IFileMeta, b: IFileMeta) {
+function sortStandard(a: IFileMeta, b: IFileMeta) {
   const A = a.name.toLowerCase()
   const B = b.name.toLowerCase()
   if (A < B) {
@@ -79,7 +87,7 @@ function sortStandard (a: IFileMeta, b: IFileMeta) {
     return 0
   }
 }
-function sortReversed (a: IFileMeta, b: IFileMeta) {
+function sortReversed(a: IFileMeta, b: IFileMeta) {
   return sortStandard(b, a)
 }
 
@@ -124,20 +132,22 @@ function sortReversed (a: IFileMeta, b: IFileMeta) {
     //     }
     //   })
     // },
-    togglePricing (status: boolean) {
+    togglePricing(status: boolean) {
       this.showPricing = status
     }
   },
   computed: {
-    childFolders () {
+    childFolders() {
       return this.activeStore.currDir.getChildDirs()
     },
-    childFiles () {
+    childFiles() {
       if (!this.activeStore.currDir) throw new Error('No currDir')
       const childfiles = this.activeStore.currDir.getChildFiles()
       console.dir(childfiles)
       const fileArr = Object.values(childfiles) as IFileMeta[]
-      const _ = (this.firstToLast) ? fileArr.sort(sortStandard) : fileArr.sort(sortReversed)
+      const _ = this.firstToLast
+        ? fileArr.sort(sortStandard)
+        : fileArr.sort(sortReversed)
       return fileArr
     }
   }
@@ -153,7 +163,7 @@ export default class Home extends Vue {}
   padding: 0 50px;
 }
 .home::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 h2 {
   margin-bottom: 10px;
@@ -198,27 +208,33 @@ h3 {
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  // background: #0B152C;
   border-radius: 14px;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
   align-items: center;
+  font-size: large;
 }
 .settings component {
   height: 23.5px;
   width: 21px;
-  background: #757B87;
+  background: #757b87;
 }
-.folder-top{
+.folder-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
 }
-.new-folder-btn{
-  color: #C0C5CE;
+.new-folder-btn {
+  color: #c0c5ce;
   background: none;
   border: none;
 }
@@ -229,7 +245,7 @@ h3 {
 .listmode component {
   height: 10px;
   width: 12px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .tilemode {
   height: 46px;
@@ -238,12 +254,12 @@ h3 {
 .tilemode component {
   height: 10px;
   width: 10px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .sortorder {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 $SVGSize: 20px;
 
@@ -266,11 +282,11 @@ $SVGSize: 20px;
 .select {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 //End Buttons
 
 .activemode svg path {
-  fill: #08B4B2;
+  fill: #08b4b2;
 }
 </style>

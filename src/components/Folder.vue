@@ -5,17 +5,17 @@
     @contextmenu.prevent="toggleDropDown(true)"
     @focusout="toggleDropDown(false)"
   >
-    <div class="svg">
+    <div class="folder-svg" @click="selectFolder">
       <component :is="svg['folder']" />
     </div>
-    <div class="ftext folder-name">{{name}}</div>
-    <div class="dropdown-container" v-if="dropDownActive" >
+    <div class="ftext folder-name">{{ name }}</div>
+    <div class="dropdown-container" v-if="dropDownActive">
       <transition name="fade" appear>
         <Dropdown
           :items="dropDownItems"
           :folder="folder"
-          v-on="{deleteFolder}"
-          />
+          v-on="{ deleteFolder }"
+        />
       </transition>
     </div>
   </div>
@@ -49,10 +49,10 @@ import { setLoadingStatus } from '@/pseudostore'
     folder: true
   }),
   methods: {
-    toggleDropDown (status: boolean) {
+    toggleDropDown(status: boolean) {
       this.dropDownActive = status
     },
-    async deleteFolder () {
+    async deleteFolder() {
       setLoadingStatus(true)
 
       // todo - verify logic
@@ -63,81 +63,78 @@ import { setLoadingStatus } from '@/pseudostore'
   },
   computed: {}
 })
-export default class Folder extends Vue { }
+export default class Folder extends Vue {}
 </script>
 
 <style scoped lang="scss">
+.folder {
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.folder-icon {
+  border-radius: 10px;
+  padding: 20px;
+  padding-right: 38px;
+  background: rgba(33, 187, 186, 0.2);
+}
+.folder-svg {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  height: 100px;
+  cursor: pointer;
+}
 
-    .folder {
-        width: 140px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-    .folder-icon{
-      border-radius: 10px;
-      padding: 20px;
-      padding-right: 38px;
-      background: rgba(33, 187, 186, 0.2);
-    }
-    .svg{
-        display: flex;
-        align-items: center;
-        border-radius: 10px;
-        height: 100px;
-        cursor: pointer;
+.folder > .folder-svg > svg {
+  margin-top: auto;
+  margin-bottom: auto;
+  height: 60%;
+  width: 100%;
+  aspect-ratio: 1/1;
+}
 
-    }
+.ftext {
+  cursor: pointer;
+}
 
-    .folder > .svg > svg {
-        margin-top: auto;
-        margin-bottom: auto;
-        height: 60%;
-        width: 100%;
-        aspect-ratio: 1/1;
-    }
+.folder:hover .folder-icon {
+  opacity: 0.8;
+}
 
-    .ftext {
-        cursor: pointer;
+.folder-name {
+  text-align: center;
+  margin-top: 7px;
+}
 
-    }
+.folder-file-count {
+  color: #757b87;
+}
 
-    .folder:hover .folder-icon{
-      opacity: 0.8;
-    }
+// Dropdown
+.dropdown-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  left: 25px;
+  top: -90px;
+}
+.dropdown-container:hover {
+  cursor: pointer;
+}
 
-    .folder-name {
-        text-align: center;
-        margin-top: 7px;
-    }
-
-    .folder-file-count  {
-        color: #757B87;
-    }
-
-    // Dropdown
-  .dropdown-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-    left: 25px;
-    top: -90px;
-  }
-  .dropdown-container:hover{
-    cursor: pointer;
-  }
-
-  .fade-enter-active {
+.fade-enter-active {
   transition: all 0.3s ease-out;
-  }
-  .fade-leave-active {
-      transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
-  }
-  .fade-enter-from,
-  .fade-leave-to {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
+}
+.fade-leave-active {
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.fade-enter-from,
+.fade-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
 
 .placeholder .folder-icon {
   opacity: 0.2;
@@ -147,5 +144,4 @@ export default class Folder extends Vue { }
 .placeholder:hover .folder-icon {
   opacity: 0.8;
 }
-
 </style>
