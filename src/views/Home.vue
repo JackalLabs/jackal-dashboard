@@ -13,11 +13,8 @@
     </div>
     <div v-if="alreadyInit" class="content">
       <div class="topper">
-        <Breadcrumbs
-          @new-loc="breadSelection"
-          :location="getActiveDir.substring(1)"
-        />
-        <button class="settings-btn">
+        <Breadcrumbs />
+        <button class="settings btn">
           <component :is="svg.settings" />
         </button>
       </div>
@@ -46,7 +43,7 @@
             >
               <component :is="svg.tileMode" />
             </button>
-            <button class="sortorder btn">
+            <button class="sortorder btn" @click="firstToLast = !firstToLast">
               <div class="svg">
                 <component :is="svg.sortOrder" />
               </div>
@@ -64,6 +61,7 @@
 </template>
 
 <script lang="ts">
+import { IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Breadcrumbs.vue'
 import Folders from '@/components/Folders.vue'
@@ -77,6 +75,21 @@ import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+
+function sortStandard(a: IFileMeta, b: IFileMeta) {
+  const A = a.name.toLowerCase()
+  const B = b.name.toLowerCase()
+  if (A < B) {
+    return -1
+  } else if (A > B) {
+    return 1
+  } else {
+    return 0
+  }
+}
+function sortReversed(a: IFileMeta, b: IFileMeta) {
+  return sortStandard(b, a)
+}
 
 @Options({
   components: {
@@ -100,7 +113,8 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       whoAmI: ''
     },
     alreadyInit: true,
-    showPricing: false
+    showPricing: false,
+    firstToLast: true
   }),
   methods: {
     // todo - might need to make this a component?
@@ -126,14 +140,15 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     childFolders() {
       return this.activeStore.currDir.getChildDirs()
     },
-    // childFiles () {
-    //   return this.activeStore.currDir.getChildFiles()
-    // },
     childFiles() {
       if (!this.activeStore.currDir) throw new Error('No currDir')
       const childfiles = this.activeStore.currDir.getChildFiles()
       console.dir(childfiles)
-      return Object.values(childfiles)
+      const fileArr = Object.values(childfiles) as IFileMeta[]
+      const _ = this.firstToLast
+        ? fileArr.sort(sortStandard)
+        : fileArr.sort(sortReversed)
+      return fileArr
     }
   }
 })

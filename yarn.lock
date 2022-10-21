@@ -6228,10 +6228,10 @@ jackal.js-protos@^0.1.0:
     "@cosmjs/proto-signing" "^0.28.13"
     "@cosmjs/stargate" "^0.28.13"
 
-jackal.js@^0.2.1:
-  version "0.2.1"
-  resolved "https://registry.yarnpkg.com/jackal.js/-/jackal.js-0.2.1.tgz#19a347b27dcbe5fd26e0eae8713af75c36066e15"
-  integrity sha512-Un9jw+MWDi/3ajhPJY9mjnbmaq667wEmAuu6+2lRJnNrG5qyj66Y/JAE4ZIW/EKtzQNKCerlq4hcBYUXHQ0v3Q==
+jackal.js@^0.2.2:
+  version "0.2.2"
+  resolved "https://registry.yarnpkg.com/jackal.js/-/jackal.js-0.2.2.tgz#5d22f8b90157762e3e02b48a7f36077677713329"
+  integrity sha512-91bD3k6EoqaKo89gmlkJGvEGXrq3K1NuYXJ4f48JoCb1iLoG+nuYqx3ZcwWEf29OseRchidEsoUuEvzJaiFfGw==
   dependencies:
     "@cosmjs/launchpad" "^0.27.1"
     "@cosmjs/proto-signing" "^0.28.13"

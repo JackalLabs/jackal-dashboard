@@ -34,9 +34,9 @@ import { ecosystem, makeAndLoadFolder, setCurrentFolder, setLoadingStatus } from
   ],
   methods: {
     // todo - reconcile with Folder version
-    async newLoc (dirName: string) {
-      await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
-    },
+    // async newLoc (dirName: string) {
+    //   await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
+    // },
     async createNewFolder () {
       const folderName = prompt('Enter new folder name:')?.trim()
       if (folderName === 'bye_fren') {

@@ -2,7 +2,7 @@
   <div class="breadcrumbs">
     <div
       class="crumb"
-      v-for="(stem, index) in location()"
+      v-for="(stem, index) in location"
       :key="index"
       @click="newLoc(index)"
     >
@@ -12,20 +12,25 @@
 </template>
 
 <script lang="ts">
-import { ecosystem, setCurrentFolder } from '@/pseudostore'
 import { Options, Vue } from 'vue-class-component'
+import { getStore } from '@/pseudovuex'
 
 @Options({
+  data: () => ({
+    activeStore: getStore()
+  }),
   props: [],
   methods: {
     async newLoc (index: number) {
-      const path = this.location().slice(0, index)
-      await setCurrentFolder(path, this.location()[index])
+      const path = this.activeStore.currDir.getWhereAmI().slice(0, index + 1).toString()
+      await this.activeStore.setCurrentFolder(path, this.location[index])
     }
   },
   computed: {
     location () {
-      return `${ecosystem.currDir.getWhereAmI()}/${ecosystem.currDir.getWhoAmI()}`.split('/')
+      const longPath = `${this.activeStore.currDir.getWhereAmI()}/${this.activeStore.currDir.getWhoAmI()}`
+      // const usedPath = longPath.split('/').filter(el => el !== 's')
+      return longPath.split('/').filter(el => el !== 's')
     }
   }
 })
