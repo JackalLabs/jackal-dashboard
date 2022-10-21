@@ -39,7 +39,7 @@
   "dependencies": {
     "@cosmjs/stargate": "^0.28.11",
     "core-js": "^3.6.5",
-    "jackal.js": "^0.2.1",
+    "jackal.js": "^0.2.2",
     "make-random": "^3.0.0",
     "vue": "^3.0.0",
     "vue-class-component": "^8.0.0-0",

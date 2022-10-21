@@ -172,12 +172,15 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       }
 
       const metas = this.activeStore.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
+      const prevChildren = { ...this.activeStore.currDir.getChildFiles() }
+      this.activeStore.addChildFiles(metas)
+      this.activeStore.uploadQueue.push(this.activeStore.currDir)
       await this.activeStore.globalFileIo.uploadFiles(
         this.activeStore.uploadQueue,
         this.activeStore.globalWallet.getJackalAddress(),
-        this.activeStore.currDir.getChildFiles()
+        prevChildren
       )
-      this.activeStore.addChildFiles(metas)
+      // this.activeStore.addChildFiles(metas)
       this.activeStore.resetQueue()
 
       this.uploadingInProgress = false
