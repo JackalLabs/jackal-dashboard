@@ -26,10 +26,10 @@
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <button v-if="this.menuActive" @click="toggleLight" class="lightmode nav-button">
-        <LightModeBtn :class="{ light: getLightMode }"/>
+        <LightModeBtn />
       </button>
-      <button v-else @click="toggleLight" class="lightmode-icon nav-button" :class="{ light: getLightMode }">
-        <LightModeIcon :class="{ light: getLightMode }"/>
+      <button v-else @click="toggleLight" class="lightmode-icon nav-button">
+        <LightModeIcon />
       </button>
     </div>
   </div>
@@ -37,7 +37,6 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters, mapMutations } from 'vuex'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
@@ -96,34 +95,23 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       }
     ]
   }),
-  watch: {
-    getLightMode: function () {
-      const attribute = (this.getLightMode) ? 'light' : 'dark'
-      document.documentElement.setAttribute('curr-mode', attribute)
-    }
-  },
   methods: {
-    ...mapMutations([
-      'updateLightMode'
-    ]),
     toggleMenu () {
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
     },
     toggleLight () {
-      this.$emit('toggleLight')
-      this.updateLightMode(!this.getLightMode)
-      console.log('LIGHT MODE: ' + this.getLightMode)
-    },
-    beforeMount () {
-      document.documentElement.setAttribute('curr-mode', 'dark')
-      console.log('LIGHT MODE: ' + this.getLightMode)
+      if (document.documentElement.getAttribute('curr-mode') === 'light') {
+        document.documentElement.setAttribute('curr-mode', 'dark')
+      } else {
+        document.documentElement.setAttribute('curr-mode', 'light')
+      }
+      console.log('CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode'))
     }
   },
-  computed: {
-    ...mapGetters([
-      'getLightMode'
-    ])
+  mounted () {
+    document.documentElement.setAttribute('curr-mode', 'dark')
+    console.log('CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode'))
   }
 })
 export default class LeftMenu extends Vue {}
