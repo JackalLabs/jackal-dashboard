@@ -144,6 +144,8 @@ export default class LeftMenu extends Vue {}
   --stars-transform: translate(89px, 18px);
   --clouds-opacity: 0;
   --clouds-transform: translate(54px, 17px);
+  --sun-opacity: 0;
+  --moon-opacity: null;
 }
 
 [curr-mode='light'] {
@@ -159,6 +161,8 @@ export default class LeftMenu extends Vue {}
   --stars-transform: translate(69px, 18px);
   --clouds-opacity: null;
   --clouds-transform: translate(24px, 17px);
+  --sun-opacity: null;
+  --moon-opacity: 0;
 }
 
 $ButtonRadius: 14px;
@@ -269,6 +273,16 @@ $ButtonRadius: 14px;
   stroke: #ffffff;
 }
 
+.logo > svg > path,
+.leftmenu-svg > svg > path {
+  fill: var(--button-text-image-color);
+}
+
+// thicken contactIcon.svg without creating a stroke for other svg's
+.leftmenu-svg > svg > path.contactIcon {
+  stroke: var(--button-text-image-color);
+}
+
 // lightmode button css var styling
 .lightmode {
   padding: 0;
@@ -314,13 +328,11 @@ $ButtonRadius: 14px;
   background-color: var(--lightmode-icon-hover-color);
 }
 
-.logo > svg > path,
-.leftmenu-svg > svg > path {
-  fill: var(--button-text-image-color);
+.lightmode-icon > svg .sun {
+  opacity: var(--sun-opacity);
 }
 
-// thicken contactIcon.svg without creating a stroke for other svg's
-.leftmenu-svg > svg > path.contactIcon {
-  stroke: var(--button-text-image-color);
+.lightmode-icon > svg .moon {
+  opacity: var(--moon-opacity);
 }
 </style>
