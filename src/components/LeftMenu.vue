@@ -25,12 +25,8 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <button
-        @click="toggleLight"
-        class="lightmode-icon nav-button"
-        :class="{ light: getLightMode }"
-      >
-        <LightModeIcon :class="{ light: getLightMode }" />
+      <button @click="toggleLight" class="lightmode-icon nav-button">
+        <LightModeIcon />
       </button>
     </div>
   </div>
@@ -38,7 +34,6 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import { mapGetters, mapMutations } from 'vuex'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
@@ -95,30 +90,27 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       }
     ]
   }),
-  watch: {
-    getLightMode: function () {
-      const attribute = this.getLightMode ? 'light' : 'dark'
-      document.documentElement.setAttribute('curr-mode', attribute)
-    }
-  },
   methods: {
-    ...mapMutations(['updateLightMode']),
     toggleMenu() {
       this.$emit('toggleMenu')
       this.menuActive = !this.menuActive
     },
     toggleLight() {
-      this.$emit('toggleLight')
-      this.updateLightMode(!this.getLightMode)
-      console.log('LIGHT MODE: ' + this.getLightMode)
-    },
-    beforeMount() {
-      document.documentElement.setAttribute('curr-mode', 'dark')
-      console.log('LIGHT MODE: ' + this.getLightMode)
+      if (document.documentElement.getAttribute('curr-mode') === 'light') {
+        document.documentElement.setAttribute('curr-mode', 'dark')
+      } else {
+        document.documentElement.setAttribute('curr-mode', 'light')
+      }
+      console.log(
+        'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
+      )
     }
   },
-  computed: {
-    ...mapGetters(['getLightMode'])
+  mounted() {
+    document.documentElement.setAttribute('curr-mode', 'dark')
+    console.log(
+      'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
+    )
   }
 })
 export default class LeftMenu extends Vue {}
@@ -130,12 +122,34 @@ export default class LeftMenu extends Vue {}
   --button-text-image-color: #c0c5ce;
   --lightmode-icon-hover-color: #33456c;
   --left-menu-background-color: #0b152c;
+  --bg-fill-color: #3b4d6e;
+  --main-circle-color: #ffffff;
+  --main-circle-transform: null;
+  --moon-accents-opacity: null;
+  --moon-accents-transform: translate(21px, 19px);
+  --stars-opacity: null;
+  --stars-transform: translate(89px, 18px);
+  --clouds-opacity: 0;
+  --clouds-transform: translate(54px, 17px);
+  --sun-opacity: 0;
+  --moon-opacity: null;
 }
 
 [curr-mode='light'] {
   --button-text-image-color: #050d21;
   --lightmode-icon-hover-color: #b5c1dc;
   --left-menu-background-color: #f6f7fb;
+  --bg-fill-color: #44a1a4;
+  --main-circle-color: #fee253;
+  --main-circle-transform: translateX(100px);
+  --moon-accents-opacity: 0;
+  --moon-accents-transform: translate(121px, 19px);
+  --stars-opacity: 0;
+  --stars-transform: translate(69px, 18px);
+  --clouds-opacity: null;
+  --clouds-transform: translate(24px, 17px);
+  --sun-opacity: null;
+  --moon-opacity: 0;
 }
 
 $ButtonRadius: 14px;
@@ -246,6 +260,17 @@ $ButtonRadius: 14px;
   stroke: #ffffff;
 }
 
+.logo > svg > path,
+.leftmenu-svg > svg > path {
+  fill: var(--button-text-image-color);
+}
+
+// thicken contactIcon.svg without creating a stroke for other svg's
+.leftmenu-svg > svg > path.contactIcon {
+  stroke: var(--button-text-image-color);
+}
+
+// lightmode button css var styling
 .lightmode {
   padding: 0;
   margin: auto auto 1rem auto;
@@ -253,6 +278,30 @@ $ButtonRadius: 14px;
   width: 101px;
 }
 
+.lightmode > svg #bg {
+  fill: var(--bg-fill-color);
+}
+
+.lightmode > svg #main-circle {
+  fill: var(--main-circle-color);
+  transform: var(--main-circle-transform);
+}
+
+.lightmode > svg #moon-accents {
+  opacity: var(--moon-accents-opacity);
+  transform: var(--moon-accents-transform);
+}
+
+.lightmode > svg #stars {
+  opacity: var(--stars-opacity);
+  transform: var(--stars-transform);
+}
+
+.lightmode > svg #clouds {
+  opacity: var(--clouds-opacity);
+  transform: var(--clouds-transform);
+}
+// lightmode icon styling
 .lightmode-icon {
   display: flex;
   padding: 0;
@@ -268,13 +317,11 @@ $ButtonRadius: 14px;
   background-color: var(--lightmode-icon-hover-color);
 }
 
-.logo > svg > path,
-.leftmenu-svg > svg > path {
-  fill: var(--button-text-image-color);
+.lightmode-icon > svg .sun {
+  opacity: var(--sun-opacity);
 }
 
-// thicken contactIcon.svg without creating a stroke for other svg's
-.leftmenu-svg > svg > path.contactIcon {
-  stroke: var(--button-text-image-color);
+.lightmode-icon > svg .moon {
+  opacity: var(--moon-opacity);
 }
 </style>
