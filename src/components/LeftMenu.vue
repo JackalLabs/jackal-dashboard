@@ -135,12 +135,30 @@ export default class LeftMenu extends Vue {}
   --button-text-image-color: #c0c5ce;
   --lightmode-icon-hover-color: #33456c;
   --left-menu-background-color: #0b152c;
+  --bg-fill-color: #3B4D6E;
+  --main-circle-color: #FFFFFF;
+  --main-circle-transform: null;
+  --moon-accents-opacity: null;
+  --moon-accents-transform: translate(21px, 19px);
+  --stars-opacity: null;
+  --stars-transform: translate(89px, 18px);
+  --clouds-opacity: 0;
+  --clouds-transform: translate(54px, 17px);
 }
 
 [curr-mode='light'] {
   --button-text-image-color: #050D21;
   --lightmode-icon-hover-color: #b5c1dc;
   --left-menu-background-color: #F6F7FB;
+  --bg-fill-color: #44A1A4;
+  --main-circle-color: #FEE253;
+  --main-circle-transform: translateX(100px);
+  --moon-accents-opacity: 0;
+  --moon-accents-transform: translate(121px, 19px);
+  --stars-opacity: 0;
+  --stars-transform: translate(69px, 18px);
+  --clouds-opacity: null;
+  --clouds-transform: translate(24px, 17px);
 }
 
 $ButtonRadius: 14px;
@@ -251,6 +269,7 @@ $ButtonRadius: 14px;
   stroke: #ffffff;
 }
 
+// lightmode button css var styling
 .lightmode {
   padding: 0;
   margin: auto auto 1rem auto;
@@ -258,6 +277,30 @@ $ButtonRadius: 14px;
   width: 101px;
 }
 
+.lightmode > svg #bg {
+  fill: var(--bg-fill-color);
+}
+
+.lightmode > svg #main-circle {
+  fill: var(--main-circle-color);
+  transform: var(--main-circle-transform);
+}
+
+.lightmode > svg #moon-accents {
+  opacity: var(--moon-accents-opacity);
+  transform: var(--moon-accents-transform);
+}
+
+.lightmode > svg #stars {
+  opacity: var(--stars-opacity);
+  transform: var(--stars-transform);
+}
+
+.lightmode > svg #clouds {
+  opacity: var(--clouds-opacity);
+  transform: var(--clouds-transform);
+}
+// lightmode icon styling
 .lightmode-icon {
   display: flex;
   padding: 0;
