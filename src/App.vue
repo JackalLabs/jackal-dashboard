@@ -1,35 +1,45 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
     <ProgressLinear v-if="getLoadingStatus"/>
-    <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
-    <router-view />
-    <RightMenu v-on:notification="notificationEventListener"/>
+    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu"/>
+    <router-view v-if="loadComplete"/>
+    <RightMenu v-if="loadComplete" v-on:notification="notificationEventListener"/>
     <NotificationModule v-if="showNotification" :message="notification.message" :error="notification.error" />
   </div>
 </template>
 
 <script lang="ts">
-import { mapGetters, mapMutations } from 'vuex'
-
 import { Options, Vue } from 'vue-class-component'
+import { useRoute } from 'vue-router'
+import { Window as KeplrWindow } from '@keplr-wallet/types'
+
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
-import Test from '@/components/test.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
-import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
-import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
-import { updateBalance } from '@/helpers/money'
-import { genContract } from '@/helpers/contract'
-import { useRoute } from 'vue-router'
+import INotificationEvent from '@/interfaces/INotificationEvent'
+import { JackalLocalnetConfig } from '@/helpers/globals'
+// import { ecosystem, handlers, initFileIo, initRns, initWallet, setCurrentFolder, setPrimaryRns } from '@/pseudostore'
+import PStore, { activeStore, getStore, setStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+
+window.addEventListener('keplr_keystorechange', () => {
+  console.log('Key store in Keplr is changed. Refreshing...')
+  window.location.reload()
+})
+
+declare global {
+  interface Window extends KeplrWindow {
+    xxx?: null
+  }
+}
 
 @Options({
   components: {
     LeftMenu,
     RightMenu,
     ProgressLinear,
-    Test,
     NotificationModule
   },
   data: () => ({
@@ -38,78 +48,77 @@ import { useRoute } from 'vue-router'
       error: false
     },
     showNotification: false,
-    store: null,
     betaVersion: '6_7_23.2',
-    leftMenuActive: true
+    leftMenuActive: true,
+    loadComplete: false
   }),
   methods: {
-    ...mapMutations([
-      'updateKeplr',
-      'updateChainId',
-      'updateName',
-      'updateAddress',
-      'updateJackalContractName',
-      'updateJackalContractAddress',
-      'updateJackalContract',
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
-      'updateNodeUrl'
-    ]),
     async initPackage () {
-      const kep = await getKeplr()
-        .catch(err => this.handleError(err, 'Get Keplr failed'))
-      this.updateKeplr(kep)
+      if (!window.keplr) {
+        await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
+        throw new Error('Keplr must be installed!')
+      }
 
-      await kep.experimentalSuggestChain(testnetConfig)
+      // todo - remove after testnet
+      // todo - update to jackal testnet
+      await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
 
-      await retry(bootstrap, 3, 500)
+      setStore(await PStore.initStore({
+        signerChain: 'canine-1',
+        enabledChains: ['canine-1'],
+        queryAddr: 'http://localhost:1317',
+        txAddr: 'http://localhost:26657'
+      }))
+      // const { initWallet, initFileIo, initRns, setCurrentFolder, setPrimaryRns, setCurrDir } = pS
+      const activeStore = getStore() as IPseudovuex
 
-      const id = await getClient().getChainId()
-      this.updateChainId(id)
+      // await initWallet({
+      //   signerChain: 'canine-1',
+      //   enabledChains: ['canine-1'],
+      //   queryAddr: 'http://localhost:1317',
+      //   txAddr: 'http://localhost:26657'
+      // })
 
-      const sesh = await kep.getKey(id)
-      this.updateName(sesh.name)
-      this.updateAddress(sesh.bech32Address)
-      updateBalance(sesh.bech32Address)
+      // await initFileIo()
+      // await initRns()
+      const { globalFileIo, globalRns, globalWallet, currDir } = activeStore
 
-      // deployed on June 28, 2022
-      // const name = 'open beta'
-      // const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
+      // if (!globalFileIo || !globalRns || !globalWallet) throw new Error()
 
-      // deployed on Jul 20, 2022
-      // const name = 'public beta'
-      // const address = 'secret1ff8s3gfa9pzmqxn49qjclktnsgaeg5j5gf7jwj'
+      if (!globalWallet.checkIfInit()) {
+        alert('New Account Detected, please click ok to initialize the account')
+        await globalWallet.initAccount()
+        const existingNames = await globalRns.findExistingNames()
+        if (existingNames.length > 1) {
+          alert('you need to select a primary rns name! (todo)')
+        } else {
+          activeStore.setPrimaryRns(existingNames[0])
+        }
+        await globalFileIo.generateInitialDirs(['Home'])
+      }
 
-      // deployed on Aug 1, 2022
-      const name = 'public beta2'
-      const address = 'secret1zsrea2tv8u2x9flhngcye59vqwkf5jw7ydeqyd'
-
-      this.updateJackalContractName(name)
-      this.updateJackalContractAddress(address)
-      this.updateJackalContract(genContract(name, address))
-
-      const dir = '/beta'
-      this.updateActiveDir(dir)
-
-      // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
-      // hard code node url value because new contract doesnt have any registered node
-      await this.updateNodeUrl('jackal.squirrellogic.com')
-    },
-    handleError (err: any, msg: string) {
-      console.warn(msg)
-      console.error(err)
+      // todo - verify this logic
+      // console.log(await WalletHandler.getAbitraryMerkle('s', 'Home'))
+      // await setCurrentFolder('s', 'Home')
+      // 49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44
+      // if (!handlers.globalWallet || !handlers.globalFileIo) throw new Error('bnlegh')
+      console.log('jkladdr')
+      console.log(globalWallet.getJackalAddress())
+      console.dir(activeStore)
+      activeStore.setCurrDir(await globalFileIo.downloadFile(
+        'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+        // '49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44',
+        globalWallet.getJackalAddress(),
+        true
+      ))
+      console.log(currDir)
     },
     toggleLeftMenu () {
       this.leftMenuActive = !this.leftMenuActive
     },
-    async notificationEventListener (data: any) {
+    async notificationEventListener (data: INotificationEvent) {
       this.showNotification = true
-      const { message, error } = data
-      this.notification = {
-        message: message,
-        error: error
-      }
+      this.notification = data
 
       // wait 5sec before unmounting NotificationModule
       await new Promise(resolve => setTimeout(resolve, 5000))
@@ -117,21 +126,15 @@ import { useRoute } from 'vue-router'
     }
   },
   computed: {
-    ...mapGetters([
-      'getJackalContract',
-      'getJackalContractName',
-      'getJackalContractAddress',
-      'getLoadingStatus'
-    ]),
-    contract () {
-      return genContract(this.getJackalContractName, this.getJackalContractAddress)
-    },
-    currPath () {
+    currNavPath () {
       return useRoute().path || '/'
     }
   },
   async mounted () {
-    await this.initPackage()
+    window.onload = async () => {
+      await this.initPackage()
+      this.loadComplete = true
+    }
   }
 })
 export default class App extends Vue {}

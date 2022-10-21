@@ -1,13 +1,17 @@
+import { GetterTree } from 'vuex'
+import { IWalletHandler, OfflineSigner } from 'jackal.js'
 import { RootState } from '@/store/StoreInterfaces'
 import { WalletGetters, WalletState } from '@/store/wallet/Interfaces'
-import { GetterTree } from 'vuex'
 
 const getters: GetterTree<WalletState, RootState> & WalletGetters = {
   getName: (state: WalletState): string => {
     return state.name || ''
   },
   getAddress: (state: WalletState): string => {
-    return state.address || ''
+    return state.session.getJackalAddress()
+  },
+  getHexAddress: (state: WalletState): Promise<string> => {
+    return state.session.getHexJackalAddress()
   },
   getBalance: (state: WalletState): number => {
     return state.scrtBalance || 0
@@ -15,8 +19,14 @@ const getters: GetterTree<WalletState, RootState> & WalletGetters = {
   getJKLBalance: (state: WalletState): number => {
     return state.jklBalance || 0
   },
-  getSigningClient: (state: WalletState): any => {
-    return state.signingClient || ''
+  getSigningClient: (state: WalletState): OfflineSigner => {
+    return state.signingClient
+  },
+  getFullWallet: (state: WalletState): IWalletHandler => {
+    return state.session
+  },
+  getInitStatus (state: WalletState): boolean {
+    return state.session.checkIfInit()
   }
 }
 

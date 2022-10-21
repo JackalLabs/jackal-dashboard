@@ -28,20 +28,12 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
-import TxtIconSvg from '@/assets/svg/icons/txt.vue'
-import ImgIconSvg from '@/assets/svg/icons/img.vue'
-import GIFIconSvg from '@/assets/svg/icons/gif.vue'
-import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
-import DocIconSvg from '@/assets/svg/icons/doc.vue'
-import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
-import ZipIcon from '@/assets/svg/ZipIcon.vue'
+import { IFileDownloadHandler } from 'jackal.js'
 
-import { mapGetters, mapMutations } from 'vuex'
-import { fetchFile } from '@/helpers/fetch'
-import { getViewingKey } from '@/helpers/util'
+import { svgMasterList } from '@/helpers/globals'
+import { setLoadingStatus } from '@/pseudostore'
 
 @Options({
   props: {
@@ -54,69 +46,38 @@ import { getViewingKey } from '@/helpers/util'
     filePath: '',
     fileType: '',
     fileOwner: '',
-    svg: {
-      pdf: PdfIconSvg,
-      plain: TxtIconSvg,
-      jpg: ImgIconSvg,
-      png: ImgIconSvg,
-      svg: ImgIconSvg,
-      webp: ImgIconSvg,
-      jpeg: ImgIconSvg,
-      gif: GIFIconSvg,
-      mp4: Mp4IconSvg,
-      html: DocIconSvg,
-      sh: DocIconSvg,
-      optionsIcon: OptionsIcon,
-      zip: ZipIcon
-    }
+    svg: svgMasterList
   }),
   methods: {
-    ...mapMutations([
-      'updateLoadingStatus'
-    ]),
     async downloadFile () {
-      const res = await this.getJackalContract.get_contents(getViewingKey(), this.filePath)
-      const f = JSON.parse(res.file.contents)
-      const file = await fetchFile(f, this.getNodeUrl)
+      const handler: IFileDownloadHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+      const file = await handler.receiveBacon()
       const aTag = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
       aTag.target = '_blank'
       aTag.click()
     },
-    async previewFile (status) {
-      this.updateLoadingStatus(true)
-
+    async previewFile (status: boolean) {
+      setLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const res = await this.getJackalContract.get_contents(getViewingKey(), this.filePath)
-        const data = JSON.parse(res.file.contents)
-        const file = await fetchFile(data, this.getNodeUrl)
-
-        const fileType = this.fileType.split('/')[0]
+        const handler: IFileDownloadHandler = this.getFileIo().downloadFile(`${this.getWhereAmI}/${this.getWhoAmI}/${this.meta.name}`, this.getSigningClient)
+        const file = await handler.receiveBacon()
+        const fileType = file.type.split('/')[0]
+        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
         if (fileType === 'image') {
-          const imgUrl = URL.createObjectURL(file)
-          this.previewImg = imgUrl
+          this.previewImg = URL.createObjectURL(newBlob)
         } else {
-          const newBlob = new Blob([file], { type: this.fileType })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewFileSrc = fileUrl
+          this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     }
   },
-  computed: {
-    ...mapGetters([
-      'getAddress',
-      'getActiveDir',
-      'getJackalContract',
-      'getNodeUrl'
-    ])
-  },
+  computed: {},
   mounted () {
     const messageContents = this.message.contents
     this.filePath = messageContents.path
@@ -203,7 +164,7 @@ export default class File extends Vue { }
     cursor: pointer;
     display: flex;
     align-items: center;
-    overflow-wrap: 'break-word';
+    overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-all;
 

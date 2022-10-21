@@ -13,7 +13,10 @@
     </div>
     <div v-if="alreadyInit" class="content">
       <div class="topper">
-        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
+        <Breadcrumbs
+          @new-loc="breadSelection"
+          :location="getActiveDir.substring(1)"
+        />
         <button class="settings-btn">
           <component :is="svg.settings" />
         </button>
@@ -21,18 +24,26 @@
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
-          <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
+          <button class="new-folder-btn" @click="createNewFolder">
+            + New Folder
+          </button>
         </div>
-        <Folders :dirs="getCurrentFolders" :mode="mode"/>
+        <Folders :dirs="childFolders" :mode="mode" />
       </div>
       <div>
         <div class="filebar">
           <h2>Files</h2>
           <div class="options">
-            <button class="listmode btn" :class="{activemode: mode == 'list'}">
+            <button
+              class="listmode btn"
+              :class="{ activemode: mode == 'list' }"
+            >
               <component :is="svg.listMode" />
             </button>
-            <button class="tilemode btn" :class="{activemode: mode == 'tile'}">
+            <button
+              class="tilemode btn"
+              :class="{ activemode: mode == 'tile' }"
+            >
               <component :is="svg.tileMode" />
             </button>
             <button class="sortorder btn">
@@ -46,34 +57,26 @@
             </button>
           </div>
         </div>
-        <!-- <h3 v-if="getCurrentFiles.length == 0">Empty...</h3> -->
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
+        <Files :files="childFiles" />
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import Folders from '@/components/Folders'
-import Files from '@/components/Files'
+import Breadcrumbs from '@/components/Breadcrumbs.vue'
+import Folders from '@/components/Folders.vue'
+import Files from '@/components/Files.vue'
 import PricingModule from '@/components/PricingModule.vue'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon'
-import ListModeSvg from '@/assets/svg/ListIcon'
-import TileModeSvg from '@/assets/svg/SquaresIcon'
-import SortOrderSvg from '@/assets/svg/SortIcon'
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
+import ListModeSvg from '@/assets/svg/ListIcon.vue'
+import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
+import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
-
-import { buildDir, loadDirContents, initDirs } from '@/helpers/util'
-import { fetchFile } from '@/helpers/fetch'
-import { mapGetters, mapMutations } from 'vuex'
-
-onAccountChange(() => {
-  window.location.reload()
-})
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   components: {
@@ -84,6 +87,7 @@ onAccountChange(() => {
   },
   props: {},
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     svg: {
       settings: SettingsSvg,
       listMode: ListModeSvg,
@@ -99,185 +103,38 @@ onAccountChange(() => {
     showPricing: false
   }),
   methods: {
-    ...mapMutations([
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
-      'updateLoadingStatus',
-      'updateAllMessages'
-    ]),
-    async mkDownload (record) {
-      await this.contract.get_contents(this.viewingKey(), record.longName)
-        .then(async (resp) => {
-          const fullRecord = {
-            ...JSON.parse(resp.file.contents),
-            name: record.name
-          }
-          const fileData = await fetchFile(fullRecord, this.nodeUrl)
-          const file = new File([fileData.data], fileData.name)
-          const aTag = document.createElement('a')
-          aTag.href = URL.createObjectURL(file)
-          aTag.download = fileData.name
-          aTag.target = '_blank'
-          aTag.click()
-        })
-    },
-    async setVk (exists) {
-      const refCon = refContract(this.contract.id)
-      await refCon.create_viewing_key()
-        .then(resp => {
-          const respObj = resp.parse()
-          if (exists) {
-            viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
-          } else {
-            viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-          }
-        })
-        .catch(() => console.warn('Set viewing key failed'))
-      location.reload()
-    },
-    async verifyVk () {
-      return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then(() => {
-          return true
-        })
-        .catch(() => {
-          console.warn('Viewing key verification failed')
-          return false
-        })
-    },
-    async processVk (key) {
-      if (key) {
-        const valid = await this.verifyVk()
-        if (valid) {
-          return true
-        } else {
-          await this.setVk(true)
-        }
-      } else {
-        console.warn('No Viewing Key Saved, Creating...')
-        await this.setVk(false)
-      }
-    },
-    viewingKey () {
-      return viewingKeyManager.get(this.contract.at)
-    },
-    async checkYouUpBro () {
-      const res = await this.contract.you_up_bro()
-      this.alreadyInit = res.init
-      return res.init
-    },
-    async createAccount () {
-      this.updateLoadingStatus(true)
-      const res = await this.contract.init_address()
-      // const res = await this.contract.init_address(['','','',''],['beta/', 'www/', 'tmp/'])
-      const resObj = res.parse()
-      // Save viewing key to localStorage
-      const refCon = refContract(this.contract.id)
-      const vkInLocalStorage = this.viewingKey()
-      // set() for overwriting existing vk, add() when there is no vk in localstorage :shrug:
-      if (vkInLocalStorage) {
-        viewingKeyManager.set(refCon, resObj.create_viewing_key.key)
-      } else {
-        viewingKeyManager.add(refCon, resObj.create_viewing_key.key)
-      }
-      // Reload Page
-      location.reload()
-    },
-    handleError (err, msg) {
-      console.warn(msg)
-      console.error(err)
-      this.processing = false
-    },
-    async createNewFolder () {
-      const folderName = prompt('Enter new folder name:').trim()
-      if (folderName === 'bye_fren') {
-        const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
-        if (text === true) {
-          await this.getJackalContract.forget_me()
-          console.log('bye bye')
-          location.reload()
-        }
-      } else if (folderName === null || folderName.length === 0) {
-        // do nothing
-      } else if (folderName !== null || folderName.length > 0) {
-        this.updateLoadingStatus(true)
-        const newDirectory = `${this.getActiveDir}/${folderName}/`
-        await buildDir(newDirectory)
-        loadDirContents(this.getActiveDir)
-        this.updateLoadingStatus(false)
-      }
-    },
-    breadSelection (data) {
-      const { index, location } = data
-      let newPath = ''
-      location.map((e, i) => {
-        if (i <= index) {
-          newPath = `${newPath}/${e}`
-        } else {
-          this.updateCurrentFiles([])
-          this.updateCurrentFolders([])
-          this.updateActiveDir(newPath)
-          loadDirContents(newPath)
-        }
-      })
-    },
-    togglePricing (status) {
+    // todo - might need to make this a component?
+    // breadSelection (data: any) {
+    //   const { index, location } = data
+    //   let newPath = ''
+    //   location.map((e, i) => {
+    //     if (i <= index) {
+    //       newPath = `${newPath}/${e}`
+    //     } else {
+    //       this.updateCurrentFiles([])
+    //       this.updateCurrentFolders([])
+    //       this.updateActiveDir(newPath)
+    //       loadDirContents(newPath)
+    //     }
+    //   })
+    // },
+    togglePricing(status: boolean) {
       this.showPricing = status
     }
   },
   computed: {
-    ...mapGetters([
-      'getAddress',
-      'getNodeUrl',
-      'getActiveDir',
-      'getCurrentFolders',
-      'getCurrentFiles',
-      'getJackalContract'
-    ]),
-    contract () {
-      return this.getJackalContract
+    childFolders() {
+      return this.activeStore.currDir.getChildDirs()
+    },
+    // childFiles () {
+    //   return this.activeStore.currDir.getChildFiles()
+    // },
+    childFiles() {
+      if (!this.activeStore.currDir) throw new Error('No currDir')
+      const childfiles = this.activeStore.currDir.getChildFiles()
+      console.dir(childfiles)
+      return Object.values(childfiles)
     }
-  },
-  mounted () {
-    const init = async () => {
-      if (this.getAddress === '' || this.getAddress == null) {
-        setTimeout(() => {
-          init()
-        }, 500)
-        return null
-      }
-
-      this.updateLoadingStatus(true)
-
-      // Check if user already init
-      const imUp = await this.checkYouUpBro()
-      if (imUp) {
-        // Check vk
-        const vk = await this.processVk(this.viewingKey())
-        if (vk) {
-          // check if beta/ folder has already been made
-          let betaFolder
-          try {
-            betaFolder = await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
-          } catch (error) {
-            betaFolder = false
-          }
-          // if beta folder doesn't exist, go ahead and create
-          // betaFolder || await buildDir('/beta/')
-          betaFolder || await initDirs(['/beta/', '/www/'])
-            .catch(err => {
-              console.error('/beta Creation Failed', err)
-            })
-
-          loadDirContents(this.getActiveDir)
-        }
-      }
-
-      this.updateLoadingStatus(false)
-    }
-
-    init()
   }
 })
 export default class Home extends Vue {}
@@ -291,7 +148,7 @@ export default class Home extends Vue {}
   padding: 0 50px;
 }
 .home::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 h2 {
   margin-bottom: 10px;
@@ -353,16 +210,16 @@ h3 {
 .settings component {
   height: 23.5px;
   width: 21px;
-  background: #757B87;
+  background: #757b87;
 }
-.folder-top{
+.folder-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
 }
-.new-folder-btn{
-  color: #C0C5CE;
+.new-folder-btn {
+  color: #c0c5ce;
   background: none;
   border: none;
 }
@@ -373,7 +230,7 @@ h3 {
 .listmode component {
   height: 10px;
   width: 12px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .tilemode {
   height: 46px;
@@ -382,12 +239,12 @@ h3 {
 .tilemode component {
   height: 10px;
   width: 10px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .sortorder {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 $SVGSize: 20px;
 
@@ -410,11 +267,11 @@ $SVGSize: 20px;
 .select {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 //End Buttons
 
 .activemode svg path {
-  fill: #08B4B2;
+  fill: #08b4b2;
 }
 </style>

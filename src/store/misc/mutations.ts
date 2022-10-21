@@ -1,6 +1,6 @@
 import { MutationTree } from 'vuex'
 import { MiscState } from '@/store/misc/Interfaces'
-import state from './state'
+import { FileIo, RnsHandler } from 'jackal.js'
 
 const mutations: MutationTree<MiscState> = {
   updateNodeUrl: (state: MiscState, payload: string): void => {
@@ -26,8 +26,13 @@ const mutations: MutationTree<MiscState> = {
   },
   updateLightMode: (state: MiscState, payload: boolean): void => {
     state.lightMode = payload
+  },
+  bootFileIo: async (state: MiscState, wallet: any): Promise<void> => {
+    state.fileIo = await FileIo.trackIo(wallet)
+  },
+  bootRnsHandler: async (state: MiscState, wallet: any): Promise<void> => {
+    state.rnsHandler = await RnsHandler.trackRns(wallet)
   }
-
 }
 
 export default mutations

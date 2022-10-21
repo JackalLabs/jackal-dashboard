@@ -7,12 +7,12 @@
       @focusout="previewFile(false)"
       @keydown.esc="previewFile(false)"
     >
-      <component :is="svg[ident.split('/')[1]] || svg.fallback" />
+      <component :is="svg[meta.type.split('/')[1]] || svg.fallback" />
       <span class="tooltiptext">Click to preview</span>
     </div>
-    <div @click="downloadFile" class="filtext file-name">{{name}}</div>
-    <div class="filtext file-file-count">{{!ident ? "" : ident.split('/')[1].toUpperCase() + " File"}}</div>
-    <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(size)}}</div>
+    <div @click="downloadFile" class="filtext file-name">{{meta.name}}</div>
+    <div class="filtext file-file-count">{{!meta.type ? "" : meta.type.split('/')[1].toUpperCase() + " File"}}</div>
+    <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(meta.size)}}</div>
 
     <!-- Dropdown -->
     <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
@@ -28,7 +28,7 @@
     <div class="popup" v-if="permissionPopup" >
       <div class="popup-content" tabindex="0" @keydown.esc="togglePermissionPopUp(false)" ref="popupContent" >
         <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
-        <p class="sharing-file-name">Share "{{ name }}"</p>
+        <p class="sharing-file-name">Share "{{ meta.name }}"</p>
         <div class="allow-section">
           <p>Enter an address you are sharing this with: </p>
           <input
@@ -63,68 +63,40 @@
       />
     </div>
     <!-- Preview Popup -->
-
+    <iframe name="download-shell" height="0" width="0" />
   </div>
 </template>
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
-import TxtIconSvg from '@/assets/svg/icons/txt.vue'
-import ImgIconSvg from '@/assets/svg/icons/img.vue'
-import GIFIconSvg from '@/assets/svg/icons/gif.vue'
-import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
-import DocIconSvg from '@/assets/svg/icons/doc.vue'
-import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
-import FallBackIcon from '@/assets/svg/icons/fallback.vue'
-import ZipIcon from '@/assets/svg/ZipIcon.vue'
-import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import { IFileDownloadHandler } from 'jackal.js'
+
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
-import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+// import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
-
-import { mapGetters, mapMutations } from 'vuex'
-import { fetchFile } from '@/helpers/fetch'
-import { viewingKeyManager } from '@stakeordie/griptape.js'
-import { getSaveDirData, loadDirContents } from '@/helpers/util'
-import { SigningCosmWasmClient } from 'secretjs'
+import { svgMasterList } from '@/helpers/globals'
+import { handlers, setLoadingStatus } from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
-  props: {
-    ident: String,
-    name: String,
-    size: String,
-    filePath: String,
-    url: String
-  },
+  props: [
+    'meta'
+  ],
   components: {
     Dropdown
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     allowReadList: [],
     permissionPopup: false,
     previewImg: '',
     previewFileSrc: '',
     isOpen: false,
-    svg: {
-      pdf: PdfIconSvg,
-      plain: TxtIconSvg,
-      jpg: ImgIconSvg,
-      png: ImgIconSvg,
-      svg: ImgIconSvg,
-      webp: ImgIconSvg,
-      jpeg: ImgIconSvg,
-      gif: GIFIconSvg,
-      mp4: Mp4IconSvg,
-      html: DocIconSvg,
-      sh: DocIconSvg,
-      optionsIcon: OptionsIcon,
-      zip: ZipIcon,
-      fallback: FallBackIcon
-    },
+    svg: svgMasterList,
     dropDownItems: [
       {
         svg: ShareIcon,
@@ -154,43 +126,57 @@ import { SigningCosmWasmClient } from 'secretjs'
     ]
   }),
   methods: {
-    ...mapMutations([
-      'updateLoadingStatus'
-    ]),
     async downloadFile () {
-      const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
-      const f = JSON.parse(res.file.contents)
-      const file: any = await fetchFile(f, this.url)
-      const aTag = document.createElement('a')
+      const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
+        await this.merkleFullPath,
+        this.activeStore.globalWallet.getJackalAddress(),
+        false
+      )
+      const file = await handler.receiveBacon()
+      const aTag: any = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
       aTag.download = file.name
-      aTag.target = '_blank'
+      aTag.target = 'download-shell'
       aTag.click()
+      // if (this.activeStore.downloads[this.meta.name]) {
+      //   console.log('existing')
+      //   console.dir(this.activeStore.downloads[this.meta.name])
+      //   this.activeStore.downloads[this.meta.name].click()
+      // } else {
+      //   const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
+      //     await this.merkleFullPath,
+      //     this.activeStore.globalWallet.getJackalAddress(),
+      //     false
+      //   )
+      //   const file = await handler.receiveBacon()
+      //   const aTag: any = document.createElement('a')
+      //   aTag.href = URL.createObjectURL(file)
+      //   aTag.download = file.name
+      //   aTag.target = '_blank'
+      //   const dl = document.getElementById('download-links') as HTMLElement
+      //   dl.appendChild(aTag)
+      //   this.activeStore.downloads[this.meta.name] = aTag
+      //   this.activeStore.downloads[this.meta.name].click()
+      //   console.dir(this.activeStore.downloads[this.meta.name])
+      // }
     },
     async previewFile (status: boolean) {
-      this.updateLoadingStatus(true)
-
+      setLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
-        const data = JSON.parse(res.file.contents)
-        const file: any = await fetchFile(data, this.url)
-
-        const fileType = this.ident.split('/')[0]
+        const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(await this.merkleFullPath, this.activeStore.globalWallet.getJackalAddress(), false)
+        const file = await handler.receiveBacon()
+        const fileType = file.type.split('/')[0]
+        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
         if (fileType === 'image') {
-          const newBlob = new Blob([file], { type: this.ident })
-          const imgUrl = URL.createObjectURL(newBlob)
-          this.previewImg = imgUrl
+          this.previewImg = URL.createObjectURL(newBlob)
         } else {
-          const newBlob = new Blob([file], { type: this.ident })
-          const fileUrl = URL.createObjectURL(newBlob)
-          this.previewFileSrc = fileUrl
+          this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     },
     formatFileSize (size: number) {
       // raw size is in Bytes
@@ -211,15 +197,13 @@ import { SigningCosmWasmClient } from 'secretjs'
       }
       return `${fileSize.toFixed(2)} ${fileUnit}`
     },
-    viewingKey () {
-      return viewingKeyManager.get(this.getJackalContract.at)
-    },
     toggleDropDown (status: boolean) {
       this.isOpen = status
     },
     togglePermissionPopUp (status:boolean) {
       this.permissionPopup = status
     },
+    // todo review
     async shareBtnClick () {
       const recipientAddr = this.$refs.addressInput.value.trim()
       const addressPrefix = recipientAddr.substring(0, 7)
@@ -228,7 +212,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
         if (!alreadyShare) {
-          this.updateLoadingStatus(true)
+          setLoadingStatus(true)
           const messageObject = {
             path: this.filePath,
             type: this.ident,
@@ -241,7 +225,7 @@ import { SigningCosmWasmClient } from 'secretjs'
           }
           const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
           console.log(contractTxResponse)
-          this.updateLoadingStatus(false)
+          setLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
         }
@@ -260,7 +244,7 @@ import { SigningCosmWasmClient } from 'secretjs'
       if (addressToRemove === null || addressToRemove.length === 0) {
         // do nothing
       } else {
-        this.updateLoadingStatus(true)
+        setLoadingStatus(true)
         const messageObject = {
           path: this.filePath,
           type: this.ident,
@@ -274,7 +258,7 @@ import { SigningCosmWasmClient } from 'secretjs'
           notify: true
         }
         await this.getJackalContract.disallow_read(forScrt)
-        this.updateLoadingStatus(false)
+        setLoadingStatus(false)
         this.togglePermissionPopUp(false)
       }
     },
@@ -283,47 +267,11 @@ import { SigningCosmWasmClient } from 'secretjs'
       console.log('getLink')
     },
     async deleteFile () {
-      this.updateLoadingStatus(true)
-      const currentDir = this.getCurrentDir
-      const fileToRemove = this.filePath
+      setLoadingStatus(true)
 
-      // Filter out fileToRemove to remove from currentDir
-      currentDir.fileChildren = currentDir.fileChildren.filter((e: any) => e.path !== fileToRemove)
+      // todo - create file deletion
 
-      // Get currentDir data to upload to contract
-      const scrtData = await getSaveDirData(currentDir)
-
-      // Calling the Contract
-      // @ts-ignore
-      const offlineSigner = window.getOfflineSigner(this.getChainId)
-      // @ts-ignore
-      const enigmaUtils = window.getEnigmaUtils(this.getChainId)
-      const accounts = await offlineSigner.getAccounts()
-
-      const secretjs = new SigningCosmWasmClient(
-        'https://testnet-api.roninventures.io',
-        accounts[0].address,
-        offlineSigner,
-        enigmaUtils
-      )
-      const contractAddress = this.getJackalContractAddress
-      const removeMsg = { remove: { path: fileToRemove } }
-      const createMsg = { create_multi: scrtData }
-      await secretjs.multiExecute(
-        [
-          {
-            contractAddress,
-            handleMsg: removeMsg
-          },
-          {
-            contractAddress,
-            handleMsg: createMsg
-          }
-        ]
-      )
-      // Refresh page
-      await loadDirContents(this.getActiveDir)
-      this.updateLoadingStatus(false)
+      setLoadingStatus(false)
     },
     tag () {
       //  !todo
@@ -331,19 +279,14 @@ import { SigningCosmWasmClient } from 'secretjs'
     }
   },
   computed: {
-    ...mapGetters([
-      'getAddress',
-      'getActiveDir',
-      'getCurrentDir',
-      'getCurrentFolders',
-      'getCurrentFiles',
-      'getJackalContract',
-      'getChainId',
-      'getJackalContractAddress'
-    ])
+    async merkleFullPath () {
+      const merkle = await this.activeStore.currDir.getChildMerkle(this.meta.name)
+      console.log(merkle)
+      return merkle
+    }
   }
 })
-export default class File extends Vue { }
+export default class SingleFile extends Vue { }
 </script>
 
 <style scoped lang="scss">
@@ -417,7 +360,7 @@ export default class File extends Vue { }
     cursor: pointer;
     display: flex;
     align-items: center;
-    overflow-wrap: 'break-word';
+    overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: break-all;
 
@@ -534,5 +477,8 @@ export default class File extends Vue { }
     margin-right: 14px;
     font-weight: 800;
     font-size: 19px;
+}
+#download-links {
+  visibility: hidden;
 }
 </style>

@@ -1,11 +1,10 @@
 <template>
   <div class="folders" v-if="dirs.length > 0">
       <Folder
-        v-for="(d, index) of dirs"
+        v-for="(dirName, index) of getChildDirs()"
         :key="index"
-        :name="d.name"
-        :path="d.path"
-        @click="newLoc(d.path)"
+        :name="dirName"
+        @click="newLoc(dirName)"
       />
   </div>
   <div class="folders" v-if="dirs.length == 0">
@@ -18,14 +17,12 @@
       />
       <p class="info-text">You have no folders here</p>
   </div>
-
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import Folder from '@/components/Folder'
-import { mapGetters, mapMutations } from 'vuex'
-import { buildDir, loadDirContents } from '@/helpers/util'
+import Folder from '@/components/Folder.vue'
+import { ecosystem, makeAndLoadFolder, setCurrentFolder, setLoadingStatus } from '@/pseudostore'
 
 @Options({
   components: {
@@ -36,40 +33,33 @@ import { buildDir, loadDirContents } from '@/helpers/util'
     'mode'
   ],
   methods: {
-    ...mapMutations([
-      'updateActiveDir',
-      'updateLoadingStatus'
-    ]),
-    newLoc (path) {
-      this.$emit('newLoc', path.replace(/\/+/g, '/'))
+    // todo - reconcile with Folder version
+    async newLoc (dirName: string) {
+      await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
     },
     async createNewFolder () {
-      // this fn is an exact copy from Home
-      const folderName = prompt('Enter new folder name:').trim()
+      const folderName = prompt('Enter new folder name:')?.trim()
       if (folderName === 'bye_fren') {
         const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
         if (text === true) {
+          // todo - fix this?
           await this.getJackalContract.forget_me()
           console.log('bye bye')
           location.reload()
         }
-      } else if (folderName === null || folderName.length === 0) {
+      } else if (folderName && folderName.length !== 0) {
+        setLoadingStatus(true)
+        await makeAndLoadFolder(folderName)
+        setLoadingStatus(false)
+      } else {
         // do nothing
-      } else if (folderName !== null || folderName.length > 0) {
-        this.updateLoadingStatus(true)
-        const newDirectory = `${this.getActiveDir}/${folderName}/`
-        await buildDir(newDirectory)
-        loadDirContents(this.getActiveDir)
-        this.updateLoadingStatus(false)
       }
+    },
+    getChildDirs () {
+      return ecosystem.currDir.dirChildren
     }
   },
-  computed: {
-    ...mapGetters([
-      'getAddress',
-      'getActiveDir'
-    ])
-  }
+  computed: {}
 })
 export default class Folders extends Vue {}
 </script>

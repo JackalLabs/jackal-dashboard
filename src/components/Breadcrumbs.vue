@@ -2,25 +2,30 @@
   <div class="breadcrumbs">
     <div
       class="crumb"
-      v-for="(stem, index) in location.split('/')"
+      v-for="(stem, index) in location()"
       :key="index"
-      @click="newLoc(index, location.split('/'))"
+      @click="newLoc(index)"
     >
-      <span> {{stem}} </span>
+      <span> {{ stem }} </span>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { ecosystem, setCurrentFolder } from '@/pseudostore'
 import { Options, Vue } from 'vue-class-component'
 
 @Options({
-  props: {
-    location: String
-  },
+  props: [],
   methods: {
-    newLoc (index, location) {
-      this.$emit('newLoc', { index, location })
+    async newLoc (index: number) {
+      const path = this.location().slice(0, index)
+      await setCurrentFolder(path, this.location()[index])
+    }
+  },
+  computed: {
+    location () {
+      return `${ecosystem.currDir.getWhereAmI()}/${ecosystem.currDir.getWhoAmI()}`.split('/')
     }
   }
 })
