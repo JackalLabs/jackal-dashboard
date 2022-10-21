@@ -1,10 +1,17 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
-    <ProgressLinear v-if="getLoadingStatus"/>
-    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu"/>
-    <router-view v-if="loadComplete"/>
-    <RightMenu v-if="loadComplete" v-on:notification="notificationEventListener"/>
-    <NotificationModule v-if="showNotification" :message="notification.message" :error="notification.error" />
+    <ProgressLinear v-if="getLoadingStatus" />
+    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu" />
+    <router-view v-if="loadComplete" />
+    <RightMenu
+      v-if="loadComplete"
+      v-on:notification="notificationEventListener"
+    />
+    <NotificationModule
+      v-if="showNotification"
+      :message="notification.message"
+      :error="notification.error"
+    />
   </div>
 </template>
 
@@ -53,9 +60,12 @@ declare global {
     loadComplete: false
   }),
   methods: {
-    async initPackage () {
+    async initPackage() {
       if (!window.keplr) {
-        await this.notificationEventListener({ message: 'Keplr must be installed!', error: true })
+        await this.notificationEventListener({
+          message: 'Keplr must be installed!',
+          error: true
+        })
         throw new Error('Keplr must be installed!')
       }
 
@@ -63,12 +73,20 @@ declare global {
       // todo - update to jackal testnet
       await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
 
-      setStore(await PStore.initStore({
-        signerChain: 'canine-1',
-        enabledChains: ['canine-1'],
-        queryAddr: 'http://localhost:1317',
-        txAddr: 'http://localhost:26657'
-      }))
+      setStore(
+        await PStore.initStore({
+          signerChain: 'canine-1',
+          enabledChains: ['canine-1'],
+          queryAddr: 'http://138.197.133.131:1317',
+          txAddr: 'http://138.197.133.131:26657'
+        })
+      )
+      // setStore(await PStore.initStore({
+      //   signerChain: 'canine-1',
+      //   enabledChains: ['canine-1'],
+      //   queryAddr: 'http://localhost:1317',
+      //   txAddr: 'http://localhost:26657'
+      // }))
       // const { initWallet, initFileIo, initRns, setCurrentFolder, setPrimaryRns, setCurrDir } = pS
       const activeStore = getStore() as IPseudovuex
 
@@ -105,32 +123,34 @@ declare global {
       console.log('jkladdr')
       console.log(globalWallet.getJackalAddress())
       console.dir(activeStore)
-      activeStore.setCurrDir(await globalFileIo.downloadFile(
-        'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-        // '49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44',
-        globalWallet.getJackalAddress(),
-        true
-      ))
+      activeStore.setCurrDir(
+        await globalFileIo.downloadFile(
+          'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+          // '49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44',
+          globalWallet.getJackalAddress(),
+          true
+        )
+      )
       console.log(currDir)
     },
-    toggleLeftMenu () {
+    toggleLeftMenu() {
       this.leftMenuActive = !this.leftMenuActive
     },
-    async notificationEventListener (data: INotificationEvent) {
+    async notificationEventListener(data: INotificationEvent) {
       this.showNotification = true
       this.notification = data
 
       // wait 5sec before unmounting NotificationModule
-      await new Promise(resolve => setTimeout(resolve, 5000))
+      await new Promise((resolve) => setTimeout(resolve, 5000))
       this.showNotification = false
     }
   },
   computed: {
-    currNavPath () {
+    currNavPath() {
       return useRoute().path || '/'
     }
   },
-  async mounted () {
+  async mounted() {
     window.onload = async () => {
       await this.initPackage()
       this.loadComplete = true
@@ -147,35 +167,35 @@ html body {
 }
 
 :root {
-  --app-background-color: #040D21;
-  --app-text-color: #C0C5CE;
-  --governance-staking-text-color: #FFFFFF;
-  --rightmenu-contents-background-color: #0B152C;
-  --rightmenu-wallet-background-color: #0B152C;
-  --rightmenu-wallet-border: 2px solid #19202E;
-  --rightmenu-dropzone-background-color: #040D21;
+  --app-background-color: #040d21;
+  --app-text-color: #c0c5ce;
+  --governance-staking-text-color: #ffffff;
+  --rightmenu-contents-background-color: #0b152c;
+  --rightmenu-wallet-background-color: #0b152c;
+  --rightmenu-wallet-border: 2px solid #19202e;
+  --rightmenu-dropzone-background-color: #040d21;
 }
 
 [curr-mode='light'] {
-  --app-background-color: #FFFFFF;
-  --app-text-color: #040D21;
-  --governance-staking-text-color: #040D21;
-  --rightmenu-contents-background-color: #F6F7FB;
-  --rightmenu-wallet-background-color: #FFFFFF;
-  --rightmenu-wallet-border: 2px solid #F6F7FB;
-  --rightmenu-dropzone-background-color: #ECF4F8;
+  --app-background-color: #ffffff;
+  --app-text-color: #040d21;
+  --governance-staking-text-color: #040d21;
+  --rightmenu-contents-background-color: #f6f7fb;
+  --rightmenu-wallet-background-color: #ffffff;
+  --rightmenu-wallet-border: 2px solid #f6f7fb;
+  --rightmenu-dropzone-background-color: #ecf4f8;
 }
 
 @font-face {
-  font-family: "Poppins";
-  src: local("Poppins"),
-   url(./assets/fonts/Poppins/Poppins-Regular.ttf) format("truetype");
+  font-family: 'Poppins';
+  src: local('Poppins'),
+    url(./assets/fonts/Poppins/Poppins-Regular.ttf) format('truetype');
 }
 
 @font-face {
-  font-family: "PoppinsSemi";
-  src: local("PoppinsSemi"),
-   url(./assets/fonts/Poppins/Poppins-Medium.ttf) format("truetype");
+  font-family: 'PoppinsSemi';
+  src: local('PoppinsSemi'),
+    url(./assets/fonts/Poppins/Poppins-Medium.ttf) format('truetype');
 }
 
 #prod {
@@ -187,7 +207,7 @@ html body {
   transition: 0.3s;
   height: 100vh;
   width: 100vw;
-  color: var( --app-text-color);
+  color: var(--app-text-color);
 
   position: absolute;
   top: 0;
@@ -197,11 +217,11 @@ html body {
   display: grid;
   grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
-  overflow-y:hidden;
+  overflow-y: hidden;
   height: 100vh;
 }
 
-.no-left-menu{
+.no-left-menu {
   grid-template-columns: min-content 1fr 352px !important;
 }
 
@@ -212,7 +232,7 @@ button {
 }
 
 // component specific styles
-  // should be kept in app.vue or component vue files?
+// should be kept in app.vue or component vue files?
 .staking-active {
   color: var(--governance-staking-text-color);
   transition: 0.3s;
@@ -245,7 +265,8 @@ button {
   color: var(--governance-staking-text-color);
 }
 
-.breadcrumbs, .settings-btn {
+.breadcrumbs,
+.settings-btn {
   background: var(--rightmenu-wallet-background-color);
   color: var(--app-text-color);
   border: 1px solid var(--rightmenu-dropzone-background-color);
