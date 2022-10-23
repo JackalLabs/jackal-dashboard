@@ -50,6 +50,7 @@ declare global {
     NotificationModule
   },
   data: () => ({
+    activeStore: null,
     notification: {
       message: 'placeholder',
       error: false
@@ -77,8 +78,10 @@ declare global {
         await PStore.initStore({
           signerChain: 'canine-1',
           enabledChains: ['canine-1'],
-          queryAddr: 'http://138.197.133.131:1317',
-          txAddr: 'http://138.197.133.131:26657'
+          // queryAddr: 'http://138.197.133.131:1317',
+          // txAddr: 'http://138.197.133.131:26657'
+          queryAddr: 'http://localhost:1317',
+          txAddr: 'http://localhost:26657'
         })
       )
       // setStore(await PStore.initStore({
@@ -110,9 +113,11 @@ declare global {
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
         } else {
-          activeStore.setPrimaryRns(existingNames[0])
+          activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
         }
         await globalFileIo.generateInitialDirs(['Home'])
+      } else {
+        activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
       }
 
       // todo - verify this logic
@@ -131,6 +136,7 @@ declare global {
           true
         )
       )
+      this.activeStore = activeStore
       console.log(currDir)
     },
     toggleLeftMenu() {
@@ -148,6 +154,9 @@ declare global {
   computed: {
     currNavPath() {
       return useRoute().path || '/'
+    },
+    loadingStatus() {
+      return this.activeStore.getLoadingStatus()
     }
   },
   async mounted() {
