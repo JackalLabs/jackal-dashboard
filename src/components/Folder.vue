@@ -23,10 +23,11 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { getStore } from '@/pseudovuex'
 import Dropdown from '@/components/DropDown.vue'
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
-
-import { setLoadingStatus } from '@/pseudostore'
 
 @Options({
   components: {
@@ -36,6 +37,7 @@ import { setLoadingStatus } from '@/pseudostore'
     name: String
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     dropDownActive: false,
     dropDownItems: [
       {
@@ -53,12 +55,12 @@ import { setLoadingStatus } from '@/pseudostore'
       this.dropDownActive = status
     },
     async deleteFolder() {
-      setLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
 
       // todo - verify logic
       this.removeChildFolders([this.name])
 
-      setLoadingStatus(false)
+      this.activeStore.updateLoadingStatus(false)
     }
   },
   computed: {}

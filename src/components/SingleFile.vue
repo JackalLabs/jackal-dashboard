@@ -78,7 +78,6 @@ import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
 import { svgMasterList } from '@/helpers/globals'
-import { handlers, setLoadingStatus } from '@/pseudostore'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
@@ -138,30 +137,9 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       aTag.download = file.name
       aTag.target = 'download-shell'
       aTag.click()
-      // if (this.activeStore.downloads[this.meta.name]) {
-      //   console.log('existing')
-      //   console.dir(this.activeStore.downloads[this.meta.name])
-      //   this.activeStore.downloads[this.meta.name].click()
-      // } else {
-      //   const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
-      //     await this.merkleFullPath,
-      //     this.activeStore.globalWallet.getJackalAddress(),
-      //     false
-      //   )
-      //   const file = await handler.receiveBacon()
-      //   const aTag: any = document.createElement('a')
-      //   aTag.href = URL.createObjectURL(file)
-      //   aTag.download = file.name
-      //   aTag.target = '_blank'
-      //   const dl = document.getElementById('download-links') as HTMLElement
-      //   dl.appendChild(aTag)
-      //   this.activeStore.downloads[this.meta.name] = aTag
-      //   this.activeStore.downloads[this.meta.name].click()
-      //   console.dir(this.activeStore.downloads[this.meta.name])
-      // }
     },
     async previewFile (status: boolean) {
-      setLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
@@ -176,7 +154,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
           this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-      setLoadingStatus(false)
+      this.activeStore.updateLoadingStatus(false)
     },
     formatFileSize (size: number) {
       // raw size is in Bytes
@@ -212,7 +190,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
         if (!alreadyShare) {
-          setLoadingStatus(true)
+          this.activeStore.updateLoadingStatus(true)
           const messageObject = {
             path: this.filePath,
             type: this.ident,
@@ -225,7 +203,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
           }
           const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
           console.log(contractTxResponse)
-          setLoadingStatus(false)
+          this.activeStore.updateLoadingStatus(false)
         } else {
           alert(`You already share this file with ${recipientAddr}`)
         }
@@ -244,7 +222,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       if (addressToRemove === null || addressToRemove.length === 0) {
         // do nothing
       } else {
-        setLoadingStatus(true)
+        this.activeStore.updateLoadingStatus(true)
         const messageObject = {
           path: this.filePath,
           type: this.ident,
@@ -258,7 +236,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
           notify: true
         }
         await this.getJackalContract.disallow_read(forScrt)
-        setLoadingStatus(false)
+        this.activeStore.updateLoadingStatus(false)
         this.togglePermissionPopUp(false)
       }
     },
@@ -267,11 +245,16 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       console.log('getLink')
     },
     async deleteFile () {
-      setLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
 
-      // todo - create file deletion
+      this.activeStore.globalFileIo.deleteTargets([
+        {
+          location: this.activeStore.getFileParent(),
+          name: this.meta.name
+        }
+      ])
 
-      setLoadingStatus(false)
+      this.activeStore.updateLoadingStatus(false)
     },
     tag () {
       //  !todo

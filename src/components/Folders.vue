@@ -21,10 +21,15 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { getStore } from '@/pseudovuex'
 import Folder from '@/components/Folder.vue'
-import { ecosystem, makeAndLoadFolder, setCurrentFolder, setLoadingStatus } from '@/pseudostore'
 
 @Options({
+  data: () => ({
+    activeStore: getStore() as IPseudovuex
+  }),
   components: {
     Folder
   },
@@ -48,15 +53,15 @@ import { ecosystem, makeAndLoadFolder, setCurrentFolder, setLoadingStatus } from
           location.reload()
         }
       } else if (folderName && folderName.length !== 0) {
-        setLoadingStatus(true)
-        await makeAndLoadFolder(folderName)
-        setLoadingStatus(false)
+        this.activeStore.updateLoadingStatus(true)
+        await this.activeStore.addAndOpenFolder(folderName)
+        this.activeStore.updateLoadingStatus(false)
       } else {
         // do nothing
       }
     },
     getChildDirs () {
-      return ecosystem.currDir.dirChildren
+      return this.activeStore.currDir.dirChildren
     }
   },
   computed: {}
