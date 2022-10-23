@@ -2,13 +2,24 @@
   <div class="right-menu">
     <div class="contents">
       <div id="app-wallet" class="wallet">
-        <WalletIcon/>
-        <p class="grey-text">{{ getName }}</p>
+        <WalletIcon @click="settings.showMenu = !settings.showMenu" />
+        <p class="grey-text">{{ activeStore.primaryRns }}</p>
+      </div>
+      <div v-if="settings.showMenu" class="settings-menu">
+        <span>Preferred RNS</span>
+
+        <select v-model="settings.rns">
+          <option>{{ activeStore.primaryRns }}</option>
+          <option v-for="(rns, index) in allOwnedRns" :key="index"> {{ rns.name }}</option>
+        </select>
+        <span>Preferred Provider</span>
+        <input v-model="settings.provider">
+        <button @click="saveSettings">Save</button>
       </div>
       <div class="balances">
         <h3>Wallet Balances</h3>
         <div class="token">
-          <img class="token-icon" src="../../public/jkl_token_icon.png" />
+          <img class="token-icon" src="../assets/tokens/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
             <p class="grey-text">{{ jklBalance }} JKL</p>
@@ -22,7 +33,7 @@
 <!--          </div>-->
 <!--        </div>-->
       </div>
-      <div class="uploads">
+      <div v-if="isHome" class="uploads">
         <h3>Upload Files</h3>
         <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
           <div v-if="!queueBlocklist.length" class="waiting" :class="dragging && 'active'">
@@ -35,7 +46,7 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="queueBlocklist.length" class="ready">
-            <img v-if="uploadingInProgress" class="loading-animation" src="../../public/jackal_loader_light.gif" />
+            <img v-if="uploadingInProgress" class="loading-animation" src="../assets/images/jackal_loader_light.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span><span>test</span>
@@ -61,6 +72,7 @@
 </template>
 
 <script lang="ts">
+import IRnsItem from '@/interfaces/IRnsItem'
 import { Options, Vue } from 'vue-class-component'
 import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
 
@@ -72,6 +84,7 @@ import UploadIcon from '@/assets/svg/UploadIcon.vue'
 import { truncate } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { useRoute } from 'vue-router'
 
 @Options({
   props: {},
@@ -98,9 +111,23 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     svg: {
       cancel: CancelIcon
     },
-    jklBalance: 0
+    jklBalance: '0',
+    settings: {
+      showMenu: false,
+      rns: '',
+      provider: ''
+    }
   }),
   methods: {
+    saveSettings () {
+      if (this.settings.rns) {
+        this.activeStore.primaryRns = this.settings.rns
+      }
+      if (this.settings.provider) {
+        this.activeStore.globalFileIo.forceProvider({ ip: this.settings.provider })
+      }
+      this.settings.showMenu = false
+    },
     async getJKLBalance () {
       return await this.activeStore.getJackalBalance()
     },
@@ -183,6 +210,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       // this.activeStore.addChildFiles(metas)
       this.activeStore.resetQueue()
 
+      this.jklBalance = await this.activeStore.getJackalBalance()
       this.uploadingInProgress = false
       this.activeStore.updateLoadingStatus(false)
       this.triggerNotification('Upload Completed')
@@ -202,10 +230,16 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       const tmp = this.activeStore.uploadQueue.map((meta: IFileUploadHandler) => meta.getWhoAmI())
       console.dir(tmp)
       return tmp
+    },
+    isHome () {
+      return useRoute().name === 'Home'
+    },
+    async allOwnedRns () {
+      return (await this.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)
     }
   },
   async mounted () {
-    // this.jklBalance = await this.activeStore.getJackalBalance()
+    this.jklBalance = await this.activeStore.getJackalBalance()
   }
 })
 export default class RightMenu extends Vue {}
@@ -266,6 +300,11 @@ h3 {
   margin-right: 1rem;
   display: flex;
   align-items: center;
+}
+
+.settings-menu {
+  display: flex;
+  flex-direction: column;
 }
 .balances {
   padding: 1rem 2rem;
