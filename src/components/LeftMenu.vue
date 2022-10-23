@@ -64,11 +64,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
         svg: HomeIcon,
         path: '/'
       },
-      {
-        label: 'Tagged',
-        svg: TaggedIcon,
-        path: '/tagged'
-      },
+      // {
+      //   label: 'Tagged',
+      //   svg: TaggedIcon,
+      //   path: '/tagged'
+      // },
       {
         label: 'Shared',
         svg: SharedIcon,
@@ -79,10 +79,15 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       //   svg: IntegrationsIcon,
       //   path: '/integrations'
       // },
+      // {
+      //   label: 'Contact',
+      //   svg: ContactIcon,
+      //   path: '/contact'
+      // },
       {
-        label: 'Contact',
-        svg: ContactIcon,
-        path: '/contact'
+        label: 'Name Service',
+        svg: TaggedIcon,
+        path: '/rns'
       },
       {
         label: 'Governance',
