@@ -70,9 +70,9 @@
 
 <script>
 import { Options, Vue } from 'vue-class-component'
-import jklTokenIcon from '../../public/jkl_token_icon.png'
-import usdcTokenIcon from '../../public/usdc_token_icon.png'
-import atomTokenIcon from '../../public/atom_token_icon.png'
+import jklTokenIcon from '@/assets/tokens/jkl_token_icon.png'
+import usdcTokenIcon from '@/assets/tokens/usdc_token_icon.png'
+import atomTokenIcon from '@/assets/tokens/atom_token_icon.png'
 import PopupModal from '../components/PopupModal.vue'
 
 @Options({

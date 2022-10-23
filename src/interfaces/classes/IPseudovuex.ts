@@ -28,11 +28,15 @@ export default interface IPseudovuex {
   addToQueue (toAdd: IFileUploadHandler[]): void
   removeFromQueue (toRemove: string): void
   resetQueue (): void
+  updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
+  addAndOpenFolder (folderName: string): Promise<void>
 
   /**
    * Getters
    */
   getFileParent (): string
-  getJackalBalance (): Promise<number>
+  getJackalBalance (): Promise<string>
+  rnsToBech32 (rns: string): Promise<string>
+  getLoadingStatus (): boolean
 }

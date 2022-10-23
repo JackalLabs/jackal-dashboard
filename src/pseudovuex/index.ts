@@ -1,5 +1,6 @@
 import {
-  FileIo, IFileDownloadHandler,
+  FileIo,
+  FolderHandler,
   IFileIo,
   IFileMeta,
   IFolderHandler,
@@ -93,6 +94,11 @@ export default class PStore implements IPseudovuex {
     this.currDir.addChildFiles(children)
   }
 
+  async addAndOpenFolder (folderName: string): Promise<void> {
+    if (!this.currDir) throw new Error('No currDir')
+    this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+  }
+
   /**
    * Getters
    */
@@ -101,9 +107,18 @@ export default class PStore implements IPseudovuex {
     return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
   }
 
-  async getJackalBalance (): Promise<number> {
+  async getJackalBalance (): Promise<string> {
     if (!this.globalWallet) throw new Error('No globalWallet set!')
     const res: ICoin = await this.globalWallet.getJackalBalance()
-    return Number(res.amount)
+    return (Number(res.amount) / 1000000).toFixed(3)
+  }
+
+  async rnsToBech32 (rns: string): Promise<string> {
+    if (!this.globalRns) throw new Error('No globalRns set!')
+    return await this.globalRns.findMatchingAddress(rns)
+  }
+
+  getLoadingStatus (): boolean {
+    return this.loadingStatus
   }
 }

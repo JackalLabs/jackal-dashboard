@@ -29,17 +29,20 @@
 </template>
 
 <script lang="ts">
+
 import { Options, Vue } from 'vue-class-component'
 import { IFileDownloadHandler } from 'jackal.js'
 
 import { svgMasterList } from '@/helpers/globals'
-import { setLoadingStatus } from '@/pseudostore'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   props: {
     message: ''
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     previewImg: '',
     previewFileSrc: '',
     fileName: '',
@@ -59,7 +62,7 @@ import { setLoadingStatus } from '@/pseudostore'
       aTag.click()
     },
     async previewFile (status: boolean) {
-      setLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
@@ -74,7 +77,7 @@ import { setLoadingStatus } from '@/pseudostore'
           this.previewFileSrc = URL.createObjectURL(newBlob)
         }
       }
-      setLoadingStatus(false)
+      this.activeStore.updateLoadingStatus(false)
     }
   },
   computed: {},

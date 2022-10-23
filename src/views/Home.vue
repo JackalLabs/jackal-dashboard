@@ -117,21 +117,9 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
     firstToLast: true
   }),
   methods: {
-    // todo - might need to make this a component?
-    // breadSelection (data: any) {
-    //   const { index, location } = data
-    //   let newPath = ''
-    //   location.map((e, i) => {
-    //     if (i <= index) {
-    //       newPath = `${newPath}/${e}`
-    //     } else {
-    //       this.updateCurrentFiles([])
-    //       this.updateCurrentFolders([])
-    //       this.updateActiveDir(newPath)
-    //       loadDirContents(newPath)
-    //     }
-    //   })
-    // },
+    createNewFolder() {
+      return true
+    },
     togglePricing(status: boolean) {
       this.showPricing = status
     }
