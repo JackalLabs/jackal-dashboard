@@ -160,7 +160,7 @@ html body {
   --rightmenu-contents-background-color: #ebedf6;
   --rightmenu-wallet-background-color: #FFFFFF;
   --rightmenu-wallet-border: 2px solid #ebedf6;
-  --rightmenu-dropzone-background-color: #ebedf6;
+  --rightmenu-dropzone-background-color: #bad5e0;
 }
 
 @font-face {
