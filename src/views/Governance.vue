@@ -20,11 +20,7 @@
         <div class="info-panel available">
           <p>Available to Stake</p>
           <p class="token-amount">
-            {{
-              getJKLBalance.toLocaleString(undefined, {
-                maximumFractionDigits: 2
-              })
-            }}
+            {{ jackalBalance }}
             <span>JKL</span>
           </p>
           <div class="bottom">
@@ -79,14 +75,16 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-// import { mapGetters, mapMutations } from 'vuex'
 import { SigningStargateClient } from '@cosmjs/stargate'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon'
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import Validator from '@/components/Governance/Validator.vue'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
+// todo - remove
 const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
 
 @Options({
@@ -94,6 +92,7 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     Validator
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     signingClient: '',
     walletAddress: '',
     validators: [],
@@ -105,10 +104,10 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
     }
   }),
   methods: {
-    // ...mapMutations(['updateJKLBalance', 'updateSigningClient']),
     async initKeplr() {
       const chainId = 'canine-1'
       // Request user for keplr access
+      if (!window.keplr || !window.getOfflineSigner) throw new Error()
       await window.keplr.enable(chainId)
       const offlineSigner = await window.getOfflineSigner(chainId)
       const accounts = await offlineSigner.getAccounts()
@@ -147,7 +146,7 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
 
       // get myValidators
       const rewardsList = data.rewards
-      rewardsList.map((e) => {
+      rewardsList.map((e: any) => {
         const fetchAmountStaked = async () => {
           const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
           const res = await fetch(url)
@@ -185,9 +184,9 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
       }
     },
     async claimRewardsClick() {
-      const txMsgs = []
+      const txMsgs: any[] = []
       // Loop through each validator in order to claim all the rewards
-      this.myValidators.map((e) => {
+      this.myValidators.map((e: any) => {
         txMsgs.push({
           typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
           value: {
@@ -220,10 +219,12 @@ const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
   },
   mounted() {
     console.log('mounted')
+  },
+  computed: {
+    jackalBalance () {
+      return this.activeStore.getJackalBalance()
+    }
   }
-  // computed: {
-  //   ...mapGetters(['getJKLBalance'])
-  // }
 })
 export default class Governance extends Vue {}
 </script>
