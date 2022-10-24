@@ -157,10 +157,10 @@ html body {
   --app-background-color: #FFFFFF;
   --app-text-color: #040D21;
   --governance-staking-text-color: #040D21;
-  --rightmenu-contents-background-color: #F6F7FB;
+  --rightmenu-contents-background-color: #ebedf6;
   --rightmenu-wallet-background-color: #FFFFFF;
-  --rightmenu-wallet-border: 2px solid #F6F7FB;
-  --rightmenu-dropzone-background-color: #ECF4F8;
+  --rightmenu-wallet-border: 2px solid #ebedf6;
+  --rightmenu-dropzone-background-color: #ebedf6;
 }
 
 @font-face {
