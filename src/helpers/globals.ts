@@ -74,8 +74,8 @@ export const secretTestnetConfig: TestnetConfig = {
 export const JackalLocalnetConfig: TestnetConfig = {
   chainId: 'canine-1',
   chainName: 'jackal',
-  rpc: 'http://138.197.133.131:26657',
-  rest: 'http://138.197.133.131:1317',
+  rpc: 'http://0.0.0.0:26657',
+  rest: 'http://0.0.0.0:1317',
   bip44: {
     coinType: 118
   },
