@@ -4,7 +4,7 @@
     <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu" />
     <router-view v-if="loadComplete" />
     <RightMenu
-      v-if="loadComplete"
+      v-if="loadComplete && !isBilling"
       v-on:notification="notificationEventListener"
     />
     <NotificationModule
@@ -108,14 +108,13 @@ declare global {
 
       if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
-        await globalWallet.initAccount()
+        await globalFileIo.generateInitialDirs(['Home'])
         const existingNames = await globalRns.findExistingNames()
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
         } else {
           activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
         }
-        await globalFileIo.generateInitialDirs(['Home'])
       } else {
         activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
       }
@@ -157,6 +156,9 @@ declare global {
     },
     loadingStatus() {
       return this.activeStore.getLoadingStatus()
+    },
+    isBilling () {
+      return useRoute().name === 'Billing'
     }
   },
   async mounted() {

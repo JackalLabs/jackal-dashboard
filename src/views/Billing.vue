@@ -15,6 +15,20 @@
       </label>
       <p>Annually</p>
     </div>
+    <div class="r-align">
+      <div class="token">
+        <img class="token-icon" src="../assets/tokens/jkl_token_icon.png" />
+        <div class="token-info">
+          <p>Jackal</p>
+          <p class="grey-text">{{ jklBalance }} JKL</p>
+        </div>
+      </div>
+      <div id="app-wallet" class="wallet">
+        <WalletIcon />
+        <p class="grey-text">{{ activeStore.primaryRns }}</p>
+      </div>
+    </div>
+
     <!-- <div class="close-btn" @click="closeBtnClick">x</div> -->
   </div>
   <div class="pricing-content">
@@ -34,6 +48,7 @@
 </template>
 
 <script lang="ts">
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import { Options, Vue } from 'vue-class-component'
 import PricingModule from '@/components/PricingModule.vue'
 import { getStore } from '@/pseudovuex'
@@ -41,10 +56,13 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
   components: {
-    PricingModule
+    PricingModule,
+    WalletIcon
   },
   props: {},
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
+    jklBalance: 0,
     billedAnnually: '',
     showPricing: true,
     pricingOptions: [
@@ -93,8 +111,9 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       this.showPricing = toggle
     }
   },
-  mounted () {
+  async mounted () {
     this.billedAnnually = this.$refs.billedAnnually.checked
+    this.jklBalance = await this.activeStore.getJackalBalance()
   }
 })
 export default class Tagged extends Vue {}
@@ -109,7 +128,7 @@ export default class Tagged extends Vue {}
 
 .pricing-content {
   background:#040D21;
-  width: 100%;
+  width: calc(100vw - 298px);
   box-sizing: border-box;
   padding: 0 20px;
   margin: 0 auto;
@@ -175,7 +194,7 @@ export default class Tagged extends Vue {}
 // Toggle Btn
 .month-yearly{
   background:#040D21;
-  // width: 90vw;
+   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   // margin-top: 3rem;
@@ -198,6 +217,41 @@ export default class Tagged extends Vue {}
   font-weight: 800;
   font-size: 20px;
   cursor: pointer;
+}
+.wallet {
+  // background: #040D21;
+  // border: 2px solid #19202E; both in App.vue for lightmode toggle
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+}
+.wallet-icon{
+  margin-right: 1rem;
+  display: flex;
+  align-items: center;
+}
+.balances {
+  padding: 1rem 2rem;
+}
+
+.token{
+  display: flex;
+  align-items: center;
+  padding-right: 25px;
+}
+.token-icon{
+  max-width: 30px;
+  max-height: 30px;
+  margin-right: 1rem;
+}
+.token-info{
+  line-height: 10px;
+}
+
+.r-align {
+  display: flex;
+  flex-direction: row;
 }
 
 .switch {
