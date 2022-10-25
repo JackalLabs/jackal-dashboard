@@ -1,7 +1,7 @@
 <template>
   <div class="folders" v-if="dirs.length > 0">
       <Folder
-        v-for="(dirName, index) of getChildDirs()"
+        v-for="(dirName, index) of getDirs()"
         :key="index"
         :name="dirName"
         @click="newLoc(dirName)"
@@ -13,7 +13,7 @@
         key="0"
         name="Create a folder"
         path=""
-        @click="createNewFolder"
+        @click="createFolder"
       />
       <p class="info-text">You have no folders here</p>
   </div>
@@ -38,33 +38,22 @@ import Folder from '@/components/Folder.vue'
     'mode'
   ],
   methods: {
-    // todo - reconcile with Folder version
-    // async newLoc (dirName: string) {
-    //   await setCurrentFolder(ecosystem.currDir.getWhereAmI(), dirName)
-    // },
-    async createNewFolder () {
-      const folderName = prompt('Enter new folder name:')?.trim()
-      if (folderName === 'bye_fren') {
-        const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
-        if (text === true) {
-          // todo - fix this?
-          await this.getJackalContract.forget_me()
-          console.log('bye bye')
-          location.reload()
-        }
-      } else if (folderName && folderName.length !== 0) {
-        this.activeStore.updateLoadingStatus(true)
-        await this.activeStore.addAndOpenFolder(folderName)
-        this.activeStore.updateLoadingStatus(false)
-      } else {
-        // do nothing
-      }
+    async createFolder () {
+      await this.activeStore.addAndOpenFolder()
     },
-    getChildDirs () {
-      return this.activeStore.currDir.dirChildren
+    getDirs () {
+      if (!this.activeStore.currDir) throw new Error('No currDir')
+      return this.activeStore.currDir.getChildDirs()
+    },
+    async newLoc (name: string) {
+      await this.activeStore.setCurrentFolder(this.location, name)
     }
   },
-  computed: {}
+  computed: {
+    location () {
+      return `${this.activeStore.currDir.getWhereAmI()}/${this.activeStore.currDir.getWhoAmI()}`
+    }
+  }
 })
 export default class Folders extends Vue {}
 </script>
