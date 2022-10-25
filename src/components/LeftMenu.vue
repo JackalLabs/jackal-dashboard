@@ -25,6 +25,7 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
+      <StorageUsedBar />
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -45,6 +46,8 @@ import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 
+import StorageUsedBar from '@/components/StorageUsedBar.vue'
+
 @Options({
   props: {
     current: String
@@ -53,7 +56,8 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     JackalLogo,
     JackalHead,
     CollapseIcon,
-    LightModeIcon
+    LightModeIcon,
+    StorageUsedBar
   },
   data: () => ({
     menuActive: true,
@@ -93,12 +97,12 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
         label: 'Governance',
         svg: GovernanceIcon,
         path: '/governance'
-      },
-      {
-        label: 'Billing',
-        svg: SharedIcon,
-        path: '/billing'
       }
+      // {
+      //   label: 'Billing',
+      //   svg: SharedIcon,
+      //   path: '/billing'
+      // }
     ]
   }),
   methods: {
