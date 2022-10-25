@@ -7,12 +7,17 @@
     <div class="outerbar mt">
       <div class="innerbar"></div>
     </div>
-    <button
+    <router-link
+        :to="'/billing'"
+      >
+        <button
     @click="click"
      class="primary-btn mt"
      >
      Buy Storage
      </button>
+      </router-link>
+
   </div>
 </template>
 
