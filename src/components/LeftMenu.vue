@@ -93,6 +93,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
         label: 'Governance',
         svg: GovernanceIcon,
         path: '/governance'
+      },
+      {
+        label: 'Billing',
+        svg: SharedIcon,
+        path: '/billing'
       }
     ]
   }),
