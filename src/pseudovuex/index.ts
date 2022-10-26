@@ -13,6 +13,7 @@ import {
 } from 'jackal.js'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import ICoin from '@/interfaces/ICoin'
+import { IUsage } from '@/interfaces/IUsage'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -33,6 +34,7 @@ export default class PStore implements IPseudovuex {
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
+  usage: IUsage | null
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -42,6 +44,7 @@ export default class PStore implements IPseudovuex {
     this.uploadQueue = []
     this.loadingStatus = false
     this.downloads = {}
+    this.usage = null
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -64,6 +67,10 @@ export default class PStore implements IPseudovuex {
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
     this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+  }
+
+  setUsage(usage: IUsage): void {
+    this.usage = usage
   }
 
   setPrimaryRns (newPrimary: any): void {

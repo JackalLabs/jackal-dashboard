@@ -1,8 +1,15 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
     <ProgressLinear v-if="loadingStatus" />
-    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu" />
-    <router-view v-if="loadComplete" />
+    <LeftMenu
+      v-if="loadComplete"
+      :current="currNavPath"
+      v-on:toggleMenu="toggleLeftMenu"
+    />
+    <router-view
+      v-if="loadComplete"
+      v-on:notification="notificationEventListener"
+    />
     <RightMenu
       v-if="loadComplete && !isBilling"
       v-on:notification="notificationEventListener"
@@ -26,6 +33,7 @@ import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
+import { IStorageClientUsage, IPayData } from 'jackal.js'
 import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -93,7 +101,9 @@ declare global {
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
         } else {
-          activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
+          activeStore.setPrimaryRns(
+            (await globalRns.findExistingNames())[0].name
+          )
         }
       } else {
         activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
@@ -109,6 +119,24 @@ declare global {
           true
         )
       )
+      const clientUsage:IStorageClientUsage = (await globalWallet.getClientUsage(
+        globalWallet.getJackalAddress()
+      )) as IStorageClientUsage // TODO: ISTORAGECLIENTUSAGE
+      // console.log(clientUsage.usage)
+
+      const p = await globalWallet.getGetPayData(
+        globalWallet.getJackalAddress()
+      )
+      if (p) {
+        const payData = p
+        activeStore.setUsage({
+          address: globalWallet.getJackalAddress(),
+          bytes: Number(payData.bytes),
+          used: Number(clientUsage.usage),
+          expires: Number(payData.blocks_remaining)
+        })
+      }
+
       this.activeStore = activeStore
       console.log(currDir)
     },
@@ -128,10 +156,10 @@ declare global {
     currNavPath() {
       return useRoute().path || '/'
     },
-    loadingStatus() {
-      return this.activeStore.getLoadingStatus()
-    },
-    isBilling () {
+    // loadingStatus() {
+    //   return this.activeStore.getLoadingStatus()
+    // },
+    isBilling() {
       return useRoute().name === 'Billing'
     }
   },
@@ -199,8 +227,9 @@ html body {
   left: 0;
   z-index: 0;
 
-  display: grid;
-  grid-template-columns: 258px 1fr 352px;
+  display: flex;
+  flex-direction: row;
+  // grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
   overflow-y: hidden;
   height: 100vh;
@@ -245,7 +274,7 @@ button {
   transition: border 0.3s;
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(.disabled) {
   background: var(--rightmenu-wallet-background-color);
   color: var(--governance-staking-text-color);
 }
