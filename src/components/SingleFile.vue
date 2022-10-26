@@ -30,12 +30,12 @@
         <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
         <p class="sharing-file-name">Share "{{ meta.name }}"</p>
         <div class="allow-section">
-          <p>Enter an address you are sharing this with: </p>
+          <p>Enter an address or RNS you want to share this with: </p>
           <input
             tabindex="0"
             @keydown.esc="togglePermissionPopUp(false)"
             ref="addressInput"
-            placeholder="secret1..."
+            placeholder="jkl1..."
             @keydown.enter="shareBtnClick"
           >
           <button @click="shareBtnClick">Share</button>
@@ -183,7 +183,16 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     },
     // todo review
     async shareBtnClick () {
-      const recipientAddr = this.$refs.addressInput.value.trim()
+      const recipientAddr: string = this.$refs.addressInput.value.trim()
+      if (recipientAddr.endsWith('.rns') || !recipientAddr.startsWith('jkl1')) {
+        const jklAddr = this.activeStore.rnsToBech32(recipientAddr)
+        if (!jklAddr) {
+          alert('Please enter a valid address')
+          throw new Error('Invalid RNS')
+        }
+      } else {
+
+      }
       const addressPrefix = recipientAddr.substring(0, 7)
       if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45 || recipientAddr === this.getAddress) {
         alert('Please enter a valid address')

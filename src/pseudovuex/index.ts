@@ -115,7 +115,7 @@ export default class PStore implements IPseudovuex {
 
   async rnsToBech32 (rns: string): Promise<string> {
     if (!this.globalRns) throw new Error('No globalRns set!')
-    return await this.globalRns.findMatchingAddress(rns)
+    return await this.globalRns.findMatchingAddress(rns) || ''
   }
 
   getLoadingStatus (): boolean {
