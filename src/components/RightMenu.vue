@@ -1,31 +1,42 @@
 <template>
   <div class="right-menu">
     <div class="contents">
-      <div class="wallet">
-        <WalletIcon/>
-        <p class="grey-text">{{ getName }}</p>
+      <div id="app-wallet" class="wallet">
+        <WalletIcon @click="settings.showMenu = !settings.showMenu" />
+        <p class="grey-text">{{ activeStore.primaryRns }}</p>
+      </div>
+      <div v-if="settings.showMenu" class="settings-menu">
+        <span>Preferred RNS</span>
+
+        <select v-model="settings.rns">
+          <option>{{ activeStore.primaryRns }}</option>
+          <option v-for="(rns, index) in allOwnedRns" :key="index"> {{ rns.name }}</option>
+        </select>
+        <span>Preferred Provider</span>
+        <input v-model="settings.provider">
+        <button @click="saveSettings">Save</button>
       </div>
       <div class="balances">
         <h3>Wallet Balances</h3>
         <div class="token">
-          <img class="token-icon" src="../../public/jkl_token_icon.png" />
+          <img class="token-icon" src="../assets/tokens/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
-            <p class="grey-text">0 JKL</p>
+            <p class="grey-text">{{ jklBalance }} JKL</p>
           </div>
         </div>
-        <div class="token">
-          <img class="token-icon" src="../../public/scrt_token_icon.png" />
-          <div class="token-info">
-            <p>Secret Network</p>
-            <p class="grey-text">{{ getBalance }} SCRT</p>
-          </div>
-        </div>
+<!--        <div class="token">-->
+<!--          <img class="token-icon" src="../../public/scrt_token_icon.png" />-->
+<!--          <div class="token-info">-->
+<!--            <p>Secret Network</p>-->
+<!--            <p class="grey-text">{{ getBalance }} SCRT</p>-->
+<!--          </div>-->
+<!--        </div>-->
       </div>
-      <div class="uploads">
+      <div v-if="isHome" class="uploads">
         <h3>Upload Files</h3>
         <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
-          <div v-if="!getQueue.length" class="waiting" :class="dragging && 'active'">
+          <div v-if="!queueBlocklist.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
@@ -35,53 +46,55 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <Spinner class="loading-spinner" v-if="uploadingInProgress"/>
+            <img v-if="uploadingInProgress && getCurrMode === 'dark'" class="loading-animation" src="../assets/images/jackal_loader_light.gif" />
+            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../assets/images/jackal_loader_dark.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
-              <div v-for="(item, index) in getQueue" :key="index" class="file" >
-                <span>{{ doTruncate(item.name) }}</span>
-                <button @click="removeFromQueue" :id="item.name"><component :is="svg.cancel" :key="index" /></button>
+              <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
+                <span>{{ doTruncate(name) }}</span><span>test</span>
+                <button @click="stripFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
               </div>
             </div>
-            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">Encrypt & Upload</button>
+            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
       </div>
-      <div class="integrations">
-        <h3>Active Integrations</h3>
-        <div v-for="(item, index) in intItems" :key="index" class="integration-list">
-          <img class="integration-icon" src="../../public/jkl_token_icon.png" />
-          <div class="integration-info">
-            <p>{{ item.title }}</p>
-            <p class="grey-text">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
+<!--      <div class="integrations">-->
+<!--        <h3>Active Integrations</h3>-->
+<!--        <div v-for="(item, index) in intItems" :key="index" class="integration-list">-->
+<!--          <img class="integration-icon" src="../../public/jkl_token_icon.png" />-->
+<!--          <div class="integration-info">-->
+<!--            <p>{{ item.title }}</p>-->
+<!--            <p class="grey-text">{{ item.description }}</p>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 </template>
 
 <script lang="ts">
+import IRnsItem from '@/interfaces/IRnsItem'
 import { Options, Vue } from 'vue-class-component'
+import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
+
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
-import UploadIcon from '../assets/svg/UploadIcon.vue'
-import Spinner from '@/components/Spinner.vue'
-import { mapGetters, mapMutations } from 'vuex'
-import { truncate, saveDir, singleUpload, loadDirContents } from '@/helpers/util'
-import { updateBalance } from '@/helpers/money'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
+
+import { truncate } from '@/helpers/util'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { useRoute } from 'vue-router'
 
 @Options({
-  props: {
-    jkl: Number,
-    scrt: Number
-  },
+  props: {},
   components: {
     UploadIcon,
-    WalletIcon,
-    Spinner
+    WalletIcon
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     uploadingInProgress: false,
     dragging: false,
     intItems: [
@@ -98,15 +111,27 @@ import { updateBalance } from '@/helpers/money'
     ],
     svg: {
       cancel: CancelIcon
+    },
+    jklBalance: '0',
+    settings: {
+      showMenu: false,
+      rns: '',
+      provider: ''
     }
   }),
   methods: {
-    ...mapMutations([
-      'updateCurrentFiles',
-      'updateCurrentFolders',
-      'updateQueue',
-      'updateLoadingStatus'
-    ]),
+    saveSettings () {
+      if (this.settings.rns) {
+        this.activeStore.primaryRns = this.settings.rns
+      }
+      if (this.settings.provider) {
+        this.activeStore.globalFileIo.forceProvider({ ip: this.settings.provider })
+      }
+      this.settings.showMenu = false
+    },
+    async getJKLBalance () {
+      return await this.activeStore.getJackalBalance()
+    },
     dragover (e: any) {
       e.preventDefault()
       this.dragging = true
@@ -120,42 +145,29 @@ import { updateBalance } from '@/helpers/money'
       // for .dropzone styling
       this.dragging = false
 
-      const preQueue: any[] = []
-      if (e.dataTransfer?.items) {
-        preQueue.push(...[...e.dataTransfer.items]
-          .filter(file => file.kind === 'file')
-          .filter(file => !this.queueBlocklist.includes(file.getAsFile()?.name))
-          .map(file => ({
-            file: file.getAsFile(),
-            name: file.getAsFile()?.name,
-            size: file.getAsFile()?.size,
-            type: file.getAsFile()?.type,
-            status: 'Queued'
-          })))
-      } else if (e.dataTransfer?.files) {
-        const files = e.dataTransfer?.files || []
-        preQueue.push(...[...files]
-          .filter(file => !this.queueBlocklist.includes(file.name))
-          .map(file => ({
-            file: file,
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            status: 'Queued'
-          })))
+      const preQueue: File[] = []
+
+      if (e.dataTransfer?.items?.length) {
+        const { items } = e.dataTransfer
+        preQueue.push(
+          ...[...items].filter(file => file.kind === 'file' && !this.queueBlocklist.includes(file.getAsFile()?.name))
+            .map(item => item.getAsFile() as File)
+        )
+      } else if (e.dataTransfer?.files?.length) {
+        const { files } = e.dataTransfer
+        preQueue.push(
+          ...[...files].filter(file => !this.queueBlocklist.includes(file.name))
+        )
       } else {
-        console.log('something is wrong in doDrop ???')
-        // do nothing
+        console.warn('is something wrong in doDrop ???')
       }
 
-      // Add more files in queue instead of replacing
-      const newQueue = this.getQueue
-      if (preQueue) {
-        preQueue.map(e => {
-          newQueue.push(e)
-        })
-      }
-      this.updateQueue(newQueue)
+      const preppedQueue: TFileOrFFile[] = await Promise.all(
+        preQueue.map(async (file) => {
+          return await FileUploadHandler.trackFile(file, this.activeStore.getFileParent()) as IFileUploadHandler
+        }))
+      console.dir(preppedQueue)
+      this.activeStore.addToQueue(preppedQueue)
     },
     triggerPicker () {
       this.$refs.singleFile.click()
@@ -176,131 +188,68 @@ import { updateBalance } from '@/helpers/money'
       }
       this.doDrop(toDrop)
     },
-    removeFromQueue (e: any) {
-      const fileToRemove = e.currentTarget.id
-      const filter = this.getQueue.filter((e: any) => e.name !== fileToRemove)
-      this.updateQueue(filter)
+    stripFromQueue (e: any) {
+      this.activeStore.removeFromQueue(e.currentTarget.getName())
     },
     async betterProcessUploads () {
       this.uploadingInProgress = true
-      this.updateLoadingStatus(true)
+      this.activeStore.updateLoadingStatus(true)
 
-      if (!this.getQueue.length) {
+      if (!this.activeStore.uploadQueue.length) {
         return false
       }
-      const scrtData = {
-        contents_list: [] as string[],
-        path_list: [] as string[],
-        pkey_list: [] as string[],
-        skey_list: [] as string[]
-      }
-      const sessionContract = this.getJackalContract
-      // const fosterKids = this.getCurrentFiles.map((file: any) => file.path)
-      const fosterKids = this.getCurrentFiles.map((file: any) => file)
 
-      for (let i = 0; i < this.getQueue.length; i++) {
-        const curr = this.getQueue[i]
-        if (curr.status !== 'Encrypted') {
-          console.log('Encrypting...')
-          const uploadResult = await singleUpload(curr.file, false)
-          const storagePath = `${this.getAddress}${this.getActiveDir}/${uploadResult!.meta}`
+      const metas = this.activeStore.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
+      const prevChildren = { ...this.activeStore.currDir.getChildFiles() }
+      this.activeStore.addChildFiles(metas)
+      this.activeStore.uploadQueue.push(this.activeStore.currDir)
+      await this.activeStore.globalFileIo.uploadFiles(
+        this.activeStore.uploadQueue,
+        this.activeStore.globalWallet.getJackalAddress(),
+        prevChildren
+      )
+      // this.activeStore.addChildFiles(metas)
+      this.activeStore.resetQueue()
 
-          scrtData.contents_list.push(uploadResult!.contents)
-          scrtData.path_list.push(storagePath)
-          scrtData.pkey_list.push(uploadResult!.pkey)
-          scrtData.skey_list.push(uploadResult!.skey)
-
-          // Check if file with the same name already exist
-          const currentFileName = curr.name
-          let nameExist = false
-
-          fosterKids.map((e: any) => {
-            if (currentFileName === e.name) {
-              nameExist = true
-            }
-          })
-
-          const newKid = {
-            name: curr.name,
-            size: curr.size,
-            type: curr.type,
-            path: storagePath
-          }
-
-          if (!nameExist) {
-            fosterKids.push(newKid)
-          }
-        } else {
-          console.log('Already Encrypted')
-        }
-      }
-
-      if (scrtData.path_list.length) {
-        const dir = this.getCurrentDir
-        dir.fileChildren = [...fosterKids]
-
-        // saveDir here
-        const { whoAmI } = dir
-        const tmpFile = new File([JSON.stringify(dir)], whoAmI)
-        const uploadResult = await singleUpload(tmpFile, true)
-        scrtData.contents_list.push(uploadResult!.contents)
-        scrtData.path_list.push(whoAmI)
-        scrtData.pkey_list.push(uploadResult!.pkey)
-        scrtData.skey_list.push(uploadResult!.skey)
-
-        await sessionContract.create_multi(scrtData)
-
-        // For node's reward
-        scrtData.pkey_list.forEach(pkey => {
-          this.afterContractSave(pkey)
-        })
-        // Update current files to an empty array to make it looks like the page refreshes
-        await this.updateCurrentFiles([])
-        // This will update CurrentFiles, CurrentFolders, and CurrentDir at the end of proccessUploads
-        loadDirContents(this.getActiveDir)
-      }
-
-      updateBalance(this.getAddress)
-      this.updateQueue([])
+      this.jklBalance = await this.activeStore.getJackalBalance()
       this.uploadingInProgress = false
-      this.updateLoadingStatus(false)
-    },
-    afterContractSave (pkey: string) {
-      const data = new FormData()
-      data.append('pkey', pkey)
-      fetch(`https://${this.getNodeUrl}/finish_upload`, {
-        method: 'POST',
-        body: data
-      })
-        .then(resp => resp.json())
-        .then(resp => {
-          console.dir(resp)
-
-          console.log('upload complete')
-        })
+      this.activeStore.updateLoadingStatus(false)
+      this.triggerNotification('Upload Completed')
     },
     doTruncate (str: string) {
       return truncate(str)
+    },
+    triggerNotification (message: string, error: boolean) {
+      this.$emit('notification', {
+        message,
+        error
+      })
     }
   },
   computed: {
-    ...mapGetters([
-      'getName',
-      'getBalance',
-      'getQueue',
-      'getAddress',
-      'getNodeUrl',
-      'getActiveDir',
-      'getCurrentFiles',
-      'getJackalContract',
-      'getCurrentDir'
-    ]),
     queueBlocklist () {
-      return this.getQueue.map((file: any) => file.name)
+      const tmp = this.activeStore.uploadQueue.map((meta: IFileUploadHandler) => meta.getWhoAmI())
+      console.dir(tmp)
+      return tmp
+    },
+    getQueue () {
+      return this.activeStore.uploadQueue
+    },
+    isHome () {
+      return useRoute().name === 'Home'
+    },
+    async allOwnedRns () {
+      return (await this.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)
+    },
+    getCurrMode () {
+      return document.documentElement.getAttribute('curr-mode')
     }
+  },
+  async mounted () {
+    this.jklBalance = await this.activeStore.getJackalBalance()
   }
 })
-export default class HelloWorld extends Vue {}
+export default class RightMenu extends Vue {}
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
@@ -326,6 +275,9 @@ h3 {
   overflow-x: hidden;
   box-sizing: border-box;
   padding-top: 12px;
+  width: 352px;
+  max-width: 352px;
+  min-width: 352px;
 }
 
 .right-menu::-webkit-scrollbar {
@@ -347,8 +299,8 @@ h3 {
   border-radius: 24px;
 }
 .wallet {
-  background: #040D21;
-  border: 2px solid #19202E;
+  // background: #040D21;
+  // border: 2px solid #19202E; both in App.vue for lightmode toggle
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -358,6 +310,11 @@ h3 {
   margin-right: 1rem;
   display: flex;
   align-items: center;
+}
+
+.settings-menu {
+  display: flex;
+  flex-direction: column;
 }
 .balances {
   padding: 1rem 2rem;
@@ -385,7 +342,7 @@ h3 {
   height: 250px;
   margin: 24px;
   padding: 1rem 0;
-  background: #040D21;
+  // background: #040D21; in App.vue for lightmode toggle
   border-radius: 14px;
 }
 .dropzone.active{
@@ -425,14 +382,15 @@ h3 {
 .primary-btn{
   padding: 1rem 2rem;
   border-radius: 14px;
-  border: 1px solid #040D21;
+  // border: 1px solid #040D21; in app.vue
   background-color: #078286;
+  color: #FFFFFF;
   font-weight: bold;
 }
 
 .primary-btn:hover {
   cursor: pointer;
-  background-color: #0B152C;
+  // background-color: #0B152C; in appvue
   border: 1px solid #078286;
 }
 
@@ -474,5 +432,11 @@ h3 {
 }
 .integration-info{
   line-height: 20px;
+}
+.loading-animation{
+  margin-left: 17%;
+  margin-bottom: 10%;
+  opacity: 85%;
+  max-width: 70%;
 }
 </style>

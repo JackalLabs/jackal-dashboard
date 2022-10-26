@@ -1,21 +1,35 @@
 <template>
-  <div class="folders">
+  <div class="folders" v-if="dirs.length > 0">
       <Folder
-        v-for="(d, index) of dirs"
+        v-for="(dirName, index) of getDirs()"
         :key="index"
-        :name="d.name"
-        :path="d.path"
-        @click="newLoc(d.path)"
+        :name="dirName"
+        @click="newLoc(dirName)"
       />
+  </div>
+  <div class="folders" v-if="dirs.length == 0">
+      <Folder
+        class="placeholder"
+        key="0"
+        name="Create a folder"
+        path=""
+        @click="createFolder"
+      />
+      <p class="info-text">You have no folders here</p>
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import Folder from '@/components/Folder'
-import { mapGetters, mapMutations } from 'vuex'
+
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { getStore } from '@/pseudovuex'
+import Folder from '@/components/Folder.vue'
 
 @Options({
+  data: () => ({
+    activeStore: getStore() as IPseudovuex
+  }),
   components: {
     Folder
   },
@@ -24,18 +38,21 @@ import { mapGetters, mapMutations } from 'vuex'
     'mode'
   ],
   methods: {
-    ...mapMutations([
-      'updateActiveDir'
-    ]),
-    newLoc (path) {
-      this.$emit('newLoc', path.replace(/\/+/g, '/'))
+    async createFolder () {
+      await this.activeStore.addAndOpenFolder()
+    },
+    getDirs () {
+      if (!this.activeStore.currDir) throw new Error('No currDir')
+      return this.activeStore.currDir.getChildDirs()
+    },
+    async newLoc (name: string) {
+      await this.activeStore.setCurrentFolder(this.location, name)
     }
   },
   computed: {
-    ...mapGetters([
-      'getAddress',
-      'getActiveDir'
-    ])
+    location () {
+      return `${this.activeStore.currDir.getWhereAmI()}/${this.activeStore.currDir.getWhoAmI()}`
+    }
   }
 })
 export default class Folders extends Vue {}
@@ -49,6 +66,12 @@ export default class Folders extends Vue {}
   // justify-content: space-evenly;
   gap: 40px;
   width: fit-content;
+}
+
+.info-text{
+  font-size: 1.2rem;
+  color: #757B87;
+  margin: auto;
 }
 
 </style>

@@ -1,31 +1,38 @@
 <template>
   <div class="home">
-    <div class="content">
+    <div v-if="alreadyInit" class="content">
       <div class="topper">
-        <Breadcrumbs @new-loc="breadSelection" :location="getActiveDir.substring(1)"/>
-        <button class="settings btn">
-          <component :is="svg.settings" />
-        </button>
+        <Breadcrumbs />
+<!--        <button class="settings btn">-->
+<!--          <component :is="svg.settings" />-->
+<!--        </button>-->
       </div>
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
-          <button class="new-folder-btn" @click="createNewFolder">+ New Folder</button>
+          <button class="new-folder-btn" @click="createFolder">
+            + New Folder
+          </button>
         </div>
-        <Folders :dirs="getCurrentFolders" :mode="mode"/>
+        <Folders :dirs="childFolders" :mode="mode" />
       </div>
-      <h3 v-if="loading">Loading...</h3>
       <div>
         <div class="filebar">
           <h2>Files</h2>
           <div class="options">
-            <button class="listmode btn" :class="{activemode: mode == 'list'}">
+            <button
+              class="listmode btn"
+              :class="{ activemode: mode == 'list' }"
+            >
               <component :is="svg.listMode" />
             </button>
-            <button class="tilemode btn" :class="{activemode: mode == 'tile'}">
+            <button
+              class="tilemode btn"
+              :class="{ activemode: mode == 'tile' }"
+            >
               <component :is="svg.tileMode" />
             </button>
-            <button class="sortorder btn">
+            <button class="sortorder btn" @click="firstToLast = !firstToLast">
               <div class="svg">
                 <component :is="svg.sortOrder" />
               </div>
@@ -36,41 +43,53 @@
             </button>
           </div>
         </div>
-        <h3 v-if="getCurrentFiles.length == 0">Empty...</h3>
-        <Files :files="getCurrentFiles" :fetch="mkDownload" :mode="mode" :url="getNodeUrl" />
+        <Files :files="childFiles" />
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { FolderHandler, IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Breadcrumbs'
-import Folders from '@/components/Folders'
-import Files from '@/components/Files'
-import SettingsSvg from '@/assets/svg/SettingsIcon'
-import ListModeSvg from '@/assets/svg/ListIcon'
-import TileModeSvg from '@/assets/svg/SquaresIcon'
-import SortOrderSvg from '@/assets/svg/SortIcon'
+import Breadcrumbs from '@/components/Breadcrumbs.vue'
+import Folders from '@/components/Folders.vue'
+import Files from '@/components/Files.vue'
+import PricingModule from '@/components/PricingModule.vue'
 
-import { onAccountChange, refContract, viewingKeyManager } from '@stakeordie/griptape.js'
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
+import ListModeSvg from '@/assets/svg/ListIcon.vue'
+import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
+import SortOrderSvg from '@/assets/svg/SortIcon.vue'
 
-import { deleteTarget, buildDir, saveDir, loadDirContents } from '@/helpers/util'
-import { fetchFile } from '@/helpers/fetch'
-import { mapGetters, mapMutations } from 'vuex'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-onAccountChange(() => {
-  window.location.reload()
-})
+function sortStandard(a: IFileMeta, b: IFileMeta) {
+  const A = a.name.toLowerCase()
+  const B = b.name.toLowerCase()
+  if (A < B) {
+    return -1
+  } else if (A > B) {
+    return 1
+  } else {
+    return 0
+  }
+}
+function sortReversed(a: IFileMeta, b: IFileMeta) {
+  return sortStandard(b, a)
+}
 
 @Options({
   components: {
     Breadcrumbs,
     Folders,
-    Files
+    Files,
+    PricingModule
   },
   props: {},
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     svg: {
       settings: SettingsSvg,
       listMode: ListModeSvg,
@@ -82,225 +101,32 @@ onAccountChange(() => {
       fileChildren: [],
       whoAmI: ''
     },
-    loading: false
-    // dDir: '/beta'
+    alreadyInit: true,
+    showPricing: false,
+    firstToLast: true
   }),
   methods: {
-    ...mapMutations([
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
-      'updateLoadingStatus'
-    ]),
-    async mkDownload (record) {
-      await this.contract.get_contents(this.viewingKey(), record.longName)
-        .then(async (resp) => {
-          console.dir(resp)
-          const fullRecord = {
-            ...JSON.parse(resp.file.contents),
-            name: record.name
-          }
-          const fileData = await fetchFile(fullRecord, this.nodeUrl)
-          const file = new File([fileData.data], fileData.name)
-          const aTag = document.createElement('a')
-          aTag.href = URL.createObjectURL(file)
-          aTag.download = fileData.name
-          aTag.target = '_blank'
-          aTag.click()
-        })
+    async createFolder () {
+      await this.activeStore.addAndOpenFolder()
     },
-    async deleteDir (path) {
-      this.processing = true
-      const toDelete = await deleteTarget(path, this.nodeUrl, this.viewingKey(), this.contract.get_contents)
-        .catch(err => this.handleError(err, 'Single deleteTarget build failed'))
-      console.log('toDelete')
-      console.dir(toDelete)
-      await this.contract.remove_multi(toDelete)
-        .catch(err => this.handleError(err, 'Single remove_multi failed'))
-
-      this.dirData.dirChildren = this.dirData.dirChildren.filter(dir => dir !== path)
-      await saveDir(this.dirData)
-
-      this.processing = false
-    },
-    async deleteList () {
-      this.processing = true
-      const { dirs, files } = this.cbSets
-      const deletionList = []
-      for (let i = 0; i < dirs.length; i++) {
-        const toDelete = await deleteTarget(dirs[i], this.nodeUrl, this.viewingKey(), this.contract.get_contents)
-          .catch(err => this.handleError(err, 'List deleteTarget build failed'))
-        deletionList.push(...toDelete)
-      }
-      deletionList.push(...files)
-
-      console.log('deletionList')
-      console.dir(deletionList)
-
-      await this.contract.remove_multi(deletionList)
-        .catch(err => this.handleError(err, 'List remove_multi failed'))
-
-      const { fileChildren, dirChildren } = this.dirData
-      this.dirData.fileChildren = fileChildren.filter(file => !files.includes(file))
-      this.dirData.dirChildren = dirChildren.filter(dir => !dirs.includes(dir))
-      await saveDir(this.dirData)
-
-      this.processing = false
-    },
-    async setVk (exists) {
-      const refCon = refContract(this.contract.id)
-      await refCon.create_viewing_key()
-        .then(resp => {
-          const respObj = resp.parse()
-          console.dir(respObj)
-          if (exists) {
-            viewingKeyManager.set(refCon, respObj.create_viewing_key.key)
-          } else {
-            viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-          }
-        })
-        .catch(() => console.warn('Set viewing key failed'))
-    },
-    async verifyVk () {
-      console.log(`this : ${this.getAddress}/`)
-      return await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/`)
-        .then(resp => {
-          console.dir(resp)
-          return true
-        })
-        .catch(() => {
-          console.warn('Viewing key verification failed')
-          return false
-        })
-    },
-    async processVk (key) {
-      if (key) {
-        const valid = await this.verifyVk()
-        console.log(valid)
-        if (valid) {
-          // do nothing
-        } else {
-          await this.setVk(true)
-        }
-      } else {
-        console.warn('No Viewing Key Saved, Creating...')
-        await this.setVk(false)
-      }
-    },
-    viewingKey () {
-      return viewingKeyManager.get(this.contract.at)
-    },
-    async initAddress () {
-      await this.contract.you_up_bro()
-        .then(async (resp) => {
-          console.log('you_up_bro?', resp)
-          if (resp.init) {
-            console.log('Already Init')
-            const vk = this.viewingKey()
-            console.log(vk)
-            const vks = await this.processVk(vk)
-            console.log(vk)
-            let skip = false
-            await this.contract.get_contents(this.viewingKey(), `${this.getAddress}/beta/`)
-              .then(() => {
-                console.log('/beta/ Exists')
-                skip = true
-              })
-              .catch(err => this.handleError(err, '/beta folder does not exist'))
-            if (skip) {
-              return
-            }
-            await buildDir('/beta/')
-              .catch(err => this.handleError(err, 'Re-init beta folder creation failed'))
-            loadDirContents(this.getActiveDir)
-          } else {
-            console.log('Init Needed')
-            await this.contract.init_address()
-              .then(async (resp) => {
-                const respObj = resp.parse()
-                // Save viewing key to localStorage
-                const refCon = refContract(this.contract.id)
-                viewingKeyManager.add(refCon, respObj.create_viewing_key.key)
-              })
-              .catch(err => {
-                console.error('Init Failed')
-                console.error(err)
-              })
-            await buildDir('/beta/')
-              .catch(err => {
-                console.error('/beta Creation Failed')
-                console.error(err)
-              })
-          }
-        })
-    },
-    handleError (err, msg) {
-      console.warn(msg)
-      console.error(err)
-      this.processing = false
-    },
-    async createNewFolder () {
-      const folderName = prompt('Enter new folder name:').trim()
-      if (folderName === 'bye_fren') {
-        const text = confirm('You are about to delete EVERYTHING!\n\nCool with that?')
-        if (text === true) {
-          this.getJackalContract.forget_me()
-          console.log('bye bye')
-        }
-      } else if (folderName === null || folderName.length === 0) {
-        // do nothing
-      } else if (folderName !== null || folderName.length > 0) {
-        this.updateLoadingStatus(true)
-        const newDirectory = `${this.getActiveDir}/${folderName}/`
-        await buildDir(newDirectory)
-        loadDirContents(this.getActiveDir)
-        this.updateLoadingStatus(false)
-      }
-    },
-    breadSelection (data) {
-      const { index, location } = data
-      let newPath = ''
-      location.map((e, i) => {
-        if (i <= index) {
-          newPath = `${newPath}/${e}`
-        } else {
-          this.updateCurrentFiles([])
-          this.updateCurrentFolders([])
-          this.updateActiveDir(newPath)
-          loadDirContents(newPath)
-        }
-      })
+    togglePricing(status: boolean) {
+      this.showPricing = status
     }
   },
   computed: {
-    ...mapGetters([
-      'getAddress',
-      'getNodeUrl',
-      'getActiveDir',
-      'getCurrentFolders',
-      'getCurrentFiles',
-      'getJackalContract'
-    ]),
-    contract () {
-      return this.getJackalContract
+    childFolders() {
+      return this.activeStore.currDir.getChildDirs()
+    },
+    childFiles() {
+      if (!this.activeStore.currDir) throw new Error('No currDir')
+      const childfiles = this.activeStore.currDir.getChildFiles()
+      console.dir(childfiles)
+      const fileArr = Object.values(childfiles) as IFileMeta[]
+      const _ = this.firstToLast
+        ? fileArr.sort(sortStandard)
+        : fileArr.sort(sortReversed)
+      return fileArr
     }
-  },
-  mounted () {
-    const init = async () => {
-      console.log('initializing account...')
-      if (this.getAddress === '' || this.getAddress == null) {
-        setTimeout(() => {
-          init()
-        }, 500)
-        return null
-      }
-      this.updateLoadingStatus(true)
-      await this.initAddress()
-      this.updateActiveDir('/beta')
-      loadDirContents(this.getActiveDir)
-      this.updateLoadingStatus(false)
-    }
-    init()
   }
 })
 export default class Home extends Vue {}
@@ -314,7 +140,7 @@ export default class Home extends Vue {}
   padding: 0 50px;
 }
 .home::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 h2 {
   margin-bottom: 10px;
@@ -359,27 +185,33 @@ h3 {
   align-items: center;
   font-size: large;
 }
-.settings {
+.settings-btn {
   height: 53px;
   width: 60px;
   margin-left: 30px;
-  background: #0B152C;
+  // background: #0B152C;
   border-radius: 14px;
+
+  box-shadow: none;
+  display: flex;
+  justify-content: center;
+  align-content: center;
   align-items: center;
+  font-size: large;
 }
 .settings component {
   height: 23.5px;
   width: 21px;
-  background: #757B87;
+  background: #757b87;
 }
-.folder-top{
+.folder-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1rem;
 }
-.new-folder-btn{
-  color: #C0C5CE;
+.new-folder-btn {
+  color: #c0c5ce;
   background: none;
   border: none;
 }
@@ -390,7 +222,7 @@ h3 {
 .listmode component {
   height: 10px;
   width: 12px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .tilemode {
   height: 46px;
@@ -399,12 +231,12 @@ h3 {
 .tilemode component {
   height: 10px;
   width: 10px;
-  background: #C0C5CE;
+  background: #c0c5ce;
 }
 .sortorder {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 $SVGSize: 20px;
 
@@ -427,11 +259,11 @@ $SVGSize: 20px;
 .select {
   height: 46px;
   width: fit-content;
-  color: #C0C5CE;
+  color: #c0c5ce;
 }
 //End Buttons
 
 .activemode svg path {
-  fill: #08B4B2;
+  fill: #08b4b2;
 }
 </style>

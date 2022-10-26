@@ -1,0 +1,140 @@
+import {
+  FileIo,
+  FolderHandler, GovHandler,
+  IFileIo,
+  IFileMeta,
+  IFolderHandler, IGovHandler,
+  IRnsHandler,
+  IWalletConfig,
+  IWalletHandler,
+  RnsHandler,
+  TFileOrFFile,
+  WalletHandler
+} from 'jackal.js'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import ICoin from '@/interfaces/ICoin'
+import { IUsage } from '@/interfaces/IUsage'
+
+/* eslint prefer-const: 0 */
+export let activeStore: IPseudovuex | null = null
+export function getStore () {
+  return activeStore
+}
+export function setStore (store: IPseudovuex) {
+  activeStore = store
+}
+
+export default class PStore implements IPseudovuex {
+  readonly globalWallet: IWalletHandler
+  readonly globalFileIo: IFileIo
+  readonly globalRns: IRnsHandler
+  readonly globalGov: IGovHandler
+  currDir?: IFolderHandler
+  primaryRns?: string
+  uploadQueue: TFileOrFFile[]
+  loadingStatus: boolean
+  downloads: {[key: string]: HTMLAnchorElement}
+  usage: IUsage | null
+
+  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
+    this.globalWallet = w
+    this.globalFileIo = f
+    this.globalRns = r
+    this.globalGov = g
+    this.uploadQueue = []
+    this.loadingStatus = false
+    this.downloads = {}
+    this.usage = null
+  }
+
+  static async initStore (walletConfig: IWalletConfig) {
+    const wallet = await WalletHandler.trackWallet(walletConfig)
+    const gW = wallet
+    const gF = await FileIo.trackIo(wallet)
+    const gR = await RnsHandler.trackRns(wallet)
+    const gG = await GovHandler.trackGov(wallet)
+    return new PStore(gW, gF, gR, gG)
+  }
+
+  /**
+   * Setters
+   */
+  async setCurrentFolder (dirPath: string, dest: string): Promise<void> {
+    console.log('dirPath')
+    console.dir(dirPath)
+    console.log('dest')
+    console.dir(dest)
+    const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
+    if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
+    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+  }
+
+  setUsage(usage: IUsage): void {
+    this.usage = usage
+  }
+
+  setPrimaryRns (newPrimary: any): void {
+    this.primaryRns = newPrimary
+  }
+
+  setCurrDir (newDir: any): void {
+    console.dir(this)
+    this.currDir = newDir
+  }
+
+  addToQueue (toAdd: TFileOrFFile[]): void {
+    console.dir(toAdd)
+    this.uploadQueue.push(...toAdd)
+  }
+
+  removeFromQueue (toRemove: string): void {
+    this.uploadQueue = this.uploadQueue.filter((handler: TFileOrFFile) => handler.getWhoAmI() !== toRemove)
+  }
+
+  resetQueue (): void {
+    this.uploadQueue = []
+  }
+
+  updateLoadingStatus (toSet: boolean): void {
+    this.loadingStatus = toSet
+  }
+
+  addChildFiles (children: IFileMeta[]): void {
+    if (!this.currDir) throw new Error('No currDir')
+    this.currDir.addChildFiles(children)
+  }
+
+  async addAndOpenFolder (folderName: string): Promise<void> {
+    if (!this.currDir) throw new Error('No currDir')
+    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+
+    const name = prompt('Enter New Folder Name') as string || ''
+    const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
+    this.currDir.addChildDirs([name])
+    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    this.currDir = newDir
+  }
+
+  /**
+   * Getters
+   */
+  getFileParent (): string {
+    if (!this.currDir) throw new Error('No currDir')
+    return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
+  }
+
+  async getJackalBalance (): Promise<string> {
+    if (!this.globalWallet) throw new Error('No globalWallet set!')
+    const res: ICoin = await this.globalWallet.getJackalBalance()
+    return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
+  }
+
+  async rnsToBech32 (rns: string): Promise<string> {
+    if (!this.globalRns) throw new Error('No globalRns set!')
+    return await this.globalRns.findMatchingAddress(rns) || ''
+  }
+
+  getLoadingStatus (): boolean {
+    return this.loadingStatus
+  }
+}

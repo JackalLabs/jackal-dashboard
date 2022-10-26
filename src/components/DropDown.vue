@@ -1,29 +1,41 @@
 <template>
-<div class="dropdown-content" :class=" folder && 'folder' ">
+<div class="dropdown-content" :class=" folder && 'folder' || page "  >
     <div class="sub-menu">
         <div v-for="(item, i) in items" :key="i" class="menu-item" @click="emitEvent(item.action)">
             <component :is="item.svg"/>
-            <div>{{item.name}}</div>
+            <div
+              :class="item.action === 'deleteFile' && 'red-text'"
+            >
+              {{item.name}}
+            </div>
         </div>
     </div>
 </div>
 </template>
 
-<script>
+<script lang="ts">
+import { Options, Vue } from 'vue-class-component'
 
-export default {
-  name: 'dropdown',
-  props: ['items', 'folder'],
+@Options({
+  props: [
+    'items', // string
+    'folder', // string
+    'page' // string
+  ],
   methods: {
-    emitEvent (e) {
+    emitEvent (e: Event) {
       this.$emit(e)
     }
   }
-}
-
+})
+export default class DropDown extends Vue {}
 </script>
 
 <style scoped lang="scss">
+
+.red-text{
+  color: #c93636;
+}
 .dropdown-content{
   position: absolute;
   top: 60px;
@@ -37,17 +49,9 @@ export default {
   width: 161px;
   padding: 1rem;
   align-items: center;
-  background-color: #0B152C;
+  background-color: var(--app-background-color);
   box-shadow: 0px 4px 30px #000000;
   border-radius: 12px;
-}
-
-.folder .sub-menu{
-  padding: 5px;
-}
-.folder .menu-item{
-  justify-content: center;
-  padding: 5px;
 }
 
 .menu-item {
@@ -56,7 +60,7 @@ export default {
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-
+  border-radius: 12px;
 }
 .menu-item:hover {
   border-radius: 12px;
@@ -66,4 +70,41 @@ export default {
   margin-left: 15px;
 }
 
+// Special classes
+.folder .sub-menu{
+  padding: 5px;
+}
+.folder .menu-item{
+  justify-content: center;
+  padding: 5px;
+}
+
+.governance .dropdown-content{
+  top: 30px;
+  left: -110px;
+}
+
+.governance .sub-menu{
+  gap: 1rem;
+}
+.governance .menu-item{
+  justify-content: center;
+  cursor: pointer;
+  width: 80%;
+}
+.governance .menu-item:first-child{
+  background: #078286;
+  border: 1px solid #078286;
+}
+.governance .menu-item:nth-child(2){
+  background: #3e57b3;
+  border: 1px solid #3e57b3;
+}
+.governance .menu-item:nth-child(3){
+  background: #f09e58;
+  border: 1px solid #f09e58;
+}
+.governance .menu-item:hover{
+  background: transparent;
+}
 </style>

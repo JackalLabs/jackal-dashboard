@@ -1,9 +1,10 @@
 {
   "name": "jackal-dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
+    "servehttps": "vue-cli-service serve --https true",
     "build": "vue-cli-service build",
     "lint": "vue-cli-service lint"
   },
@@ -29,27 +30,27 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JackalLabs/dingo.git"
+    "url": "git+https://github.com/JackalLabs/jackal-dashboard.git"
   },
   "bugs": {
-    "url": "https://github.com/JackalLabs/dingo/issues"
+    "url": "https://github.com/JackalLabs/jackal-dashboard/issues"
   },
-  "homepage": "https://github.com/JackalLabs/dingo/#readme",
+  "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
-    "@stakeordie/griptape.js": "^0.9.0",
-    "@types/crypto-js": "^4.1.1",
-    "@types/sweetalert": "^2.0.4",
+    "@cosmjs/stargate": "^0.28.11",
     "core-js": "^3.6.5",
-    "crypto-js": "^4.1.1",
+<<<<<<< Updated upstream
+    "jackal.js": "../jackal-js/package 3",
+=======
+    "jackal.js": "^1.0.0",
+>>>>>>> Stashed changes
     "make-random": "^3.0.0",
-    "secretjs": "^0.17.5",
-    "sweetalert2": "^11.4.0",
     "vue": "^3.0.0",
     "vue-class-component": "^8.0.0-0",
-    "vue-router": "^4.0.0-0",
-    "vuex": "^4.0.0-0"
+    "vue-router": "^4.0.0-0"
   },
   "devDependencies": {
+    "@keplr-wallet/types": "^0.11.3",
     "@types/node": "^17.0.42",
     "@typescript-eslint/eslint-plugin": "^4.18.0",
     "@typescript-eslint/parser": "^4.18.0",
@@ -62,7 +63,7 @@
     "@vue/compiler-sfc": "^3.0.0",
     "@vue/eslint-config-standard": "^5.1.2",
     "@vue/eslint-config-typescript": "^7.0.0",
-    "eslint": "^6.7.2",
+    "eslint": "^6.8.0",
     "eslint-plugin-import": "^2.20.2",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^4.2.1",

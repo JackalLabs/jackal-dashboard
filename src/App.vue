@@ -1,113 +1,173 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
-  <ProgressLinear v-if="getLoadingStatus"/>
-    <LeftMenu :current="currPath" v-on:toggleMenu="toggleLeftMenu"/>
-    <router-view />
-    <RightMenu />
+    <ProgressLinear v-if="loadComplete && loadingStatus" />
+    <LeftMenu
+      v-if="loadComplete"
+      :current="currNavPath"
+      v-on:toggleMenu="toggleLeftMenu"
+    />
+    <router-view
+      v-if="loadComplete"
+      v-on:notification="notificationEventListener"
+    />
+    <RightMenu
+      v-if="loadComplete && !isBilling"
+      v-on:notification="notificationEventListener"
+    />
+    <NotificationModule
+      v-if="showNotification"
+      :message="notification.message"
+      :error="notification.error"
+    />
   </div>
 </template>
 
 <script lang="ts">
-import { mapGetters, mapMutations } from 'vuex'
-
 import { Options, Vue } from 'vue-class-component'
+import { useRoute } from 'vue-router'
+import { Window as KeplrWindow } from '@keplr-wallet/types'
+
 import LeftMenu from '@/components/LeftMenu.vue'
 import RightMenu from '@/components/RightMenu.vue'
-import Test from '@/components/test.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
+import NotificationModule from '@/components/NotificationModule.vue'
 
-import { bootstrap, getClient, getKeplr } from '@stakeordie/griptape.js'
-import { retry, testnetConfig, loadDirContents } from '@/helpers/util'
-import { updateBalance } from '@/helpers/money'
-import { genContract } from '@/helpers/contract'
-import { useRoute } from 'vue-router'
+import INotificationEvent from '@/interfaces/INotificationEvent'
+import { IStorageClientUsage, IPayData } from 'jackal.js'
+import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
+import PStore, { getStore, setStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+
+window.addEventListener('keplr_keystorechange', () => {
+  console.log('Key store in Keplr is changed. Refreshing...')
+  window.location.reload()
+})
+
+declare global {
+  interface Window extends KeplrWindow {
+    xxx?: null
+  }
+}
 
 @Options({
   components: {
     LeftMenu,
     RightMenu,
     ProgressLinear,
-    Test
+    NotificationModule
   },
   data: () => ({
-    store: null,
+    activeStore: null,
+    notification: {
+      message: 'placeholder',
+      error: false
+    },
+    showNotification: false,
     betaVersion: '6_7_23.2',
-    leftMenuActive: true
+    leftMenuActive: true,
+    loadComplete: false
   }),
   methods: {
-    ...mapMutations([
-      'updateKeplr',
-      'updateChainId',
-      'updateName',
-      'updateAddress',
-      'updateJackalContractName',
-      'updateJackalContractAddress',
-      'updateJackalContract',
-      'updateCurrentFolders',
-      'updateCurrentFiles',
-      'updateActiveDir',
-      'updateNodeUrl'
-    ]),
-    async initPackage () {
-      const kep = await getKeplr()
-        .catch(err => this.handleError(err, 'Get Keplr failed'))
-      this.updateKeplr(kep)
+    async initPackage() {
+      if (!window.keplr) {
+        await this.notificationEventListener({
+          message: 'Keplr must be installed!',
+          error: true
+        })
+        throw new Error('Keplr must be installed!')
+      }
 
-      await kep.experimentalSuggestChain(testnetConfig)
+      await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
+      // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
 
-      await retry(bootstrap, 3, 500)
+      setStore(
+        await PStore.initStore({
+          signerChain: 'canine-1',
+          enabledChains: ['canine-1'],
+          queryAddr: 'http://localhost:1317',
+          txAddr: 'http://localhost:26657'
+          // queryAddr: 'https://api.jackalprotocol.com',
+          // txAddr: 'https://rpc.jackalprotocol.com'
+        })
+      )
+      const activeStore = getStore() as IPseudovuex
+      const { globalFileIo, globalRns, globalWallet, currDir } = activeStore
 
-      const id = await getClient().getChainId()
-      this.updateChainId(id)
+      if (!globalWallet.checkIfInit()) {
+        alert('New Account Detected, please click ok to initialize the account')
+        // await globalFileIo.generateInitialDirs(['Home'])
+        await globalFileIo.generateInitialDirs()
+        const existingNames = await globalRns.findExistingNames()
+        if (existingNames.length > 1) {
+          alert('you need to select a primary rns name! (todo)')
+        } else {
+          activeStore.setPrimaryRns(
+            (await globalRns.findExistingNames())[0].name
+          )
+        }
+      } else {
+        activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
+      }
 
-      const sesh = await kep.getKey(id)
-      this.updateName(sesh.name)
-      this.updateAddress(sesh.bech32Address)
-      updateBalance(sesh.bech32Address)
+      console.log('jkladdr')
+      console.log(globalWallet.getJackalAddress())
+      console.dir(activeStore)
+      activeStore.setCurrDir(
+        await globalFileIo.downloadFile(
+          'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+          globalWallet.getJackalAddress(),
+          true
+        )
+      )
+      const clientUsage:IStorageClientUsage = (await globalWallet.getClientUsage(
+        globalWallet.getJackalAddress()
+      )) as IStorageClientUsage // TODO: ISTORAGECLIENTUSAGE
+      // console.log(clientUsage.usage)
 
-      // const name = 'beta1'
-      // const address = 'secret1xw62a8huqwrcd6j0ha9avjj60dtt5me3qkuqm2'
+      const p = await globalWallet.getGetPayData(
+        globalWallet.getJackalAddress()
+      )
+      if (p) {
+        const payData = p
+        activeStore.setUsage({
+          address: globalWallet.getJackalAddress(),
+          bytes: Number(payData.bytes),
+          used: Number(clientUsage.usage),
+          expires: Number(payData.blocks_remaining)
+        })
+      }
 
-      // deployed on June 28, 2022
-      const name = 'open beta'
-      const address = 'secret1w8yaerpg06n8u7dp4x4gs0z8k45fqfvxkcntg7'
-
-      this.updateJackalContractName(name)
-      this.updateJackalContractAddress(address)
-      this.updateJackalContract(genContract(name, address))
-
-      const dir = '/beta'
-      this.updateActiveDir(dir)
-      loadDirContents(dir)
-
-      // await this.updateNodeUrl(JSON.parse(Buffer.from((await this.contract.get_node_list(1)).data, 'base64').toString('utf8'))[0])
-      // hard code node url value because new contract doesnt have any registered node
-      await this.updateNodeUrl('jackal.squirrellogic.com')
+      this.activeStore = activeStore
+      console.log(currDir)
     },
-    handleError (err: any, msg: string) {
-      console.warn(msg)
-      console.error(err)
-    },
-    toggleLeftMenu () {
+    toggleLeftMenu() {
       this.leftMenuActive = !this.leftMenuActive
+    },
+    async notificationEventListener(data: INotificationEvent) {
+      this.showNotification = true
+      this.notification = data
+
+      // wait 5sec before unmounting NotificationModule
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      this.showNotification = false
     }
   },
   computed: {
-    ...mapGetters([
-      'getJackalContract',
-      'getJackalContractName',
-      'getJackalContractAddress',
-      'getLoadingStatus'
-    ]),
-    contract () {
-      return genContract(this.getJackalContractName, this.getJackalContractAddress)
-    },
-    currPath () {
+    currNavPath() {
       return useRoute().path || '/'
+    },
+    // loadingStatus() {
+    //   return this.activeStore.getLoadingStatus()
+    // },
+    isBilling() {
+      return useRoute().name === 'Billing'
     }
   },
-  async mounted () {
-    await this.initPackage()
+  async mounted() {
+    window.onload = async () => {
+      await this.initPackage()
+      this.loadComplete = true
+    }
   }
 })
 export default class App extends Vue {}
@@ -119,16 +179,36 @@ html body {
   padding: 0;
 }
 
-@font-face {
-  font-family: "Poppins";
-  src: local("Poppins"),
-   url(./assets/fonts/Poppins/Poppins-Regular.ttf) format("truetype");
+:root {
+  --app-background-color: #040d21;
+  --app-text-color: #c0c5ce;
+  --governance-staking-text-color: #ffffff;
+  --rightmenu-contents-background-color: #0b152c;
+  --rightmenu-wallet-background-color: #0b152c;
+  --rightmenu-wallet-border: 2px solid #19202e;
+  --rightmenu-dropzone-background-color: #040d21;
+}
+
+[curr-mode='light'] {
+  --app-background-color: #FFFFFF;
+  --app-text-color: #040D21;
+  --governance-staking-text-color: #040D21;
+  --rightmenu-contents-background-color: #ebedf6;
+  --rightmenu-wallet-background-color: #FFFFFF;
+  --rightmenu-wallet-border: 2px solid #ebedf6;
+  --rightmenu-dropzone-background-color: #bad5e0;
 }
 
 @font-face {
-  font-family: "PoppinsSemi";
-  src: local("PoppinsSemi"),
-   url(./assets/fonts/Poppins/Poppins-Medium.ttf) format("truetype");
+  font-family: 'Poppins';
+  src: local('Poppins'),
+    url(./assets/fonts/Poppins/Poppins-Regular.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'PoppinsSemi';
+  src: local('PoppinsSemi'),
+    url(./assets/fonts/Poppins/Poppins-Medium.ttf) format('truetype');
 }
 
 #prod {
@@ -136,24 +216,26 @@ html body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  background: #040D21;
+  background: var(--app-background-color);
+  transition: 0.3s;
   height: 100vh;
   width: 100vw;
-  color: #C0C5CE;
+  color: var(--app-text-color);
 
   position: absolute;
   top: 0;
   left: 0;
   z-index: 0;
 
-  display: grid;
-  grid-template-columns: 258px 1fr 352px;
+  display: flex;
+  flex-direction: row;
+  // grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
-  overflow-y:hidden;
+  overflow-y: hidden;
   height: 100vh;
 }
 
-.no-left-menu{
+.no-left-menu {
   grid-template-columns: min-content 1fr 352px !important;
 }
 
@@ -161,5 +243,47 @@ button {
   font-family: PoppinsSemi;
   font-size: medium;
   cursor: pointer;
+}
+
+// component specific styles
+// should be kept in app.vue or component vue files?
+.staking-active {
+  color: var(--governance-staking-text-color);
+  transition: 0.3s;
+}
+
+.right-menu > .contents > * {
+  background: var(--rightmenu-contents-background-color);
+  color: var(--app-text-color);
+  transition: 0.3s;
+}
+
+#app-wallet {
+  background: var(--rightmenu-wallet-background-color);
+  border: var(--rightmenu-wallet-border);
+  color: var(--app-text-color);
+}
+
+.dropzone {
+  background: var(--rightmenu-dropzone-background-color);
+  transition: 0.3s;
+}
+
+.primary-btn {
+  border: 1px solid var(--rightmenu-dropzone-background-color);
+  transition: border 0.3s;
+}
+
+.primary-btn:hover:not(.disabled) {
+  background: var(--rightmenu-wallet-background-color);
+  color: var(--governance-staking-text-color);
+}
+
+.breadcrumbs,
+.settings-btn {
+  background: var(--rightmenu-wallet-background-color);
+  color: var(--app-text-color);
+  border: 1px solid var(--rightmenu-dropzone-background-color);
+  transition: 0.3s;
 }
 </style>
