@@ -37,12 +37,12 @@ const routes: Array<RouteRecordRaw> = [
     component: () =>
       import(/* webpackChunkName: "rns" */ '../views/NameService.vue')
   },
-  // {
-  //   path: '/governance',
-  //   name: 'Governance',
-  //   component: () =>
-  //     import(/* webpackChunkName: "governance" */ '../views/Governance.vue')
-  // },
+  {
+    path: '/governance',
+    name: 'Governance',
+    component: () =>
+      import(/* webpackChunkName: "governance" */ '../views/Governance.vue')
+  },
   {
     path: '/billing',
     name: 'Billing',
