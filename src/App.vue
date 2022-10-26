@@ -156,9 +156,9 @@ declare global {
     currNavPath() {
       return useRoute().path || '/'
     },
-    loadingStatus() {
-      return this.activeStore.getLoadingStatus()
-    },
+    // loadingStatus() {
+    //   return this.activeStore.getLoadingStatus()
+    // },
     isBilling() {
       return useRoute().name === 'Billing'
     }

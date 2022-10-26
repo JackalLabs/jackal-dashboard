@@ -49,7 +49,7 @@ export default class DropDown extends Vue {}
   width: 161px;
   padding: 1rem;
   align-items: center;
-  background-color: #0B152C;
+  background-color: var(--app-background-color);
   box-shadow: 0px 4px 30px #000000;
   border-radius: 12px;
 }

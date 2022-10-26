@@ -95,12 +95,13 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
         label: 'Name Service',
         svg: TaggedIcon,
         path: '/rns'
-      },
-      {
-        label: 'Governance',
-        svg: GovernanceIcon,
-        path: '/governance'
       }
+      // ,
+      // {
+      //   label: 'Governance',
+      //   svg: GovernanceIcon,
+      //   path: '/governance'
+      // }
       // {
       //   label: 'Billing',
       //   svg: SharedIcon,

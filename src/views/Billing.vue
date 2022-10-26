@@ -144,7 +144,7 @@ export default class Tagged extends Vue {}
 
 <style scoped lang="scss">
 .pricing-container {
-  background:#040d21d1;
+  background:var(--app-background-color);;
   width: 100%;
   max-height: 100vh;
   padding-right: 20px;
@@ -152,7 +152,7 @@ export default class Tagged extends Vue {}
 }
 
 .pricing-content {
-  background:#040D21;
+  background:var(--app-background-color);;
   width: calc(100vw - 298px);
   padding: 0 20px;
   margin: 0 auto;
@@ -177,7 +177,7 @@ export default class Tagged extends Vue {}
 }
 
 .option-name {
-  border: 1px solid white;
+  border: 1px solid var(--governance-staking-text-color);;
   padding: 3px 15px;
   border-radius: 12px;
 }
@@ -187,7 +187,7 @@ export default class Tagged extends Vue {}
 }
 
 .disclaimer{
-  color: #f7f7f763;
+  color: var(--governance-staking-text-color);
   // margin-top: -12px;
   font-size: 12px;
   min-height: 20px;
@@ -208,14 +208,14 @@ export default class Tagged extends Vue {}
 }
 
 .basic-cta {
-  background: #040D21;
+  background: var(--app-background-color);;
   border: 1px solid #078286
 
 }
 
 // Toggle Btn
 .month-yearly{
-  background:#040D21;
+  background:var(--app-background-color);;
    width: 100%;
   max-width: 1400px;
   margin: 0 auto;
