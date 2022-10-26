@@ -9,7 +9,8 @@
     <p v-if="!myValidator" class="commission-rate">
       {{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%' }}
     </p>
-    <!--  -->
+
+    <!-- My Validators -->
     <p v-if="myValidator" class="amount-staked">
       {{ (info.amount_staked / 1000000).toFixed(2) }}
     </p>
@@ -40,11 +41,14 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import { getStore } from '@/pseudovuex'
 
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
 
 import Dropdown from '@/components/DropDown.vue'
+import { IStakingValidator } from 'jackal.js/dist/interfaces'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const keybase = async (identity: string) => {
   try {
@@ -59,16 +63,17 @@ const keybase = async (identity: string) => {
 }
 
 @Options({
-  props: {
-    info: Object,
-    myValidator: Boolean,
-    walletAddress: String
-  },
+  props: [
+    'info',
+    'myValidator'
+  ],
   components: {
     Dropdown,
     DefaultValidatorAvatar
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
+    masterBroadcaster: '',
     avatarUrl: '',
     isOpen: false,
     svg: {
@@ -84,7 +89,7 @@ const keybase = async (identity: string) => {
         action: 'redelegate'
       },
       {
-        name: 'Unlegate',
+        name: 'Undelegate',
         action: 'undelegate'
       }
     ],
@@ -101,9 +106,11 @@ const keybase = async (identity: string) => {
   }),
   mounted() {
     this.initial()
+    console.log('info ->', this.info)
   },
   methods: {
-    initial() {
+    async initial() {
+      // Get Avatar
       const identity = this.info.description.identity
       if (identity) {
         // fetch avatar from keybase
@@ -118,41 +125,21 @@ const keybase = async (identity: string) => {
     },
     async delegate() {
       // todo: make a popup asking for delegate amount
-      const delegateAmount = 10000
-      if (delegateAmount > 0) {
-        const delegateMsg = {
-          typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
-          value: {
-            delegatorAddress: this.walletAddress,
-            validatorAddress: this.info.operator_address,
-            amount: {
-              denom: 'ujkl',
-              amount: (delegateAmount * 1000000).toString()
-            }
-          }
-        }
-
-        const fee = {
-          amount: [
-            {
-              denom: 'ujkl',
-              amount: '5000'
-            }
-          ],
-          gas: '200000'
-        }
-
-        await this.getSigningClient.signAndBroadcast(
-          this.walletAddress,
-          [delegateMsg],
-          fee
+      const delegateAmount =
+        (await prompt('How much JKL do you want to delegate:')?.trim()) || 1
+      if (Number(delegateAmount) > 0) {
+        if (!this.activeStore?.globalGov || !this.activeStore?.globalWallet) throw new Error()
+        const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+        return await this.activeStore.globalGov.delegateTokens(
+          this.activeStore.globalWallet.getJackalAddress(),
+          this.info.operator_address,
+          delegateAmount
         )
-        location.reload()
       } else {
         // do nothing
       }
     },
-    avatar(identity: string, resolve: any) {
+    avatar(identity: any, resolve: any) {
       keybase(identity).then((d) => {
         resolve()
         if (Array.isArray(d.them) && d.them.length > 0) {
@@ -161,18 +148,14 @@ const keybase = async (identity: string) => {
         }
       })
     },
-    formatToken(amount: number) {
-      // Please replace correct conversion
-      const math = Number(amount / 10000000000000).toFixed(0)
+    formatToken(amount: any) {
+      const math = Number(amount / 1000000).toFixed(0)
       return math.toLocaleString()
     },
     toggleDropDown(status: boolean) {
       this.isOpen = status
     }
   }
-  // computed: {
-  //   ...mapGetters(['getSigningClient'])
-  // }
 })
 export default class Validator extends Vue {}
 </script>

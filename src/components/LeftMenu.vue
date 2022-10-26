@@ -25,6 +25,8 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
+      <StorageUsedBar v-if="this.menuActive"/>
+      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -44,6 +46,9 @@ import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import StorageUsedBar from '@/components/StorageUsedBar.vue'
 
 @Options({
   props: {
@@ -53,9 +58,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
     JackalLogo,
     JackalHead,
     CollapseIcon,
-    LightModeIcon
+    LightModeIcon,
+    StorageUsedBar
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     menuActive: true,
     dark: true,
     items: [
@@ -69,11 +76,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
       //   svg: TaggedIcon,
       //   path: '/tagged'
       // },
-      {
-        label: 'Shared',
-        svg: SharedIcon,
-        path: '/shared'
-      },
+      // {
+      //   label: 'Shared',
+      //   svg: SharedIcon,
+      //   path: '/shared'
+      // },
       // {
       //   label: 'Integrations',
       //   svg: IntegrationsIcon,
@@ -94,6 +101,11 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
         svg: GovernanceIcon,
         path: '/governance'
       }
+      // {
+      //   label: 'Billing',
+      //   svg: SharedIcon,
+      //   path: '/billing'
+      // }
     ]
   }),
   methods: {
@@ -111,6 +123,8 @@ import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
         'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
       )
     }
+  },
+  computed: {
   },
   mounted() {
     document.documentElement.setAttribute('curr-mode', 'dark')
@@ -144,9 +158,9 @@ export default class LeftMenu extends Vue {}
 [curr-mode='light'] {
   --button-text-image-color: #050d21;
   --lightmode-icon-hover-color: #b5c1dc;
-  --left-menu-background-color: #f6f7fb;
-  --bg-fill-color: #44a1a4;
-  --main-circle-color: #fee253;
+  --left-menu-background-color: #ebedf6;
+  --bg-fill-color: #44A1A4;
+  --main-circle-color: #FEE253;
   --main-circle-transform: translateX(100px);
   --moon-accents-opacity: 0;
   --moon-accents-transform: translate(121px, 19px);
@@ -166,9 +180,11 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: var(--left-menu-background-color);
   overflow-y: auto;
-  transition: background-color 0.3s, width 0.3s;
+  transition: background-color 0.3s, width 1s;
   height: 100vh;
-  width: 258px;
+  width: 256px;
+  // max-width: 256px;
+  min-width: 256px;
 }
 .no-left-menu {
   width: 6vw;
@@ -187,6 +203,11 @@ $ButtonRadius: 14px;
 .no-left-menu .leftmenu-svg,
 .no-left-menu a {
   margin: 0 auto;
+}
+
+.storage-percentage {
+  width: 100%;
+  text-align: center;
 }
 
 .contents {

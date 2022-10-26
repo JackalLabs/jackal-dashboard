@@ -1,9 +1,9 @@
 import {
   FileIo,
-  FolderHandler,
+  FolderHandler, GovHandler,
   IFileIo,
   IFileMeta,
-  IFolderHandler,
+  IFolderHandler, IGovHandler,
   IRnsHandler,
   IWalletConfig,
   IWalletHandler,
@@ -13,6 +13,7 @@ import {
 } from 'jackal.js'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import ICoin from '@/interfaces/ICoin'
+import { IUsage } from '@/interfaces/IUsage'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -27,19 +28,23 @@ export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
+  readonly globalGov: IGovHandler
   currDir?: IFolderHandler
   primaryRns?: string
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
+  usage: IUsage | null
 
-  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler) {
+  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
     this.globalWallet = w
     this.globalFileIo = f
     this.globalRns = r
+    this.globalGov = g
     this.uploadQueue = []
     this.loadingStatus = false
     this.downloads = {}
+    this.usage = null
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -47,7 +52,8 @@ export default class PStore implements IPseudovuex {
     const gW = wallet
     const gF = await FileIo.trackIo(wallet)
     const gR = await RnsHandler.trackRns(wallet)
-    return new PStore(gW, gF, gR)
+    const gG = await GovHandler.trackGov(wallet)
+    return new PStore(gW, gF, gR, gG)
   }
 
   /**
@@ -61,6 +67,10 @@ export default class PStore implements IPseudovuex {
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
     this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+  }
+
+  setUsage(usage: IUsage): void {
+    this.usage = usage
   }
 
   setPrimaryRns (newPrimary: any): void {
@@ -96,7 +106,13 @@ export default class PStore implements IPseudovuex {
 
   async addAndOpenFolder (folderName: string): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
-    this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+
+    const name = prompt('Enter New Folder Name') as string || ''
+    const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
+    this.currDir.addChildDirs([name])
+    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    this.currDir = newDir
   }
 
   /**
@@ -110,12 +126,12 @@ export default class PStore implements IPseudovuex {
   async getJackalBalance (): Promise<string> {
     if (!this.globalWallet) throw new Error('No globalWallet set!')
     const res: ICoin = await this.globalWallet.getJackalBalance()
-    return (Number(res.amount) / 1000000).toFixed(3)
+    return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
   }
 
   async rnsToBech32 (rns: string): Promise<string> {
     if (!this.globalRns) throw new Error('No globalRns set!')
-    return await this.globalRns.findMatchingAddress(rns)
+    return await this.globalRns.findMatchingAddress(rns) || ''
   }
 
   getLoadingStatus (): boolean {

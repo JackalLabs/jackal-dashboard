@@ -14,31 +14,31 @@
       <div class="staking-info">
         <div class="info-panel total">
           <p>Total Staked</p>
-          <p class="token-amount">{{ totalStaked }} <span>JKL</span></p>
-          <p class="dollar-value">$ N/A</p>
+          <p class="token-amount">{{ stakedTotal }} <span>JKL</span></p>
+          <p class="dollar-value"></p>
         </div>
         <div class="info-panel available">
           <p>Available to Stake</p>
           <p class="token-amount">
             {{
-              getJKLBalance.toLocaleString(undefined, {
+              jklBalance.toLocaleString(undefined, {
                 maximumFractionDigits: 2
               })
             }}
             <span>JKL</span>
           </p>
           <div class="bottom">
-            <p class="dollar-value">$ N/A</p>
-            <div class="info-panel-btn" @click="delegateClick">Stake</div>
+            <p class="dollar-value"></p>
+            <!-- <div class="info-panel-btn" @click="testRefresh">Stake</div> -->
           </div>
         </div>
         <div class="info-panel claimable">
           <p>Claimable Rewards</p>
           <p class="token-amount">
-            {{ totalClaimableRewards }} <span>JKL</span>
+            {{ claimableTotal }} <span>JKL</span>
           </p>
           <div class="bottom">
-            <p class="dollar-value">$ N/A</p>
+            <p class="dollar-value"></p>
             <div class="info-panel-btn" @click="claimRewardsClick">Claim</div>
           </div>
         </div>
@@ -56,7 +56,6 @@
           :key="index"
           :info="validator"
           :myValidator="true"
-          :walletAddress="this.walletAddress"
         />
       </div>
       <div class="all-validators">
@@ -72,158 +71,63 @@
           v-for="(validator, index) in validators"
           :key="index"
           :info="validator"
-          :walletAddress="this.walletAddress"
         />
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import ICoin from '@/interfaces/ICoin'
+import { IStakingValidator } from 'jackal.js/dist/interfaces'
 import { Options, Vue } from 'vue-class-component'
-// import { mapGetters, mapMutations } from 'vuex'
-import { SigningStargateClient } from '@cosmjs/stargate'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon'
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import Validator from '@/components/Governance/Validator.vue'
-
-const JACKAL_RPC_URL = 'http://51.222.154.115:1317/'
+import { getStore } from '@/pseudovuex'
 
 @Options({
   components: {
     Validator
   },
   data: () => ({
-    signingClient: '',
-    walletAddress: '',
-    validators: [],
-    myValidators: [],
-    totalClaimableRewards: 0,
-    totalStaked: 0,
+    activeStore: getStore(),
     svg: {
       settings: SettingsSvg
     }
   }),
   methods: {
-    // ...mapMutations(['updateJKLBalance', 'updateSigningClient']),
-    async initKeplr() {
-      const chainId = 'canine-1'
-      // Request user for keplr access
-      await window.keplr.enable(chainId)
-      const offlineSigner = await window.getOfflineSigner(chainId)
-      const accounts = await offlineSigner.getAccounts()
-
-      this.walletAddress = await accounts[0].address
-
-      // Initialize the gaia api with the offline signer that is injected by Keplr extension.
-      this.signingClient = await SigningStargateClient.connectWithSigner(
-        'http://51.222.154.115:26657',
-        offlineSigner
-      )
-      // remove
-      this.updateSigningClient(this.signingClient)
-
-      // todo finish this
-      // this.bootwallet
-
-      // Get JKL Balance
-      const balance = await this.signingClient.getBalance(
-        this.walletAddress,
-        'ujkl'
-      )
-      this.updateJKLBalance(balance.amount / 1000000)
-
-      this.getStakingInfo()
-    },
-    async getStakingInfo() {
-      const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
-      const res = await fetch(url)
-      const data = await res.json()
-
-      // get rewards info
-      const { denom, amount } = data.total[0]
-      this.totalClaimableRewards =
-        denom === 'ujkl' && (amount / 1000000).toFixed(0)
-
-      // get myValidators
-      const rewardsList = data.rewards
-      rewardsList.map((e) => {
-        const fetchAmountStaked = async () => {
-          const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
-          const res = await fetch(url)
-          const data = await res.json()
-          return data.result.balance.amount
-        }
-
-        const fetchValidatorInfo = async () => {
-          const url = `${JACKAL_RPC_URL}/cosmos/staking/v1beta1/validators/${e.validator_address}`
-          const res = await fetch(url)
-          const data = await res.json()
-          // added claimable_reward
-          data.validator.claimable_rewards = await e.reward[0].amount
-          data.validator.amount_staked = await fetchAmountStaked()
-          this.myValidators.push(data.validator)
-
-          // add to total staked amount
-          this.totalStaked =
-            this.totalStaked + data.validator.amount_staked / 1000000
-        }
-
-        fetchValidatorInfo()
-      })
-    },
-    async getValidatorList() {
-      try {
-        // test url
-        // const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
-        const res = await fetch(`${JACKAL_RPC_URL}staking/validators`)
-        const data = await res.json()
-        const randomSort = await data.result.sort(() => 0.5 - Math.random())
-        this.validators = await randomSort.slice(0, 10)
-      } catch (error) {
-        console.log(error)
-      }
-    },
     async claimRewardsClick() {
-      const txMsgs = []
-      // Loop through each validator in order to claim all the rewards
-      this.myValidators.map((e) => {
-        txMsgs.push({
-          typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
-          value: {
-            delegatorAddress: this.walletAddress,
-            validatorAddress: e.operator_address
-          }
-        })
-      })
-
-      const fee = {
-        amount: [
-          {
-            denom: 'ujkl',
-            amount: '5000'
-          }
-        ],
-        gas: '200000'
-      }
-
-      await this.signingClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
-      location.reload()
-    },
-    async delegateClick() {
-      console.log('click')
+      if (!this.activeStore?.globalGov) throw new Error()
+      const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+      return await this.activeStore.globalGov.claimDelegatorRewards(validatorArr)
     }
   },
-  created() {
-    this.initKeplr()
-    this.getValidatorList()
-  },
-  mounted() {
-    console.log('mounted')
+  computed: {
+    async jklBalance () {
+      return await this.activeStore.getJackalBalance()
+    },
+    async stakedTotal () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.getTotalStaked()
+    },
+    async claimableTotal () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      const rewards = await this.activeStore.globalGov.getTotalRewards()
+      return rewards.total.reduce((acc: number, coin: ICoin) => {
+        acc += Number(coin.amount)
+        return acc
+      }, 0)
+    },
+    async myValidators () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.delegatedValidators()
+    },
+    async validators () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.getAllValidatorDetails()
+    }
   }
-  // computed: {
-  //   ...mapGetters(['getJKLBalance'])
-  // }
 })
 export default class Governance extends Vue {}
 </script>

@@ -51,24 +51,24 @@ import { Options, Vue } from 'vue-class-component'
       {
         name: 'ADVANCED',
         storage: '1TB',
-        price: '$  / month',
-        monthlyPrice: '$69 / month',
+        price: '4JKL / month',
+        monthlyPrice: '4JKL / month',
         description: 'Enough space for most individual users to conveniently store and share most of their documents and personal projects.',
         features: ['Feature 1', 'Feature 2', 'Feature 3']
       },
       {
         name: 'ELITE',
         storage: '5TB',
-        price: '$$ / month',
-        monthlyPrice: '$69 / month',
+        price: '20JKL / month',
+        monthlyPrice: '20JKL / month',
         description: 'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
         features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
       },
       {
         name: 'PRO',
         storage: '100TB',
-        price: '$$$ / month',
-        monthlyPrice: '$69 / month',
+        price: '400JKL / month',
+        monthlyPrice: '400JKL / month',
         description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
         features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
       }
