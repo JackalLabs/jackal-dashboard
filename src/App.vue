@@ -188,13 +188,13 @@ html body {
 }
 
 [curr-mode='light'] {
-  --app-background-color: #ffffff;
-  --app-text-color: #040d21;
-  --governance-staking-text-color: #040d21;
-  --rightmenu-contents-background-color: #f6f7fb;
-  --rightmenu-wallet-background-color: #ffffff;
-  --rightmenu-wallet-border: 2px solid #f6f7fb;
-  --rightmenu-dropzone-background-color: #ecf4f8;
+  --app-background-color: #FFFFFF;
+  --app-text-color: #040D21;
+  --governance-staking-text-color: #040D21;
+  --rightmenu-contents-background-color: #ebedf6;
+  --rightmenu-wallet-background-color: #FFFFFF;
+  --rightmenu-wallet-border: 2px solid #ebedf6;
+  --rightmenu-dropzone-background-color: #bad5e0;
 }
 
 @font-face {

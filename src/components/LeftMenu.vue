@@ -153,9 +153,9 @@ export default class LeftMenu extends Vue {}
 [curr-mode='light'] {
   --button-text-image-color: #050d21;
   --lightmode-icon-hover-color: #b5c1dc;
-  --left-menu-background-color: #f6f7fb;
-  --bg-fill-color: #44a1a4;
-  --main-circle-color: #fee253;
+  --left-menu-background-color: #ebedf6;
+  --bg-fill-color: #44A1A4;
+  --main-circle-color: #FEE253;
   --main-circle-transform: translateX(100px);
   --moon-accents-opacity: 0;
   --moon-accents-transform: translate(121px, 19px);
