@@ -1,6 +1,6 @@
 {
   "name": "jackal-dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
@@ -39,7 +39,11 @@
   "dependencies": {
     "@cosmjs/stargate": "^0.28.11",
     "core-js": "^3.6.5",
+<<<<<<< Updated upstream
     "jackal.js": "../jackal-js/package 3",
+=======
+    "jackal.js": "^1.0.0",
+>>>>>>> Stashed changes
     "make-random": "^3.0.0",
     "vue": "^3.0.0",
     "vue-class-component": "^8.0.0-0",

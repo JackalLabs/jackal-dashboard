@@ -1,6 +1,6 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
-    <ProgressLinear v-if="loadingStatus" />
+    <ProgressLinear v-if="loadComplete && loadingStatus" />
     <LeftMenu
       v-if="loadComplete"
       :current="currNavPath"
