@@ -4,6 +4,7 @@ import ImgIconSvg from '@/assets/svg/icons/img.vue'
 import GIFIconSvg from '@/assets/svg/icons/gif.vue'
 import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
 import DocIconSvg from '@/assets/svg/icons/doc.vue'
+import FallBackIcon from '@/assets/svg/icons/fallback.vue'
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import { TestnetConfig } from '@/interfaces/ITestnetConfig'
@@ -21,7 +22,8 @@ export const svgMasterList: { [name: string]: any } = {
   html: DocIconSvg,
   sh: DocIconSvg,
   optionsIcon: OptionsIcon,
-  zip: ZipIcon
+  zip: ZipIcon,
+  fallback: FallBackIcon
 }
 
 /**

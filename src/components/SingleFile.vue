@@ -97,11 +97,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     isOpen: false,
     svg: svgMasterList,
     dropDownItems: [
-      {
-        svg: ShareIcon,
-        name: 'Share',
-        action: 'share'
-      },
+      // {
+      //   svg: ShareIcon,
+      //   name: 'Share',
+      //   action: 'share'
+      // },
       // {
       //   svg: GetLinkIcon,
       //   name: 'Get link',
@@ -111,11 +111,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
         svg: DownloadIcon,
         name: 'Download',
         action: 'downloadFile'
-      },
-      {
-        svg: DeleteIcon,
-        name: 'Delete',
-        action: 'deleteFile'
+      // },
+      // {
+      //   svg: DeleteIcon,
+      //   name: 'Delete',
+      //   action: 'deleteFile'
       }
       // {
       //   svg: TaggedIcon,
