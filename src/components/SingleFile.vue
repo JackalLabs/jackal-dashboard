@@ -10,41 +10,68 @@
       <component :is="svg[meta.type.split('/')[1]] || svg.fallback" />
       <span class="tooltiptext">Click to preview</span>
     </div>
-    <div @click="downloadFile" class="filtext file-name">{{meta.name}}</div>
-    <div class="filtext file-file-count">{{!meta.type ? "" : meta.type.split('/')[1].toUpperCase() + " File"}}</div>
-    <div class="filtext file-file-count" style="font-size: 12px;">{{formatFileSize(meta.size)}}</div>
+    <div @click="downloadFile" class="filtext file-name">{{ meta.name }}</div>
+    <div class="filtext file-file-count">
+      {{ !meta.type ? '' : meta.type.split('/')[1].toUpperCase() + ' File' }}
+    </div>
+    <div class="filtext file-file-count" style="font-size: 12px">
+      {{ formatFileSize(meta.size) }}
+    </div>
 
     <!-- Dropdown -->
-    <div class="dropdown-container" @mouseenter="toggleDropDown(true)" @mouseleave="toggleDropDown(false)">
-      <component class="optionIcon" :is="svg.optionsIcon"/>
+    <div
+      class="dropdown-container"
+      @mouseenter="toggleDropDown(true)"
+      @mouseleave="toggleDropDown(false)"
+    >
+      <component class="optionIcon" :is="svg.optionsIcon" />
       <transition name="fade" appear>
         <Dropdown
-          class="dropdown" :items="dropDownItems" v-on="{downloadFile, share, getLink, deleteFile, tag}" v-if="isOpen"/>
+          class="dropdown"
+          :items="dropDownItems"
+          v-on="{ downloadFile, share, getLink, deleteFile, tag }"
+          v-if="isOpen"
+        />
       </transition>
     </div>
     <!-- Dropdown -->
 
     <!-- Permission Popup -->
-    <div class="popup" v-if="permissionPopup" >
-      <div class="popup-content" tabindex="0" @keydown.esc="togglePermissionPopUp(false)" ref="popupContent" >
+    <div class="popup" v-if="permissionPopup">
+      <div
+        class="popup-content"
+        tabindex="0"
+        @keydown.esc="togglePermissionPopUp(false)"
+        ref="popupContent"
+      >
         <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
         <p class="sharing-file-name">Share "{{ meta.name }}"</p>
         <div class="allow-section">
-          <p>Enter an address you are sharing this with: </p>
+          <p>Enter an address you are sharing this with:</p>
           <input
             tabindex="0"
             @keydown.esc="togglePermissionPopUp(false)"
             ref="addressInput"
             placeholder="secret1..."
             @keydown.enter="shareBtnClick"
-          >
+          />
           <button @click="shareBtnClick">Share</button>
         </div>
         <div class="disallow-section" v-if="allowReadList.length > 0">
-          <p>This file is currently being shared with: </p>
-          <div class="recipient" v-for="(address, index) in allowReadList" :key="index" >
-              <p style="font-size: 12px;"> {{address}} </p>
-                <button class= "unshareBtn" style="color: red;" @click="unshare(address)">unshare</button>
+          <p>This file is currently being shared with:</p>
+          <div
+            class="recipient"
+            v-for="(address, index) in allowReadList"
+            :key="index"
+          >
+            <p style="font-size: 12px">{{ address }}</p>
+            <button
+              class="unshareBtn"
+              style="color: red"
+              @click="unshare(address)"
+            >
+              unshare
+            </button>
           </div>
         </div>
       </div>
@@ -53,7 +80,7 @@
 
     <!-- Preview Popup -->
     <div v-if="previewImg || previewFileSrc" class="preview-container">
-      <img v-if="previewImg" v-bind:src="previewImg">
+      <img v-if="previewImg" v-bind:src="previewImg" />
       <iframe
         v-if="previewFileSrc"
         v-bind:src="previewFileSrc"
@@ -82,9 +109,7 @@ import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 @Options({
-  props: [
-    'meta'
-  ],
+  props: ['meta'],
   components: {
     Dropdown
   },
@@ -125,12 +150,13 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     ]
   }),
   methods: {
-    async downloadFile () {
-      const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(
-        await this.merkleFullPath,
-        this.activeStore.globalWallet.getJackalAddress(),
-        false
-      )
+    async downloadFile() {
+      const handler: IFileDownloadHandler =
+        await this.activeStore.globalFileIo.downloadFile(
+          await this.merkleFullPath,
+          this.activeStore.globalWallet.getJackalAddress(),
+          false
+        )
       const file = await handler.receiveBacon()
       const aTag: any = document.createElement('a')
       aTag.href = URL.createObjectURL(file)
@@ -138,16 +164,23 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       aTag.target = 'download-shell'
       aTag.click()
     },
-    async previewFile (status: boolean) {
+    async previewFile(status: boolean) {
       this.activeStore.updateLoadingStatus(true)
       if (!status) {
         this.previewImg = ''
         this.previewFileSrc = ''
       } else {
-        const handler: IFileDownloadHandler = await this.activeStore.globalFileIo.downloadFile(await this.merkleFullPath, this.activeStore.globalWallet.getJackalAddress(), false)
+        const handler: IFileDownloadHandler =
+          await this.activeStore.globalFileIo.downloadFile(
+            await this.merkleFullPath,
+            this.activeStore.globalWallet.getJackalAddress(),
+            false
+          )
         const file = await handler.receiveBacon()
         const fileType = file.type.split('/')[0]
-        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], { type: file.type })
+        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
+          type: file.type
+        })
         if (fileType === 'image') {
           this.previewImg = URL.createObjectURL(newBlob)
         } else {
@@ -156,7 +189,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       }
       this.activeStore.updateLoadingStatus(false)
     },
-    formatFileSize (size: number) {
+    formatFileSize(size: number) {
       // raw size is in Bytes
       let fileSize
       let fileUnit
@@ -175,17 +208,23 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       }
       return `${fileSize.toFixed(2)} ${fileUnit}`
     },
-    toggleDropDown (status: boolean) {
+    toggleDropDown(status: boolean) {
       this.isOpen = status
     },
-    togglePermissionPopUp (status:boolean) {
+    togglePermissionPopUp(status: boolean) {
       this.permissionPopup = status
     },
     // todo review
-    async shareBtnClick () {
+    async shareBtnClick() {
       const recipientAddr = this.$refs.addressInput.value.trim()
       const addressPrefix = recipientAddr.substring(0, 7)
-      if (recipientAddr === null || recipientAddr.length === 0 || addressPrefix !== 'secret1' || recipientAddr.length !== 45 || recipientAddr === this.getAddress) {
+      if (
+        recipientAddr === null ||
+        recipientAddr.length === 0 ||
+        addressPrefix !== 'secret1' ||
+        recipientAddr.length !== 45 ||
+        recipientAddr === this.getAddress
+      ) {
         alert('Please enter a valid address')
       } else {
         const alreadyShare = this.allowReadList.includes(recipientAddr)
@@ -201,7 +240,9 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
             address_list: [recipientAddr],
             message: JSON.stringify(messageObject)
           }
-          const contractTxResponse = await this.getJackalContract.allow_read(forScrt)
+          const contractTxResponse = await this.getJackalContract.allow_read(
+            forScrt
+          )
           console.log(contractTxResponse)
           this.activeStore.updateLoadingStatus(false)
         } else {
@@ -210,15 +251,18 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       }
       this.togglePermissionPopUp(false)
     },
-    async share () {
+    async share() {
       await this.togglePermissionPopUp(true)
       this.$refs.popupContent.focus()
       // Query allow_read_list to see what sup
-      const res = await this.getJackalContract.get_contents(this.viewingKey(), this.getAddress + this.getActiveDir + '/' + this.name)
+      const res = await this.getJackalContract.get_contents(
+        this.viewingKey(),
+        this.getAddress + this.getActiveDir + '/' + this.name
+      )
       const readList = res.file.allow_read_list
       this.allowReadList = readList.data
     },
-    async unshare (addressToRemove: string) {
+    async unshare(addressToRemove: string) {
       if (addressToRemove === null || addressToRemove.length === 0) {
         // do nothing
       } else {
@@ -240,11 +284,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
         this.togglePermissionPopUp(false)
       }
     },
-    getLink () {
+    getLink() {
       //  !todo
       console.log('getLink')
     },
-    async deleteFile () {
+    async deleteFile() {
       this.activeStore.updateLoadingStatus(true)
 
       this.activeStore.globalFileIo.deleteTargets([
@@ -256,50 +300,52 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
       this.activeStore.updateLoadingStatus(false)
     },
-    tag () {
+    tag() {
       //  !todo
       console.log('tag')
     }
   },
   computed: {
-    async merkleFullPath () {
-      const merkle = await this.activeStore.currDir.getChildMerkle(this.meta.name)
+    async merkleFullPath() {
+      const merkle = await this.activeStore.currDir.getChildMerkle(
+        this.meta.name
+      )
       console.log(merkle)
       return merkle
     }
   }
 })
-export default class SingleFile extends Vue { }
+export default class SingleFile extends Vue {}
 </script>
 
 <style scoped lang="scss">
 .file {
   box-sizing: border-box;
-    height: 80px;
-    width: 100%;
-    display: inline-grid;
-    cursor: pointer;
-    grid-template-columns: 80px auto 130px 100px 100px;
-    padding-right: 12px;
-    border-radius: 12px;
-    border-style: solid;
-    border-width: 1px;
-    border-color: rgba(0, 0, 0, 0);
+  height: 80px;
+  width: 100%;
+  display: inline-grid;
+  cursor: pointer;
+  grid-template-columns: 80px auto 130px 100px 100px;
+  padding-right: 12px;
+  border-radius: 12px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: rgba(0, 0, 0, 0);
 }
 
 .file:hover {
-    background-color: #0B152C;
-    border-style: solid;
-    border-width: 1px;
-    border-color: #172138;
-    color: white;
+  background-color: #0b152c;
+  border-style: solid;
+  border-width: 1px;
+  border-color: #172138;
+  color: white;
 }
 
 .file:hover > .ftext {
-  color: #E6E6E6;
+  color: #e6e6e6;
 }
 
-.svg{
+.svg {
   display: flex;
   width: 100%;
   height: 100%;
@@ -329,9 +375,9 @@ export default class SingleFile extends Vue { }
 }
 
 .file > .svg > svg {
-    height: 60%;
-    width: 100%;
-    aspect-ratio: 1/1;
+  height: 60%;
+  width: 100%;
+  aspect-ratio: 1/1;
 }
 
 .file-name {
@@ -340,17 +386,16 @@ export default class SingleFile extends Vue { }
 }
 
 .filtext {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-    word-break: break-all;
-
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-all;
 }
 
-.file-file-count  {
-    color: #757B87;
+.file-file-count {
+  color: #757b87;
 }
 .optionIcon:hover {
   fill: rgba(255, 255, 255, 0.5);
@@ -358,7 +403,7 @@ export default class SingleFile extends Vue { }
   border-radius: 8px;
 }
 
-.preview-container{
+.preview-container {
   position: absolute;
   width: 100vw;
   height: 100vh;
@@ -371,11 +416,15 @@ export default class SingleFile extends Vue { }
   align-items: center;
   justify-content: center;
 }
-.preview-container img{
+.preview-container img {
   max-width: 400px;
 }
 
-.dropdown-container{
+iframe {
+  border: none !important;
+}
+
+.dropdown-container {
   position: relative;
   display: flex;
   align-items: center;
@@ -384,7 +433,7 @@ export default class SingleFile extends Vue { }
   transition: all 0.3s ease-out;
 }
 .fade-leave-active {
-    transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -396,10 +445,10 @@ export default class SingleFile extends Vue { }
   position: absolute;
   top: 0;
   left: 0;
-  background: #040D2185;
+  background: #040d2185;
   width: 100vw;
   height: 100vh;
-  display:flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   z-index: 20;
@@ -409,7 +458,7 @@ export default class SingleFile extends Vue { }
   padding: 1.5rem 2rem;
   padding-right: 3rem;
   z-index: 1;
-  background: #0B152C;
+  background: #0b152c;
   border: 1px solid #078286;
   border-radius: 12px;
   display: flex;
@@ -426,14 +475,14 @@ export default class SingleFile extends Vue { }
 .allow-section input {
   width: 70%;
   height: 25px;
-  background:#172138;
-  border: 1px solid #757B87;
+  background: #172138;
+  border: 1px solid #757b87;
   padding: 1px;
   padding-left: 10px;
   border-radius: 5px;
-  color:#E6E6E6;
+  color: #e6e6e6;
 }
-.allow-section input:focus-visible{
+.allow-section input:focus-visible {
   outline: none;
   border-bottom: 1px solid white;
 }
@@ -442,24 +491,24 @@ export default class SingleFile extends Vue { }
   width: 20%;
   margin: 10px;
 }
-.recipient{
+.recipient {
   display: flex;
   gap: 1rem;
   justify-content: space-between;
   margin: 10px 0;
 }
-.sharing-file-name{
+.sharing-file-name {
   color: white;
   border-bottom: 1px solid white;
 }
 .close-popup {
-    position: absolute;
-    top: 0;
-    right: 0;
-    margin-top: 6px;
-    margin-right: 14px;
-    font-weight: 800;
-    font-size: 19px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin-top: 6px;
+  margin-right: 14px;
+  font-weight: 800;
+  font-size: 19px;
 }
 #download-links {
   visibility: hidden;
