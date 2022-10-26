@@ -29,7 +29,7 @@
           </p>
           <div class="bottom">
             <p class="dollar-value"></p>
-            <div class="info-panel-btn" @click="delegateClick">Stake</div>
+            <!-- <div class="info-panel-btn" @click="testRefresh">Stake</div> -->
           </div>
         </div>
         <div class="info-panel claimable">
@@ -58,6 +58,7 @@
           :myValidator="true"
           :walletAddress="this.walletAddress"
           :signingClient="this.signingClient"
+          v-on:refreshGovData="refreshGovenanceData"
         />
       </div>
       <div class="all-validators">
@@ -75,6 +76,7 @@
           :info="validator"
           :walletAddress="this.walletAddress"
           :signingClient="this.signingClient"
+          v-on:refreshGovData="refreshGovenanceData"
         />
       </div>
     </div>
@@ -203,10 +205,20 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
       }
 
       await this.signingClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
-      location.reload()
+      this.refreshGovenanceData()
     },
     async delegateClick() {
       console.log('click')
+    },
+    async refreshGovenanceData() {
+      this.validators = []
+      this.myValidators = []
+      this.totalClaimableRewards = 0
+      this.totalStaked = 0
+      this.jklBalance = 0
+      this.jklBalance = await this.activeStore.getJackalBalance()
+      await this.getStakingInfo()
+      await this.getValidatorList()
     }
   },
   mounted() {
