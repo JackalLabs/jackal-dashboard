@@ -39,7 +39,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 import { getStore } from '@/pseudovuex'
 
@@ -47,8 +47,10 @@ import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
 
 import Dropdown from '@/components/DropDown.vue'
+import { IStakingValidator } from 'jackal.js/dist/interfaces'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-const keybase = async (identity) => {
+const keybase = async (identity: string) => {
   try {
     const res = await fetch(
       `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
@@ -61,18 +63,16 @@ const keybase = async (identity) => {
 }
 
 @Options({
-  props: {
-    info: '',
-    myValidator: false,
-    walletAddress: '',
-    signingClient: ''
-  },
+  props: [
+    'info',
+    'myValidator'
+  ],
   components: {
     Dropdown,
     DefaultValidatorAvatar
   },
   data: () => ({
-    activeStore: getStore(),
+    activeStore: getStore() as IPseudovuex,
     masterBroadcaster: '',
     avatarUrl: '',
     isOpen: false,
@@ -128,40 +128,18 @@ const keybase = async (identity) => {
       const delegateAmount =
         (await prompt('How much JKL do you want to delegate:')?.trim()) || 1
       if (Number(delegateAmount) > 0) {
-        const delegateMsg = {
-          typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
-          value: {
-            delegatorAddress: this.walletAddress,
-            validatorAddress: this.info.operator_address,
-            amount: {
-              denom: 'ujkl',
-              amount: (Number(delegateAmount) * 1000000).toString()
-            }
-          }
-        }
-
-        const fee = {
-          amount: [
-            {
-              denom: 'ujkl',
-              amount: '5000'
-            }
-          ],
-          gas: '200000'
-        }
-
-        await this.signingClient.signAndBroadcast(
-          this.walletAddress,
-          [delegateMsg],
-          fee
+        if (!this.activeStore?.globalGov || !this.activeStore?.globalWallet) throw new Error()
+        const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+        return await this.activeStore.globalGov.delegateTokens(
+          this.activeStore.globalWallet.getJackalAddress(),
+          this.info.operator_address,
+          delegateAmount
         )
-        // Hmmm refreshing everypage is going to be annoying, so we gotta find a different solution to update screen
-        this.triggerRefresh()
       } else {
         // do nothing
       }
     },
-    avatar(identity, resolve) {
+    avatar(identity: any, resolve: any) {
       keybase(identity).then((d) => {
         resolve()
         if (Array.isArray(d.them) && d.them.length > 0) {
@@ -170,14 +148,11 @@ const keybase = async (identity) => {
         }
       })
     },
-    formatToken(amount) {
+    formatToken(amount: any) {
       const math = Number(amount / 1000000).toFixed(0)
       return math.toLocaleString()
     },
-    triggerRefresh() {
-      this.$emit('refreshGovData')
-    },
-    toggleDropDown(status) {
+    toggleDropDown(status: boolean) {
       this.isOpen = status
     }
   }

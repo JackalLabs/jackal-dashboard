@@ -56,9 +56,6 @@
           :key="index"
           :info="validator"
           :myValidator="true"
-          :walletAddress="this.walletAddress"
-          :signingClient="this.signingClient"
-          v-on:refreshGovData="refreshGovenanceData"
         />
       </div>
       <div class="all-validators">
@@ -74,9 +71,6 @@
           v-for="(validator, index) in validators"
           :key="index"
           :info="validator"
-          :walletAddress="this.walletAddress"
-          :signingClient="this.signingClient"
-          v-on:refreshGovData="refreshGovenanceData"
         />
       </div>
     </div>
@@ -85,16 +79,12 @@
 
 <script lang="ts">
 import ICoin from '@/interfaces/ICoin'
+import { IStakingValidator } from 'jackal.js/dist/interfaces'
 import { Options, Vue } from 'vue-class-component'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import Validator from '@/components/Governance/Validator.vue'
 import { getStore } from '@/pseudovuex'
-
-import { SigningStargateClient } from '@cosmjs/stargate'
-
-// const JACKAL_RPC_URL = 'http://localhost:1317/'
-// const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
 
 @Options({
   components: {
@@ -102,128 +92,15 @@ import { SigningStargateClient } from '@cosmjs/stargate'
   },
   data: () => ({
     activeStore: getStore(),
-
-    signingClient: '',
-    walletAddress: '',
-    validators: [],
-    myValidators: [],
-    // totalClaimableRewards: 0,
-    totalStaked: 0,
     svg: {
       settings: SettingsSvg
     }
   }),
   methods: {
-    async initGovernance() {
-      if (!this.activeStore.globalWallet) throw new Error()
-      this.walletAddress = await this.activeStore.globalWallet.getJackalAddress()
-
-      this.getStakingInfo()
-    },
-    async getStakingInfo() {
-      if (!this.activeStore?.globalGov) throw new Error('No globalGov');
-
-      const { total, rewards } = await this.activeStore.globalGov.getTotalRewards() || []
-      const { denom, amount } = total[0]
-
-      // const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
-      // const res = await fetch(url)
-      // const data = await res.json()
-      //
-      // // get rewards info
-      // const { denom, amount } = data.total[0] || { denom: 'ujkl', amount: 0 }
-      this.totalClaimableRewards =
-        denom === 'ujkl' && (amount / 1000000).toFixed(0);
-      // (await this.activeStore.globalGov.getMyValidatorDetails(e.validator_address)).
-      // get myValidators
-      const rewardsList = rewards
-      rewardsList.map(async (e: any) => {
-
-        await this.activeStore.globalGov.getMyValidatorDetails(e.validator_address)
-        await this.activeStore.globalGov.getValidatorDetails(e.validator_address)
-
-        const fetchAmountStaked = async () => {
-          const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
-          const res = await fetch(url)
-          const data = await res.json()
-          return data.result.balance.amount
-        }
-
-        const fetchValidatorInfo = async () => {
-          const url = `${JACKAL_RPC_URL}/cosmos/staking/v1beta1/validators/${e.validator_address}`
-          const res = await fetch(url)
-          const data = await res.json()
-          // added claimable_reward
-          data.validator.claimable_rewards = await e.reward[0].amount
-          data.validator.amount_staked = await fetchAmountStaked()
-          this.myValidators.push(data.validator)
-
-          // add to total staked amount
-          this.totalStaked =
-            this.totalStaked + data.validator.amount_staked / 1000000
-        }
-
-        fetchValidatorInfo()
-      })
-    },
-    async getValidatorList() {
-      try {
-        // test url
-        // const res = await fetch('https://rest.bd.evmos.org:1317/staking/validators')
-        const res = await fetch(`${JACKAL_RPC_URL}staking/validators`)
-        const data = await res.json()
-        const randomSort = await data.result.sort(() => 0.5 - Math.random())
-        this.validators = await randomSort.slice(0, 30)
-        console.log('this.validators', this.validators)
-      } catch (error) {
-        console.log(error)
-      }
-    },
     async claimRewardsClick() {
-
       if (!this.activeStore?.globalGov) throw new Error()
-      return await this.activeStore.globalGov.claimDelegatorRewards()
-
-
-
-      const txMsgs: any[] = []
-      // Loop through each validator in order to claim all the rewards
-      this.myValidators.map((e: any) => {
-        txMsgs.push({
-          typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
-          value: {
-            delegatorAddress: this.walletAddress,
-            validatorAddress: e.operator_address
-          }
-        })
-      })
-
-      const fee = {
-        amount: [
-          {
-            denom: 'ujkl',
-            amount: '5000'
-          }
-        ],
-        gas: '200000'
-      }
-      if (!this.activeStore.globalGov) throw new Error()
-      await this.activeStore.globalGov.distributionTxClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
-      // await this.signingClient.signAndBroadcast()
-      this.refreshGovenanceData()
-    },
-    async delegateClick() {
-      console.log('click')
-    },
-    async refreshGovenanceData() {
-      this.validators = []
-      this.myValidators = []
-      this.totalClaimableRewards = 0
-      this.totalStaked = 0
-      // this.jklBalance = 0
-      // this.jklBalance = await this.activeStore.getJackalBalance()
-      await this.getStakingInfo()
-      await this.getValidatorList()
+      const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+      return await this.activeStore.globalGov.claimDelegatorRewards(validatorArr)
     }
   },
   computed: {
@@ -242,10 +119,14 @@ import { SigningStargateClient } from '@cosmjs/stargate'
         return acc
       }, 0)
     },
-  },
-  mounted() {
-    this.initGovernance()
-    this.getValidatorList()
+    async myValidators () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.delegatedValidators()
+    },
+    async validators () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.getAllValidatorDetails()
+    }
   }
 })
 export default class Governance extends Vue {}
