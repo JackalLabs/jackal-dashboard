@@ -225,8 +225,9 @@ html body {
   left: 0;
   z-index: 0;
 
-  display: grid;
-  grid-template-columns: 258px 1fr 352px;
+  display: flex;
+  flex-direction: row;
+  // grid-template-columns: 258px 1fr 352px;
   overflow-x: hidden;
   overflow-y: hidden;
   height: 100vh;

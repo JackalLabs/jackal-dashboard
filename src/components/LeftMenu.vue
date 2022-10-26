@@ -25,7 +25,8 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <StorageUsedBar />
+      <StorageUsedBar v-if="this.menuActive"/>
+      <span class="storage-percentage" v-if="!this.menuActive">10%</span>
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -175,9 +176,11 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: var(--left-menu-background-color);
   overflow-y: auto;
-  transition: background-color 0.3s, width 0.3s;
+  transition: background-color 0.3s, width 1s;
   height: 100vh;
-  width: 258px;
+  width: 256px;
+  // max-width: 256px;
+  min-width: 256px;
 }
 .no-left-menu {
   width: 6vw;
@@ -196,6 +199,11 @@ $ButtonRadius: 14px;
 .no-left-menu .leftmenu-svg,
 .no-left-menu a {
   margin: 0 auto;
+}
+
+.storage-percentage {
+  width: 100%;
+  text-align: center;
 }
 
 .contents {

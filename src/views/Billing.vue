@@ -124,21 +124,22 @@ export default class Tagged extends Vue {}
   background:#040d21d1;
   width: 100%;
   max-height: 100vh;
+  padding-right: 20px;
+  box-sizing: border-box;
 }
 
 .pricing-content {
   background:#040D21;
   width: calc(100vw - 298px);
-  box-sizing: border-box;
   padding: 0 20px;
   margin: 0 auto;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: space-evenly;
   // grid-template-columns: repeat(1, 1fr);
   overflow-y: scroll;
-  max-height: 100%;
+  height: 100%;
 }
 
 .pricing-content:last-child{
@@ -146,12 +147,13 @@ export default class Tagged extends Vue {}
 }
 .option-column {
   min-height: 500px;
-  padding: 2rem;
+  padding: 0rem 1rem;
   // border: 1px solid #cdcdcd6b;
   display: flex;
   flex-direction: column;
   align-items: center;
   max-width: 220px;
+  height: fit-content;
 }
 
 .option-name {
