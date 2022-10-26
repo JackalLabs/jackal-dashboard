@@ -81,16 +81,21 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon'
+import { SigningStargateClient } from '@cosmjs/stargate'
+
+
+import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import Validator from '@/components/Governance/Validator.vue'
 import { getStore } from '@/pseudovuex'
+
 import { SigningStargateClient } from '@cosmjs/stargate'
 
 // const JACKAL_RPC_URL = 'http://localhost:1317/'
 const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
+
 
 @Options({
   components: {
@@ -98,6 +103,7 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
   },
   data: () => ({
     activeStore: getStore(),
+
     signingClient: '',
     walletAddress: '',
     validators: [],
@@ -114,6 +120,7 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
     async initGovernance() {
       const chainId = 'canine-1'
       // // Request user for keplr access
+
       await window.keplr.enable(chainId)
       const offlineSigner = await window.getOfflineSigner(chainId)
       const accounts = await offlineSigner.getAccounts()
@@ -141,7 +148,7 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
 
       // get myValidators
       const rewardsList = data.rewards
-      rewardsList.map((e) => {
+      rewardsList.map((e: any) => {
         const fetchAmountStaked = async () => {
           const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
           const res = await fetch(url)
@@ -180,9 +187,9 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
       }
     },
     async claimRewardsClick() {
-      const txMsgs = []
+      const txMsgs: any[] = []
       // Loop through each validator in order to claim all the rewards
-      this.myValidators.map((e) => {
+      this.myValidators.map((e: any) => {
         txMsgs.push({
           typeUrl: '/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward',
           value: {

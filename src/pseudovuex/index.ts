@@ -96,7 +96,13 @@ export default class PStore implements IPseudovuex {
 
   async addAndOpenFolder (folderName: string): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
-    this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+
+    const name = prompt('Enter New Folder Name') as string || ''
+    const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
+    this.currDir.addChildDirs([name])
+    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    this.currDir = newDir
   }
 
   /**
@@ -110,7 +116,7 @@ export default class PStore implements IPseudovuex {
   async getJackalBalance (): Promise<string> {
     if (!this.globalWallet) throw new Error('No globalWallet set!')
     const res: ICoin = await this.globalWallet.getJackalBalance()
-    return (Number(res.amount) / 1000000).toFixed(3)
+    return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
   }
 
   async rnsToBech32 (rns: string): Promise<string> {
