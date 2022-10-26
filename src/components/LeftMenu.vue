@@ -25,7 +25,8 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <StorageUsedBar />
+      <StorageUsedBar v-if="this.menuActive"/>
+      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -45,7 +46,8 @@ import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
-
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import StorageUsedBar from '@/components/StorageUsedBar.vue'
 
 @Options({
@@ -60,6 +62,7 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
     StorageUsedBar
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     menuActive: true,
     dark: true,
     items: [
@@ -121,6 +124,8 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
       )
     }
   },
+  computed: {
+  },
   mounted() {
     document.documentElement.setAttribute('curr-mode', 'dark')
     console.log(
@@ -175,9 +180,11 @@ $ButtonRadius: 14px;
   flex-direction: row;
   background: var(--left-menu-background-color);
   overflow-y: auto;
-  transition: background-color 0.3s, width 0.3s;
+  transition: background-color 0.3s, width 1s;
   height: 100vh;
-  width: 258px;
+  width: 256px;
+  // max-width: 256px;
+  min-width: 256px;
 }
 .no-left-menu {
   width: 6vw;
@@ -196,6 +203,11 @@ $ButtonRadius: 14px;
 .no-left-menu .leftmenu-svg,
 .no-left-menu a {
   margin: 0 auto;
+}
+
+.storage-percentage {
+  width: 100%;
+  text-align: center;
 }
 
 .contents {

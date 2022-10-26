@@ -6326,10 +6326,15 @@
     "@cosmjs/proto-signing" "^0.28.13"
     "@cosmjs/stargate" "^0.28.13"
 
+<<<<<<< HEAD
 "jackal.js@^0.2.2":
   "integrity" "sha512-91bD3k6EoqaKo89gmlkJGvEGXrq3K1NuYXJ4f48JoCb1iLoG+nuYqx3ZcwWEf29OseRchidEsoUuEvzJaiFfGw=="
   "resolved" "https://registry.npmjs.org/jackal.js/-/jackal.js-0.2.2.tgz"
   "version" "0.2.2"
+=======
+"jackal.js@../jackal-js/package 3":
+  version "0.2.5"
+>>>>>>> billing
   dependencies:
     "@cosmjs/launchpad" "^0.27.1"
     "@cosmjs/proto-signing" "^0.28.13"

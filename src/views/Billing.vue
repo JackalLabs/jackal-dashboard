@@ -37,7 +37,13 @@
       <h2 class="storage"> {{ option.storage }} </h2>
       <p class="price-tag"> {{ billedAnnually ? option.price : option.monthlyPrice }} </p>
       <p class="disclaimer" >{{ billedAnnually && option.price !== 'Free' ? 'billed annually' : '' }}</p>
-      <div class="cta" :class="option.name === 'BASIC' && 'basic-cta'"> Get Started</div>
+      <button
+      class="cta primary-btn"
+      :class="option.name == 'BASIC' ? 'disabled' : ''"
+
+      @click="option.name == 'BASIC' ? null : this.click(option.bytes)"
+      >
+      {{option.name == 'BASIC' ? 'Your Plan' : 'Get Started'}}</button>
       <p class="description"> {{ option.description }} </p>
       <div class="feature" v-for="(feature, i) in option.features" :key="i" >
         <!-- - {{ feature }} -->
@@ -69,6 +75,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       {
         name: 'BASIC',
         storage: '2GB',
+        bytes: 2 * 1000 * 1000 * 1000,
         price: 'Free',
         monthlyPrice: 'Free',
         description: '2GB of storage to help you store of share a few files for a quick project.',
@@ -77,6 +84,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       {
         name: 'ADVANCED',
         storage: '1TB',
+        bytes: 1000 * 1000 * 1000 * 1000,
         price: '4JKL / month',
         monthlyPrice: '4JKL / month',
         description: 'Enough space for most individual users to conveniently store and share most of their documents and personal projects.',
@@ -85,6 +93,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       {
         name: 'ELITE',
         storage: '5TB',
+        bytes: 5 * 1000 * 1000 * 1000 * 1000,
         price: '20JKL / month',
         monthlyPrice: '20JKL / month',
         description: 'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
@@ -93,6 +102,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       {
         name: 'PRO',
         storage: '100TB',
+        bytes: 100 * 1000 * 1000 * 1000 * 1000,
         price: '400JKL / month',
         monthlyPrice: '400JKL / month',
         description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
@@ -109,6 +119,19 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     },
     togglePricing(toggle: boolean) {
       this.showPricing = toggle
+    },
+    click(bytes : number) {
+      console.log(bytes)
+      this.activeStore.globalWallet.buyStorage(this.activeStore.globalWallet.getJackalAddress(), `${this.billedAnnually ? 432000 * 12 : 432000}`, `${bytes}`).then((r : any) => {
+        console.log(r)
+        this.triggerNotification('Storage Successfully Purchased', false)
+      })
+    },
+    triggerNotification (message: string, error: boolean) {
+      this.$emit('notification', {
+        message,
+        error
+      })
     }
   },
   async mounted () {
@@ -124,34 +147,33 @@ export default class Tagged extends Vue {}
   background:#040d21d1;
   width: 100%;
   max-height: 100vh;
+  padding-right: 20px;
+  box-sizing: border-box;
 }
 
 .pricing-content {
   background:#040D21;
   width: calc(100vw - 298px);
-  box-sizing: border-box;
   padding: 0 20px;
   margin: 0 auto;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: space-evenly;
   // grid-template-columns: repeat(1, 1fr);
   overflow-y: scroll;
-  max-height: 100%;
+  height: 100%;
 }
 
-.pricing-content:last-child{
-  // border-right: 1px solid #cdcdcd6b;
-}
 .option-column {
   min-height: 500px;
-  padding: 2rem;
+  padding: 0rem 1rem;
   // border: 1px solid #cdcdcd6b;
   display: flex;
   flex-direction: column;
   align-items: center;
   max-width: 220px;
+  height: fit-content;
 }
 
 .option-name {
@@ -309,6 +331,10 @@ input:checked + .slider:before {
 }
 .slider.round:before {
   border-radius: 50%;
+}
+
+.disabled {
+  cursor: default;
 }
 
 </style>

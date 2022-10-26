@@ -5,13 +5,14 @@
   >
     <span>Storage Used:</span>
     <div class="outerbar mt">
-      <div class="innerbar"></div>
+      <div class="innerbar" :style="{ width: Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100) + '%'}"></div>
     </div>
+    <div>{{fileSize(activeStore.usage.used)}} / {{fileSize(activeStore.usage.bytes)}}</div>
+    <div>{{activeStore.usage.expires == 0 ? 'Free Trial' : `Ends in ${Math.floor(activeStore.usage.expires / 15709)} days`}}</div>
     <router-link
         :to="'/billing'"
       >
         <button
-    @click="click"
      class="primary-btn mt"
      >
      Buy Storage
@@ -23,6 +24,8 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import js from 'jackal.js'
+import { formatFileSize } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
@@ -31,11 +34,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     activeStore: getStore() as IPseudovuex
   }),
   methods: {
-    click() {
-      // js.
-      const store = this.activeStore.globalWallet.jackalAccount.address
-      console.log(store)
+    fileSize(size: number) {
+      return formatFileSize(size)
     }
+  },
+  computed: {
   }
 })
 export default class StorageUsedBar extends Vue {}
@@ -50,8 +53,8 @@ export default class StorageUsedBar extends Vue {}
   overflow: hidden;
 }
 .innerbar{
-  background-color: aquamarine;
-  width: 40%;
+  background-color: #078286;
+  // width: 40%;
   height: 100%;
 }
 

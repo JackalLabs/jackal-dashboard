@@ -275,6 +275,9 @@ h3 {
   overflow-x: hidden;
   box-sizing: border-box;
   padding-top: 12px;
+  width: 352px;
+  max-width: 352px;
+  min-width: 352px;
 }
 
 .right-menu::-webkit-scrollbar {
