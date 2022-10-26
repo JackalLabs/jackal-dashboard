@@ -77,17 +77,17 @@ declare global {
         throw new Error('Keplr must be installed!')
       }
 
-      await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
-      // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
+      // await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
+      await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
 
       setStore(
         await PStore.initStore({
           signerChain: 'canine-1',
           enabledChains: ['canine-1'],
-          queryAddr: 'http://localhost:1317',
-          txAddr: 'http://localhost:26657'
-          // queryAddr: 'https://api.jackalprotocol.com',
-          // txAddr: 'https://rpc.jackalprotocol.com'
+          // queryAddr: 'http://localhost:1317',
+          // txAddr: 'http://localhost:26657'
+          queryAddr: 'https://api.jackalprotocol.com',
+          txAddr: 'https://rpc.jackalprotocol.com'
         })
       )
       const activeStore = getStore() as IPseudovuex
@@ -95,7 +95,6 @@ declare global {
 
       if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
-        // await globalFileIo.generateInitialDirs(['Home'])
         await globalFileIo.generateInitialDirs()
         const existingNames = await globalRns.findExistingNames()
         if (existingNames.length > 1) {
