@@ -10,7 +10,7 @@
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
-          <button class="new-folder-btn" @click="createNewFolder">
+          <button class="new-folder-btn" @click="createFolder">
             + New Folder
           </button>
         </div>
@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts">
-import { IFileMeta } from 'jackal.js'
+import { FolderHandler, IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Breadcrumbs.vue'
 import Folders from '@/components/Folders.vue'
@@ -106,8 +106,8 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
     firstToLast: true
   }),
   methods: {
-    createNewFolder() {
-      return true
+    async createFolder () {
+      await this.activeStore.addAndOpenFolder()
     },
     togglePricing(status: boolean) {
       this.showPricing = status
