@@ -110,12 +110,12 @@ export default class PStore implements IPseudovuex {
   async getJackalBalance (): Promise<string> {
     if (!this.globalWallet) throw new Error('No globalWallet set!')
     const res: ICoin = await this.globalWallet.getJackalBalance()
-    return (Number(res.amount) / 1000000).toFixed(3)
+    return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
   }
 
   async rnsToBech32 (rns: string): Promise<string> {
     if (!this.globalRns) throw new Error('No globalRns set!')
-    return await this.globalRns.findMatchingAddress(rns)
+    return await this.globalRns.findMatchingAddress(rns) || ''
   }
 
   getLoadingStatus (): boolean {

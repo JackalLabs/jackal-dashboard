@@ -1,22 +1,11 @@
 <template>
   <div class="home">
-    <div v-if="!alreadyInit" class="new-user-prompt">
-      <h3>Hello there, looks like you are new here!</h3>
-      <button @click="createAccount">Create Account</button>
-      <button @click="togglePricing(true)">Show Pricing</button>
-      <PricingModule
-        tabindex="0"
-        @keydown.esc="togglePricing(false)"
-        v-if="showPricing"
-        v-on:closePricing="togglePricing(false)"
-      />
-    </div>
     <div v-if="alreadyInit" class="content">
       <div class="topper">
         <Breadcrumbs />
-        <button class="settings btn">
-          <component :is="svg.settings" />
-        </button>
+<!--        <button class="settings btn">-->
+<!--          <component :is="svg.settings" />-->
+<!--        </button>-->
       </div>
       <div>
         <div class="folder-top">
