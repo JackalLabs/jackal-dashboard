@@ -3,7 +3,7 @@ import {
   IFileIo,
   IFileMeta,
   IFileUploadHandler,
-  IFolderHandler,
+  IFolderHandler, IGovHandler,
   IRnsHandler,
   IWalletHandler,
   TFileOrFFile
@@ -13,6 +13,7 @@ export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
+  readonly globalGov: IGovHandler
   currDir?: IFolderHandler
   primaryRns?: string
   uploadQueue: TFileOrFFile[]

@@ -14,7 +14,7 @@
       <div class="staking-info">
         <div class="info-panel total">
           <p>Total Staked</p>
-          <p class="token-amount">{{ totalStaked }} <span>JKL</span></p>
+          <p class="token-amount">{{ stakedTotal }} <span>JKL</span></p>
           <p class="dollar-value"></p>
         </div>
         <div class="info-panel available">
@@ -35,7 +35,7 @@
         <div class="info-panel claimable">
           <p>Claimable Rewards</p>
           <p class="token-amount">
-            {{ totalClaimableRewards }} <span>JKL</span>
+            {{ claimableTotal }} <span>JKL</span>
           </p>
           <div class="bottom">
             <p class="dollar-value"></p>
@@ -84,10 +84,8 @@
 </template>
 
 <script lang="ts">
+import ICoin from '@/interfaces/ICoin'
 import { Options, Vue } from 'vue-class-component'
-
-import { SigningStargateClient } from '@cosmjs/stargate'
-
 
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import Validator from '@/components/Governance/Validator.vue'
@@ -96,8 +94,7 @@ import { getStore } from '@/pseudovuex'
 import { SigningStargateClient } from '@cosmjs/stargate'
 
 // const JACKAL_RPC_URL = 'http://localhost:1317/'
-const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
-
+// const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
 
 @Options({
   components: {
@@ -110,47 +107,41 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
     walletAddress: '',
     validators: [],
     myValidators: [],
-    totalClaimableRewards: 0,
+    // totalClaimableRewards: 0,
     totalStaked: 0,
-    jklBalance: 0,
-    txAddr26657: '',
     svg: {
       settings: SettingsSvg
     }
   }),
   methods: {
     async initGovernance() {
-      const chainId = 'canine-1'
-      // // Request user for keplr access
-
-      await window.keplr.enable(chainId)
-      const offlineSigner = await window.getOfflineSigner(chainId)
-      const accounts = await offlineSigner.getAccounts()
-      this.walletAddress = await accounts[0].address
-      // // Initialize the gaia api with the offline signer that is injected by Keplr extension.
-      this.txAddr26657 = await this.activeStore.globalWallet.txAddr26657
-      this.signingClient = await SigningStargateClient.connectWithSigner(
-        this.txAddr26657,
-        offlineSigner
-      )
-
-      this.jklBalance = await this.activeStore.getJackalBalance()
+      if (!this.activeStore.globalWallet) throw new Error()
+      this.walletAddress = await this.activeStore.globalWallet.getJackalAddress()
 
       this.getStakingInfo()
     },
     async getStakingInfo() {
-      const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
-      const res = await fetch(url)
-      const data = await res.json()
+      if (!this.activeStore?.globalGov) throw new Error('No globalGov');
 
-      // get rewards info
-      const { denom, amount } = data.total[0] || { denom: 'ujkl', amount: 0 }
+      const { total, rewards } = await this.activeStore.globalGov.getTotalRewards() || []
+      const { denom, amount } = total[0]
+
+      // const url = `${JACKAL_RPC_URL}/cosmos/distribution/v1beta1/delegators/${this.walletAddress}/rewards`
+      // const res = await fetch(url)
+      // const data = await res.json()
+      //
+      // // get rewards info
+      // const { denom, amount } = data.total[0] || { denom: 'ujkl', amount: 0 }
       this.totalClaimableRewards =
-        denom === 'ujkl' && (amount / 1000000).toFixed(0)
-
+        denom === 'ujkl' && (amount / 1000000).toFixed(0);
+      // (await this.activeStore.globalGov.getMyValidatorDetails(e.validator_address)).
       // get myValidators
-      const rewardsList = data.rewards
-      rewardsList.map((e: any) => {
+      const rewardsList = rewards
+      rewardsList.map(async (e: any) => {
+
+        await this.activeStore.globalGov.getMyValidatorDetails(e.validator_address)
+        await this.activeStore.globalGov.getValidatorDetails(e.validator_address)
+
         const fetchAmountStaked = async () => {
           const url = `${JACKAL_RPC_URL}/staking/delegators/${this.walletAddress}/delegations/${e.validator_address}`
           const res = await fetch(url)
@@ -189,6 +180,12 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
       }
     },
     async claimRewardsClick() {
+
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.claimDelegatorRewards()
+
+
+
       const txMsgs: any[] = []
       // Loop through each validator in order to claim all the rewards
       this.myValidators.map((e: any) => {
@@ -210,8 +207,9 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
         ],
         gas: '200000'
       }
-
-      await this.signingClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
+      if (!this.activeStore.globalGov) throw new Error()
+      await this.activeStore.globalGov.distributionTxClient.signAndBroadcast(this.walletAddress, txMsgs, fee)
+      // await this.signingClient.signAndBroadcast()
       this.refreshGovenanceData()
     },
     async delegateClick() {
@@ -222,11 +220,28 @@ const JACKAL_RPC_URL = `${getStore().globalWallet.queryAddr1317}/`
       this.myValidators = []
       this.totalClaimableRewards = 0
       this.totalStaked = 0
-      this.jklBalance = 0
-      this.jklBalance = await this.activeStore.getJackalBalance()
+      // this.jklBalance = 0
+      // this.jklBalance = await this.activeStore.getJackalBalance()
       await this.getStakingInfo()
       await this.getValidatorList()
     }
+  },
+  computed: {
+    async jklBalance () {
+      return await this.activeStore.getJackalBalance()
+    },
+    async stakedTotal () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      return await this.activeStore.globalGov.getTotalStaked()
+    },
+    async claimableTotal () {
+      if (!this.activeStore?.globalGov) throw new Error()
+      const rewards = await this.activeStore.globalGov.getTotalRewards()
+      return rewards.total.reduce((acc: number, coin: ICoin) => {
+        acc += Number(coin.amount)
+        return acc
+      }, 0)
+    },
   },
   mounted() {
     this.initGovernance()

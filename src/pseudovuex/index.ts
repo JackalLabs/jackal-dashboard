@@ -1,9 +1,9 @@
 import {
   FileIo,
-  FolderHandler,
+  FolderHandler, GovHandler,
   IFileIo,
   IFileMeta,
-  IFolderHandler,
+  IFolderHandler, IGovHandler,
   IRnsHandler,
   IWalletConfig,
   IWalletHandler,
@@ -27,16 +27,18 @@ export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
+  readonly globalGov: IGovHandler
   currDir?: IFolderHandler
   primaryRns?: string
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
 
-  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler) {
+  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
     this.globalWallet = w
     this.globalFileIo = f
     this.globalRns = r
+    this.globalGov = g
     this.uploadQueue = []
     this.loadingStatus = false
     this.downloads = {}
@@ -47,7 +49,8 @@ export default class PStore implements IPseudovuex {
     const gW = wallet
     const gF = await FileIo.trackIo(wallet)
     const gR = await RnsHandler.trackRns(wallet)
-    return new PStore(gW, gF, gR)
+    const gG = await GovHandler.trackGov(wallet)
+    return new PStore(gW, gF, gR, gG)
   }
 
   /**

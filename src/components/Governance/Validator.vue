@@ -89,7 +89,7 @@ const keybase = async (identity) => {
         action: 'redelegate'
       },
       {
-        name: 'Unlegate',
+        name: 'Undelegate',
         action: 'undelegate'
       }
     ],
