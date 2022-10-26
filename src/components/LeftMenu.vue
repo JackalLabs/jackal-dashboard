@@ -73,11 +73,11 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
       //   svg: TaggedIcon,
       //   path: '/tagged'
       // },
-      {
-        label: 'Shared',
-        svg: SharedIcon,
-        path: '/shared'
-      },
+      // {
+      //   label: 'Shared',
+      //   svg: SharedIcon,
+      //   path: '/shared'
+      // },
       // {
       //   label: 'Integrations',
       //   svg: IntegrationsIcon,

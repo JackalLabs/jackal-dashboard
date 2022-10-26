@@ -26,9 +26,8 @@ import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
-import { JackalLocalnetConfig } from '@/helpers/globals'
-// import { ecosystem, handlers, initFileIo, initRns, initWallet, setCurrentFolder, setPrimaryRns } from '@/pseudostore'
-import PStore, { activeStore, getStore, setStore } from '@/pseudovuex'
+import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
+import PStore, { getStore, setStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 window.addEventListener('keplr_keystorechange', () => {
@@ -70,9 +69,8 @@ declare global {
         throw new Error('Keplr must be installed!')
       }
 
-      // todo - remove after testnet
-      // todo - update to jackal testnet
       await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
+      // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
 
       setStore(
         await PStore.initStore({
@@ -84,31 +82,13 @@ declare global {
           // txAddr: 'https://rpc.jackalprotocol.com'
         })
       )
-      // setStore(await PStore.initStore({
-      //   signerChain: 'canine-1',
-      //   enabledChains: ['canine-1'],
-      //   queryAddr: 'http://localhost:1317',
-      //   txAddr: 'http://localhost:26657'
-      // }))
-      // const { initWallet, initFileIo, initRns, setCurrentFolder, setPrimaryRns, setCurrDir } = pS
       const activeStore = getStore() as IPseudovuex
-
-      // await initWallet({
-      //   signerChain: 'canine-1',
-      //   enabledChains: ['canine-1'],
-      //   queryAddr: 'http://localhost:1317',
-      //   txAddr: 'http://localhost:26657'
-      // })
-
-      // await initFileIo()
-      // await initRns()
       const { globalFileIo, globalRns, globalWallet, currDir } = activeStore
-
-      // if (!globalFileIo || !globalRns || !globalWallet) throw new Error()
 
       if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
-        await globalFileIo.generateInitialDirs(['Home'])
+        // await globalFileIo.generateInitialDirs(['Home'])
+        await globalFileIo.generateInitialDirs()
         const existingNames = await globalRns.findExistingNames()
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
@@ -119,18 +99,12 @@ declare global {
         activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
       }
 
-      // todo - verify this logic
-      // console.log(await WalletHandler.getAbitraryMerkle('s', 'Home'))
-      // await setCurrentFolder('s', 'Home')
-      // 49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44
-      // if (!handlers.globalWallet || !handlers.globalFileIo) throw new Error('bnlegh')
       console.log('jkladdr')
       console.log(globalWallet.getJackalAddress())
       console.dir(activeStore)
       activeStore.setCurrDir(
         await globalFileIo.downloadFile(
           'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-          // '49393f93b5fe69febf59ca052588a63bb4ac6d933462d390026ba1c9a7bb8e44',
           globalWallet.getJackalAddress(),
           true
         )

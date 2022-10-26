@@ -23,13 +23,8 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import js from 'jackal.js'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-// import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-// import { getStore } from '@/pseudovuex'
-// import Dropdown from '@/components/DropDown.vue'
-// import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
 @Options({
   data: () => ({
