@@ -156,7 +156,7 @@ const keybase = async (identity) => {
           fee
         )
         // Hmmm refreshing everypage is going to be annoying, so we gotta find a different solution to update screen
-        location.reload()
+        this.triggerRefresh()
       } else {
         // do nothing
       }
@@ -173,6 +173,9 @@ const keybase = async (identity) => {
     formatToken(amount) {
       const math = Number(amount / 1000000).toFixed(0)
       return math.toLocaleString()
+    },
+    triggerRefresh() {
+      this.$emit('refreshGovData')
     },
     toggleDropDown(status) {
       this.isOpen = status
