@@ -26,7 +26,7 @@
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
       <StorageUsedBar v-if="this.menuActive"/>
-      <span class="storage-percentage" v-if="!this.menuActive">10%</span>
+      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -46,7 +46,8 @@ import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
-
+import { getStore } from '@/pseudovuex'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import StorageUsedBar from '@/components/StorageUsedBar.vue'
 
 @Options({
@@ -61,6 +62,7 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
     StorageUsedBar
   },
   data: () => ({
+    activeStore: getStore() as IPseudovuex,
     menuActive: true,
     dark: true,
     items: [
@@ -121,6 +123,8 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
         'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
       )
     }
+  },
+  computed: {
   },
   mounted() {
     document.documentElement.setAttribute('curr-mode', 'dark')

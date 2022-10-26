@@ -1,8 +1,15 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
     <ProgressLinear v-if="getLoadingStatus" />
-    <LeftMenu :current="currNavPath" v-on:toggleMenu="toggleLeftMenu" />
-    <router-view v-if="loadComplete" />
+    <LeftMenu
+      v-if="loadComplete"
+      :current="currNavPath"
+      v-on:toggleMenu="toggleLeftMenu"
+    />
+    <router-view
+      v-if="loadComplete"
+      v-on:notification="notificationEventListener"
+    />
     <RightMenu
       v-if="loadComplete && !isBilling"
       v-on:notification="notificationEventListener"
@@ -26,6 +33,7 @@ import ProgressLinear from '@/components/ProgressLinear.vue'
 import NotificationModule from '@/components/NotificationModule.vue'
 
 import INotificationEvent from '@/interfaces/INotificationEvent'
+import { IStorageClientUsage, IPayData } from 'jackal.js'
 import { JackalLocalnetConfig } from '@/helpers/globals'
 // import { ecosystem, handlers, initFileIo, initRns, initWallet, setCurrentFolder, setPrimaryRns } from '@/pseudostore'
 import PStore, { activeStore, getStore, setStore } from '@/pseudovuex'
@@ -113,7 +121,9 @@ declare global {
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
         } else {
-          activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
+          activeStore.setPrimaryRns(
+            (await globalRns.findExistingNames())[0].name
+          )
         }
       } else {
         activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
@@ -135,6 +145,24 @@ declare global {
           true
         )
       )
+      const clientUsage:IStorageClientUsage = (await globalWallet.getClientUsage(
+        globalWallet.getJackalAddress()
+      )) as IStorageClientUsage // TODO: ISTORAGECLIENTUSAGE
+      // console.log(clientUsage.usage)
+
+      const p = await globalWallet.getGetPayData(
+        globalWallet.getJackalAddress()
+      )
+      if (p) {
+        const payData = p
+        activeStore.setUsage({
+          address: globalWallet.getJackalAddress(),
+          bytes: Number(payData.bytes),
+          used: Number(clientUsage.usage),
+          expires: Number(payData.blocks_remaining)
+        })
+      }
+
       this.activeStore = activeStore
       console.log(currDir)
     },
@@ -157,7 +185,7 @@ declare global {
     loadingStatus() {
       return this.activeStore.getLoadingStatus()
     },
-    isBilling () {
+    isBilling() {
       return useRoute().name === 'Billing'
     }
   },
@@ -272,7 +300,7 @@ button {
   transition: border 0.3s;
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(.disabled) {
   background: var(--rightmenu-wallet-background-color);
   color: var(--governance-staking-text-color);
 }
