@@ -46,8 +46,8 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <img v-if="uploadingInProgress && document.documentElement.getAttribute('curr-mode') === 'dark'" class="loading-animation" src="src/assets/images/jackal_loader_light.gif" />
-            <img v-if="uploadingInProgress && document.documentElement.getAttribute('curr-mode') === 'light'" class="loading-animation" src="src/assets/images/jackal_loader_dark.gif" />
+            <img v-if="uploadingInProgress && getCurrMode === 'dark'" class="loading-animation" src="../assets/images/jackal_loader_light.gif" />
+            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../assets/images/jackal_loader_dark.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span><span>test</span>
@@ -232,11 +232,17 @@ import { useRoute } from 'vue-router'
       console.dir(tmp)
       return tmp
     },
+    getQueue () {
+      return this.activeStore.uploadQueue
+    },
     isHome () {
       return useRoute().name === 'Home'
     },
     async allOwnedRns () {
       return (await this.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)
+    },
+    getCurrMode () {
+      return document.documentElement.getAttribute('curr-mode')
     }
   },
   async mounted () {

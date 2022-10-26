@@ -297,11 +297,12 @@ export default class SingleFile extends Vue { }
 }
 
 .file:hover {
-    background-color: #0B152C;
+    //background-color: #0B152C;
+    background-color: var(--rightmenu-contents-background-color);
     border-style: solid;
     border-width: 1px;
     border-color: #172138;
-    color: white;
+    color: var(--app-text-color);
 }
 
 .file:hover > .ftext {
