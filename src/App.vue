@@ -1,5 +1,8 @@
 <template>
   <div id="prod" :class="!this.leftMenuActive && 'no-left-menu'">
+    <div class="patience" v-if="!loadComplete">
+      <img class="loading-animation" src="./assets/images/jackal_loader_light.gif" />
+    </div>
     <ProgressLinear v-if="loadComplete && loadingStatus" />
     <LeftMenu
       v-if="loadComplete"
@@ -23,6 +26,7 @@
 </template>
 
 <script lang="ts">
+import Img from '@/assets/svg/icons/img.vue'
 import { Options, Vue } from 'vue-class-component'
 import { useRoute } from 'vue-router'
 import { Window as KeplrWindow } from '@keplr-wallet/types'
@@ -51,6 +55,7 @@ declare global {
 
 @Options({
   components: {
+    Img,
     LeftMenu,
     RightMenu,
     ProgressLinear,
@@ -155,9 +160,6 @@ declare global {
     currNavPath() {
       return useRoute().path || '/'
     },
-    // loadingStatus() {
-    //   return this.activeStore.getLoadingStatus()
-    // },
     isBilling() {
       return useRoute().name === 'Billing'
     }
@@ -234,6 +236,17 @@ html body {
   height: 100vh;
 }
 
+.patience {
+  height: 100%;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.patience > img {
+  width: 500px;
+  padding-left: 200px;
+}
 .no-left-menu {
   grid-template-columns: min-content 1fr 352px !important;
 }
