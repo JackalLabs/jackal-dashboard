@@ -9,7 +9,8 @@
     <p v-if="!myValidator" class="commission-rate">
       {{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%' }}
     </p>
-    <!--  -->
+
+    <!-- My Validators -->
     <p v-if="myValidator" class="amount-staked">
       {{ (info.amount_staked / 1000000).toFixed(2) }}
     </p>
@@ -38,15 +39,16 @@
   </div>
 </template>
 
-<script lang="ts">
+<script>
 import { Options, Vue } from 'vue-class-component'
+import { getStore } from '@/pseudovuex'
 
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
 
 import Dropdown from '@/components/DropDown.vue'
 
-const keybase = async (identity: string) => {
+const keybase = async (identity) => {
   try {
     const res = await fetch(
       `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
@@ -60,15 +62,18 @@ const keybase = async (identity: string) => {
 
 @Options({
   props: {
-    info: Object,
-    myValidator: Boolean,
-    walletAddress: String
+    info: '',
+    myValidator: false,
+    walletAddress: '',
+    signingClient: ''
   },
   components: {
     Dropdown,
     DefaultValidatorAvatar
   },
   data: () => ({
+    activeStore: getStore(),
+    masterBroadcaster: '',
     avatarUrl: '',
     isOpen: false,
     svg: {
@@ -101,9 +106,11 @@ const keybase = async (identity: string) => {
   }),
   mounted() {
     this.initial()
+    console.log('info ->', this.info)
   },
   methods: {
-    initial() {
+    async initial() {
+      // Get Avatar
       const identity = this.info.description.identity
       if (identity) {
         // fetch avatar from keybase
@@ -118,8 +125,9 @@ const keybase = async (identity: string) => {
     },
     async delegate() {
       // todo: make a popup asking for delegate amount
-      const delegateAmount = 10000
-      if (delegateAmount > 0) {
+      const delegateAmount =
+        (await prompt('How much JKL do you want to delegate:')?.trim()) || 1
+      if (Number(delegateAmount) > 0) {
         const delegateMsg = {
           typeUrl: '/cosmos.staking.v1beta1.MsgDelegate',
           value: {
@@ -127,7 +135,7 @@ const keybase = async (identity: string) => {
             validatorAddress: this.info.operator_address,
             amount: {
               denom: 'ujkl',
-              amount: (delegateAmount * 1000000).toString()
+              amount: (Number(delegateAmount) * 1000000).toString()
             }
           }
         }
@@ -142,17 +150,18 @@ const keybase = async (identity: string) => {
           gas: '200000'
         }
 
-        await this.getSigningClient.signAndBroadcast(
+        await this.signingClient.signAndBroadcast(
           this.walletAddress,
           [delegateMsg],
           fee
         )
+        // Hmmm refreshing everypage is going to be annoying, so we gotta find a different solution to update screen
         location.reload()
       } else {
         // do nothing
       }
     },
-    avatar(identity: string, resolve: any) {
+    avatar(identity, resolve) {
       keybase(identity).then((d) => {
         resolve()
         if (Array.isArray(d.them) && d.them.length > 0) {
@@ -161,18 +170,14 @@ const keybase = async (identity: string) => {
         }
       })
     },
-    formatToken(amount: number) {
-      // Please replace correct conversion
-      const math = Number(amount / 10000000000000).toFixed(0)
+    formatToken(amount) {
+      const math = Number(amount / 1000000).toFixed(0)
       return math.toLocaleString()
     },
-    toggleDropDown(status: boolean) {
+    toggleDropDown(status) {
       this.isOpen = status
     }
   }
-  // computed: {
-  //   ...mapGetters(['getSigningClient'])
-  // }
 })
 export default class Validator extends Vue {}
 </script>
