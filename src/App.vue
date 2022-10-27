@@ -87,8 +87,8 @@ declare global {
 
       setStore(
         await PStore.initStore({
-          signerChain: 'canine-1',
-          enabledChains: ['canine-1'],
+          signerChain: 'jackal-1',
+          enabledChains: ['jackal-1'],
           // queryAddr: 'http://localhost:1317',
           // txAddr: 'http://localhost:26657'
           queryAddr: 'https://api.jackalprotocol.com',
