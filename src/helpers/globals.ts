@@ -30,7 +30,7 @@ export const svgMasterList: { [name: string]: any } = {
  * Keplr Config
  */
 export const JackalMainnetConfig: TestnetConfig = {
-  chainId: 'canine-1',
+  chainId: 'jackal-1',
   chainName: 'Jackal Mainnet',
   rpc: 'https://rpc.jackalprotocol.com',
   rest: 'https://api.jackalprotocol.com',
