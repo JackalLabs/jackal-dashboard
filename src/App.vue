@@ -89,18 +89,18 @@ declare global {
         await PStore.initStore({
           signerChain: 'jackal-1',
           enabledChains: ['jackal-1'],
-          // queryAddr: 'http://localhost:1317',
+          // queryAddr: 'http://localhost:9091',
           // txAddr: 'http://localhost:26657'
-          queryAddr: 'https://api.jackalprotocol.com',
+          queryAddr: 'http://grpc.jackalprotocol.com:9099',
           txAddr: 'https://rpc.jackalprotocol.com'
         })
       )
       const activeStore = getStore() as IPseudovuex
-      const { globalFileIo, globalRns, globalWallet, currDir } = activeStore
+      const { globalFileIo, globalRns, globalStorage, globalWallet, currDir } = activeStore
 
       if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
-        await globalFileIo.generateInitialDirs()
+        // await globalFileIo.generateInitialDirs()
         const existingNames = await globalRns.findExistingNames()
         if (existingNames.length > 1) {
           alert('you need to select a primary rns name! (todo)')
@@ -123,12 +123,12 @@ declare global {
           true
         )
       )
-      const clientUsage:IStorageClientUsage = (await globalWallet.getClientUsage(
+      const clientUsage:IStorageClientUsage = (await globalStorage.getClientUsage(
         globalWallet.getJackalAddress()
       )) as IStorageClientUsage // TODO: ISTORAGECLIENTUSAGE
       // console.log(clientUsage.usage)
 
-      const p = await globalWallet.getGetPayData(
+      const p = await globalStorage.getGetPayData(
         globalWallet.getJackalAddress()
       )
       if (p) {
@@ -137,7 +137,7 @@ declare global {
           address: globalWallet.getJackalAddress(),
           bytes: Number(payData.bytes),
           used: Number(clientUsage.usage),
-          expires: Number(payData.blocks_remaining)
+          expires: Number(payData.blocksRemaining)
         })
       }
 

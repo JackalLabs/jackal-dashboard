@@ -4,10 +4,10 @@ import {
   IFileIo,
   IFileMeta,
   IFolderHandler, IGovHandler,
-  IRnsHandler,
+  IRnsHandler, IStorageHandler,
   IWalletConfig,
   IWalletHandler,
-  RnsHandler,
+  RnsHandler, StorageHandler,
   TFileOrFFile,
   WalletHandler
 } from 'jackal.js'
@@ -28,6 +28,7 @@ export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
+  readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
   currDir?: IFolderHandler
   primaryRns?: string
@@ -36,10 +37,11 @@ export default class PStore implements IPseudovuex {
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IUsage | null
 
-  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
+  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
     this.globalFileIo = f
     this.globalRns = r
+    this.globalStorage = s
     this.globalGov = g
     this.uploadQueue = []
     this.loadingStatus = false
@@ -52,8 +54,9 @@ export default class PStore implements IPseudovuex {
     const gW = wallet
     const gF = await FileIo.trackIo(wallet)
     const gR = await RnsHandler.trackRns(wallet)
+    const gS = await StorageHandler.trackStorage(wallet)
     const gG = await GovHandler.trackGov(wallet)
-    return new PStore(gW, gF, gR, gG)
+    return new PStore(gW, gF, gR, gS, gG)
   }
 
   /**

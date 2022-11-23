@@ -3,8 +3,10 @@ import {
   IFileIo,
   IFileMeta,
   IFileUploadHandler,
-  IFolderHandler, IGovHandler,
+  IFolderHandler,
+  IGovHandler,
   IRnsHandler,
+  IStorageHandler,
   IWalletHandler,
   TFileOrFFile
 } from 'jackal.js'
@@ -15,6 +17,7 @@ export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
+  readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
   currDir?: IFolderHandler
   primaryRns?: string
@@ -35,7 +38,7 @@ export default interface IPseudovuex {
   updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
   addAndOpenFolder (folderName: string): Promise<void>
-  setUsage( usage: IUsage ): void
+  setUsage(usage: IUsage): void
   /**
    * Getters
    */
