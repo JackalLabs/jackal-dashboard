@@ -20,11 +20,7 @@
         <div class="info-panel available">
           <p>Available to Stake</p>
           <p class="token-amount">
-            {{
-              jklBalance.toLocaleString(undefined, {
-                maximumFractionDigits: 2
-              })
-            }}
+            {{ jklBalance }}
             <span>JKL</span>
           </p>
           <div class="bottom">
@@ -68,7 +64,7 @@
         </div>
 
         <Validator
-          v-for="(validator, index) in validators"
+          v-for="(validator, index) in allValidators"
           :key="index"
           :info="validator"
         />
@@ -78,6 +74,7 @@
 </template>
 
 <script lang="ts">
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import ICoin from '@/interfaces/ICoin'
 import { IStakingValidator } from 'jackal.js/dist/interfaces'
 import { Options, Vue } from 'vue-class-component'
@@ -91,15 +88,14 @@ import { getStore } from '@/pseudovuex'
     Validator
   },
   data: () => ({
-    activeStore: getStore(),
+    activeStore: getStore() as IPseudovuex,
     svg: {
       settings: SettingsSvg
     }
   }),
   methods: {
     async claimRewardsClick() {
-      if (!this.activeStore?.globalGov) throw new Error()
-      const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+      const validatorArr = await this.activeStore.globalGov.getMyValidators()
       return await this.activeStore.globalGov.claimDelegatorRewards(validatorArr)
     }
   },
@@ -108,23 +104,20 @@ import { getStore } from '@/pseudovuex'
       return await this.activeStore.getJackalBalance()
     },
     async stakedTotal () {
-      if (!this.activeStore?.globalGov) throw new Error()
-      return await this.activeStore.globalGov.getTotalStaked()
+      return (Number(await this.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()
     },
     async claimableTotal () {
-      if (!this.activeStore?.globalGov) throw new Error()
       const rewards = await this.activeStore.globalGov.getTotalRewards()
-      return rewards.total.reduce((acc: number, coin: ICoin) => {
+      const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
         acc += Number(coin.amount)
         return acc
       }, 0)
+      return (totalRewards / 1000000).toLocaleString()
     },
     async myValidators () {
-      if (!this.activeStore?.globalGov) throw new Error()
-      return await this.activeStore.globalGov.delegatedValidators()
+      return await this.activeStore.globalGov.getDelegatedValidators()
     },
-    async validators () {
-      if (!this.activeStore?.globalGov) throw new Error()
+    async allValidators () {
       return await this.activeStore.globalGov.getAllValidatorDetails()
     }
   }
