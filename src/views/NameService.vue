@@ -30,16 +30,13 @@ import { getStore } from '@/pseudovuex'
     existingNames: ''
   }),
   methods: {
-    recomputeExistingNames() {
-      const storePromise = this.activeStore.globalRns.findExistingNames()
-      storePromise.then((switchExistingNames: any) => {
-        switchExistingNames = switchExistingNames.map((rns: IRnsItem) => rns.name)
-        this.existingNames = switchExistingNames
-      })
+    async discoverOwnedNames() {
+      this.existingNames = await this.activeStore.globalRns.findExistingNames()
+        .then((foundRns: IRnsItem[]) => foundRns.map((rns: IRnsItem) => rns.name))
     }
   },
   mounted () {
-    this.recomputeExistingNames()
+    this.discoverOwnedNames()
   }
 })
 export default class RNS extends Vue {}

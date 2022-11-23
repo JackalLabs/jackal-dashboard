@@ -1,9 +1,9 @@
 export default interface IRnsItem {
   name: string;
-  expires: string;
+  expires: number;
   value: string;
   data: string;
   subdomains: IRnsItem[];
   tld: string;
-  locked: string;
+  locked: number;
 }
