@@ -24,7 +24,6 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import js from 'jackal.js'
 import { formatFileSize } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'

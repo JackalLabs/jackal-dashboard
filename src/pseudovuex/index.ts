@@ -35,7 +35,7 @@ export default class PStore implements IPseudovuex {
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
-  usage: IUsage | null
+  usage: IUsage
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -46,7 +46,7 @@ export default class PStore implements IPseudovuex {
     this.uploadQueue = []
     this.loadingStatus = false
     this.downloads = {}
-    this.usage = null
+    this.usage = { bytes: 0, used: 0, expires: 0 }
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -69,11 +69,25 @@ export default class PStore implements IPseudovuex {
     console.dir(dest)
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+    // this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
   }
 
-  setUsage(usage: IUsage): void {
-    this.usage = usage
+  async setUsage(): Promise<void> {
+    const { blocksRemaining, bytes } = await this.globalStorage.getPayData(this.globalWallet.getJackalAddress())
+      .catch(err => {
+        console.warn(err)
+        return { blocksRemaining: 0, bytes: 0 }
+      })
+    const { usage } = await this.globalStorage.getClientUsage(this.globalWallet.getJackalAddress())
+      .catch(err => {
+        console.warn(err)
+        return { usage: '' }
+      })
+    this.usage = {
+      bytes,
+      used: Number(usage),
+      expires: blocksRemaining
+    }
   }
 
   setPrimaryRns (newPrimary: any): void {
@@ -114,7 +128,7 @@ export default class PStore implements IPseudovuex {
     const name = prompt('Enter New Folder Name') as string || ''
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
-    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    // await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
     this.currDir = newDir
   }
 

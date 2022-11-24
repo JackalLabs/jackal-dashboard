@@ -87,12 +87,15 @@ declare global {
 
       setStore(
         await PStore.initStore({
-          signerChain: 'jackal-1',
-          enabledChains: ['jackal-1'],
-          // queryAddr: 'http://localhost:9091',
-          // txAddr: 'http://localhost:26657'
-          queryAddr: 'http://grpc.jackalprotocol.com:9099',
-          txAddr: 'https://rpc.jackalprotocol.com'
+          // signerChain: 'jackal-1',
+          // enabledChains: ['jackal-1'],
+          signerChain: 'canine-1',
+          enabledChains: ['canine-1'],
+          queryAddr: 'http://localhost:8091',
+          txAddr: 'http://localhost:26657'
+          // queryAddr: 'http://rpc.jackalprotocol.com:9091',
+          // queryAddr: 'http://grpc-web.jackalprotocol.com:8091',
+          // txAddr: 'https://rpc.jackalprotocol.com'
         })
       )
       const activeStore = getStore() as IPseudovuex
@@ -100,6 +103,8 @@ declare global {
 
       if (!globalWallet.checkIfInit()) {
         alert('New Account Detected, please click ok to initialize the account')
+        const msg = globalRns.makeFreeRnsMsg()
+        console.dir(await globalWallet.getProtoHandler().broadcaster([msg]))
         // await globalFileIo.generateInitialDirs()
         const existingNames = await globalRns.findExistingNames()
         if (existingNames.length > 1) {
@@ -116,30 +121,17 @@ declare global {
       console.log('jkladdr')
       console.log(globalWallet.getJackalAddress())
       console.dir(activeStore)
-      activeStore.setCurrDir(
-        await globalFileIo.downloadFile(
-          'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-          globalWallet.getJackalAddress(),
-          true
-        )
-      )
-      const clientUsage:IStorageClientUsage = (await globalStorage.getClientUsage(
-        globalWallet.getJackalAddress()
-      )) as IStorageClientUsage // TODO: ISTORAGECLIENTUSAGE
-      // console.log(clientUsage.usage)
 
-      const p = await globalStorage.getGetPayData(
-        globalWallet.getJackalAddress()
-      )
-      if (p) {
-        const payData = p
-        activeStore.setUsage({
-          address: globalWallet.getJackalAddress(),
-          bytes: Number(payData.bytes),
-          used: Number(clientUsage.usage),
-          expires: Number(payData.blocksRemaining)
-        })
-      }
+      await activeStore.setUsage()
+      console.dir(activeStore.usage)
+
+      // activeStore.setCurrDir(
+      //   await globalFileIo.downloadFile(
+      //     'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+      //     globalWallet.getJackalAddress(),
+      //     true
+      //   )
+      // )
 
       this.activeStore = activeStore
       console.log(currDir)

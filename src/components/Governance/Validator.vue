@@ -129,7 +129,7 @@ const keybase = async (identity: string) => {
         (await prompt('How much JKL do you want to delegate:')?.trim()) || 1
       if (Number(delegateAmount) > 0) {
         if (!this.activeStore?.globalGov || !this.activeStore?.globalWallet) throw new Error()
-        const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operator_address))
+        const validatorArr = await Promise.all(this.myValidators.map(async (validator: IStakingValidator) => validator.operatorAddress))
         return await this.activeStore.globalGov.delegateTokens(
           this.activeStore.globalWallet.getJackalAddress(),
           this.info.operator_address,

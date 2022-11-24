@@ -24,7 +24,7 @@ export default interface IPseudovuex {
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
-  usage: IUsage | null
+  usage: IUsage
 
   /**
    * Setters
@@ -38,7 +38,7 @@ export default interface IPseudovuex {
   updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
   addAndOpenFolder (folderName: string): Promise<void>
-  setUsage(usage: IUsage): void
+  setUsage(): Promise<void>
   /**
    * Getters
    */

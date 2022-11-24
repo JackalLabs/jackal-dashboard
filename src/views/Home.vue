@@ -114,19 +114,19 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
     }
   },
   computed: {
-    childFolders() {
-      return this.activeStore.currDir.getChildDirs()
-    },
-    childFiles() {
-      if (!this.activeStore.currDir) throw new Error('No currDir')
-      const childfiles = this.activeStore.currDir.getChildFiles()
-      console.dir(childfiles)
-      const fileArr = Object.values(childfiles) as IFileMeta[]
-      const _ = this.firstToLast
-        ? fileArr.sort(sortStandard)
-        : fileArr.sort(sortReversed)
-      return fileArr
-    }
+    // childFolders() {
+    //   return this.activeStore.currDir.getChildDirs()
+    // },
+    // childFiles() {
+    //   if (!this.activeStore.currDir) throw new Error('No currDir')
+    //   const childfiles = this.activeStore.currDir.getChildFiles()
+    //   console.dir(childfiles)
+    //   const fileArr = Object.values(childfiles) as IFileMeta[]
+    //   const _ = this.firstToLast
+    //     ? fileArr.sort(sortStandard)
+    //     : fileArr.sort(sortReversed)
+    //   return fileArr
+    // }
   }
 })
 export default class Home extends Vue {}

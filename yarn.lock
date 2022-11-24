@@ -1222,6 +1222,13 @@
   dependencies:
     "@hapi/hoek" "^8.3.0"
 
+"@improbable-eng/grpc-web@^0.15.0":
+  "integrity" "sha512-ERft9/0/8CmYalqOVnJnpdDry28q+j+nAlFFARdjyxXDJ+Mhgv9+F600QC8BR9ygOfrXRlAk6CvST2j+JCpQPg=="
+  "resolved" "https://registry.npmjs.org/@improbable-eng/grpc-web/-/grpc-web-0.15.0.tgz"
+  "version" "0.15.0"
+  dependencies:
+    "browser-headers" "^0.4.1"
+
 "@intervolga/optimize-cssnano-plugin@^1.0.5":
   "integrity" "sha512-zN69TnSr0viRSU6cEDIcuPcP67QcpQ6uHACg58FiN9PDrU6SLyGW3MR4tiISbYxy1kDWAVPwD+XwQTWE5cigAA=="
   "resolved" "https://registry.npmjs.org/@intervolga/optimize-cssnano-plugin/-/optimize-cssnano-plugin-1.0.6.tgz"
@@ -1534,6 +1541,11 @@
   "integrity" "sha512-Gj7cI7z+98M282Tqmp2K5EIsoouUEzbBJhQQzDE3jSIRk6r9gsz0oUokqIUR4u1R3dMHo0pDHM7sNOHyhulypw=="
   "resolved" "https://registry.npmjs.org/@types/normalize-package-data/-/normalize-package-data-2.4.1.tgz"
   "version" "2.4.1"
+
+"@types/object-hash@^1.3.0":
+  "integrity" "sha512-xFdpkAkikBgqBdG9vIlsqffDV8GpvnPEzs0IUtr1v3BEB97ijsFQ4RXVbUZwjFThhB4MDSTUfvmxUD5PGx0wXA=="
+  "resolved" "https://registry.npmjs.org/@types/object-hash/-/object-hash-1.3.4.tgz"
+  "version" "1.3.4"
 
 "@types/parse-json@^4.0.0":
   "integrity" "sha512-//oorEZjL6sbPcKUaCdIGlIUeH26mgzimjBB77G6XRgnDl/L5wOnpyBGRe/Mmf5CVW3PwEBE1NjiMZ/ssFh4wA=="
@@ -2889,6 +2901,11 @@
   "resolved" "https://registry.npmjs.org/brorand/-/brorand-1.1.0.tgz"
   "version" "1.1.0"
 
+"browser-headers@^0.4.1":
+  "integrity" "sha512-CA9hsySZVo9371qEHjHZtYxV2cFtVj5Wj/ZHi8ooEsrtm4vOnl9Y9HmyYWk9q+05d7K3rdoAE0j3MVEFVvtQtg=="
+  "resolved" "https://registry.npmjs.org/browser-headers/-/browser-headers-0.4.1.tgz"
+  "version" "0.4.1"
+
 "browserify-aes@^1.0.0", "browserify-aes@^1.0.4":
   "integrity" "sha512-+7CHXqGuspUn/Sl5aO7Ea0xWGAtETPXNSAjHo48JfLdPWcMng33Xe4znFvQweqc/uzk5zSOI3H52CYnjCfb5hA=="
   "resolved" "https://registry.npmjs.org/browserify-aes/-/browserify-aes-1.2.0.tgz"
@@ -3911,6 +3928,11 @@
   dependencies:
     "assert-plus" "^1.0.0"
 
+"dataloader@^1.4.0":
+  "integrity" "sha512-68s5jYdlvasItOJnCuI2Q9s4q98g0pCyL3HrcKJu8KNugUl8ahgmZYg38ysLTgQjjXX3H8CJLkAvWrclWfcalw=="
+  "resolved" "https://registry.npmjs.org/dataloader/-/dataloader-1.4.0.tgz"
+  "version" "1.4.0"
+
 "debug@^2.2.0":
   "integrity" "sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA=="
   "resolved" "https://registry.npmjs.org/debug/-/debug-2.6.9.tgz"
@@ -4083,6 +4105,11 @@
   "resolved" "https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz"
   "version" "1.2.0"
 
+"detect-libc@^1.0.3":
+  "integrity" "sha512-pGjwhsmsp4kL2RTz08wcOlGN83otlqHeD/Z5T8GXZB+/YcpQ/dgo+lbU8ZsGxV0HIvqqxo9l7mqYwyYMD9bKDg=="
+  "resolved" "https://registry.npmjs.org/detect-libc/-/detect-libc-1.0.3.tgz"
+  "version" "1.0.3"
+
 "detect-node@^2.0.4":
   "integrity" "sha512-T0NIuQpnTvFDATNuHN5roPwSBG83rFsuO+MXXH9/3N1eFbn4wcPjttvjMLEPWJ0RGUYgQE7cGgS3tNxbqCGM7g=="
   "resolved" "https://registry.npmjs.org/detect-node/-/detect-node-2.1.0.tgz"
@@ -4236,6 +4263,13 @@
   "integrity" "sha512-IrPdXQsk2BbzvCBGBOTmmSH5SodmqZNt4ERAZDmW4CT+tL8VtvinqywuANaFu4bOMWki16nqf0e4oC0QIaDr/g=="
   "resolved" "https://registry.npmjs.org/dotenv/-/dotenv-8.6.0.tgz"
   "version" "8.6.0"
+
+"dprint-node@^1.0.7":
+  "integrity" "sha512-NTZOW9A7ipb0n7z7nC3wftvsbceircwVHSgzobJsEQa+7RnOMbhrfX5IflA6CtC4GA63DSAiHYXa4JKEy9F7cA=="
+  "resolved" "https://registry.npmjs.org/dprint-node/-/dprint-node-1.0.7.tgz"
+  "version" "1.0.7"
+  dependencies:
+    "detect-libc" "^1.0.3"
 
 "duplexer@^0.1.1":
   "integrity" "sha512-jtD6YG370ZCIi/9GTaJKQxWTZD045+4R4hTk/x1UyoqadyJ9x9CgSi1RlVDQF8U2sxLLSnFkCaMihqljHIWgMg=="
@@ -5434,6 +5468,11 @@
     "pify" "^4.0.1"
     "slash" "^2.0.0"
 
+"google-protobuf@^3.14.0":
+  "integrity" "sha512-3MSOYFO5U9mPGikIYCzK0SaThypfGgS6bHqrUGXG3DPHCrb+txNqeEcns1W0lkGfk0rCyNXm7xB9rMxnCiZOoA=="
+  "resolved" "https://registry.npmjs.org/google-protobuf/-/google-protobuf-3.21.2.tgz"
+  "version" "3.21.2"
+
 "graceful-fs@^4.1.11", "graceful-fs@^4.1.15", "graceful-fs@^4.1.2", "graceful-fs@^4.1.6", "graceful-fs@^4.2.0":
   "integrity" "sha512-9ByhssR2fPVsNZj478qUUbKfmL0+t5BDVyjShtyZZLiK7ZDAArFFfopyOTj0M05wE2tJPisA4iTnnXl2YoPvOA=="
   "resolved" "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.10.tgz"
@@ -6317,19 +6356,21 @@
   "resolved" "https://registry.npmjs.org/isstream/-/isstream-0.1.2.tgz"
   "version" "0.1.2"
 
-"jackal.js-protos@^1.1.0":
-  "integrity" "sha512-6DdayUi1r0kpF32TuS1GJiu05WZHXAB14ew9QYmY0xpzI4HJlnOaKojjXO9hqNI3BtvI7F6/Hy3e65qUC3aWTQ=="
-  "resolved" "https://registry.npmjs.org/jackal.js-protos/-/jackal.js-protos-1.1.0.tgz"
-  "version" "1.1.0"
+"jackal.js-protos@^1.1.2":
+  "integrity" "sha512-JSDFu2DrwrLmoXMu/J20nBrV+nYJT3QtuTquzvGJDhz7+eMyMte9CiDEDZBRt+Htu/Nunjb0hx27Xtk+iNjGOA=="
+  "resolved" "https://registry.npmjs.org/jackal.js-protos/-/jackal.js-protos-1.1.2.tgz"
+  "version" "1.1.2"
   dependencies:
     "@cosmjs/launchpad" "^0.27.1"
     "@cosmjs/proto-signing" "^0.28.13"
     "@cosmjs/stargate" "^0.28.13"
+    "@improbable-eng/grpc-web" "^0.15.0"
+    "ts-proto" "^1.131.0"
 
-"jackal.js@^1.0.0":
-  "integrity" "sha512-n/QSUrnvZ7Do62XIw7GOAIoojr+FfYjoZrlrVXumyQWIaqR+ypwPOBSAWZAxOFbvAiiMdNgEl6X8kaqqolHY5Q=="
-  "resolved" "https://registry.npmjs.org/jackal.js/-/jackal.js-1.0.0.tgz"
-  "version" "1.0.0"
+"jackal.js@^1.1.1":
+  "integrity" "sha512-k0ovtnz6nyuOXOPZWmwiEiBwDLJGC+01QsgPFU/dQWWcSdhl4xPZN72NO4U4q86pitABkqSFxek11FMIADfjnQ=="
+  "resolved" "https://registry.npmjs.org/jackal.js/-/jackal.js-1.1.1.tgz"
+  "version" "1.1.1"
   dependencies:
     "@cosmjs/launchpad" "^0.27.1"
     "@cosmjs/proto-signing" "^0.28.13"
@@ -6340,7 +6381,7 @@
     "bs58check" "^2.1.2"
     "eciesjs" "^0.3.15"
     "formdata-node" "^5.0.0"
-    "jackal.js-protos" "^1.1.0"
+    "jackal.js-protos" "^1.1.2"
     "make-random" "^3.0.2"
     "tiny-secp256k1" "^2.2.1"
 
@@ -7309,7 +7350,7 @@
     "define-property" "^0.2.5"
     "kind-of" "^3.0.3"
 
-"object-hash@^1.1.4":
+"object-hash@^1.1.4", "object-hash@^1.3.1":
   "integrity" "sha512-OSuu/pU4ENM9kmREg0BdNrUDIl1heYa4mBZacJc+vVWz4GtAwu7jO8s4AIt2aGRUTqxykpWzI3Oqnsm13tTMDA=="
   "resolved" "https://registry.npmjs.org/object-hash/-/object-hash-1.3.1.tgz"
   "version" "1.3.1"
@@ -8151,7 +8192,7 @@
   "resolved" "https://registry.npmjs.org/promise-inflight/-/promise-inflight-1.0.1.tgz"
   "version" "1.0.1"
 
-"protobufjs@^6.8.8", "protobufjs@~6.11.2", "protobufjs@~6.11.3", "protobufjs@6.11.3":
+"protobufjs@^6.11.3", "protobufjs@^6.8.8", "protobufjs@~6.11.2", "protobufjs@~6.11.3", "protobufjs@6.11.3":
   "integrity" "sha512-xL96WDdCZYdU7Slin569tFX712BxsxslWwAfAhCYjQKGTq7dAU91Lomy6nLLhh/dyGhk/YH4TwTSRxTzhuHyZg=="
   "resolved" "https://registry.npmjs.org/protobufjs/-/protobufjs-6.11.3.tgz"
   "version" "6.11.3"
@@ -9779,6 +9820,33 @@
   "integrity" "sha512-csd+vJOb/gkzvcCHgTGSChYpy5f1/XKNsmvBGO4JXS+z1v2HobugDz4s1IeFXM3wZB44uczs+eazB5Q/ccdhQw=="
   "resolved" "https://registry.npmjs.org/ts-pnp/-/ts-pnp-1.2.0.tgz"
   "version" "1.2.0"
+
+"ts-poet@^6.1.0":
+  "integrity" "sha512-PFwbNJjGrb44wzHUGQicG2/nhjR+3+k7zYLDTa8D61NVUitl7K/JgIc9/P+8oMNenntKzLc8tjLDOkPrxIhm6A=="
+  "resolved" "https://registry.npmjs.org/ts-poet/-/ts-poet-6.1.0.tgz"
+  "version" "6.1.0"
+  dependencies:
+    "dprint-node" "^1.0.7"
+
+"ts-proto-descriptors@1.7.1":
+  "integrity" "sha512-oIKUh3K4Xts4v29USGLfUG+2mEk32MsqpgZAOUyUlkrcIdv34yE+k2oZ2Nzngm6cV/JgFdOxRCqeyvmWHuYAyw=="
+  "resolved" "https://registry.npmjs.org/ts-proto-descriptors/-/ts-proto-descriptors-1.7.1.tgz"
+  "version" "1.7.1"
+  dependencies:
+    "long" "^4.0.0"
+    "protobufjs" "^6.8.8"
+
+"ts-proto@^1.131.0":
+  "integrity" "sha512-01cbHLUmRZuPCQvkA76hdZQqJQ65x/8NEBvHMaoYzL0lOMdoxWhvt6kubqmhr9dnUcveBb/pwxKH/f9pRSc2zw=="
+  "resolved" "https://registry.npmjs.org/ts-proto/-/ts-proto-1.133.0.tgz"
+  "version" "1.133.0"
+  dependencies:
+    "@types/object-hash" "^1.3.0"
+    "dataloader" "^1.4.0"
+    "object-hash" "^1.3.1"
+    "protobufjs" "^6.11.3"
+    "ts-poet" "^6.1.0"
+    "ts-proto-descriptors" "1.7.1"
 
 "tsconfig-paths@^3.14.1":
   "integrity" "sha512-fxDhWnFSLt3VuTwtvJt5fpwxBHg5AdKWMsgcPOOIilyjymcYVZoCQF8fvFRezCNfblEXmi+PcM1eYHeOAgXCOQ=="
