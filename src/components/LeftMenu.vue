@@ -67,7 +67,7 @@ import StorageUsedBar from '@/components/StorageUsedBar.vue'
     dark: true,
     items: [
       {
-        label: 'Home',
+        label: 'Storage.vue',
         svg: HomeIcon,
         path: '/'
       },

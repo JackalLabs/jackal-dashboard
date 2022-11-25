@@ -236,7 +236,7 @@ import { useRoute } from 'vue-router'
       return this.activeStore.uploadQueue
     },
     isHome () {
-      return useRoute().name === 'Home'
+      return useRoute().name === 'Storage.vue'
     },
     async allOwnedRns () {
       return (await this.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)

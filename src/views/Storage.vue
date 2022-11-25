@@ -129,7 +129,7 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
     // }
   }
 })
-export default class Home extends Vue {}
+export default class Storage extends Vue {}
 </script>
 
 <style scoped lang="scss">
