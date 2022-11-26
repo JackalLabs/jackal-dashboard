@@ -8,7 +8,7 @@
             Retriever Name Service List
           </div>
           <ul>
-            <li v-for="(rns, index) in existingNames" :key="index">{{ rns }}</li>
+            <li v-for="(rns, index) in data.existingNames" :key="index">{{ rns }}</li>
           </ul>
         </div>
       </div>
@@ -17,29 +17,28 @@
 </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import { Options, Vue } from 'vue-class-component'
-import IRnsItem from '@/interfaces/IRnsItem'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IRnsItem from '@/interfaces/IRnsItem'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { getStore } from '@/pseudovuex'
 
-@Options({
-  props: {},
-  data: () => ({
-    activeStore: getStore() as IPseudovuex,
-    existingNames: ''
-  }),
-  methods: {
-    async discoverOwnedNames() {
-      this.existingNames = await this.activeStore.globalRns.findExistingNames()
-        .then((foundRns: IRnsItem[]) => foundRns.map((rns: IRnsItem) => rns.name))
-    }
-  },
-  mounted () {
-    this.discoverOwnedNames()
-  }
+defineProps<{}>()
+
+const data = {
+  activeStore: getStore() as IPseudovuex,
+  existingNames: []
+}
+
+async function discoverOwnedNames(): Promise<void> {
+  data.existingNames === await data.activeStore.getRnsNames()
+}
+
+onMounted(() => {
+  discoverOwnedNames()
 })
-export default class RNS extends Vue {}
+
 </script>
 
 <style scoped lang="scss">

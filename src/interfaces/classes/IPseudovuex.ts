@@ -1,4 +1,4 @@
-import {
+import type {
   IFileDownloadHandler,
   IFileIo,
   IFileMeta,
@@ -11,7 +11,7 @@ import {
   TFileOrFFile
 } from 'jackal.js'
 
-import { IUsage } from '@/interfaces/IUsage'
+import type { IUsage } from '@/interfaces/IUsage'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -46,4 +46,5 @@ export default interface IPseudovuex {
   getJackalBalance (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
+  getRnsNames (): Promise<string[]>
 }

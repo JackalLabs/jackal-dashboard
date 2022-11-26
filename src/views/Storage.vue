@@ -1,5 +1,5 @@
 <template>
-  <div class="home">
+  <div class="storage">
     <div v-if="alreadyInit" class="content">
       <div class="topper">
         <Breadcrumbs />
@@ -133,13 +133,13 @@ export default class Storage extends Vue {}
 </script>
 
 <style scoped lang="scss">
-.home {
+.storage {
   display: flex;
   flex-direction: row;
   overflow-y: auto;
   padding: 0 50px;
 }
-.home::-webkit-scrollbar {
+.storage::-webkit-scrollbar {
   display: none;
 }
 h2 {

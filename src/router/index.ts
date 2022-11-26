@@ -1,4 +1,6 @@
-import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
+import Billing from '@/views/Billing.vue'
 
 const routes: Array<RouteRecordRaw> = [
   // {
@@ -25,12 +27,12 @@ const routes: Array<RouteRecordRaw> = [
   //   component: () =>
   //     import(/* webpackChunkName: "integrations" */ '../views/Integrations.vue')
   // },
-  // {
-  //   path: '/contact',
-  //   name: 'Contact',
-  //   component: () =>
-  //     import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
-  // },
+  {
+    path: '/storage',
+    name: 'Storage',
+    component: () =>
+      import(/* webpackChunkName: "storage" */ '../views/Storage.vue')
+  },
   {
     path: '/rns',
     name: 'RNS',
@@ -46,8 +48,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/billing',
     name: 'Billing',
-    component: () =>
-      import(/* webpackChunkName: "billing" */ '../views/Billing.vue')
+    component: Billing
   },
   {
     path: '/:pathMatch(.*)*',

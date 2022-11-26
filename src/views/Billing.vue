@@ -8,7 +8,7 @@
       <input
         type="checkbox"
         ref="billedAnnually"
-        @click="toggle()"
+        @click="toggle"
         checked
       />
       <span class="slider round"></span>
@@ -41,7 +41,7 @@
       class="cta primary-btn"
       :class="option.name == 'BASIC' ? 'disabled' : ''"
 
-      @click="option.name == 'BASIC' ? null : this.click(option.bytes)"
+      @click="checkBasic"
       >
       {{option.name == 'BASIC' ? 'Your Plan' : 'Get Started'}}</button>
       <p class="description"> {{ option.description }} </p>
@@ -111,6 +111,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     ]
   }),
   methods: {
+    checkBasic () {
+      if (this.option.name !== 'BASIC') {
+        this.click(this.option.bytes)
+      }
+    },
     toggle () {
       this.billedAnnually = this.$refs.billedAnnually.checked
     },

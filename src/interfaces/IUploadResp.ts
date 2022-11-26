@@ -1,8 +1,8 @@
-import { UploadRespJson } from '@/interfaces/IUploadRespJson'
+import type IUploadRespJson from '@/interfaces/IUploadRespJson'
 
-export interface UploadResp {
+export default interface IUploadResp {
 	ok: boolean,
 	statusText: string,
-	json: UploadRespJson,
+	json: IUploadRespJson,
 	name: string
 }

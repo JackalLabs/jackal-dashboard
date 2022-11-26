@@ -1,19 +1,22 @@
 import {
   FileIo,
   FolderHandler, GovHandler,
+  RnsHandler, StorageHandler,
+  WalletHandler
+} from 'jackal.js'
+import type {
   IFileIo,
   IFileMeta,
   IFolderHandler, IGovHandler,
   IRnsHandler, IStorageHandler,
   IWalletConfig,
   IWalletHandler,
-  RnsHandler, StorageHandler,
   TFileOrFFile,
-  WalletHandler
 } from 'jackal.js'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import ICoin from '@/interfaces/ICoin'
-import { IUsage } from '@/interfaces/IUsage'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type ICoin from '@/interfaces/ICoin'
+import type { IUsage } from '@/interfaces/IUsage'
+import type IRnsItem from '@/interfaces/IRnsItem'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -153,5 +156,9 @@ export default class PStore implements IPseudovuex {
 
   getLoadingStatus (): boolean {
     return this.loadingStatus
+  }
+  async getRnsNames (): Promise<string[]> {
+    return await this.globalRns.findExistingNames()
+      .then((foundRns: IRnsItem[]) => foundRns.map((rns: IRnsItem) => rns.name))
   }
 }

@@ -1,13 +1,13 @@
-import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
-import TxtIconSvg from '@/assets/svg/icons/txt.vue'
-import ImgIconSvg from '@/assets/svg/icons/img.vue'
-import GIFIconSvg from '@/assets/svg/icons/gif.vue'
-import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
-import DocIconSvg from '@/assets/svg/icons/doc.vue'
-import FallBackIcon from '@/assets/svg/icons/fallback.vue'
+import PdfIconSvg from '@/assets/svg/icons/PdfFileIcon.vue'
+import TxtIconSvg from '@/assets/svg/icons/TxtFileIcon.vue'
+import ImgIconSvg from '@/assets/svg/icons/ImgFileIcon.vue'
+import GIFIconSvg from '@/assets/svg/icons/GifFileIcon.vue'
+import Mp4IconSvg from '@/assets/svg/icons/Mp4FileIcon.vue'
+import DocIconSvg from '@/assets/svg/icons/DocFileIcon.vue'
+import FallBackIcon from '@/assets/svg/icons/FallbackFileIcon.vue'
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import ZipIcon from '@/assets/svg/ZipIcon.vue'
-import { TestnetConfig } from '@/interfaces/ITestnetConfig'
+import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
 export const svgMasterList: { [name: string]: any } = {
   pdf: PdfIconSvg,
@@ -29,7 +29,7 @@ export const svgMasterList: { [name: string]: any } = {
 /**
  * Keplr Config
  */
-export const JackalMainnetConfig: TestnetConfig = {
+export const JackalMainnetConfig: ITestnetConfig = {
   chainId: 'jackal-1',
   chainName: 'Jackal Mainnet',
   rpc: 'https://rpc.jackalprotocol.com',
@@ -72,7 +72,7 @@ export const JackalMainnetConfig: TestnetConfig = {
   },
   features: []
 }
-export const JackalLocalnetConfig: TestnetConfig = {
+export const JackalLocalnetConfig: ITestnetConfig = {
   chainId: 'canine-1',
   chainName: 'jackal localnet',
   rpc: 'http://localhost:26657',

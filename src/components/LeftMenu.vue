@@ -25,8 +25,8 @@
         </div>
         <div v-if="this.menuActive" class="menu-label">Collapse</div>
       </button>
-      <StorageUsedBar v-if="this.menuActive"/>
-      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>
+<!--      <StorageUsedBar v-if="this.menuActive"/>-->
+<!--      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>-->
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
