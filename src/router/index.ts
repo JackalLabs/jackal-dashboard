@@ -54,7 +54,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/:pathMatch(.*)*',
     name: 'Home',
     component: () =>
-      import(/* webpackChunkName: "home" */ '../views/Storage.vue')
+      import(/* webpackChunkName: "home" */ '../views/HomePage.vue')
   }
 ]
 

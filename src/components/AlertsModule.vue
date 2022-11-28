@@ -1,5 +1,5 @@
 <template>
-  <div class="notification">
+  <div class="alerts">
     <aside :class="error && 'error'">
       <p>{{ message }}</p>
       <footer>
@@ -10,25 +10,17 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
-
-@Options({
-  props: {
-    message: String,
-    error: Boolean
-  }
+<script setup lang="ts">
+const props = defineProps({
+  message: { type: String, required: true },
+  error: { type: Boolean, required: true }
 })
-
-export default class NotificationModule extends Vue {}
 </script>
 
 <style scoped>
-
 .error {
   background: #fd5757;
 }
-
 aside {
   animation: notify ease-in-out 5s;
   border-radius: 5px;
@@ -56,7 +48,6 @@ footer{
   gap: 2rem;
   justify-content: space-between;
 }
-
 footer *:last-child{
   color:#434343;
 }

@@ -133,7 +133,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
       })
     },
     triggerNotification (message: string, error: boolean) {
-      this.$emit('notification', {
+      this.$emit('alerts', {
         message,
         error
       })

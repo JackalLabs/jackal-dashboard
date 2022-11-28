@@ -1,12 +1,12 @@
 <template>
-  <div class="left-menu" :class="[!this.menuActive && 'no-left-menu']">
+  <div class="left-menu" :class="[!data.menuActive && 'no-left-menu']">
     <div class="contents">
       <div class="logo">
-        <JackalLogo v-if="this.menuActive" />
+        <JackalLogo v-if="data.menuActive" />
         <JackalHead v-else />
       </div>
       <router-link
-        v-for="(item, index) in items"
+        v-for="(item, index) in data.items"
         :key="index"
         class="option"
         :to="item.path"
@@ -16,17 +16,15 @@
           <div class="leftmenu-svg">
             <component :is="item['svg']" :key="index" />
           </div>
-          <div v-if="this.menuActive" class="menu-label">{{ item.label }}</div>
+          <div v-if="data.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
       </router-link>
       <button @click="toggleMenu" class="nav-button">
         <div class="leftmenu-svg collapse-btn">
           <CollapseIcon />
         </div>
-        <div v-if="this.menuActive" class="menu-label">Collapse</div>
+        <div v-if="data.menuActive" class="menu-label">Collapse</div>
       </button>
-<!--      <StorageUsedBar v-if="this.menuActive"/>-->
-<!--      <span class="storage-percentage" v-if="!this.menuActive"> {{Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100)}}% </span>-->
       <button @click="toggleLight" class="lightmode-icon nav-button">
         <LightModeIcon />
       </button>
@@ -34,106 +32,84 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
-
+<script setup lang="ts">
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import SharedIcon from '@/assets/svg/SharedIcon.vue'
 import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
-import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import StorageUsedBar from '@/components/StorageUsedBar.vue'
+import { onMounted } from 'vue'
 
-@Options({
-  props: {
-    current: String
-  },
-  components: {
-    JackalLogo,
-    JackalHead,
-    CollapseIcon,
-    LightModeIcon,
-    StorageUsedBar
-  },
-  data: () => ({
-    activeStore: getStore() as IPseudovuex,
-    menuActive: true,
-    dark: true,
-    items: [
-      {
-        label: 'Storage.vue',
-        svg: HomeIcon,
-        path: '/'
-      },
-      // {
-      //   label: 'Tagged',
-      //   svg: TaggedIcon,
-      //   path: '/tagged'
-      // },
-      // {
-      //   label: 'Shared',
-      //   svg: SharedIcon,
-      //   path: '/shared'
-      // },
-      // {
-      //   label: 'Integrations',
-      //   svg: IntegrationsIcon,
-      //   path: '/integrations'
-      // },
-      // {
-      //   label: 'Contact',
-      //   svg: ContactIcon,
-      //   path: '/contact'
-      // },
-      {
-        label: 'Name Service',
-        svg: TaggedIcon,
-        path: '/rns'
-      },
-      {
-        label: 'Governance',
-        svg: GovernanceIcon,
-        path: '/governance'
-      }
-      // {
-      //   label: 'Billing',
-      //   svg: SharedIcon,
-      //   path: '/billing'
-      // }
-    ]
-  }),
-  methods: {
-    toggleMenu() {
-      this.$emit('toggleMenu')
-      this.menuActive = !this.menuActive
-    },
-    toggleLight() {
-      if (document.documentElement.getAttribute('curr-mode') === 'light') {
-        document.documentElement.setAttribute('curr-mode', 'dark')
-      } else {
-        document.documentElement.setAttribute('curr-mode', 'light')
-      }
-      console.log(
-        'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
-      )
-    }
-  },
-  computed: {
-  },
-  mounted() {
-    document.documentElement.setAttribute('curr-mode', 'dark')
-    console.log(
-      'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
-    )
-  }
+interface IMenuItem {
+  label: string,
+  svg: any,
+  path: string
+}
+interface IData {
+  activeStore: IPseudovuex,
+  menuActive: boolean,
+  dark: boolean,
+  items: IMenuItem[]
+}
+
+const props = defineProps({
+  current: { type: String, required: true }
 })
-export default class LeftMenu extends Vue {}
+const data: IData = {
+  activeStore: getStore() as IPseudovuex,
+  menuActive: true,
+  dark: true,
+  items: [
+    {
+      label: 'Home',
+      svg: HomeIcon,
+      path: '/'
+    },
+    {
+      label: 'Storage',
+      svg: HomeIcon,
+      path: '/storage'
+    },
+    {
+      label: 'Name Service',
+      svg: TaggedIcon,
+      path: '/rns'
+    },
+    {
+      label: 'Governance',
+      svg: GovernanceIcon,
+      path: '/governance'
+    }
+  ]
+}
+
+const emit = defineEmits(['toggleMenu'])
+
+function toggleMenu() {
+  emit('toggleMenu')
+  data.menuActive = !data.menuActive
+}
+function toggleLight() {
+  if (document.documentElement.getAttribute('curr-mode') === 'light') {
+    document.documentElement.setAttribute('curr-mode', 'dark')
+  } else {
+    document.documentElement.setAttribute('curr-mode', 'light')
+  }
+  console.log(
+    'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
+  )
+}
+
+onMounted(() => {
+  document.documentElement.setAttribute('curr-mode', 'dark')
+  console.log(
+    'CURRENT MODE: ' + document.documentElement.getAttribute('curr-mode')
+  )
+})
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->

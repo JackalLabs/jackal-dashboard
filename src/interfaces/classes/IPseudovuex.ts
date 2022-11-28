@@ -11,11 +11,11 @@ import type {
   TFileOrFFile
 } from 'jackal.js'
 
-import type { IUsage } from '@/interfaces/IUsage'
+import type IUsage from '@/interfaces/IUsage'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
-  readonly globalFileIo: IFileIo
+  // readonly globalFileIo: IFileIo
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
@@ -29,7 +29,7 @@ export default interface IPseudovuex {
   /**
    * Setters
    */
-  setCurrentFolder (dirPath: string, dest: string): Promise<void>
+  // setCurrentFolder (dirPath: string, dest: string): Promise<void>
   setPrimaryRns (newPrimary: any): void
   setCurrDir (newDir: any): void
   addToQueue (toAdd: IFileUploadHandler[]): void
