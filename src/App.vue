@@ -1,25 +1,29 @@
 <template>
   <div id="prod" :class="!data.leftMenuActive && 'no-left-menu'">
-    <div class="patience" v-if="!data.loadComplete">
+    <div class="patience" v-if="data.activeStore === null">
       <img class="loading-animation" src="./assets/images/jackal_loader_light.gif" />
     </div>
-    <ProgressLinear v-if="data.loadComplete && data.processing" />
-    <LeftMenu
-      v-if="data.loadComplete"
-      :current="currNavPath"
-      :toggleMenu="toggleLeftMenu"
-    />
-    <router-view
-      v-if="data.loadComplete"
-      :alerts="alertsEventListener"
-      :loadStart="processingStatus(true)"
-      :loadEnd="processingStatus(false)"
-    />
-    <AlertsModule
-      v-if="data.showAlerts"
-      :message="data.alerts.message"
-      :error="data.alerts.error"
-    />
+    <div class="main-view" v-else>
+      <ProgressLinear v-if="data.processing" />
+      <LeftMenu
+        :current="currNavPath"
+        :toggleMenu="toggleLeftMenu"
+      />
+      <Suspense>
+        <router-view
+          :activeStore="data.activeStore"
+          @alerts="alertsEventListener"
+          @loadStart="processingStatus(true)"
+          @loadEnd="processingStatus(false)"
+        />
+      </Suspense>
+      <AlertsModule
+        v-if="data.showAlerts"
+        :message="data.alerts.message"
+        :error="data.alerts.error"
+      />
+    </div>
+
   </div>
 </template>
 
@@ -50,11 +54,11 @@ interface IDataStore {
   },
   showAlerts: boolean,
   leftMenuActive: boolean,
-  loadComplete: Ref<boolean>,
+  loadComplete: boolean,
   processing: boolean
 }
 
-const data: IDataStore = {
+const data: Ref<IDataStore> = ref({
   activeStore: null,
   alerts: {
     message: 'placeholder',
@@ -62,15 +66,15 @@ const data: IDataStore = {
   },
   showAlerts: false,
   leftMenuActive: true,
-  loadComplete: ref(false),
+  loadComplete: false,
   processing: false
-}
+})
 const currNavPath = computed(() => useRoute()?.path || '/')
 function processingStatus (isProcessing: boolean) {
-  data.processing = isProcessing
+  data.value.processing = isProcessing
 }
 
-async function initPackage() {
+async function initPackage () {
   if (!window.keplr) {
     await alertsEventListener({
       message: 'Keplr must be installed!',
@@ -79,8 +83,8 @@ async function initPackage() {
     throw new Error('Keplr must be installed!')
   }
 
-  // await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
-  await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
+  await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
+  // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
 
   setStore(
     await PStore.initStore({
@@ -95,10 +99,10 @@ async function initPackage() {
       // txAddr: 'https://rpc.jackalprotocol.com'
     })
   )
-  const activeStore = getStore() as IPseudovuex
+  const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getRnsNames()
   activeStore.setPrimaryRns((rnsNames.length) ? rnsNames[0] : activeStore.globalWallet.getJackalAddress())
-  data.activeStore = activeStore
+  data.value.activeStore = activeStore
 
   // if (!globalWallet.checkIfInit()) {
   //   alert('New Account Detected, please click ok to initialize the account')
@@ -133,24 +137,24 @@ async function initPackage() {
   // )
 
 }
-function toggleLeftMenu() {
-  data.leftMenuActive = !data.leftMenuActive
+function toggleLeftMenu () {
+  data.value.leftMenuActive = !data.value.leftMenuActive
 }
-async function alertsEventListener(alertsData: IAlertsEvent) {
-  data.alerts = alertsData
-  data.showAlerts = true
+async function alertsEventListener (alertsData: IAlertsEvent) {
+  data.value.alerts = alertsData
+  data.value.showAlerts = true
 
   // wait 5sec before unmounting AlertsModule
   await new Promise((resolve) => setTimeout(resolve, 5000))
-  data.showAlerts = false
-  data.alerts = { message: '', error: false }
+  data.value.showAlerts = false
+  data.value.alerts = { message: '', error: false }
 }
 
-onMounted(() => {
-  window.onload = async () => {
+onMounted(async () => {
+  // window.onload = async () => {
     await initPackage()
-    data.loadComplete.value = true
-  }
+    data.value.loadComplete = true
+  // }
 })
 </script>
 
@@ -208,12 +212,8 @@ html body {
   left: 0;
   z-index: 0;
 
-  display: flex;
-  flex-direction: row;
-  // grid-template-columns: 258px 1fr 352px;
-  overflow-x: hidden;
-  overflow-y: hidden;
   height: 100vh;
+  width: 100vw;
 }
 
 .patience {
@@ -227,6 +227,14 @@ html body {
   width: 500px;
   padding-left: 200px;
 }
+
+.main-view {
+  display: flex;
+  flex-direction: row;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
 .no-left-menu {
   grid-template-columns: min-content 1fr 352px !important;
 }

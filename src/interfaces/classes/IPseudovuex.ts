@@ -44,6 +44,7 @@ export default interface IPseudovuex {
    */
   getFileParent (): string
   getJackalBalance (): Promise<string>
+  getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
   getRnsNames (): Promise<string[]>

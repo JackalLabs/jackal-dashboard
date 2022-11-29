@@ -35,15 +35,15 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/rns',
-    name: 'RNS',
+    name: 'NameService',
     component: () =>
       import(/* webpackChunkName: "rns" */ '../views/NameService.vue')
   },
   {
     path: '/governance',
-    name: 'Governance',
+    name: 'GovAndStaking',
     component: () =>
-      import(/* webpackChunkName: "governance" */ '../views/Governance.vue')
+      import(/* webpackChunkName: "governance" */ '../views/GovAndStaking.vue')
   },
   {
     path: '/billing',

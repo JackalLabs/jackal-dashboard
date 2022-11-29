@@ -40,8 +40,6 @@ import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
-import { getStore } from '@/pseudovuex'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { onMounted } from 'vue'
 
 interface IMenuItem {
@@ -50,7 +48,6 @@ interface IMenuItem {
   path: string
 }
 interface IData {
-  activeStore: IPseudovuex,
   menuActive: boolean,
   dark: boolean,
   items: IMenuItem[]
@@ -60,7 +57,6 @@ const props = defineProps({
   current: { type: String, required: true }
 })
 const data: IData = {
-  activeStore: getStore() as IPseudovuex,
   menuActive: true,
   dark: true,
   items: [

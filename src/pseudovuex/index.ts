@@ -23,8 +23,18 @@ import type IRnsItem from '@/interfaces/IRnsItem'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
-export function getStore () {
-  return activeStore
+export function getStore (): Promise<IPseudovuex> {
+  return new Promise((resolve, reject) => {
+    try {
+      while (activeStore == null) {
+        continue
+      }
+      resolve(activeStore)
+    } catch (err) {
+      reject(err)
+    }
+  })
+  // return activeStore
 }
 export function setStore (store: IPseudovuex) {
   activeStore = store
@@ -150,13 +160,19 @@ export default class PStore implements IPseudovuex {
   }
 
   async getJackalBalance (): Promise<string> {
-    if (!this.globalWallet) throw new Error('No globalWallet set!')
     const res: ICoin = await this.globalWallet.getJackalBalance()
     return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
   }
+  async getTotalClaimableRewards (): Promise<string> {
+    const rewards = await this.globalGov.getTotalRewards()
+    const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
+      acc += Number(coin.amount)
+      return acc
+    }, 0)
+    return (totalRewards / 1000000).toLocaleString()
+  }
 
   async rnsToBech32 (rns: string): Promise<string> {
-    if (!this.globalRns) throw new Error('No globalRns set!')
     return await this.globalRns.findMatchingAddress(rns) || ''
   }
 
