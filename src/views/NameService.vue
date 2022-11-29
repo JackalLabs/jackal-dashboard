@@ -18,13 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Options, Vue } from 'vue-class-component'
-import type IRnsItem from '@/interfaces/IRnsItem'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { getStore } from '@/pseudovuex'
-import { IStakingValidator } from 'jackal.js/dist/interfaces'
-import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -32,15 +26,9 @@ interface IDataStore {
   existingNames: string[]
 }
 
-// const activeStore: IPseudovuex = await getStore()
 const data: IDataStore = {
-  existingNames: []
+  existingNames: await props.activeStore.getRnsNames()
 }
-
-onMounted(async () => {
-  data.existingNames = await props.activeStore.getRnsNames()
-})
-
 </script>
 
 <style scoped lang="scss">
