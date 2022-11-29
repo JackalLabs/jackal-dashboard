@@ -91,7 +91,7 @@ export default class PStore implements IPseudovuex {
   //   // this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
   // }
 
-  async setUsage(): Promise<void> {
+  async setUsage (): Promise<void> {
     const { blocksRemaining, bytes } = await this.globalStorage.getPayData(this.globalWallet.getJackalAddress())
       .catch(err => {
         console.warn(err)
@@ -107,6 +107,13 @@ export default class PStore implements IPseudovuex {
       used: Number(usage),
       expires: blocksRemaining
     }
+  }
+
+  async purchaseStorage (duration: number, bytes: number): Promise<boolean> {
+    const addr = this.globalWallet.getJackalAddress()
+    await this.globalStorage.buyStorage(addr, (duration * 432000).toString(), bytes.toString())
+    const latest = await this.globalStorage.getPayData(addr)
+    return bytes === latest.bytes
   }
 
   setPrimaryRns (newPrimary: any): void {
@@ -163,6 +170,7 @@ export default class PStore implements IPseudovuex {
     const res: ICoin = await this.globalWallet.getJackalBalance()
     return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
   }
+
   async getTotalClaimableRewards (): Promise<string> {
     const rewards = await this.globalGov.getTotalRewards()
     const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
@@ -179,6 +187,7 @@ export default class PStore implements IPseudovuex {
   getLoadingStatus (): boolean {
     return this.loadingStatus
   }
+
   async getRnsNames (): Promise<string[]> {
     return await this.globalRns.findExistingNames()
       .then((foundRns: IRnsItem[]) => foundRns.map((rns: IRnsItem) => rns.name))

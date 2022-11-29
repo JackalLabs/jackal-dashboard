@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import Billing from '@/views/Billing.vue'
+import Billing from '@/views/StorageBilling.vue'
 
 const routes: Array<RouteRecordRaw> = [
   // {
@@ -47,8 +47,9 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/billing',
-    name: 'Billing',
-    component: Billing
+    name: 'StorageBilling',
+    component: () =>
+      import(/* webpackChunkName: "billing" */ '../views/StorageBilling.vue')
   },
   {
     path: '/:pathMatch(.*)*',

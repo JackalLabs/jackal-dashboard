@@ -30,6 +30,8 @@ export default interface IPseudovuex {
    * Setters
    */
   // setCurrentFolder (dirPath: string, dest: string): Promise<void>
+  setUsage(): Promise<void>
+  purchaseStorage (duration: number, bytes: number): Promise<boolean>
   setPrimaryRns (newPrimary: any): void
   setCurrDir (newDir: any): void
   addToQueue (toAdd: IFileUploadHandler[]): void
@@ -38,7 +40,6 @@ export default interface IPseudovuex {
   updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
   addAndOpenFolder (folderName: string): Promise<void>
-  setUsage(): Promise<void>
   /**
    * Getters
    */
