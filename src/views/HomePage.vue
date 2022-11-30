@@ -9,13 +9,12 @@
         :desc="item.desc"
         :path="item.path"
       />
-
-
-
-<!--      <HomePageTile :label="'Test 1'" :icon="'home'" :desc="'words'" />-->
-<!--      <HomePageTile :label="'Test 2'" :icon="'tmp'" :desc="'words'" />-->
-<!--      <HomePageTile :label="'Test 2'" :icon="'tmp'" :desc="'words'" />-->
-<!--      <HomePageTile :label="'Test 2'" :icon="'tmp'" :desc="'words'" />-->
+      <HomePageTile
+        :icon="'home'"
+        :label="'Billing'"
+        :desc="'sample'"
+        :path="'/billing'"
+      />
     </div>
 
   </div>
