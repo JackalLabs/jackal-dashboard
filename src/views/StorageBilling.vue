@@ -46,7 +46,7 @@ import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import StoragePricingModule from '@/components/StoragePricingModule.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-import { storagePricingOptions } from '@/helpers/billing'
+import { storagePricingOptions } from '@/helpers/listOptions'
 import { Ref, ref } from 'vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()

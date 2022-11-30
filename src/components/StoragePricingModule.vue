@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import type { IStoragePricingOption } from '@/helpers/billing'
+import type { IStoragePricingOption } from '@/helpers/listOptions'
 import type { PropType } from 'vue'
 
 defineProps({

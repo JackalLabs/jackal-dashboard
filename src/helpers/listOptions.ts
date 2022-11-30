@@ -1,3 +1,7 @@
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
+
 export interface IStoragePricingOption {
   label: string,
   storageAmount: number,
@@ -44,5 +48,33 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     priceDenom: 'JKL',
     description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
     features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
+  }
+]
+
+export interface INavOption {
+  icon: string,
+  label: string,
+  desc: string
+  path: string
+}
+
+export const navOptions: INavOption[] = [
+  {
+    icon: 'home',
+    label: 'Storage',
+    desc: 'sample',
+    path: '/storage'
+  },
+  {
+    icon: 'tagged',
+    label: 'Name Service',
+    desc: 'sample',
+    path: '/rns'
+  },
+  {
+    icon: 'gov',
+    label: 'Governance',
+    desc: 'sample',
+    path: '/governance'
   }
 ]

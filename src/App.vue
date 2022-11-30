@@ -233,6 +233,8 @@ html body {
   flex-direction: row;
   overflow-x: hidden;
   overflow-y: hidden;
+  height: 100%;
+  width: 100%;
 }
 
 .no-left-menu {

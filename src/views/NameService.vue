@@ -1,5 +1,5 @@
 <template>
-<div class="tagged">
+<div class="name-service">
   <div class="column main-col">
     <div class="row main-row">
       <div class="main-div">

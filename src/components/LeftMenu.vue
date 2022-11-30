@@ -6,7 +6,19 @@
         <JackalHead v-else />
       </div>
       <router-link
-        v-for="(item, index) in data.items"
+        class="option"
+        :to="'/'"
+        :class="[{ 'left-menu-active': '/' === current }]"
+      >
+        <button class="nav-button">
+          <div class="leftmenu-svg">
+            <component :is="navSvgList['home']" />
+          </div>
+          <div v-if="data.menuActive" class="menu-label">Home</div>
+        </button>
+      </router-link>
+      <router-link
+        v-for="(item, index) in navOptions"
         :key="index"
         class="option"
         :to="item.path"
@@ -14,7 +26,7 @@
       >
         <button class="nav-button">
           <div class="leftmenu-svg">
-            <component :is="item['svg']" :key="index" />
+            <component :is="navSvgList[item.icon]" />
           </div>
           <div v-if="data.menuActive" class="menu-label">{{ item.label }}</div>
         </button>
@@ -33,24 +45,18 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { navOptions } from '@/helpers/listOptions'
+import { navSvgList } from '@/helpers/globals'
+
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
-import HomeIcon from '@/assets/svg/HomeIcon.vue'
-import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
-import { onMounted } from 'vue'
 
-interface IMenuItem {
-  label: string,
-  svg: any,
-  path: string
-}
 interface IData {
   menuActive: boolean,
   dark: boolean,
-  items: IMenuItem[]
 }
 
 const props = defineProps({
@@ -59,28 +65,6 @@ const props = defineProps({
 const data: IData = {
   menuActive: true,
   dark: true,
-  items: [
-    {
-      label: 'Home',
-      svg: HomeIcon,
-      path: '/'
-    },
-    {
-      label: 'Storage',
-      svg: HomeIcon,
-      path: '/storage'
-    },
-    {
-      label: 'Name Service',
-      svg: TaggedIcon,
-      path: '/rns'
-    },
-    {
-      label: 'Governance',
-      svg: GovernanceIcon,
-      path: '/governance'
-    }
-  ]
 }
 
 const emit = defineEmits(['toggleMenu'])

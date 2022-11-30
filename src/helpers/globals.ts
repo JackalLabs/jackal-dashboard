@@ -1,12 +1,18 @@
+/** File Icons */
 import PdfIconSvg from '@/assets/svg/icons/PdfFileIcon.vue'
 import TxtIconSvg from '@/assets/svg/icons/TxtFileIcon.vue'
 import ImgIconSvg from '@/assets/svg/icons/ImgFileIcon.vue'
 import GIFIconSvg from '@/assets/svg/icons/GifFileIcon.vue'
 import Mp4IconSvg from '@/assets/svg/icons/Mp4FileIcon.vue'
 import DocIconSvg from '@/assets/svg/icons/DocFileIcon.vue'
+import ZipIcon from '@/assets/svg/icons/ZipFileIcon.vue'
 import FallBackIcon from '@/assets/svg/icons/FallbackFileIcon.vue'
+/** Nav Icons */
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
+/** Other Icons */
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
-import ZipIcon from '@/assets/svg/ZipIcon.vue'
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
 export const svgMasterList: { [name: string]: any } = {
@@ -24,6 +30,11 @@ export const svgMasterList: { [name: string]: any } = {
   optionsIcon: OptionsIcon,
   zip: ZipIcon,
   fallback: FallBackIcon
+}
+export const navSvgList: { [name: string]: any } = {
+  home: HomeIcon,
+  tagged: TaggedIcon,
+  gov: GovernanceIcon
 }
 
 /**
