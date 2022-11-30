@@ -63,7 +63,7 @@ import { IStakingValidator } from 'jackal.js/dist/interfaces'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
-// import Validator from '@/components/Governance/Validator.vue'
+// import Validator from '@/components/Governance/ValidatorSummary.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import { getStore } from '@/pseudovuex'
