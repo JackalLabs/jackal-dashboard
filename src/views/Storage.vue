@@ -55,7 +55,7 @@ import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Storage/Breadcrumbs.vue'
 import Folders from '@/components/Storage/Folders.vue'
 import Files from '@/components/Storage/Files.vue'
-import PricingModule from '@/components/PricingModule.vue'
+// import PricingModule from '@/components/PricingModule.vue'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import ListModeSvg from '@/assets/svg/ListIcon.vue'
@@ -84,8 +84,8 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
   components: {
     Breadcrumbs,
     Folders,
-    Files,
-    PricingModule
+    Files
+    // PricingModule
   },
   props: {},
   data: () => ({
