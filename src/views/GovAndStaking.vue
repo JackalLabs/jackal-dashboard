@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { IStakingValidator } from 'jackal.js/dist/interfaces'
+import { IStakingValidator } from 'jackal.js'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'

@@ -47,7 +47,7 @@ import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
-import { IStakingValidator } from 'jackal.js/dist/interfaces'
+import { IStakingValidator } from 'jackal.js'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { PropType } from 'vue'
 import ValidatorAvatar from '@/components/Governance/ValidatorAvatar.vue'
