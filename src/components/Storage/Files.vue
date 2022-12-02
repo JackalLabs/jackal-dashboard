@@ -12,7 +12,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import SingleFile from '@/components/SingleFile.vue'
+import SingleFile from '@/components/Storage/SingleFile.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'

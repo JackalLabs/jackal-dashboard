@@ -1,8 +1,9 @@
 <template>
   <div class="validator">
-    <img v-if="avatarUrl" v-bind:src="avatarUrl" />
-    <DefaultValidatorAvatar v-if="!avatarUrl" />
-    <p class="name">{{ info.description.moniker }}</p>
+    <ValidatorAvatar :identity="details.description.identity" />
+    <div class="name">
+      <span>{{ details.description.moniker }}</span>
+    </div>
     <p v-if="!myValidator" class="voting-power">
       {{ formatToken(info.tokens) }}
     </p>
@@ -39,27 +40,78 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
+<script setup lang="ts">
 import { getStore } from '@/pseudovuex'
 
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
-import DefaultValidatorAvatar from '@/assets/svg/DefaultValidatorAvatar.vue'
+import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
 import { IStakingValidator } from 'jackal.js/dist/interfaces'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { PropType } from 'vue'
+import ValidatorAvatar from '@/components/Governance/ValidatorAvatar.vue'
 
-const keybase = async (identity: string) => {
-  try {
-    const res = await fetch(
-      `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
-    )
-    return await res.json()
-  } catch (error) {
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    keybase(identity)
-  }
+defineProps({
+  details: { type: Object as unknown as PropType<IStakingValidator>, required: true },
+  hasDelegation: { type: Boolean, required: true }
+})
+
+const emit = defineEmits(['pick'])
+
+const activeStore: IPseudovuex = await getStore()
+const data = {
+  masterBroadcaster: '',
+  avatarUrl: '',
+  isOpen: false,
+  svg: {
+    optionsIcon: OptionsIcon
+  },
+  dropDownItems: [
+    {
+      name: 'Delegate',
+      action: 'delegate'
+    },
+    {
+      name: 'Redelegate',
+      action: 'redelegate'
+    },
+    {
+      name: 'Undelegate',
+      action: 'undelegate'
+    }
+  ],
+  smolDropDownItems: [
+    {
+      name: 'Delegate',
+      action: 'delegate'
+    },
+    {
+      name: 'Redelegate',
+      action: 'redelegate'
+    }
+  ]
+}
+
+function fetchKeybaseImage (identity: string): Promise<string> {
+  return fetch(
+    `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
+  )
+    .then(res => res.json())
+    .then(res => res.them[0]?.pictures.primary.url || '')
+    .catch(err => {
+      console.warn(err)
+      return ''
+    })
+  // try {
+  //   const res = await fetch(
+  //     `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
+  //   )
+  //   return await res.json()
+  // } catch (error) {
+  //   await new Promise((resolve) => setTimeout(resolve, 1000))
+  //   keybase(identity)
+  // }
 }
 
 @Options({
@@ -69,7 +121,7 @@ const keybase = async (identity: string) => {
   ],
   components: {
     Dropdown,
-    DefaultValidatorAvatar
+    DefaultValidatorAvatar: DefaultValidatorIcon
   },
   data: () => ({
     activeStore: getStore() as IPseudovuex,

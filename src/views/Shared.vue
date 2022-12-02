@@ -14,7 +14,7 @@
 
 <script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import SharedFile from '@/components/SharedFile.vue'
+import SharedFile from '@/components/Storage/SharedFile.vue'
 
 @Options({
   components: {

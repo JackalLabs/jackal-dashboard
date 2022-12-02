@@ -24,7 +24,7 @@ import { Options, Vue } from 'vue-class-component'
 
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { getStore } from '@/pseudovuex'
-import Folder from '@/components/Folder.vue'
+import Folder from '@/components/Storage/Folder.vue'
 
 @Options({
   data: () => ({
