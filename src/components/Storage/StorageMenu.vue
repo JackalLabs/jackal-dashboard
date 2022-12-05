@@ -3,7 +3,7 @@
     <div class="contents">
       <div id="app-wallet" class="wallet">
         <WalletIcon @click="settings.showMenu = !settings.showMenu" />
-        <p class="grey-text">{{ activeStore.primaryRns }}</p>
+        <p class="grey-text">{{ props.activeStore.primaryRns }}</p>
       </div>
       <div v-if="settings.showMenu" class="settings-menu">
         <span>Preferred RNS</span>
@@ -25,13 +25,6 @@
             <p class="grey-text">{{ jklBalance }} JKL</p>
           </div>
         </div>
-<!--        <div class="token">-->
-<!--          <img class="token-icon" src="../../public/scrt_token_icon.png" />-->
-<!--          <div class="token-info">-->
-<!--            <p>Secret Network</p>-->
-<!--            <p class="grey-text">{{ getBalance }} SCRT</p>-->
-<!--          </div>-->
-<!--        </div>-->
       </div>
       <div v-if="isHome" class="uploads">
         <h3>Upload Files</h3>
@@ -51,7 +44,7 @@
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span><span>test</span>
-                <button @click="stripFromQueue" :id="name"><component :is="svg.cancel" :key="index" /></button>
+                <button @click="stripFromQueue" :id="name"><component :is="miscSvgList['cancel']" :key="index" /></button>
               </div>
             </div>
             <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
@@ -72,184 +65,155 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import IRnsItem from '@/interfaces/IRnsItem'
 import { Options, Vue } from 'vue-class-component'
-import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta } from 'jackal.js'
+import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta, IFolderHandler } from 'jackal.js'
 
-import WalletIcon from '@/assets/svg/WalletIcon.vue'
-import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import CancelIcon from '@/assets/svg/CancelIcon.vue'
-import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import { miscSvgList } from '@/helpers/globals'
+
 
 import { truncate } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { useRoute } from 'vue-router'
+import type { Ref } from 'vue'
+import { computed, ref } from 'vue'
 
-@Options({
-  props: {},
-  components: {
-    UploadIcon,
-    WalletIcon
-  },
-  data: () => ({
-    activeStore: getStore() as IPseudovuex,
-    uploadingInProgress: false,
-    dragging: false,
-    intItems: [
-      {
-        title: 'Integration Title',
-        description: 'Cool description of the integration',
-        svg: TaggedIcon
-      },
-      {
-        title: 'Integration Title',
-        description: 'Cool description of the integration',
-        svg: TaggedIcon
-      }
-    ],
-    svg: {
-      cancel: CancelIcon
-    },
-    jklBalance: '0',
-    settings: {
-      showMenu: false,
-      rns: '',
-      provider: ''
-    }
-  }),
-  methods: {
-    saveSettings () {
-      if (this.settings.rns) {
-        this.activeStore.primaryRns = this.settings.rns
-      }
-      if (this.settings.provider) {
-        this.activeStore.globalFileIo.forceProvider({ ip: this.settings.provider })
-      }
-      this.settings.showMenu = false
-    },
-    async getJKLBalance () {
-      return await this.activeStore.getJackalBalance()
-    },
-    dragover (e: any) {
-      e.preventDefault()
-      this.dragging = true
-    },
-    dragleave (e: any) {
-      e.preventDefault()
-      this.dragging = false
-    },
-    async doDrop (e: DragEvent) {
-      e.preventDefault()
-      // for .dropzone styling
-      this.dragging = false
 
-      const preQueue: File[] = []
+const props = defineProps<{ activeStore: IPseudovuex }>()
+const emit = defineEmits(['notification'])
 
-      if (e.dataTransfer?.items?.length) {
-        const { items } = e.dataTransfer
-        preQueue.push(
-          ...[...items].filter(file => file.kind === 'file' && !this.queueBlocklist.includes(file.getAsFile()?.name))
-            .map(item => item.getAsFile() as File)
-        )
-      } else if (e.dataTransfer?.files?.length) {
-        const { files } = e.dataTransfer
-        preQueue.push(
-          ...[...files].filter(file => !this.queueBlocklist.includes(file.name))
-        )
-      } else {
-        console.warn('is something wrong in doDrop ???')
-      }
+interface IDataStore {
+  uploadingInProgress: Ref<boolean>,
+  dragging: Ref<boolean>,
+  jklBalance: Ref<string>
+}
+interface IStoreSettingsStore {
+  showMenu: Ref<boolean>,
+  rns: Ref<string>,
+  provider: Ref<string>
+}
 
-      const preppedQueue: TFileOrFFile[] = await Promise.all(
-        preQueue.map(async (file) => {
-          return await FileUploadHandler.trackFile(file, this.activeStore.getFileParent()) as IFileUploadHandler
-        }))
-      console.dir(preppedQueue)
-      this.activeStore.addToQueue(preppedQueue)
-    },
-    triggerPicker () {
-      this.$refs.singleFile.click()
-    },
-    addSingles (e: any) {
-      const { files } = e.target
-      const toDrop = {
-        dataTransfer: {
-          items: null,
-          files: null
-        },
-        preventDefault: () => { console.log('Add Single') }
-      }
-      if (files[0].kind === 'file') {
-        toDrop.dataTransfer.items = files
-      } else {
-        toDrop.dataTransfer.files = files
-      }
-      this.doDrop(toDrop)
-    },
-    stripFromQueue (e: any) {
-      this.activeStore.removeFromQueue(e.currentTarget.getName())
-    },
-    async betterProcessUploads () {
-      this.uploadingInProgress = true
-      this.activeStore.updateLoadingStatus(true)
+const data: IDataStore = {
+  uploadingInProgress: ref(false),
+  dragging: ref(false),
+  jklBalance: ref(await props.activeStore.getJackalBalance())
+}
+const storeUpdates: IStoreSettingsStore = {
+  showMenu: ref(false),
+  rns: ref(''),
+  provider: ref('')
+}
+const singleFile: Ref<HTMLElement | null> = ref(null)
 
-      if (!this.activeStore.uploadQueue.length) {
-        return false
-      }
-
-      const metas = this.activeStore.uploadQueue.map((handler: IFileUploadHandler) => handler.getMeta())
-      const prevChildren = { ...this.activeStore.currDir.getChildFiles() }
-      this.activeStore.addChildFiles(metas)
-      this.activeStore.uploadQueue.push(this.activeStore.currDir)
-      await this.activeStore.globalFileIo.uploadFiles(
-        this.activeStore.uploadQueue,
-        this.activeStore.globalWallet.getJackalAddress(),
-        prevChildren
-      )
-      // this.activeStore.addChildFiles(metas)
-      this.activeStore.resetQueue()
-
-      this.jklBalance = await this.activeStore.getJackalBalance()
-      this.uploadingInProgress = false
-      this.activeStore.updateLoadingStatus(false)
-      this.triggerNotification('Upload Completed')
-    },
-    doTruncate (str: string) {
-      return truncate(str)
-    },
-    triggerNotification (message: string, error: boolean) {
-      this.$emit('notification', {
-        message,
-        error
-      })
-    }
-  },
-  computed: {
-    queueBlocklist () {
-      const tmp = this.activeStore.uploadQueue.map((meta: IFileUploadHandler) => meta.getWhoAmI())
-      console.dir(tmp)
-      return tmp
-    },
-    getQueue () {
-      return this.activeStore.uploadQueue
-    },
-    isHome () {
-      return useRoute().name === 'Storage.vue'
-    },
-    async allOwnedRns () {
-      return (await this.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)
-    },
-    getCurrMode () {
-      return document.documentElement.getAttribute('curr-mode')
-    }
-  },
-  async mounted () {
-    this.jklBalance = await this.activeStore.getJackalBalance()
+function saveSettings () {
+  if (storeUpdates.rns) {
+    props.activeStore.setPrimaryRns(storeUpdates.rns.value)
   }
-})
-export default class RightMenu extends Vue {}
+  if (storeUpdates.provider) {
+    // props.activeStore.globalFileIo.forceProvider({ ip: storeUpdates.provider.value })
+  }
+  storeUpdates.showMenu.value = false
+}
+function dragover (e: any) {
+  e.preventDefault()
+  data.dragging.value = true
+}
+function dragleave (e: any) {
+  e.preventDefault()
+  data.dragging.value = false
+}
+async function doDrop (e: DragEvent) {
+  e.preventDefault()
+  // for .dropzone styling
+  data.dragging.value = false
+  await processQueuePrep(e.dataTransfer as DataTransfer)
+}
+
+interface IProcessable {
+  items: DataTransferItemList,
+  files: FileList
+}
+
+async function processQueuePrep (toQueue: IProcessable) {
+
+
+  const preQueue: File[] = []
+
+  if (toQueue.items?.length) {
+    const { items } = toQueue
+    preQueue.push(
+      ...[...items].filter(file => file.kind === 'file' && !queueBlocklist.value.includes(file.getAsFile()?.name || ''))
+        .map(item => item.getAsFile() as File)
+    )
+  } else if (toQueue.files?.length) {
+    const { files } = toQueue
+    preQueue.push(
+      ...[...files].filter(file => !queueBlocklist.value.includes(file.name))
+    )
+  } else {
+    console.warn('is something wrong in doDrop ???')
+  }
+
+  const preppedQueue: IFileUploadHandler[] = await Promise.all(
+    preQueue.map(async (file) => {
+      return await FileUploadHandler.trackFile(file, props.activeStore.getFileParent()) as IFileUploadHandler
+    }))
+  console.dir(preppedQueue)
+  props.activeStore.addToQueue(preppedQueue)
+}
+function triggerPicker () {
+    singleFile.value?.click()
+}
+async function addSingles (e: any) {
+  const { files } = e.target
+  const dataTransfer = {
+    items: files,
+    files: files
+  }
+  await processQueuePrep(dataTransfer as DataTransfer)
+}
+function stripFromQueue (e: any) {
+  props.activeStore.removeFromQueue(e.currentTarget.getName())
+}
+async function betterProcessUploads () {
+  data.uploadingInProgress.value = true
+  props.activeStore.updateLoadingStatus(true)
+
+  if (!props.activeStore.uploadQueue.length) {
+    return false
+  }
+
+  const metas: IFileMeta[] = props.activeStore.uploadQueue.map((handler: TFileOrFFile) => (handler as IFileUploadHandler).getMeta())
+  const prevChildren = { ...props.activeStore.currDir?.getChildFiles() }
+  props.activeStore.addChildFiles(metas)
+  props.activeStore.addToQueue([...props.activeStore.uploadQueue, props.activeStore.currDir as IFolderHandler])
+  await props.activeStore.globalFileIo.uploadFiles(
+    props.activeStore.uploadQueue,
+    props.activeStore.globalWallet.getJackalAddress(),
+    prevChildren
+  )
+  // props.activeStore.addChildFiles(metas)
+  props.activeStore.resetQueue()
+
+  data.jklBalance.value = await props.activeStore.getJackalBalance()
+  data.uploadingInProgress.value = false
+  props.activeStore.updateLoadingStatus(false)
+  triggerNotification('Upload Completed', false)
+}
+function doTruncate (str: string) {
+  return truncate(str)
+}
+function triggerNotification (message: string, error: boolean) {
+  emit('notification', {
+    message,
+    error
+  })
+}
+
+const queueBlocklist = computed(() => props.activeStore.uploadQueue.map((meta: TFileOrFFile) => meta.getWhoAmI()))
+const getQueue = computed(() => props.activeStore.uploadQueue)
 </script>
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->

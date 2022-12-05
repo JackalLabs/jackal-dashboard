@@ -84,3 +84,17 @@ export const navOptions: INavOption[] = [
     path: '/tests'
   }
 ]
+
+export interface IIntegrationItem {
+  title: string,
+  description: string,
+  svg: string
+}
+
+export const integrationItems: IIntegrationItem[] = [
+  {
+    title: 'Integration Title',
+    description: 'Cool description of the integration',
+    svg: 'tagged'
+  }
+]

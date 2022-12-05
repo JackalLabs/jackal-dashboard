@@ -14,9 +14,13 @@ import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
 import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 /** Other Icons */
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
+import CancelIcon from '@/assets/svg/CancelIcon.vue'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
+
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
-export const svgMasterList: { [name: string]: any } = {
+export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
   plain: TxtIconSvg,
   jpg: ImgIconSvg,
@@ -37,6 +41,12 @@ export const navSvgList: { [name: string]: any } = {
   tagged: TaggedIcon,
   gov: GovernanceIcon,
   settings: SettingsIcon
+}
+
+export const miscSvgList: { [name: string]: any } = {
+  cancel: CancelIcon,
+  upload: UploadIcon,
+  wallet: WalletIcon
 }
 
 /**

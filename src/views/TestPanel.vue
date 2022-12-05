@@ -3,15 +3,19 @@
   <div class="topbar">
     <Breadcrumbs v-if="showBreadcrumbs" />
   </div>
-  <div class="toggles">
-    <button @click="updateProgressBar">Hide/Show Progress Bar</button>
-<!--    <button @click="updateShowTopMenu">Hide/Show Top Menu</button>-->
-    <button @click="updateBreadcrumbs">Hide/Show Breadcrumbs</button>
-    <button @click="updateShowRightMenu">Hide/Show Right Menu</button>
-    <button @click="updateShowFailureAlert">Hide/Show Failure Alert</button>
-    <button @click="updateShowSuccessAlert">Hide/Show Success Alert</button>
+  <div class="workArea">
+    <div class="toggles">
+      <button @click="updateProgressBar">Hide/Show Progress Bar</button>
+      <!--    <button @click="updateShowTopMenu">Hide/Show Top Menu</button>-->
+      <button @click="updateBreadcrumbs">Hide/Show Breadcrumbs</button>
+      <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
+      <button @click="updateShowFailureAlert">Hide/Show Failure Alert</button>
+      <button @click="updateShowSuccessAlert">Hide/Show Success Alert</button>
 
+    </div>
+    <StorageMenu />
   </div>
+
 </div>
 </template>
 
@@ -19,11 +23,11 @@
 import { Ref, ref } from 'vue'
 import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import StorageMenu from '@/components/Storage/StorageMenu.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const emit = defineEmits(['alertsTest', 'progressTest'])
 
-const showProgressBar: Ref<boolean> = ref(false)
 const showTopMenu: Ref<boolean> = ref(false)
 const showBreadcrumbs: Ref<boolean> = ref(true)
 const showRightMenu: Ref<boolean> = ref(true)
@@ -61,6 +65,11 @@ function updateShowSuccessAlert () {
 .panel {
   height: 100%;
   width: 100%;
+}
+.workArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 }
 .toggles {
   width: 250px;

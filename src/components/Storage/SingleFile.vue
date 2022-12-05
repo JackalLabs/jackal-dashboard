@@ -104,7 +104,7 @@ import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
-import { svgMasterList } from '@/helpers/globals'
+import { fileSvgList } from '@/helpers/globals'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
@@ -120,7 +120,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     previewImg: '',
     previewFileSrc: '',
     isOpen: false,
-    svg: svgMasterList,
+    svg: fileSvgList,
     dropDownItems: [
       // {
       //   svg: ShareIcon,
