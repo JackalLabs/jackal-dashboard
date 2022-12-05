@@ -67,30 +67,24 @@ import type ICoin from '@/interfaces/ICoin'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import { getStore } from '@/pseudovuex'
-import { onMounted } from 'vue'
+import { onMounted, ref, Ref } from 'vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
-  jklBalance: string,
-  stakedTotal: string,
-  claimableTotal: string,
-  myValidators: IStakingValidator[],
-  allValidators: IStakingValidator[],
-  svg: {
-    settings: typeof SettingsSvg
-  }
+  jklBalance: Ref<string>,
+  stakedTotal: Ref<string>,
+  claimableTotal: Ref<string>,
+  myValidators: Ref<IStakingValidator[]>,
+  allValidators: IStakingValidator[]
 }
 
 const data: IDataStore = {
-  jklBalance: await props.activeStore.getJackalBalance(),
-  stakedTotal: (Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString(),
-  claimableTotal: await props.activeStore.getTotalClaimableRewards(),
-  myValidators: await props.activeStore.globalGov.getDelegatedValidators(),
-  allValidators: await props.activeStore.globalGov.getAllValidatorDetails(''),
-  svg: {
-    settings: SettingsSvg
-  }
+  jklBalance: ref(await props.activeStore.getJackalBalance()),
+  stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
+  claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
+  myValidators: ref(await props.activeStore.globalGov.getDelegatedValidators()),
+  allValidators: await props.activeStore.globalGov.getAllValidatorDetails('')
 }
 
 async function claimRewardsClick () {
