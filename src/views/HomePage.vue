@@ -15,6 +15,12 @@
         :desc="'sample'"
         :path="'/billing'"
       />
+      <HomePageTile
+        :icon="'settings'"
+        :label="'Settings'"
+        :desc="'sample'"
+        :path="'/settings'"
+      />
     </div>
 
   </div>

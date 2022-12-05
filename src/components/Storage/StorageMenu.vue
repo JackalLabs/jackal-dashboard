@@ -19,7 +19,7 @@
       <div class="balances">
         <h3>Wallet Balances</h3>
         <div class="token">
-          <img class="token-icon" src="../assets/tokens/jkl_token_icon.png" />
+          <img class="token-icon" src="../../assets/tokens/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
             <p class="grey-text">{{ jklBalance }} JKL</p>
@@ -46,8 +46,8 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <img v-if="uploadingInProgress && getCurrMode === 'dark'" class="loading-animation" src="../assets/images/jackal_loader_light.gif" />
-            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../assets/images/jackal_loader_dark.gif" />
+            <img v-if="uploadingInProgress && getCurrMode === 'dark'" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
+            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />
             <div v-else-if="!uploadingInProgress" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span><span>test</span>

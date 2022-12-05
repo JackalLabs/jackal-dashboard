@@ -15,6 +15,9 @@
           @alerts="alertsEventListener"
           @loadStart="processingStatus(true)"
           @loadEnd="processingStatus(false)"
+
+          @alertsTest="alertsEventListenerTest"
+          @progressTest="() => data.processing = !data.processing"
         />
       </Suspense>
       <AlertsModule
@@ -40,6 +43,7 @@ import type IAlertsEvent from '@/interfaces/IAlertsEvent'
 import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IAlertsEventTest from '@/interfaces/IAlertsEventTest'
 
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
@@ -148,6 +152,11 @@ async function alertsEventListener (alertsData: IAlertsEvent) {
   await new Promise((resolve) => setTimeout(resolve, 5000))
   data.value.showAlerts = false
   data.value.alerts = { message: '', error: false }
+}
+async function alertsEventListenerTest (alertsData: IAlertsEventTest) {
+  const { message, error } = alertsData
+  data.value.alerts = {message, error}
+  data.value.showAlerts = alertsData.active
 }
 
 onMounted(async () => {

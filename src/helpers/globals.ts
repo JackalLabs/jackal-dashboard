@@ -11,6 +11,7 @@ import FallBackIcon from '@/assets/svg/icons/FallbackFileIcon.vue'
 import HomeIcon from '@/assets/svg/HomeIcon.vue'
 import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
 import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
+import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 /** Other Icons */
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
@@ -34,7 +35,8 @@ export const svgMasterList: { [name: string]: any } = {
 export const navSvgList: { [name: string]: any } = {
   home: HomeIcon,
   tagged: TaggedIcon,
-  gov: GovernanceIcon
+  gov: GovernanceIcon,
+  settings: SettingsIcon
 }
 
 /**

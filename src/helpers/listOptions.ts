@@ -76,5 +76,11 @@ export const navOptions: INavOption[] = [
     label: 'Governance',
     desc: 'sample',
     path: '/governance'
+  },
+  {
+    icon: 'settings',
+    label: 'Test Panel',
+    desc: 'sample',
+    path: '/tests'
   }
 ]

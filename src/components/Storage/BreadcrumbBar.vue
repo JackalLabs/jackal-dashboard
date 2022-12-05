@@ -11,30 +11,20 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
-import { getStore } from '@/pseudovuex'
+<script setup lang="ts">
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { computed } from 'vue'
 
-@Options({
-  data: () => ({
-    activeStore: getStore()
-  }),
-  props: [],
-  methods: {
-    async newLoc (index: number) {
-      const path = this.activeStore.currDir.getWhereAmI().slice(0, index + 1).toString()
-      await this.activeStore.setCurrentFolder(path, this.location[index])
-    }
-  },
-  computed: {
-    location () {
-      const longPath = `${this.activeStore.currDir.getWhereAmI()}/${this.activeStore.currDir.getWhoAmI()}`
-      // const usedPath = longPath.split('/').filter(el => el !== 's')
-      return longPath.split('/').filter(el => el !== 's')
-    }
-  }
-})
-export default class Breadcrumbs extends Vue {}
+const props = defineProps<{ activeStore: IPseudovuex }>()
+
+const location = computed(() => ['Home', 'pictures', 'tuscany2018',])
+
+// todo
+function newLoc (index: number) {}
+// async function newLoc (index: number) {
+//   const path = props.activeStore.currDir?.getWhereAmI().slice(0, index + 1).toString()
+//   await props.activeStore.setCurrDir(path, this.location[index])
+// }
 </script>
 
 <style scoped lang="scss">
