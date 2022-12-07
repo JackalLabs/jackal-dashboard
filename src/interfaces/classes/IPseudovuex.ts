@@ -42,6 +42,7 @@ export default interface IPseudovuex {
   /**
    * Getters
    */
+  getPrimaryRns (): string
   getFileParent (): string
   getJackalBalance (): Promise<string>
   getTotalClaimableRewards (): Promise<string>

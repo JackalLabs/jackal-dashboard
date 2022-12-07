@@ -27,7 +27,7 @@ interface IDataStore {
 }
 
 const data: IDataStore = {
-  existingNames: await props.activeStore.getRnsNames()
+  existingNames: await props.activeStore.getAllOwnedRnsNames()
 }
 </script>
 

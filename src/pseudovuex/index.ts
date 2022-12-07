@@ -161,6 +161,9 @@ export default class PStore implements IPseudovuex {
   /**
    * Getters
    */
+  getPrimaryRns (): string {
+    return this.primaryRns
+  }
   getFileParent (): string {
     if (!this.currDir) throw new Error('No currDir')
     return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
