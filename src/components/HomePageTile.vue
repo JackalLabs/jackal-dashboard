@@ -1,20 +1,20 @@
 <template>
-  <router-link
-    class="home-page-tile"
-    :to="path"
-  >
-    <div class="top">
-      <div class="icon">
-        <component :is="navSvgList[icon]" />
-      </div>
-      <h2>
-        {{ label }}
-      </h2>
-    </div>
-    <p>
+  <li>
+    <router-link
+      class="home-page-tile"
+      :to="path"
+    >
+    <span class="icon">
+      <component :is="navSvgList[icon]" />
+    </span>
+    <span class="label">
+      {{ label }}
+    </span>
+    <span class="desc">
       {{ desc }}
-    </p>
-  </router-link>
+    </span>
+    </router-link> 
+  </li>
 </template>
 
 <script setup lang="ts">
@@ -28,16 +28,68 @@ defineProps({
 })
 </script>
 
-<style scoped>
-.home-page-tile {
-  width: 384px;
-  height: 500px;
-  background: tan;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+<style lang="scss" scoped>
+// .content-container-cols-col {
+  
+// }
+.app-container .app-main .app-main-left ul.tiles li {width:24%;}
+ a {
+ overflow:hidden;
+ border-radius: 1.25rem;
+ background:rgba(165,178,200,.1);
 }
-.top {
-  align-content: space-between;
+
+
+[curr-mode="light"] a {
+  background:rgba(165,178,200,.8);
+  color:var(--clr-black-fogra);
 }
+
+// .content-container-cols-col 
+.icon {
+  display:block;
+  width:100%;
+  background:rgba(165,178,200,.1);
+  text-align: center !important;
+  padding:2.65rem;
+  margin-bottom:.5rem;
+}
+
+[curr-mode="light"] .icon {
+  background:rgba(165,178,200,.8);
+}
+
+.icon svg,
+.icon svg path {
+  width:48px;
+  height:48px;
+  display:inline-block;
+  fill:#fefefe !important;
+  color:#fefefe !important;
+
+}
+
+[curr-mode="light"] .icon svg,
+[curr-mode="light"] .icon svg path {
+    fill:#fefefe !important;
+}
+
+ .label {
+  line-height: 19px;
+  padding:0 1rem;
+}
+
+.desc {
+  font-size: 14px;
+  line-height: 19px;
+  color:rgb(165,178,200);
+  padding:0 1rem .5rem;
+}
+
+[curr-mode="light"] .desc {
+  color:inherit;
+}
+
+
+
 </style>

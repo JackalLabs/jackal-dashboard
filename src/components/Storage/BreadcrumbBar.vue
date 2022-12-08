@@ -1,14 +1,11 @@
 <template>
-  <div class="breadcrumbs">
-    <div
-      class="crumb"
+    <li
       v-for="(stem, index) in location"
       :key="index"
       @click="newLoc(index)"
     >
       <span> {{ stem }} </span>
-    </div>
-  </div>
+    </li>
 </template>
 
 <script setup lang="ts">
@@ -28,38 +25,5 @@ function newLoc (index: number) {}
 </script>
 
 <style scoped lang="scss">
-.breadcrumbs {
-  width: calc(100% - 90px);
-  display: flex;
-  align-items: center;
-  // background: #0B152C;
-  border-radius: 14px;
-  gap: 10px;
-  padding-left: 20px;
-}
-
-.crumb > span {
-  cursor: pointer;
-  color: #757B87;
-  font-weight: bold;
-}
-
-.crumb > span:hover {
-  text-decoration: underline;
-}
-
-.crumb::after {
-  content: ">";
-  margin-left: 10px;
-  color: #09848a;
-  font-weight: bold;
-  font-family: Poppins;
-  text-decoration: none;
-
-}
-
-.crumb:last-child::after {
-  content: "";
-}
 
 </style>
