@@ -1,5 +1,8 @@
 <template>
 <div class="name-service">
+  <div class="topbar">
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+  </div>
   <div class="column main-col">
     <div class="row main-row">
       <div class="main-div">
@@ -18,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()

@@ -73,7 +73,7 @@ import { Options, Vue } from 'vue-class-component'
 import jklTokenIcon from '@/assets/tokens/jkl_token_icon.png'
 import usdcTokenIcon from '@/assets/tokens/usdc_token_icon.png'
 import atomTokenIcon from '@/assets/tokens/atom_token_icon.png'
-import PopupModal from '../components/PopupModal.vue'
+import PopupModal from '@/components/PopupModal.vue'
 
 @Options({
   props: {},

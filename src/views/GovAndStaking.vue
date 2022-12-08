@@ -1,37 +1,40 @@
 <template>
-  
-<ul class="tiles"><li>
+  <div class="gov">
+    <div class="topbar">
+      <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+    </div>
+    <ul class="tiles"><li>
       <StakingPanel
-      :panel-label="'Total Staked'"
-      :jkl-amount="38172.62"
+        :panel-label="'Total Staked'"
+        :jkl-amount="38172.62"
       />
     </li><li>
       <StakingPanel
-      :panel-label="'Available to Stake'"
-      :jkl-amount="11123.45"
-      :button-label="'Stake'"
+        :panel-label="'Available to Stake'"
+        :jkl-amount="11123.45"
+        :button-label="'Stake'"
       />
     </li><li>
       <StakingPanel
-      :panel-label="'Claimable Rewards'"
-      :jkl-amount=".12345"
-      :button-label="'Claim'"
+        :panel-label="'Claimable Rewards'"
+        :jkl-amount=".12345"
+        :button-label="'Claim'"
       />
-      </li>
+    </li>
     </ul>
+  </div>
 </template>
 
 
 <script setup lang="ts">
 import { IStakingValidator } from 'jackal.js'
+import { onMounted, ref, Ref } from 'vue'
 
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type ICoin from '@/interfaces/ICoin'
 // import Validator from '@/components/Governance/ValidatorSummary.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
-import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
-import { getStore } from '@/pseudovuex'
-import { onMounted, ref, Ref } from 'vue'
+import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type ICoin from '@/interfaces/ICoin'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 

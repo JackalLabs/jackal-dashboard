@@ -52,10 +52,9 @@
 <script setup lang="ts">
 import { FolderHandler, IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'
+import Breadcrumbs from '@/components/TopBar/BreadcrumbBar.vue'
 import Folders from '@/components/Storage/Folders.vue'
 import Files from '@/components/Storage/Files.vue'
-// import PricingModule from '@/components/PricingModule.vue'
 
 import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
 import ListModeSvg from '@/assets/svg/ListIcon.vue'
