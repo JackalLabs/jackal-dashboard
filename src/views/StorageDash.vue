@@ -49,10 +49,10 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { FolderHandler, IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/Storage/Breadcrumbs.vue'
+import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'
 import Folders from '@/components/Storage/Folders.vue'
 import Files from '@/components/Storage/Files.vue'
 // import PricingModule from '@/components/PricingModule.vue'

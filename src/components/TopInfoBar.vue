@@ -1,81 +1,60 @@
 <template>
   <div class="top-info-bar">
-
+    <BreadcrumbBar :activeStore="props.activeStore" />
     <div class="r-align">
       <div class="token">
         <img class="token-icon" src="@/assets/tokens/jkl_token_icon.png" />
         <div class="token-info">
-          <p>Jackal</p>
-          <p class="grey-text">{{ jklBalance }} JKL</p>
+          <p class="grey-text">{{ data.jklBalance.value }} JKL</p>
         </div>
       </div>
       <div id="app-wallet" class="wallet">
         <WalletIcon />
-        <p class="grey-text">{{ activeStore.primaryRns }}</p>
+        <p class="grey-text">{{ standardizeName(props.activeStore.getPrimaryRns()) }}</p>
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
-import { getStore } from '@/pseudovuex'
+<script setup lang="ts">
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
+import { ref, Ref } from 'vue'
+import BreadcrumbBar from '@/components/Storage/BreadcrumbBar.vue'
 
-@Options({
-  data: () => ({
-    activeStore: getStore()
-  }),
-  props: [],
-  methods: {
-    async newLoc (index: number) {
-      const path = this.activeStore.currDir.getWhereAmI().slice(0, index + 1).toString()
-      await this.activeStore.setCurrentFolder(path, this.location[index])
-    }
-  },
-  computed: {
-    location () {
-      const longPath = `${this.activeStore.currDir.getWhereAmI()}/${this.activeStore.currDir.getWhoAmI()}`
-      // const usedPath = longPath.split('/').filter(el => el !== 's')
-      return longPath.split('/').filter(el => el !== 's')
-    }
-  }
-})
-export default class TopInfoBar extends Vue {}
+const props = defineProps<{ activeStore: IPseudovuex }>()
+
+interface IDataStore {
+  jklBalance: Ref<string>
+}
+
+const data: IDataStore = {
+  jklBalance: ref(await props.activeStore.getJackalBalance())
+}
+
+function standardizeName (name: string): string {
+  return (name.length > 15) ? `${name.substring(0, 8)}...${name.substring(name.length - 1, name.length - 5)}` : name
+}
 </script>
 
 <style scoped lang="scss">
-.breadcrumbs {
-  width: calc(100% - 90px);
+
+
+.balances {
+  padding: 1rem 2rem;
+}
+
+.token{
   display: flex;
   align-items: center;
-  // background: #0B152C;
-  border-radius: 14px;
-  gap: 10px;
-  padding-left: 20px;
 }
-
-.crumb > span {
-  cursor: pointer;
-  color: #757B87;
-  font-weight: bold;
+.token-icon{
+  max-width: 30px;
+  max-height: 30px;
+  margin-right: 1rem;
 }
-
-.crumb > span:hover {
-  text-decoration: underline;
-}
-
-.crumb::after {
-  content: ">";
-  margin-left: 10px;
-  color: #09848a;
-  font-weight: bold;
-  font-family: Poppins;
-  text-decoration: none;
-
-}
-
-.crumb:last-child::after {
-  content: "";
+.token-info{
+  line-height: 10px;
 }
 
 </style>

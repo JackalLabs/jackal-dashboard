@@ -33,7 +33,7 @@
 import { Options, Vue } from 'vue-class-component'
 import { IFileDownloadHandler } from 'jackal.js'
 
-import { svgMasterList } from '@/helpers/globals'
+import { fileSvgList } from '@/helpers/globals'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
@@ -49,7 +49,7 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
     filePath: '',
     fileType: '',
     fileOwner: '',
-    svg: svgMasterList
+    svg: fileSvgList
   }),
   methods: {
     async downloadFile () {
