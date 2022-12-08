@@ -11,7 +11,6 @@
   <div class="workArea">
     <div class="toggles">
       <button @click="triggerProgressEvent">Hide/Show Progress Bar</button>
-      <!--    <button @click="updateShowTopMenu">Hide/Show Top Menu</button>-->
       <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
       <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
       <button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button>
@@ -32,12 +31,9 @@ import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import useEventsBus from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
-const emit = defineEmits(['alertsTest', 'progressTest'])
 
 const showTopMenu: Ref<boolean> = ref(false)
 const showRightMenu: Ref<boolean> = ref(true)
-const showFailureAlert: Ref<boolean> = ref(false)
-const showshowSuccessAlert: Ref<boolean> = ref(false)
 
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'
@@ -51,25 +47,11 @@ function triggerProgressEvent () {
   eventEmit('progress')
 }
 
-
-function updateProgressBar () {
-  emit('progressTest')
-}
 function updateShowTopMenu () {
   showTopMenu.value = !showTopMenu.value
 }
 function updateShowRightMenu () {
   showRightMenu.value = !showRightMenu.value
-}
-function updateShowFailureAlert () {
-  showshowSuccessAlert.value = !showshowSuccessAlert.value
-  showFailureAlert.value = !showFailureAlert.value
-  emit('alertsTest', { message: failureMessage, error: true, active: showshowSuccessAlert.value })
-}
-function updateShowSuccessAlert () {
-  showFailureAlert.value = !showFailureAlert.value
-  showshowSuccessAlert.value = !showshowSuccessAlert.value
-  emit('alertsTest', { message: successMessage, error: false, active: showshowSuccessAlert.value })
 }
 </script>
 
