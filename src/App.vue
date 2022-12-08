@@ -104,10 +104,13 @@ const data: Ref<IDataStore> = ref({
 })
 const appRoot: Ref<HTMLElement | null> = ref(null)
 
-watch(() => bus.value.get('testEvent'), (val) => {
-  console.dir(val)
-  const [testEventBus] = val || []
-  alertsEventListener({message: testEventBus.message, error: testEventBus.error})
+watch(() => bus.value.get('alerts'), (val) => {
+  const [alertsEventBus] = val || []
+  // alertsEventListener({message: alertsEventBus.message, error: alertsEventBus.error})
+  alertsEventListenerTest({message: alertsEventBus.message, error: alertsEventBus.error, active: !data.value.showAlerts})
+})
+watch(() => bus.value.get('progress'), () => {
+  data.value.processing = !data.value.processing
 })
 
 const currNavPath = computed(() => useRoute()?.path || '/')

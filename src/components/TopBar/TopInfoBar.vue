@@ -1,6 +1,9 @@
 <template>
   <div class="top-info-bar">
-    <BreadcrumbBar :activeStore="props.activeStore" />
+    <component
+      v-for="(element, index) in props.components"
+      :key="index"
+      :is="topBarComponents[element]" />
     <div class="r-align">
       <div class="token">
         <img class="token-icon" src="@/assets/tokens/jkl_token_icon.png" />
@@ -17,12 +20,12 @@
 </template>
 
 <script setup lang="ts">
+import { ref, Ref } from 'vue'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
-import { ref, Ref } from 'vue'
-import BreadcrumbBar from '@/components/Storage/BreadcrumbBar.vue'
+import { topBarComponents } from '@/helpers/componentSets'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+const props = defineProps<{ activeStore: IPseudovuex, components: string[] }>()
 
 interface IDataStore {
   jklBalance: Ref<string>

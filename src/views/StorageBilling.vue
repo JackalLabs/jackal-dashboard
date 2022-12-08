@@ -17,7 +17,7 @@
       </div>
       <div class="r-align">
         <div class="token">
-          <img class="token-icon" src="../assets/tokens/jkl_token_icon.png" />
+          <img class="token-icon" src="@/assets/tokens/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
             <p class="grey-text">{{ data.jklBalance.value }} JKL</p>
@@ -25,7 +25,7 @@
         </div>
         <div id="app-wallet" class="wallet">
           <WalletIcon />
-          <p class="grey-text">{{ props.activeStore.primaryRns }}</p>
+          <p class="grey-text">{{ props.activeStore.getPrimaryRns() }}</p>
         </div>
       </div>
     </div>

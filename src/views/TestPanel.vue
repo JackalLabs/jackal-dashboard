@@ -1,7 +1,7 @@
 <template>
 <div class="panel">
   <div class="topbar">
-    <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" />
+    <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
   </div>
   <div class="app-content-heading">
     <h1>
@@ -10,12 +10,12 @@
   </div><!-- /.app-content-heading -->
   <div class="workArea">
     <div class="toggles">
-      <button @click="updateProgressBar">Hide/Show Progress Bar</button>
+      <button @click="triggerProgressEvent">Hide/Show Progress Bar</button>
       <!--    <button @click="updateShowTopMenu">Hide/Show Top Menu</button>-->
       <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
       <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
-      <button @click="updateShowFailureAlert">Hide/Show Failure Alert</button>
-      <button @click="updateShowSuccessAlert">Hide/Show Success Alert</button>
+      <button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button>
+      <button @click="triggerAlertsEvent(successMessage, false)">Hide/Show Success Alert</button>
 
     </div>
     <StorageMenu :activeStore="props.activeStore" />
@@ -28,7 +28,8 @@
 import { Ref, ref } from 'vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import TopInfoBar from '@/components/TopInfoBar.vue'
+import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+import useEventsBus from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const emit = defineEmits(['alertsTest', 'progressTest'])
@@ -40,6 +41,16 @@ const showshowSuccessAlert: Ref<boolean> = ref(false)
 
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'
+const topBarElements: string[] = ['breadcrumbs']
+
+const { eventEmit } = useEventsBus()
+function triggerAlertsEvent (message: string, error: boolean) {
+  eventEmit('alerts', { message, error })
+}
+function triggerProgressEvent () {
+  eventEmit('progress')
+}
+
 
 function updateProgressBar () {
   emit('progressTest')

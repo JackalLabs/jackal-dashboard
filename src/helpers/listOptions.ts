@@ -61,26 +61,26 @@ export interface INavOption {
 export const navOptions: INavOption[] = [
   {
     icon: 'home',
-    label: 'StorageDash.vue',
-    desc: 'sample',
+    label: 'Storage',
+    desc: '',
     path: '/storage'
   },
   {
     icon: 'tagged',
     label: 'Name Service',
-    desc: 'sample',
+    desc: '',
     path: '/rns'
   },
   {
     icon: 'gov',
     label: 'Governance',
-    desc: 'sample',
+    desc: '',
     path: '/governance'
   },
   {
     icon: 'settings',
     label: 'Test Panel',
-    desc: 'sample',
+    desc: '',
     path: '/tests'
   }
 ]
