@@ -9,14 +9,42 @@
     </h1>
   </div><!-- /.app-content-heading -->
   <div class="workArea">
-    <div class="toggles">
-      <button @click="triggerProgressEvent">Hide/Show Progress Bar</button>
-      <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
-      <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
-      <button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button>
-      <button @click="triggerAlertsEvent(successMessage, false)">Hide/Show Success Alert</button>
+    <div class="contents">
+      <div class="toggles">
+        <button @click="triggerProgressEvent">Hide/Show Progress Bar</button>
+        <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
+        <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
+        <button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button>
+        <button @click="triggerAlertsEvent(successMessage, false)">Hide/Show Success Alert</button>
 
+      </div>
+      <hr />
+      <div class="file-icons">
+        <component
+          v-for="(svg, index) in [...new Set(Object.values(fileSvgList))]"
+          :key="index"
+          :is="svg"
+          class="svg"
+        />
+      </div>
+      <div class="nav-icons">
+        <component
+          v-for="(svg, index) in [...new Set(Object.values(navSvgList))]"
+          :key="index"
+          :is="svg"
+          class="svg"
+        />
+      </div>
+      <div class="misc-icons">
+        <component
+          v-for="(svg, index) in [...new Set(Object.values(miscSvgList))]"
+          :key="index"
+          :is="svg"
+          class="svg"
+        />
+      </div>
     </div>
+
     <StorageMenu :activeStore="props.activeStore" />
   </div>
 
@@ -26,9 +54,11 @@
 <script setup lang="ts">
 import { Ref, ref } from 'vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
+
+import { fileSvgList, navSvgList, miscSvgList } from '@/helpers/globals'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -69,5 +99,9 @@ function updateShowRightMenu () {
   width: 250px;
   display: flex;
   flex-direction: column;
+}
+.svg {
+  height: 64px;
+  width: 64px;
 }
 </style>
