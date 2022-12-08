@@ -3,13 +3,13 @@
     <div class="contents">
       <div id="app-wallet" class="wallet">
         <WalletIcon @click="triggerTest" />
-        <p class="grey-text">{{ props.activeStore.getPrimaryRns() }}</p>
+        <p class="grey-text">{{ standardizeName(props.activeStore.getPrimaryRns()) }}</p>
       </div>
       <div v-if="storeSettings.showMenu.value" class="settings-menu">
         <span>Preferred RNS</span>
 
         <select v-model="storeSettings.rns">
-          <option>{{ props.activeStore.getPrimaryRns() }}</option>
+          <option>{{ standardizeName(props.activeStore.getPrimaryRns()) }}</option>
           <option v-for="(rns, index) in props.activeStore.getAllOwnedRnsNames()" :key="index"> {{ rns }}</option>
         </select>
         <span>Preferred Provider</span>
@@ -207,6 +207,9 @@ async function betterProcessUploads () {
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
   triggerNotification('Upload Completed', false)
+}
+function standardizeName (name: string): string {
+  return (name.length > 15) ? `${name.substring(0, 8)}...${name.substring(name.length - 1, name.length - 5)}` : name
 }
 function doTruncate (str: string) {
   return truncate(str)

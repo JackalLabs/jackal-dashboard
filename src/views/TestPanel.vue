@@ -1,19 +1,24 @@
 <template>
 <div class="panel">
   <div class="topbar">
-    <Breadcrumbs v-if="showBreadcrumbs" />
+    <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" />
   </div>
+  <div class="app-content-heading">
+    <h1>
+      [Test Panel]
+    </h1>
+  </div><!-- /.app-content-heading -->
   <div class="workArea">
     <div class="toggles">
       <button @click="updateProgressBar">Hide/Show Progress Bar</button>
       <!--    <button @click="updateShowTopMenu">Hide/Show Top Menu</button>-->
-      <button @click="updateBreadcrumbs">Hide/Show Breadcrumbs</button>
+      <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
       <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
       <button @click="updateShowFailureAlert">Hide/Show Failure Alert</button>
       <button @click="updateShowSuccessAlert">Hide/Show Success Alert</button>
 
     </div>
-    <StorageMenu :activeStore="props.activeStore"/>
+    <StorageMenu :activeStore="props.activeStore" />
   </div>
 
 </div>
@@ -21,15 +26,14 @@
 
 <script setup lang="ts">
 import { Ref, ref } from 'vue'
-import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import TopInfoBar from '@/components/TopInfoBar.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const emit = defineEmits(['alertsTest', 'progressTest'])
 
 const showTopMenu: Ref<boolean> = ref(false)
-const showBreadcrumbs: Ref<boolean> = ref(true)
 const showRightMenu: Ref<boolean> = ref(true)
 const showFailureAlert: Ref<boolean> = ref(false)
 const showshowSuccessAlert: Ref<boolean> = ref(false)
@@ -42,9 +46,6 @@ function updateProgressBar () {
 }
 function updateShowTopMenu () {
   showTopMenu.value = !showTopMenu.value
-}
-function updateBreadcrumbs () {
-  showBreadcrumbs.value = !showBreadcrumbs.value
 }
 function updateShowRightMenu () {
   showRightMenu.value = !showRightMenu.value

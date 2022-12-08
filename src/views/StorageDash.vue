@@ -49,7 +49,7 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { FolderHandler, IFileMeta } from 'jackal.js'
 import { Options, Vue } from 'vue-class-component'
 import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'

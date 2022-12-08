@@ -18,7 +18,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/storage',
     name: 'Storage',
     component: () =>
-      import('@/views/Storage.vue')
+      import('@/views/StorageDash.vue')
   },
   {
     path: '/rns',
