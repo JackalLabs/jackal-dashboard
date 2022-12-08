@@ -13,7 +13,7 @@
       <button @click="updateShowSuccessAlert">Hide/Show Success Alert</button>
 
     </div>
-    <StorageMenu />
+    <StorageMenu :activeStore="props.activeStore"/>
   </div>
 
 </div>
@@ -22,8 +22,8 @@
 <script setup lang="ts">
 import { Ref, ref } from 'vue'
 import Breadcrumbs from '@/components/Storage/BreadcrumbBar.vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const emit = defineEmits(['alertsTest', 'progressTest'])

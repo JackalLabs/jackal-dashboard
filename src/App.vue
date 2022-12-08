@@ -1,5 +1,5 @@
 <template>
-  <div id="prod" :class="!data.leftMenuActive && 'no-left-menu'">
+  <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
     <div class="patience" v-if="data.activeStore === null">
       <img class="loading-animation" src="./assets/images/jackal_loader_light.gif" />
     </div>
@@ -25,13 +25,14 @@
         :message="data.alerts.message"
         :error="data.alerts.error"
       />
+<!--      <AlertsModule />-->
     </div>
 
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, Ref, ref } from 'vue'
+import { computed, onMounted, Ref, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import AlertsModule from '@/components/AlertsModule.vue'
@@ -44,6 +45,8 @@ import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IAlertsEventTest from '@/interfaces/IAlertsEventTest'
+import useEventsBus from '@/helpers/eventBus'
+const { bus } = useEventsBus()
 
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
@@ -73,6 +76,14 @@ const data: Ref<IDataStore> = ref({
   loadComplete: false,
   processing: false
 })
+const appRoot: Ref<HTMLElement | null> = ref(null)
+
+watch(() => bus.value.get('testEvent'), (val) => {
+  console.dir(val)
+  const [testEventBus] = val || []
+  alertsEventListener({ message: testEventBus.message, error: testEventBus.error })
+})
+
 const currNavPath = computed(() => useRoute()?.path || '/')
 function processingStatus (isProcessing: boolean) {
   data.value.processing = isProcessing

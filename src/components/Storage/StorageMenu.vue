@@ -1,19 +1,19 @@
 <template>
-  <div class="right-menu">
+  <div ref="component" class="storage-menu">
     <div class="contents">
       <div id="app-wallet" class="wallet">
-        <WalletIcon @click="settings.showMenu = !settings.showMenu" />
-        <p class="grey-text">{{ props.activeStore.primaryRns }}</p>
+        <WalletIcon @click="triggerTest" />
+        <p class="grey-text">{{ props.activeStore.getPrimaryRns() }}</p>
       </div>
-      <div v-if="settings.showMenu" class="settings-menu">
+      <div v-if="storeSettings.showMenu.value" class="settings-menu">
         <span>Preferred RNS</span>
 
-        <select v-model="settings.rns">
-          <option>{{ activeStore.primaryRns }}</option>
-          <option v-for="(rns, index) in allOwnedRns" :key="index"> {{ rns.name }}</option>
+        <select v-model="storeSettings.rns">
+          <option>{{ props.activeStore.getPrimaryRns() }}</option>
+          <option v-for="(rns, index) in props.activeStore.getAllOwnedRnsNames()" :key="index"> {{ rns }}</option>
         </select>
         <span>Preferred Provider</span>
-        <input v-model="settings.provider">
+        <input v-model="storeSettings.provider">
         <button @click="saveSettings">Save</button>
       </div>
       <div class="balances">
@@ -22,13 +22,13 @@
           <img class="token-icon" src="../../assets/tokens/jkl_token_icon.png" />
           <div class="token-info">
             <p>Jackal</p>
-            <p class="grey-text">{{ jklBalance }} JKL</p>
+            <p class="grey-text">{{ data.jklBalance.value }} JKL</p>
           </div>
         </div>
       </div>
-      <div v-if="isHome" class="uploads">
+      <div class="uploads">
         <h3>Upload Files</h3>
-        <div class="dropzone" :class="dragging && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
+        <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
           <div v-if="!queueBlocklist.length" class="waiting" :class="dragging && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
@@ -39,15 +39,15 @@
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <img v-if="uploadingInProgress && getCurrMode === 'dark'" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
-            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />
-            <div v-else-if="!uploadingInProgress" class="queue-list">
+            <img v-if="data.uploadingInProgress.value" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
+<!--            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />-->
+            <div v-else-if="!data.uploadingInProgress.value" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ doTruncate(name) }}</span><span>test</span>
                 <button @click="stripFromQueue" :id="name"><component :is="miscSvgList['cancel']" :key="index" /></button>
               </div>
             </div>
-            <button v-bind:disabled="uploadingInProgress" @click="betterProcessUploads" class="primary-btn">{{uploadingInProgress ? "Uploading..." : "Encrypt & Upload" }}</button>
+            <button :disabled="data.uploadingInProgress.value" @click="betterProcessUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
       </div>
@@ -71,14 +71,15 @@ import { Options, Vue } from 'vue-class-component'
 import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta, IFolderHandler } from 'jackal.js'
 
 import { miscSvgList } from '@/helpers/globals'
-
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 import { truncate } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { useRoute } from 'vue-router'
 import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
+import useEventsBus from '@/helpers/eventBus'
 
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
@@ -100,21 +101,26 @@ const data: IDataStore = {
   dragging: ref(false),
   jklBalance: ref(await props.activeStore.getJackalBalance())
 }
-const storeUpdates: IStoreSettingsStore = {
+const storeSettings: IStoreSettingsStore = {
   showMenu: ref(false),
   rns: ref(''),
   provider: ref('')
 }
 const singleFile: Ref<HTMLElement | null> = ref(null)
+const component: Ref<HTMLElement | null> = ref(null)
 
+const { eventEmit } = useEventsBus()
+function triggerTest () {
+  eventEmit('testEvent', { message: 'Hello', error: false })
+}
 function saveSettings () {
-  if (storeUpdates.rns) {
-    props.activeStore.setPrimaryRns(storeUpdates.rns.value)
+  if (storeSettings.rns) {
+    props.activeStore.setPrimaryRns(storeSettings.rns.value)
   }
-  if (storeUpdates.provider) {
+  if (storeSettings.provider) {
     // props.activeStore.globalFileIo.forceProvider({ ip: storeUpdates.provider.value })
   }
-  storeUpdates.showMenu.value = false
+  storeSettings.showMenu.value = false
 }
 function dragover (e: any) {
   e.preventDefault()
