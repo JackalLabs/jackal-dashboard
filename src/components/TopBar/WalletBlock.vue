@@ -8,14 +8,15 @@
     </div>
     <div id="app-wallet" class="wallet">
       <WalletIcon />
-      <p class="grey-text">{{ props.activeStore.getPrimaryRns() }}</p>
+      <p class="grey-text">{{ standardizeName(props.activeStore.getPrimaryRns()) }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { ref, Ref } from 'vue'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { standardizeName } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 

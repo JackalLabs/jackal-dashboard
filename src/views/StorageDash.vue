@@ -1,12 +1,14 @@
 <template>
   <div class="storage">
+    <div class="topbar">
+      <TopInfoBar :activeStore="props.activeStore" :components="['breadcrumbs']" />
+    </div>
+    <div class="app-content-heading">
+      <h1>
+        [Storage]
+      </h1>
+    </div><!-- /.app-content-heading -->
     <div v-if="alreadyInit" class="content">
-      <div class="topper">
-        <Breadcrumbs />
-<!--        <button class="settings btn">-->
-<!--          <component :is="svg.settings" />-->
-<!--        </button>-->
-      </div>
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
@@ -24,17 +26,17 @@
               class="listmode btn"
               :class="{ activemode: mode == 'list' }"
             >
-              <component :is="svg.listMode" />
+              <component :is="miscSvgList['list']" />
             </button>
             <button
               class="tilemode btn"
               :class="{ activemode: mode == 'tile' }"
             >
-              <component :is="svg.tileMode" />
+              <component :is="miscSvgList['tile']" />
             </button>
             <button class="sortorder btn" @click="firstToLast = !firstToLast">
               <div class="svg">
-                <component :is="svg.sortOrder" />
+                <component :is="miscSvgList['sort']" />
               </div>
               <span>Name</span>
             </button>
@@ -51,19 +53,47 @@
 
 <script setup lang="ts">
 import { FolderHandler, IFileMeta } from 'jackal.js'
-import { Options, Vue } from 'vue-class-component'
-import Breadcrumbs from '@/components/TopBar/BreadcrumbBar.vue'
+import { onBeforeMount, onMounted, ref, Ref } from 'vue'
 import Folders from '@/components/Storage/Folders.vue'
 import Files from '@/components/Storage/Files.vue'
 
-import SettingsSvg from '@/assets/svg/SettingsIcon.vue'
-import ListModeSvg from '@/assets/svg/ListIcon.vue'
-import TileModeSvg from '@/assets/svg/SquaresIcon.vue'
-import SortOrderSvg from '@/assets/svg/SortIcon.vue'
+import { miscSvgList } from '@/helpers/globals'
 
-import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import useEventsBus from '@/helpers/eventBus'
 
+const props = defineProps<{ activeStore: IPseudovuex }>()
+
+onMounted(() => {
+  if (!props.activeStore.globalWallet.fileTreeInitComplete) {
+    const msg = props.activeStore.globalStorage.createStorageInitMsg()
+    props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
+  }
+})
+
+const { eventEmit } = useEventsBus()
+function triggerAlertsEvent (message: string, error: boolean) {
+  eventEmit('alerts', { message, error })
+}
+
+interface IDataStore {
+  alreadyInit: Ref<boolean>,
+  firstToLast: Ref<boolean>
+}
+
+const data: IDataStore = {
+  alreadyInit: ref(true),
+  firstToLast: ref(true)
+}
+
+
+
+onBeforeMount(() => {
+
+})
+async function createFolder (name: string) {
+  await props.activeStore.addAndOpenFolder(name)
+}
 function sortStandard(a: IFileMeta, b: IFileMeta) {
   const A = a.name.toLowerCase()
   const B = b.name.toLowerCase()
@@ -78,57 +108,6 @@ function sortStandard(a: IFileMeta, b: IFileMeta) {
 function sortReversed(a: IFileMeta, b: IFileMeta) {
   return sortStandard(b, a)
 }
-
-@Options({
-  components: {
-    Breadcrumbs,
-    Folders,
-    Files
-    // PricingModule
-  },
-  props: {},
-  data: () => ({
-    activeStore: getStore() as IPseudovuex,
-    svg: {
-      settings: SettingsSvg,
-      listMode: ListModeSvg,
-      tileMode: TileModeSvg,
-      sortOrder: SortOrderSvg
-    },
-    dirData: {
-      dirChildren: [],
-      fileChildren: [],
-      whoAmI: ''
-    },
-    alreadyInit: true,
-    showPricing: false,
-    firstToLast: true
-  }),
-  methods: {
-    async createFolder () {
-      await this.activeStore.addAndOpenFolder()
-    },
-    togglePricing(status: boolean) {
-      this.showPricing = status
-    }
-  },
-  computed: {
-    // childFolders() {
-    //   return this.activeStore.currDir.getChildDirs()
-    // },
-    // childFiles() {
-    //   if (!this.activeStore.currDir) throw new Error('No currDir')
-    //   const childfiles = this.activeStore.currDir.getChildFiles()
-    //   console.dir(childfiles)
-    //   const fileArr = Object.values(childfiles) as IFileMeta[]
-    //   const _ = this.firstToLast
-    //     ? fileArr.sort(sortStandard)
-    //     : fileArr.sort(sortReversed)
-    //   return fileArr
-    // }
-  }
-})
-export default class Storage extends Vue {}
 </script>
 
 <style scoped lang="scss">

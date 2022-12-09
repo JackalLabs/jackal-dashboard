@@ -17,6 +17,9 @@ import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import CancelIcon from '@/assets/svg/CancelIcon.vue'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import ListIcon from '@/assets/svg/ListIcon.vue'
+import SquaresIcon from '@/assets/svg/SquaresIcon.vue'
+import SortIcon from '@/assets/svg/SortIcon.vue'
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
@@ -46,7 +49,11 @@ export const navSvgList: { [name: string]: any } = {
 export const miscSvgList: { [name: string]: any } = {
   cancel: CancelIcon,
   upload: UploadIcon,
-  wallet: WalletIcon
+  wallet: WalletIcon,
+  list: ListIcon,
+  squares: SquaresIcon,
+  sort: SortIcon,
+  settings: SettingsIcon
 }
 
 /**

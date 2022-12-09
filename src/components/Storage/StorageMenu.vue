@@ -43,7 +43,7 @@
 <!--            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />-->
             <div v-else-if="!data.uploadingInProgress.value" class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
-                <span>{{ doTruncate(name) }}</span><span>test</span>
+                <span>{{ truncate(name) }}</span><span>test</span>
                 <button @click="stripFromQueue" :id="name"><component :is="miscSvgList['cancel']" :key="index" /></button>
               </div>
             </div>
@@ -74,7 +74,7 @@ import { miscSvgList } from '@/helpers/globals'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
-import { truncate } from '@/helpers/util'
+import { truncate, standardizeName } from '@/helpers/util'
 import { getStore } from '@/pseudovuex'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type { Ref } from 'vue'
@@ -207,12 +207,6 @@ async function betterProcessUploads () {
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
   triggerNotification('Upload Completed', false)
-}
-function standardizeName (name: string): string {
-  return (name.length > 15) ? `${name.substring(0, 8)}...${name.substring(name.length - 1, name.length - 5)}` : name
-}
-function doTruncate (str: string) {
-  return truncate(str)
 }
 function triggerNotification (message: string, error: boolean) {
   emit('notification', {

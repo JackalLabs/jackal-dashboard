@@ -72,8 +72,6 @@ import useEventsBus from '@/helpers/eventBus'
 
 const {bus} = useEventsBus()
 
-import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
-
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
   window.location.reload()
