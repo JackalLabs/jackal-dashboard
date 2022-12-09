@@ -8,10 +8,9 @@ import type {
   IRnsHandler,
   IStorageHandler,
   IWalletHandler,
-  TFileOrFFile
+  TFileOrFFile,
+  IStoragePaymentInfo
 } from 'jackal.js'
-
-import type IUsage from '@/interfaces/IUsage'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -23,7 +22,7 @@ export default interface IPseudovuex {
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
-  usage: IUsage
+  usage: IStoragePaymentInfo
 
   /**
    * Setters

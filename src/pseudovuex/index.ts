@@ -12,13 +12,13 @@ import type {
   IWalletConfig,
   IWalletHandler,
   TFileOrFFile,
+  IStoragePaymentInfo
 } from 'jackal.js'
 import { Buffer } from "buffer"
 window.Buffer = Buffer
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
-import type IUsage from '@/interfaces/IUsage'
 import type IRnsItem from '@/interfaces/IRnsItem'
 
 /* eslint prefer-const: 0 */
@@ -51,10 +51,9 @@ export default class PStore implements IPseudovuex {
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
-  usage: IUsage
+  usage: IStoragePaymentInfo
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
-  // private constructor (w: IWalletHandler, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
     this.globalFileIo = f
     this.globalRns = r
@@ -64,7 +63,7 @@ export default class PStore implements IPseudovuex {
     this.uploadQueue = []
     this.loadingStatus = false
     this.downloads = {}
-    this.usage = { bytes: 0, used: 0, expires: 0 }
+    this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -75,7 +74,6 @@ export default class PStore implements IPseudovuex {
     const gS = await StorageHandler.trackStorage(wallet)
     const gG = await GovHandler.trackGov(wallet)
     return new PStore(gW, gF, gR, gS, gG)
-    // return new PStore(gW, gR, gS, gG)
   }
 
   /**
@@ -92,21 +90,8 @@ export default class PStore implements IPseudovuex {
   }
 
   async setUsage (): Promise<void> {
-    const { blocksRemaining, bytes } = await this.globalStorage.getPayData(this.globalWallet.getJackalAddress())
-      .catch(err => {
-        console.warn(err)
-        return { blocksRemaining: 0, bytes: 0 }
-      })
-    const { usage } = await this.globalStorage.getClientUsage(this.globalWallet.getJackalAddress())
-      .catch(err => {
-        console.warn(err)
-        return { usage: '' }
-      })
-    this.usage = {
-      bytes,
-      used: Number(usage),
-      expires: blocksRemaining
-    }
+    const result = await this.globalStorage.getStoragePaymentInfo(this.globalWallet.getJackalAddress())
+    this.usage = (result) ? result : { spaceAvailable: 0, spaceUsed: 0, address: '' }
   }
 
   async purchaseStorage (duration: number, bytes: number): Promise<boolean> {
