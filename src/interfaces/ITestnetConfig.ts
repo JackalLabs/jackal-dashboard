@@ -24,10 +24,5 @@ export default interface ITestnetConfig {
 	},
 	currencies: ICurrency[],
 	feeCurrencies: ICurrency[],
-	gasPriceStep: {
-		low: number,
-		average: number,
-		high: number,
-	},
 	features: string[],
 }

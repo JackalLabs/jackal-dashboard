@@ -20,6 +20,7 @@ import UploadIcon from '@/assets/svg/UploadIcon.vue'
 import ListIcon from '@/assets/svg/ListIcon.vue'
 import SquaresIcon from '@/assets/svg/SquaresIcon.vue'
 import SortIcon from '@/assets/svg/SortIcon.vue'
+import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
@@ -37,7 +38,8 @@ export const fileSvgList: { [name: string]: any } = {
   sh: DocIconSvg,
   optionsIcon: OptionsIcon,
   zip: ZipIcon,
-  fallback: FallBackIcon
+  fallback: FallBackIcon,
+  folder: FolderIcon
 }
 export const navSvgList: { [name: string]: any } = {
   home: HomeIcon,
@@ -53,7 +55,8 @@ export const miscSvgList: { [name: string]: any } = {
   list: ListIcon,
   squares: SquaresIcon,
   sort: SortIcon,
-  settings: SettingsIcon
+  settings: SettingsIcon,
+  folder: FolderIcon
 }
 
 /**
@@ -92,14 +95,14 @@ export const JackalMainnetConfig: ITestnetConfig = {
     {
       coinDenom: 'JKL',
       coinMinimalDenom: 'ujkl',
-      coinDecimals: 6
+      coinDecimals: 6,
+      gasPriceStep: {
+        low: 0.1,
+        average: 0.25,
+        high: 0.4
+      }
     }
   ],
-  gasPriceStep: {
-    low: 0.1,
-    average: 0.25,
-    high: 0.4
-  },
   features: []
 }
 export const JackalLocalnetConfig: ITestnetConfig = {
@@ -135,13 +138,13 @@ export const JackalLocalnetConfig: ITestnetConfig = {
     {
       coinDenom: 'JKL',
       coinMinimalDenom: 'ujkl',
-      coinDecimals: 6
+      coinDecimals: 6,
+      gasPriceStep: {
+        low: 0.1,
+        average: 0.25,
+        high: 0.4
+      }
     }
   ],
-  gasPriceStep: {
-    low: 0.1,
-    average: 0.25,
-    high: 0.4
-  },
   features: []
 }
