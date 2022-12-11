@@ -37,12 +37,13 @@ export default interface IPseudovuex {
   resetQueue (): void
   updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
-  addAndOpenFolder (folderName: string): Promise<void>
+  addAndOpenFolder (): Promise<void>
   /**
    * Getters
    */
   getPrimaryRns (): string
   getFileParent (): string
+  getChildDirs (): string[]
   getJackalBalance (): Promise<string>
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>

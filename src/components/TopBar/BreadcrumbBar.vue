@@ -6,7 +6,7 @@
         <li
           v-for="(name, index) in location"
           :key="index"
-        > <a href="#">{{ name }}</a></li>
+        > <a href="#" @click="newLoc(name)">{{ name }}</a></li>
 <!--        <li><a href="#">ADD</a></li>-->
 <!--        <li><a href="#">the bread crumbs</a></li>-->
 <!--        <li><a href="#">here</a></li>-->
@@ -30,12 +30,10 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 
 const location = computed(() => ['Home', 'pictures', 'tuscany2018',])
 
-// todo
-function newLoc (index: number) {}
-// async function newLoc (index: number) {
-//   const path = props.activeStore.currDir?.getWhereAmI().slice(0, index + 1).toString()
-//   await props.activeStore.setCurrDir(path, this.location[index])
-// }
+function newLoc (name: string) {
+  const path = props.activeStore.getFileParent()
+  props.activeStore.setCurrentFolder(path, name)
+}
 </script>
 
 <style scoped lang="scss">

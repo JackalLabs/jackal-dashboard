@@ -3,7 +3,9 @@
     <component
       v-for="(element, index) in props.components"
       :key="index"
-      :is="topBarComponents[element]" />
+      :is="topBarComponents[element]"
+      :activeStore="props.activeStore"
+    />
     <div class="r-align">
       <div class="token">
         <img class="token-icon" src="@/assets/tokens/jkl_token_icon.png" />
@@ -24,6 +26,7 @@ import { ref, Ref } from 'vue'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import { topBarComponents } from '@/helpers/componentSets'
+import { standardizeName } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex, components: string[] }>()
 
@@ -33,10 +36,6 @@ interface IDataStore {
 
 const data: IDataStore = {
   jklBalance: ref(await props.activeStore.getJackalBalance())
-}
-
-function standardizeName (name: string): string {
-  return (name.length > 15) ? `${name.substring(0, 8)}...${name.substring(name.length - 1, name.length - 5)}` : name
 }
 </script>
 

@@ -1,330 +1,166 @@
 <template>
-  <div class="file">
-    <div
+  <ul class="file">
+    <li
       class="svg"
       tabindex="0"
       @click="previewFile(true)"
       @focusout="previewFile(false)"
       @keydown.esc="previewFile(false)"
     >
-      <component :is="svg[meta.type.split('/')[1]] || svg.fallback" />
+      <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
       <span class="tooltiptext">Click to preview</span>
-    </div>
-    <div @click="downloadFile" class="filtext file-name">{{ meta.name }}</div>
-    <div class="filtext file-file-count">
-      {{ !meta.type ? '' : meta.type.split('/')[1].toUpperCase() + ' File' }}
-    </div>
-    <div class="filtext file-file-count" style="font-size: 12px">
-      {{ formatFileSize(meta.size) }}
-    </div>
-
-    <!-- Dropdown -->
-    <div
-      class="dropdown-container"
-      @mouseenter="toggleDropDown(true)"
-      @mouseleave="toggleDropDown(false)"
-    >
-      <component class="optionIcon" :is="svg.optionsIcon" />
-      <transition name="fade" appear>
-        <Dropdown
-          class="dropdown"
-          :items="dropDownItems"
-          v-on="{ downloadFile, share, getLink, deleteFile, tag }"
-          v-if="isOpen"
-        />
-      </transition>
-    </div>
-    <!-- Dropdown -->
-
-    <!-- Permission Popup -->
-    <div class="popup" v-if="permissionPopup">
+    </li>
+    <li @click="downloadFile">
+      <ul>
+        <li>{{ props.meta.name }}</li>
+        <li>{{ data.fileShortType.toUpperCase() || 'Unknown' }} File</li>
+        <li>{{ formatFileSize(props.meta.size) }}</li>
+      </ul>
+    </li>
+    <li>
+      <!-- Dropdown -->
       <div
-        class="popup-content"
-        tabindex="0"
-        @keydown.esc="togglePermissionPopUp(false)"
-        ref="popupContent"
+        class="dropdown-container"
+        @mouseenter="toggleDropDown(true)"
+        @mouseleave="toggleDropDown(false)"
       >
-        <p class="close-popup" @click="togglePermissionPopUp(false)">x</p>
-        <p class="sharing-file-name">Share "{{ meta.name }}"</p>
-        <div class="allow-section">
-          <p>Enter an address or RNS you want to share this with: </p>
-          <input
-            tabindex="0"
-            @keydown.esc="togglePermissionPopUp(false)"
-            ref="addressInput"
-            placeholder="jkl1..."
-            @keydown.enter="shareBtnClick"
-          />
-          <button @click="shareBtnClick">Share</button>
-        </div>
-        <div class="disallow-section" v-if="allowReadList.length > 0">
-          <p>This file is currently being shared with:</p>
-          <div
-            class="recipient"
-            v-for="(address, index) in allowReadList"
-            :key="index"
-          >
-            <p style="font-size: 12px">{{ address }}</p>
-            <button
-              class="unshareBtn"
-              style="color: red"
-              @click="unshare(address)"
+        <component class="optionIcon" :is="miscSvgList['options']" />
+        <transition name="fade" appear>
+          <ul class="dropdown">
+            <li
+              v-for="(item, index) in data.menuItems"
+              :key="index"
+              class="dropdown-item"
+              @click="item.func"
             >
-              unshare
-            </button>
-          </div>
-        </div>
+              <component :is="miscSvgList[item.svg]"/>
+              <span>{{ item.label }}</span>
+            </li>
+          </ul>
+        </transition>
       </div>
-    </div>
-    <!-- Permission Popup -->
-
-    <!-- Preview Popup -->
-    <div v-if="previewImg || previewFileSrc" class="preview-container">
-      <img v-if="previewImg" v-bind:src="previewImg" />
-      <iframe
-        v-if="previewFileSrc"
-        v-bind:src="previewFileSrc"
-        frameborder="0"
-        height="100%"
-        width="80%"
-      />
-    </div>
-    <!-- Preview Popup -->
-    <iframe name="download-shell" height="0" width="0" />
-  </div>
+      <!-- Dropdown -->
+    </li>
+  </ul>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
-import { IFileDownloadHandler } from 'jackal.js'
-
-import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
-import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
-// import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
-import ShareIcon from '@/assets/svg/ShareIcon.vue'
-
-import Dropdown from '@/components/DropDown.vue'
-import { fileSvgList } from '@/helpers/globals'
-import { getStore } from '@/pseudovuex'
+<script setup lang="ts">
+import { computed, ref, Ref } from 'vue'
+import { IFileDownloadHandler, IFileMeta } from 'jackal.js'
+import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-@Options({
-  props: ['meta'],
-  components: {
-    Dropdown
-  },
-  data: () => ({
-    activeStore: getStore() as IPseudovuex,
-    allowReadList: [],
-    permissionPopup: false,
-    previewImg: '',
-    previewFileSrc: '',
-    isOpen: false,
-    svg: fileSvgList,
-    dropDownItems: [
-      // {
-      //   svg: ShareIcon,
-      //   name: 'Share',
-      //   action: 'share'
-      // },
-      // {
-      //   svg: GetLinkIcon,
-      //   name: 'Get link',
-      //   action: 'getLink'
-      // },
-      {
-        svg: DownloadIcon,
-        name: 'Download',
-        action: 'downloadFile'
-      // },
-      // {
-      //   svg: DeleteIcon,
-      //   name: 'Delete',
-      //   action: 'deleteFile'
-      }
-      // {
-      //   svg: TaggedIcon,
-      //   name: 'Tag',
-      //   action: 'tag'
-      // }
-    ]
-  }),
-  methods: {
-    async downloadFile() {
-      const handler: IFileDownloadHandler =
-        await this.activeStore.globalFileIo.downloadFile(
-          await this.merkleFullPath,
-          this.activeStore.globalWallet.getJackalAddress(),
-          false
-        )
-      const file = await handler.receiveBacon()
-      const aTag: any = document.createElement('a')
-      aTag.href = URL.createObjectURL(file)
-      aTag.download = file.name
-      aTag.target = 'download-shell'
-      aTag.click()
-    },
-    async previewFile(status: boolean) {
-      this.activeStore.updateLoadingStatus(true)
-      if (!status) {
-        this.previewImg = ''
-        this.previewFileSrc = ''
-      } else {
-        const handler: IFileDownloadHandler =
-          await this.activeStore.globalFileIo.downloadFile(
-            await this.merkleFullPath,
-            this.activeStore.globalWallet.getJackalAddress(),
-            false
-          )
-        const file = await handler.receiveBacon()
-        const fileType = file.type.split('/')[0]
-        const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
-          type: file.type
-        })
-        if (fileType === 'image') {
-          this.previewImg = URL.createObjectURL(newBlob)
-        } else {
-          this.previewFileSrc = URL.createObjectURL(newBlob)
-        }
-      }
-      this.activeStore.updateLoadingStatus(false)
-    },
-    formatFileSize(size: number) {
-      // raw size is in Bytes
-      let fileSize
-      let fileUnit
-      if (size > 1073741824) {
-        fileSize = size / 1073741824
-        fileUnit = 'GB'
-      } else if (size > 1048576) {
-        fileSize = size / 1048576
-        fileUnit = 'MB'
-      } else if (size > 1024) {
-        fileSize = size / 1024
-        fileUnit = 'KB'
-      } else {
-        fileSize = size
-        fileUnit = 'B'
-      }
-      return `${fileSize.toFixed(2)} ${fileUnit}`
-    },
-    toggleDropDown(status: boolean) {
-      this.isOpen = status
-    },
-    togglePermissionPopUp(status: boolean) {
-      this.permissionPopup = status
-    },
-    // todo review
-    async shareBtnClick () {
-      const recipientAddr: string = this.$refs.addressInput.value.trim()
-      if (recipientAddr.endsWith('.rns') || !recipientAddr.startsWith('jkl1')) {
-        const jklAddr = this.activeStore.rnsToBech32(recipientAddr)
-        if (!jklAddr) {
-          alert('Please enter a valid address')
-          throw new Error('Invalid RNS')
-        }
-      } else {
+const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
-      }
-      const addressPrefix = recipientAddr.substring(0, 7)
-      if (
-        recipientAddr === null ||
-        recipientAddr.length === 0 ||
-        addressPrefix !== 'secret1' ||
-        recipientAddr.length !== 45 ||
-        recipientAddr === this.getAddress
-      ) {
-        alert('Please enter a valid address')
-      } else {
-        const alreadyShare = this.allowReadList.includes(recipientAddr)
-        if (!alreadyShare) {
-          this.activeStore.updateLoadingStatus(true)
-          const messageObject = {
-            path: this.filePath,
-            type: this.ident,
-            value: 1
-          }
-          const forScrt = {
-            path: this.filePath,
-            address_list: [recipientAddr],
-            message: JSON.stringify(messageObject)
-          }
-          const contractTxResponse = await this.getJackalContract.allow_read(
-            forScrt
-          )
-          console.log(contractTxResponse)
-          this.activeStore.updateLoadingStatus(false)
-        } else {
-          alert(`You already share this file with ${recipientAddr}`)
-        }
-      }
-      this.togglePermissionPopUp(false)
-    },
-    async share() {
-      await this.togglePermissionPopUp(true)
-      this.$refs.popupContent.focus()
-      // Query allow_read_list to see what sup
-      const res = await this.getJackalContract.get_contents(
-        this.viewingKey(),
-        this.getAddress + this.getActiveDir + '/' + this.name
-      )
-      const readList = res.file.allow_read_list
-      this.allowReadList = readList.data
-    },
-    async unshare(addressToRemove: string) {
-      if (addressToRemove === null || addressToRemove.length === 0) {
-        // do nothing
-      } else {
-        this.activeStore.updateLoadingStatus(true)
-        const messageObject = {
-          path: this.filePath,
-          type: this.ident,
-          // minus one because we are removing permission
-          value: -1
-        }
-        const forScrt = {
-          path: this.filePath,
-          address_list: [addressToRemove],
-          message: JSON.stringify(messageObject),
-          notify: true
-        }
-        await this.getJackalContract.disallow_read(forScrt)
-        this.activeStore.updateLoadingStatus(false)
-        this.togglePermissionPopUp(false)
-      }
-    },
-    getLink() {
-      //  !todo
-      console.log('getLink')
-    },
-    async deleteFile() {
-      this.activeStore.updateLoadingStatus(true)
+interface menuItem {
+  svg: string,
+  label: string,
+  func: string
+}
+interface IDataStore {
+  // files: Ref<{ [key: string]: IFileMeta }>,
+  fileShortType: string,
+  menuItems: menuItem[],
+  previewImg: Ref<string>,
+  previewFileSrc: Ref<string>,
+  dropdownOpen: Ref<boolean>
+}
 
-      this.activeStore.globalFileIo.deleteTargets([
-        {
-          location: this.activeStore.getFileParent(),
-          name: this.meta.name
-        }
-      ])
-
-      this.activeStore.updateLoadingStatus(false)
+if (!props.activeStore.currDir) throw new Error('No CurrDir')
+const data: IDataStore = {
+  // files: ref(props.activeStore.currDir.getChildFiles()),
+  fileShortType: props.meta.type.split('/')[1] || '',
+  menuItems: [
+    {
+      svg: 'download',
+      label: 'Download',
+      func: 'downloadFile'
     },
-    tag() {
-      //  !todo
-      console.log('tag')
-    }
-  },
-  computed: {
-    async merkleFullPath() {
-      const merkle = await this.activeStore.currDir.getChildMerkle(
-        this.meta.name
-      )
-      console.log(merkle)
-      return merkle
+    {
+      svg: 'delete',
+      label: 'Delete',
+      func: 'deleteFile'
+    },
+  ],
+  previewImg: ref(''),
+  previewFileSrc: ref(''),
+  dropdownOpen: ref(false)
+}
+
+async function downloadFile () {
+  if (!props.activeStore.currDir) throw new Error('No CurrDir')
+  const handler = await props.activeStore.globalFileIo.downloadFile(
+      await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      props.activeStore.globalWallet.getJackalAddress(),
+      false
+    ) as IFileDownloadHandler
+  const file = await handler.receiveBacon()
+  const aTag: any = document.createElement('a')
+  aTag.href = URL.createObjectURL(file)
+  aTag.download = file.name
+  aTag.target = 'download-shell'
+  aTag.click()
+}
+async function previewFile (status: boolean) {
+  props.activeStore.updateLoadingStatus(true)
+  if (!status) {
+    data.previewImg = ''
+    data.previewFileSrc = ''
+  } else {
+    if (!props.activeStore.currDir) throw new Error('No CurrDir')
+    const handler = await props.activeStore.globalFileIo.downloadFile(
+      await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      props.activeStore.globalWallet.getJackalAddress(),
+      false
+    ) as IFileDownloadHandler
+    const file = await handler.receiveBacon()
+    const fileType = file.type.split('/')[0]
+    const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
+      type: file.type
+    })
+    if (fileType === 'image') {
+      data.previewImg = URL.createObjectURL(newBlob)
+    } else {
+      data.previewFileSrc = URL.createObjectURL(newBlob)
     }
   }
-})
-export default class SingleFile extends Vue {}
+  props.activeStore.updateLoadingStatus(false)
+}
+function formatFileSize (size: number) {
+  // raw size is in Bytes
+  let fileSize
+  let fileUnit
+  if (size > 1073741824) {
+    fileSize = size / 1073741824
+    fileUnit = 'GB'
+  } else if (size > 1048576) {
+    fileSize = size / 1048576
+    fileUnit = 'MB'
+  } else if (size > 1024) {
+    fileSize = size / 1024
+    fileUnit = 'KB'
+  } else {
+    fileSize = size
+    fileUnit = 'B'
+  }
+  return `${fileSize.toFixed(2)} ${fileUnit}`
+}
+function toggleDropDown (status: boolean) {
+  data.dropdownOpen = status
+}
+async function deleteFile () {
+  if (!props.activeStore.currDir) throw new Error('No CurrDir')
+  props.activeStore.updateLoadingStatus(true)
+  await props.activeStore.globalFileIo.deleteTargets([
+    {
+      location: props.activeStore.getFileParent(),
+      name: props.meta.name
+    }
+  ],
+  props.activeStore.currDir
+  )
+  props.activeStore.updateLoadingStatus(false)
+}
 </script>
 
 <style scoped lang="scss">

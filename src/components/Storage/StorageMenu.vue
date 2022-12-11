@@ -29,7 +29,7 @@
       <div class="uploads">
         <h3>Upload Files</h3>
         <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
-          <div v-if="!queueBlocklist.length" class="waiting" :class="dragging && 'active'">
+          <div v-if="!queueBlocklist.length" class="waiting" :class="data.dragging.value && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>

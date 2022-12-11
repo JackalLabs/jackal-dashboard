@@ -128,7 +128,7 @@ async function initPackage () {
 
   await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
   // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
-
+console.log('pre store')
   setStore(
     await PStore.initStore({
       // signerChain: 'jackal-1',
@@ -142,6 +142,7 @@ async function initPackage () {
       // txAddr: 'https://rpc.jackalprotocol.com'
     })
   )
+  console.log('post store')
   const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getAllOwnedRnsNames()
   activeStore.setPrimaryRns(

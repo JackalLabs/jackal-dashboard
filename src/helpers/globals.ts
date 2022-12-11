@@ -23,6 +23,10 @@ import SortIcon from '@/assets/svg/SortIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
+import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
+import ShareIcon from '@/assets/svg/ShareIcon.vue'
+import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
@@ -36,7 +40,6 @@ export const fileSvgList: { [name: string]: any } = {
   mp4: Mp4IconSvg,
   html: DocIconSvg,
   sh: DocIconSvg,
-  optionsIcon: OptionsIcon,
   zip: ZipIcon,
   fallback: FallBackIcon,
   folder: FolderIcon
@@ -56,7 +59,13 @@ export const miscSvgList: { [name: string]: any } = {
   squares: SquaresIcon,
   sort: SortIcon,
   settings: SettingsIcon,
-  folder: FolderIcon
+  folder: FolderIcon,
+  delete: DeleteIcon,
+  download: DownloadIcon,
+  share: ShareIcon,
+  link: GetLinkIcon,
+  options: OptionsIcon,
+
 }
 
 /**

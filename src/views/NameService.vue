@@ -23,15 +23,16 @@
 <script setup lang="ts">
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { onMounted } from 'vue'
+import { onBeforeMount, onMounted } from 'vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
-onMounted(async () => {
-  if (!props.activeStore.globalWallet.rnsInitComplete) {
-    const msg = props.activeStore.globalRns.makeFreeRnsMsg()
+onBeforeMount(async () => {
+  if (!props.activeStore.globalWallet.getRnsInitStatus()) {
+    const msg = props.activeStore.globalRns.makeRnsInitMsg()
     await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg])
-    props.activeStore.setPrimaryRns(await props.activeStore.getAllOwnedRnsNames())
+    props.activeStore.setPrimaryRns((await props.activeStore.getAllOwnedRnsNames())[0])
+    props.activeStore.globalWallet.setRnsInitStatus(true)
   }
 })
 

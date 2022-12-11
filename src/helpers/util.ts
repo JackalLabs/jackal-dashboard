@@ -5,7 +5,7 @@ export function truncate (str: string, chars = 20): string {
   return (str.length > chars) ? `${str.substring(0, chars)} ...` : str
 }
 export function standardizeName (name: string): string {
-  return (name.length > 15) ? `${name.substring(0, 8)}...${name.substring(name.length, name.length - 5)}` : name
+  return (name.length > 25) ? `${name.substring(0, 12)}...${name.substring(name.length, name.length - 12)}` : name
 }
 
 export function formatFileSize (size: number) {

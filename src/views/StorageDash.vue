@@ -1,5 +1,5 @@
 <template>
-  <div class="storage">
+  <div v-if="data.activeStorage.value" class="storage">
     <div class="topbar">
       <TopInfoBar :activeStore="props.activeStore" :components="['breadcrumbs']" />
     </div>
@@ -8,15 +8,15 @@
         [Storage]
       </h1>
     </div><!-- /.app-content-heading -->
-    <div v-if="alreadyInit" class="content">
+    <div v-if="data.initComplete.value" class="content">
       <div>
         <div class="folder-top">
           <h2>Available Folders</h2>
-          <button class="new-folder-btn" @click="createFolder">
+          <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
             + New Folder
           </button>
         </div>
-        <Folders :dirs="childFolders" :mode="mode" />
+        <FoldersArea />
       </div>
       <div>
         <div class="filebar">
@@ -45,17 +45,17 @@
             </button>
           </div>
         </div>
-        <Files :files="childFiles" />
+        <FilesArea :files="childFiles" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { FolderHandler, IFileMeta } from 'jackal.js'
-import { onBeforeMount, onMounted, ref, Ref } from 'vue'
-import Folders from '@/components/Storage/Folders.vue'
-import Files from '@/components/Storage/Files.vue'
+import { IFileMeta } from 'jackal.js'
+import { onBeforeMount, ref, Ref } from 'vue'
+import FoldersArea from '@/components/Storage/FoldersArea.vue'
+import FilesArea from '@/components/Storage/FilesArea.vue'
 
 import { miscSvgList } from '@/helpers/globals'
 
@@ -64,36 +64,40 @@ import useEventsBus from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
-onMounted(() => {
-  if (!props.activeStore.globalWallet.fileTreeInitComplete) {
-    const msg = props.activeStore.globalStorage.createStorageInitMsg()
-    props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
-  }
-})
-
 const { eventEmit } = useEventsBus()
 function triggerAlertsEvent (message: string, error: boolean) {
   eventEmit('alerts', { message, error })
 }
 
 interface IDataStore {
-  alreadyInit: Ref<boolean>,
-  firstToLast: Ref<boolean>
+  initComplete: Ref<boolean>,
+  firstToLast: Ref<boolean>,
+  activeStorage: Ref<boolean>
 }
 
 const data: IDataStore = {
-  alreadyInit: ref(true),
-  firstToLast: ref(true)
+  initComplete: ref(false),
+  firstToLast: ref(true),
+  activeStorage: ref(false)
 }
 
+onBeforeMount(async () => {
+  if (!props.activeStore.globalWallet.getStorageInitStatus()) {
+    const msg = props.activeStore.globalStorage.makeStorageInitMsg()
+    await props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
+    props.activeStore.globalWallet.setStorageInitStatus(true)
+  }
+  data.initComplete.value = true
 
-
-onBeforeMount(() => {
-
+  props.activeStore.setCurrDir(
+    await props.activeStore.globalFileIo.downloadFile(
+      'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+      props.activeStore.globalWallet.getJackalAddress(),
+      true
+    )
+  )
 })
-async function createFolder (name: string) {
-  await props.activeStore.addAndOpenFolder(name)
-}
+
 function sortStandard(a: IFileMeta, b: IFileMeta) {
   const A = a.name.toLowerCase()
   const B = b.name.toLowerCase()

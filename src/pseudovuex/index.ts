@@ -67,11 +67,16 @@ export default class PStore implements IPseudovuex {
   }
 
   static async initStore (walletConfig: IWalletConfig) {
+    console.log('wallet')
     const wallet = await WalletHandler.trackWallet(walletConfig)
     const gW = wallet
+    console.log('io')
     const gF = await FileIo.trackIo(wallet)
+    console.log('rns')
     const gR = await RnsHandler.trackRns(wallet)
+    console.log('storage')
     const gS = await StorageHandler.trackStorage(wallet)
+    console.log('gov')
     const gG = await GovHandler.trackGov(wallet)
     return new PStore(gW, gF, gR, gS, gG)
   }
@@ -132,7 +137,7 @@ export default class PStore implements IPseudovuex {
     this.currDir.addChildFiles(children)
   }
 
-  async addAndOpenFolder (folderName: string): Promise<void> {
+  async addAndOpenFolder (): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
     // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
 
@@ -149,9 +154,14 @@ export default class PStore implements IPseudovuex {
   getPrimaryRns (): string {
     return this.primaryRns
   }
+
   getFileParent (): string {
     if (!this.currDir) throw new Error('No currDir')
     return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
+  }
+
+  getChildDirs (): string[] {
+    return this.currDir?.getChildDirs() || []
   }
 
   async getJackalBalance (): Promise<string> {
