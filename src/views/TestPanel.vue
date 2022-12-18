@@ -1,18 +1,21 @@
 <template>
 <div class="panel">
   <div class="topbar">
-    <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
+    <!-- <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" /> -->
+    <TopInfoBar :activeStore="props.activeStore" :components="topBarElements" />
   </div>
+  <main>
   <div class="app-content-heading">
+    
     <h1>
-      [Test Panel]
+      Test Panel
     </h1>
   </div><!-- /.app-content-heading -->
   <div class="workArea">
     <div class="contents">
       <div class="toggles">
         <button @click="triggerProgressEvent">Hide/Show Progress Bar</button>
-        <button @click="updateShowTopMenu">Hide/Show Top Menu</button>
+        <!-- <button @click="updateShowTopMenu">Hide/Show Top Menu</button> -->
         <button @click="updateShowRightMenu">Hide/Show Storage Menu</button>
         <button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button>
         <button @click="triggerAlertsEvent(successMessage, false)">Hide/Show Success Alert</button>
@@ -47,7 +50,7 @@
 
     <StorageMenu :activeStore="props.activeStore" />
   </div>
-
+</main>
 </div>
 </template>
 
@@ -89,6 +92,7 @@ function updateShowRightMenu () {
 .panel {
   height: 100%;
   width: 100%;
+  padding-bottom:200vh;
 }
 .workArea {
   display: flex;
@@ -99,9 +103,14 @@ function updateShowRightMenu () {
   width: 250px;
   display: flex;
   flex-direction: column;
+  button {
+    background:black;
+  }
+  
 }
 .svg {
   height: 64px;
   width: 64px;
 }
+
 </style>

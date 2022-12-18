@@ -1,59 +1,60 @@
 <template>
-  <div class="left-menu" :class="[!data.menuActive && 'no-left-menu']">
-    <div class="contents">
-      <div class="logo">
-        <JackalLogo v-if="data.menuActive" />
-        <JackalHead v-else />
+  <nav class="app-nav" aria-label="Primary">
+    <div :class="[!data.menuActive && 'no-left-menu']">
+    
+      <div class="box">
+        
+          <div class="logo">
+            <JackalLogo v-if="data.menuActive" />
+            <JackalHead v-else />
+          </div>
+         
+
+          <ul>
+            <li>
+              <router-link
+                :to="'/'"
+                :class="[{ 'left-menu-active': '/' === current }]"
+              >
+                <span class="icon">
+                  <HomeIcon/>
+                </span>
+                <span class="text">Home</span>
+              </router-link>
+            </li>
+            <li>
+              <router-link
+                v-for="(item, index) in navOptions"
+                :key="index"
+                :to="item.path"
+              >
+                <span class="icon">
+                  <component :is="navSvgList[item.icon]" />
+                </span>
+                <span class="text">
+                  {{ item.label }}
+                </span>
+              </router-link>
+            </li>
+            <li>
+              <button @click="toggleMenu" aria-pressed="false" id="navtoggle">
+                <span class="icon">
+                  <CollapseIcon />
+                </span>
+                <span class="text">Collapse</span>
+              </button>
+            </li>
+            <li>
+              <button @click="toggleLight" aria-label="Light Mode" aria-expanded="true">
+                <span class="icon">
+                  <LightModeIcon />
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
-      <nav aria-label="Primary">
-        <ul>
-          <li>
-            <router-link
-              class="option"
-              :to="'/'"
-              :class="[{ 'left-menu-active': '/' === current }]"
-            >
-              <span class="leftmenu-svg">
-                <component :is="navSvgList['home']" />
-              </span>
-              <span v-if="data.menuActive" class="menu-label">Home</span>
-            </router-link>
-          </li>
-          <li>
-            <router-link
-              v-for="(item, index) in navOptions"
-              :key="index"
-              class="option"
-              :to="item.path"
-              :class="[{ 'left-menu-active': item.path === current }]"
-            >
-              <span class="leftmenu-svg">
-                <component :is="navSvgList[item.icon]" />
-              </span>
-              <span v-if="data.menuActive" class="menu-label">
-                {{ item.label }}
-              </span>
-            </router-link>
-          </li>
-          <li>
-            <button @click="toggleMenu" class="nav-button" aria-expanded="true">
-              <!-- aria expanded must indicate state where "true" means the text is visible-->
-              <span class="leftmenu-svg collapse-btn">
-                <CollapseIcon />
-              </span>
-              <span v-if="data.menuActive" class="menu-label">Collapse</span>
-            </button>
-          </li>
-          <li>
-            <button @click="toggleLight" class="lightmode-icon nav-button" aria-label="Light Mode" aria-pressed="false">
-              <!-- aria-pressed must indicate state where "true" means light mode is active-->
-              <LightModeIcon />
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  </div>
+    </nav>
 </template>
 
 <script setup lang="ts">
@@ -65,6 +66,8 @@ import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
+import HomeIcon from "@/assets/svg/HomeIcon.vue";
+import FolderIcon from "@/assets/svg/FolderIcon.vue";
 
 interface IData {
   menuActive: boolean;
@@ -79,11 +82,19 @@ const data: IData = {
   dark: true,
 };
 
-const emit = defineEmits(["toggleMenu"]);
+// const emit = defineEmits(["toggleMenu"]);
 
 function toggleMenu() {
-  emit("toggleMenu");
-  data.menuActive = !data.menuActive;
+  const ourtoggle = document.getElementById("navtoggle");
+  const ourtogglestate = ourtoggle.getAttribute("aria-pressed");
+  const ournav = document.getElementsByClassName("app-nav");
+  if(ourtogglestate == "false"){
+    ourtoggle.setAttribute('aria-pressed',"true");
+    ournav[0].classList.add('collapse');
+  }else{
+    ourtoggle.setAttribute('aria-pressed',"false");
+    ournav[0].classList.remove('collapse');
+  }
 }
 function toggleLight() {
   if (document.documentElement.getAttribute("curr-mode") === "light") {
@@ -92,301 +103,182 @@ function toggleLight() {
     document.documentElement.setAttribute("curr-mode", "light");
   }
   console.log(
-    "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
+    // "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
   );
 }
 
 onMounted(() => {
   document.documentElement.setAttribute("curr-mode", "dark");
-  console.log(
-    "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
-  );
+  // console.log(
+  //   "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
+  // );
 });
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
+
 <style lang="scss">
+
+.app-nav {
+  flex: 0 0 256px;
+  display: flex;
+  height:100vh;
+  z-index: 99999999999;
+}
+.app-nav.collapse {
+  width: 3rem;
+  flex: 0 0 3rem;
+}
+.app-body {
+  flex: 1 1 calc(100% - 256px);
+}
+
+/************** leftmenu.vue **************/
+/************** App Primary Navigation **************/
+
+
+.app-nav .box {
+  margin: 0;
+  border-radius:0;
+  height:100vh;
+  position:fixed;
+  top:0;
+  left:0;
+}
+
 .logo {
   text-align: center;
-  padding: 2.5rem 1rem 0;
+  padding-top:1rem;
 }
-[curr-mode="light"] .logo {
-  svg,
-  svg path {
-    fill: rgba(004,013,033,.8);
-  }
+.logo svg {
+  fill:#fafafa;
+  margin-right:.5rem;
+  width:auto;
+  height:auto;
+  display:inline-block;
+  margin:0;
 }
-
-nav[aria-label="Primary"] {
-  background: inherit;
-  color: inherit;
-  padding: 2.5rem 1rem 1rem;
-  * {
-    background: inherit;
-    color: inherit;
-    border: none;
-    vertical-align: middle;
-  }
-
-  a,
-  button {
-    display: block;
-    width: 100%;
-    line-height: 1.25;
-    padding: 1rem;
-    border-radius: 0.8rem;
-    text-align: left;
-    font-weight: bold;
-    span {
-      display: inline-block;
-      margin-right: 1rem;
-      max-height: 2rem;
-      svg {
-        width: 1.5rem;
-        max-width: 1.5rem;
-      }
-    }
-    &[aria-current] {
-      background: var(--clr-blue-tiffany);
-      color: var(--clr-white);
-    }
-  }
+.app-container .app-nav ul {
+  padding-bottom:200vh;
+  height:100%;
+  overflow-y: scroll;
 }
-[curr-mode="light"] nav[aria-label="Primary"] {
-  a,
-  button {
-    color:rgba(004,013,033,.8);
-    span {
-      svg,
-      svg path {
-        fill:rgba(004,013,033,.7);
-      }
-    }
-    &[aria-current] {
-      background:rgba(008,180,178,.5);
-      color:rgba(004,013,033,.8);
-      * {
-        background:none;
-        svg,
-        svg path {
-          fill:rgba(004,013,033,.8);
-        }
-      }
-    }
-  }
+.app-nav a,
+.app-nav button {
+  display: block;
+  width:100%;
+  text-align:left;
+  padding: 1rem .5rem;
+  margin: 0.5rem 0;
+  border-radius: 0.5rem;
+  transition: 0;
+  overflow: hidden;
+  background:none;
+  border:none;
+}
+.app-nav.collapse .logo {
+  width:3.5rem;
+  overflow:hidden;
+  padding-left:1rem;
+}
+[curr-mode="light"] .logo svg {
+  fill:var(--clr-app-bg);
 }
 
-// :root {
-//   --button-text-image-color: #c0c5ce;
-//   --lightmode-icon-hover-color: #33456c;
-//   --left-menu-background-color: #0b152c;
-//   --bg-fill-color: #3b4d6e;
-//   --main-circle-color: #ffffff;
-//   --main-circle-transform: null;
-//   --moon-accents-opacity: null;
-//   --moon-accents-transform: translate(21px, 19px);
-//   --stars-opacity: null;
-//   --stars-transform: translate(89px, 18px);
-//   --clouds-opacity: 0;
-//   --clouds-transform: translate(54px, 17px);
-//   --sun-opacity: 0;
-//   --moon-opacity: null;
-// }
 
-// [curr-mode="light"] {
-//   --button-text-image-color: #050d21;
-//   --lightmode-icon-hover-color: #b5c1dc;
-//   --left-menu-background-color: #ebedf6;
-//   --bg-fill-color: #44a1a4;
-//   --main-circle-color: #fee253;
-//   --main-circle-transform: translateX(100px);
-//   --moon-accents-opacity: 0;
-//   --moon-accents-transform: translate(121px, 19px);
-//   --stars-opacity: 0;
-//   --stars-transform: translate(69px, 18px);
-//   --clouds-opacity: null;
-//   --clouds-transform: translate(24px, 17px);
-//   --sun-opacity: null;
-//   --moon-opacity: 0;
-// }
 
-// $ButtonRadius: 14px;
+.app-nav.collapse a,
+.app-nav.collapse button {
+  white-space: nowrap;
+  width: 4rem;
+  text-align:center;
+}
+.app-nav.collapse a .text,
+.app-nav.collapse button .text {
+  height: 1px;
+  width: 1px;
+  padding-left: 3px;
+  overflow: hidden;
+  position:absolute;
+}
 
-// .left-menu {
-//   display: flex;
-//   justify-content: center;
-//   flex-direction: row;
-//   background: var(--left-menu-background-color);
-//   overflow-y: auto;
-//   transition: background-color 0.3s, width 1s;
-//   height: 100vh;
-//   width: 256px;
-//   // max-width: 256px;
-//   min-width: 256px;
-// }
-// .no-left-menu {
-//   width: 6vw;
-//   min-width: 80px;
-//   overflow: hidden;
-// }
 
-// .left-menu::-webkit-scrollbar {
-//   display: none;
-// }
 
-// .no-left-menu .option {
-//   width: 85%;
-// }
 
-// .no-left-menu .leftmenu-svg,
-// .no-left-menu a {
-//   margin: 0 auto;
-// }
+.app-nav .icon {
+  display: inline-block;
+  height: 2rem;
+  width: 2rem;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  overflow:hidden;
+}
+.app-nav .icon svg {
+  width:100%;
+  height:100%;
+  color:inherit;
+  fill:var( --clr-app-color);
+}
 
-// .storage-percentage {
-//   width: 100%;
-//   text-align: center;
-// }
 
-// .contents {
-//   margin: 0 24px;
-//   display: flex;
-//   width: 100%;
-//   flex-direction: column;
-//   padding: 0px;
-//   gap: 24px;
-// }
-// .contents a {
-//   text-decoration: none;
-// }
-// .logo {
-//   margin: 20px auto;
-// }
+/*******************************/
+/********* Active **********/
+/*******************************/
+.app-nav a[aria-current] {
+  background: var(--clr-nav-curr-bg);
+}
+.app-container.light .app-nav a[aria-current] {
+  color: var(--clr-app-color);
+}
+.app-container.light .app-nav a[aria-current] svg {
+  color: var(--clr-app-color);
+  fill: var(--clr-app-color);
+}
 
-// .nav-button {
-//   height: 58px;
-//   width: 100%;
-//   color: var(--button-text-image-color);
-//   border: 0;
-//   background: none;
-//   box-shadow: none;
-//   border-radius: $ButtonRadius;
-//   border: 1px solid transparent;
-//   padding: 1rem;
-//   display: grid;
-//   grid-template-columns: 50px 1fr;
-//   align-items: center;
-// }
-// .option button:hover {
-//   border: 1px solid #078286;
-//   cursor: pointer;
-// }
+/*******************************/
+/********* lightmode **********/
+/*******************************/
+[curr-mode="light"] .app-nav a svg {
+  fill:var(--clr-app-bg);
+}
 
-// .no-left-menu button {
-//   justify-content: center;
-// }
 
-// .collapse-btn {
-//   transition: ease-in-out 0.3s;
-// }
-// .no-left-menu .collapse-btn {
-//   transform: rotate(180deg);
-// }
-
-// .leftmenu-svg {
-//   width: 22px;
-//   display: flex;
-//   align-items: center;
-// }
-// .leftmenu-svg > * {
-//   width: 100%;
-// }
-
-// .menu-label {
-//   text-align: left;
-// }
-
-// .left-menu-active {
-//   background: #078286;
-//   color: #ffffff;
-//   border-radius: $ButtonRadius;
-// }
-
-// .left-menu-active > * > .menu-label {
-//   color: #ffffff;
-// }
-
-// .left-menu-active > .nav-button > .leftmenu-svg > svg > path {
-//   fill: #ffffff;
-// }
-
-// // change stroke color without giving stroke to other svg's
-// .left-menu-active > .nav-button > .leftmenu-svg > svg > path.contactIcon {
-//   stroke: #ffffff;
-// }
-
-// .logo > svg > path,
-// .leftmenu-svg > svg > path {
-//   fill: var(--button-text-image-color);
-// }
-
-// // thicken contactIcon.svg without creating a stroke for other svg's
-// .leftmenu-svg > svg > path.contactIcon {
-//   stroke: var(--button-text-image-color);
-// }
-
-// // lightmode button css var styling
-// .lightmode {
-//   padding: 0;
-//   margin: auto auto 1rem auto;
-//   height: auto;
-//   width: 101px;
-// }
-
-// .lightmode > svg #bg {
-//   fill: var(--bg-fill-color);
-// }
-
-// .lightmode > svg #main-circle {
-//   fill: var(--main-circle-color);
-//   transform: var(--main-circle-transform);
-// }
-
-// .lightmode > svg #moon-accents {
-//   opacity: var(--moon-accents-opacity);
-//   transform: var(--moon-accents-transform);
-// }
-
-// .lightmode > svg #stars {
-//   opacity: var(--stars-opacity);
-//   transform: var(--stars-transform);
-// }
-
-// .lightmode > svg #clouds {
-//   opacity: var(--clouds-opacity);
-//   transform: var(--clouds-transform);
-// }
-// // lightmode icon styling
-// .lightmode-icon {
-//   display: flex;
-//   padding: 0;
-//   align-items: center;
-//   height: 32px;
-//   width: 32px;
-//   position: absolute;
-//   left: 20px;
-//   bottom: 20px;
-// }
-
-// .lightmode-icon:hover {
-//   background-color: var(--lightmode-icon-hover-color);
-// }
-
-// .lightmode-icon > svg .sun {
-//   opacity: var(--sun-opacity);
-// }
-
-// .lightmode-icon > svg .moon {
-//   opacity: var(--moon-opacity);
-// }
+/*******************************/
+/********* nav toggle **********/
+/*******************************/
+#navtoggle {
+  position:absolute;
+  left:calc(100% - 4px);
+  bottom:.5rem;
+  background:var(--clr-box-bg);
+  margin:0;
+  padding:0;
+  width:auto;
+  z-index:999999;
+}
+[curr-mode="light"] #navtoggle {
+  background:none;
+}
+#navtoggle .icon {
+  padding:2rem .5rem;
+  margin:0;
+  height:auto;
+  width:auto;
+  border-top-right-radius:.5rem;
+  border-bottom-right-radius:.5rem;
+}
+#navtoggle .icon svg {
+  height:1rem;
+  width:1rem;
+  transform:rotate(180deg);
+}
+.collapse #navtoggle .icon svg {
+  transform:rotate(0deg);
+}
+#navtoggle .text {
+  height:1px;
+  width:1px;
+  overflow:hidden;
+  display:inline-block;
+  position:absolute;
+}
 </style>
