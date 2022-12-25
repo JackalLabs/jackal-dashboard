@@ -1,23 +1,15 @@
 <template>
-<div class="name-service">
-  <div class="topbar">
+  <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-  </div>
-  <div class="column main-col">
-    <div class="row main-row">
-      <div class="main-div">
-        <div class="ul-container">
-          <div class="main-header">
-            Retriever Name Service List
-          </div>
-          <ul>
-            <li v-for="(rns, index) in data.existingNames" :key="index">{{ rns }}</li>
-          </ul>
-        </div>
-      </div>
+    <div class="main-container">
+      <main>
+        <h1>Retriever Name Service List</h1>
+        <ul>
+          <li v-for="(rns, index) in data.existingNames" :key="index">{{ rns }}</li>
+        </ul>
+      </main>
     </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
@@ -35,38 +27,4 @@ const data: IDataStore = {
 }
 </script>
 
-<style scoped lang="scss">
-  .column {
-    display: flex;
-    flex-direction: column;
-  }
-  .main-col {
-    height: 100%;
-    width: 100%;
-    justify-content: center;
-  }
-  .row {
-    display: flex;
-    flex-direction: row;
-  }
-  .main-row {
-    width: 100%;
-    justify-content: center;
-  }
-  .main-div {
-    background-color: #0B152C;
-    width: 40em;
-    height: 20em;
-    border-radius: 0.5em;
-    padding: 1em;
-    display: flex;
-    flex-direction: column;
-  }
-  .ul-container {
-    overflow: auto;
-  }
-  .main-header {
-    font-size: 2em;
-    color: white;
-  }
-</style>
+<style lang="scss"></style>

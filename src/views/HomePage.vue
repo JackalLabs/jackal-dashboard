@@ -1,11 +1,11 @@
 <template>
-  <div>
+  <div class="template-container">
   <TopInfoBar :activeStore="props.activeStore" :components="[]" />
   <div class="main-container">
       <main>
         <h1>Dashboard</h1>
 
-        <ul class="tiles">
+        <ul class="tiles home">
           <HomePageTile
             v-for="(item, index) in navOptions"
             :key="index"
@@ -35,4 +35,11 @@ import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+.tiles.home svg path {
+  fill:var(--clr-gray-lavendar);
+}
+[curr-mode="light"] .tiles.home svg path {
+  fill:var(--clr-gray-med);
+}
+</style>

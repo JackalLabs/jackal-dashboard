@@ -195,8 +195,22 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
-@import '@/assets/css/normalize.scss';
-@import '@/assets/css/tiles.scss';
+@import '@/assets/css/jackal.scss';
+
+
+// outline
+// .app-container {
+//   .app-nav {
+//     ul > li > a > .icon + .text {}
+//   }
+//   .app-body {
+//     .infobox {
+//       .bread {}
+//       .accountinfo {}
+//     }
+//   }
+// }
+
 
 /************** App Skel **************/
 .app-container {
@@ -209,14 +223,21 @@ onMounted(async () => {
   display: flex;
   justify-content:stretch;
 }
+.app-body {
+  flex: 1 1 calc(100% - 256px);
+}
+.app-nav {
+  flex: 0 0 256px;
+  display: flex;
+  height:100vh;
+  z-index: 9;
+}
 
 [curr-mode="light"] .app-container {
   background: var(--clr-app-color);
   color: var(--clr-app-bg);
 }
 
-/************** [page].vue **************/
-/************** App Belly Container / Skel **************/
 .main-container {
   display: flex;
   flex-wrap: nowrap;
@@ -226,15 +247,16 @@ main {
   padding: 1rem 5rem 3rem;
 }
 
-/************** [aside].vue **************/
+
+
+/** **/
 aside {
   width: 256px;
   flex: 0 0 256px;
   padding: 1rem 0 3rem;
   /*   min-height:300vh; */
 }
-/************** [aside].vue **************/
-/************** App <aside> **************/
+
 aside > * {
   margin-right: 1rem;
 }

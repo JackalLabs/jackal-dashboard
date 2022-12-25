@@ -1,12 +1,13 @@
 <template>
-  <div class="alerts">
-    <aside :class="error && 'error'">
-      <p>{{ message }}</p>
-      <footer>
-        <div>{{error ? '✖ Failed' : '✔ Succeeded' }}</div>
-        <div>Just now</div>
-      </footer>
-    </aside>
+
+  <div class="alerts" role="alert" :class="error && 'error'">
+    <h2>
+      <span class="icon">{{error ? '✖' : '✔' }}</span>
+      <span class="text">{{error ? 'Request Failed' : 'Request Succeeded' }}</span>
+    </h2>
+    <p class="message">{{ message }}</p>
+    <p class="hide">Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
+    <p class="when">Just now</p>
   </div>
 </template>
 
@@ -18,37 +19,48 @@ const props = defineProps({
 </script>
 
 <style scoped>
-.error {
-  background: #fd5757;
-}
-aside {
-  animation: notify ease-in-out 5s;
-  border-radius: 5px;
-  bottom: 0;
-  font-size: 12px;
-  margin: 1em;
-  padding: 2px 15px;
+.alerts {
+  background: teal; 
+  display:block;
+  min-width:1rem;
+  max-width:50%;
   position: fixed;
-  transform: translateY(10em);
-  right: 0;
-  background: #82e09b;
-  color: black;
+  bottom: 1rem;
+  right:-101%;
+ 
+  padding:1rem 2rem;
+  color: white;
+  border-radius: .5rem;
   box-shadow: -2px 3px 12px #92929226;
+  transition:1s;
+  animation: notify 5s;
+}
+.alerts.error {
+  background:var(--clr-alert);
+}
+.alerts h2 {
+  border-bottom:1px solid var(--clr-white);
+  text-align:right;
+}
+.alerts h2 .icon {
+  float:left;
+  margin-right:1rem;
+}
+.alerts .when {
+  width:100%;
+  text-align:right;
+  opacity:.7;
+
+}
+
+.alerts:hover .hide {
+  display:none;
 }
 
 @keyframes notify {
-  0% { transform: translateX(10em) }
-  5% { transform: translateX(0) }
-  95% { transform: translateX(0) }
-  100% { transform: translateX(10em) }
-}
-
-footer{
-  display:flex;
-  gap: 2rem;
-  justify-content: space-between;
-}
-footer *:last-child{
-  color:#434343;
+  0% { right:-101% }
+  25% { right:1rem }
+  75% { right:1rem }
+  100% { right:-101% }
 }
 </style>

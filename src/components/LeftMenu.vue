@@ -1,60 +1,55 @@
 <template>
   <nav class="app-nav" aria-label="Primary">
-    <div :class="[!data.menuActive && 'no-left-menu']">
-    
       <div class="box">
-        
-          <div class="logo">
-            <JackalLogo v-if="data.menuActive" />
-            <JackalHead v-else />
-          </div>
-         
-
-          <ul>
-            <li>
-              <router-link
-                :to="'/'"
-                :class="[{ 'left-menu-active': '/' === current }]"
-              >
-                <span class="icon">
-                  <HomeIcon/>
-                </span>
-                <span class="text">Home</span>
-              </router-link>
-            </li>
-            <li>
-              <router-link
-                v-for="(item, index) in navOptions"
-                :key="index"
-                :to="item.path"
-              >
-                <span class="icon">
-                  <component :is="navSvgList[item.icon]" />
-                </span>
-                <span class="text">
-                  {{ item.label }}
-                </span>
-              </router-link>
-            </li>
-            <li>
-              <button @click="toggleMenu" aria-pressed="false" id="navtoggle">
-                <span class="icon">
-                  <CollapseIcon />
-                </span>
-                <span class="text">Collapse</span>
-              </button>
-            </li>
-            <li>
-              <button @click="toggleLight" aria-label="Light Mode" aria-expanded="true">
-                <span class="icon">
-                  <LightModeIcon />
-                </span>
-              </button>
-            </li>
-          </ul>
+        <div class="logo">
+          <JackalLogo v-if="data.menuActive" />
+          <JackalHead v-else />
         </div>
+        
+        <ul :class="[!data.menuActive && 'no-left-menu']">
+          <li>
+            <router-link
+              :to="'/'"
+              :class="[{ 'left-menu-active': '/' === current }]"
+            >
+              <span class="icon">
+                <HomeIcon/>
+              </span>
+              <span class="text">Home</span>
+            </router-link>
+          </li>
+          <li>
+            <router-link
+              v-for="(item, index) in navOptions"
+              :key="index"
+              :to="item.path"
+            >
+              <span class="icon">
+                <component :is="navSvgList[item.icon]" />
+              </span>
+              <span class="text">
+                {{ item.label }}
+              </span>
+            </router-link>
+          </li>
+          <li>
+            <button @click="toggleLight" aria-label="Light Mode" aria-expanded="true">
+              <span class="icon">
+                <LightModeIcon />
+              </span>
+            </button>
+          </li>
+          <li>
+            <button @click="toggleMenu" aria-pressed="false" id="navtoggle">
+              <span class="icon">
+                <CollapseIcon />
+              </span>
+              <span class="text">Collapse</span>
+            </button>
+          </li>
+        </ul>
       </div>
-    </nav>
+  </nav>
 </template>
 
 <script setup lang="ts">
@@ -117,37 +112,23 @@ onMounted(() => {
 
 
 <style lang="scss">
-
-.app-nav {
-  flex: 0 0 256px;
-  display: flex;
-  height:100vh;
-  z-index: 99999999999;
-}
-.app-nav.collapse {
-  width: 3rem;
-  flex: 0 0 3rem;
-}
-.app-body {
-  flex: 1 1 calc(100% - 256px);
-}
-
-/************** leftmenu.vue **************/
-/************** App Primary Navigation **************/
-
-
 .app-nav .box {
-  margin: 0;
-  border-radius:0;
-  height:100vh;
+  /** component specific customization **/
   position:fixed;
   top:0;
   left:0;
+  height:100vh;
+  width:256px;
+  margin: 0;
+  border-radius:0;
 }
 
+/*******************************/
+/********* LOGO ****************/
+/*******************************/
 .logo {
-  text-align: center;
-  padding-top:1rem;
+  margin:1rem auto 0;
+  width:170px;
 }
 .logo svg {
   fill:#fafafa;
@@ -157,53 +138,32 @@ onMounted(() => {
   display:inline-block;
   margin:0;
 }
-.app-container .app-nav ul {
-  padding-bottom:200vh;
+
+/*******************************/
+/* LISTS AND LINKS / BUTTONS ***/
+/*******************************/
+.app-nav ul {
+  padding: 1rem 0 2rem 0;
+  margin:0;
   height:100%;
   overflow-y: scroll;
+}
+.app-nav ul li:first-child {
+  margin-top:1rem;
 }
 .app-nav a,
 .app-nav button {
   display: block;
-  width:100%;
+  width:calc(100% - 2rem);
   text-align:left;
   padding: 1rem .5rem;
-  margin: 0.5rem 0;
+  margin: 0.5rem 0 .5rem 1rem;
   border-radius: 0.5rem;
   transition: 0;
   overflow: hidden;
   background:none;
   border:none;
 }
-.app-nav.collapse .logo {
-  width:3.5rem;
-  overflow:hidden;
-  padding-left:1rem;
-}
-[curr-mode="light"] .logo svg {
-  fill:var(--clr-app-bg);
-}
-
-
-
-.app-nav.collapse a,
-.app-nav.collapse button {
-  white-space: nowrap;
-  width: 4rem;
-  text-align:center;
-}
-.app-nav.collapse a .text,
-.app-nav.collapse button .text {
-  height: 1px;
-  width: 1px;
-  padding-left: 3px;
-  overflow: hidden;
-  position:absolute;
-}
-
-
-
-
 .app-nav .icon {
   display: inline-block;
   height: 2rem;
@@ -221,24 +181,54 @@ onMounted(() => {
 
 
 /*******************************/
+/********* COLLAPSE ***********/
+/*******************************/
+.app-nav.collapse {
+  width: 5rem;
+  flex: 0 0 5rem;
+}
+.app-nav.collapse .box {
+  width:5rem;
+}
+.app-nav.collapse .logo {
+  width:3.5rem;
+  overflow:hidden;
+  padding-left:.5rem;
+}
+.app-nav.collapse a,
+.app-nav.collapse button {
+  white-space: nowrap;
+  width: 3rem;
+  text-align:center;
+  margin:0 auto;
+}
+.app-nav.collapse .text {
+  height: 1px;
+  width: 1px;
+  padding-left: 3px;
+  overflow: hidden;
+  position:absolute;
+}
+
+/*******************************/
 /********* Active **********/
 /*******************************/
 .app-nav a[aria-current] {
   background: var(--clr-nav-curr-bg);
 }
-.app-container.light .app-nav a[aria-current] {
+[curr-mode="light"] .app-nav a[aria-current] {
   color: var(--clr-app-color);
 }
-.app-container.light .app-nav a[aria-current] svg {
-  color: var(--clr-app-color);
-  fill: var(--clr-app-color);
+[curr-mode="light"] .app-nav a[aria-current] svg path {
+  fill: var(--clr-white);
 }
 
-/*******************************/
-/********* lightmode **********/
-/*******************************/
-[curr-mode="light"] .app-nav a svg {
-  fill:var(--clr-app-bg);
+/** LIGHT MODE **/
+.app-nav svg path {
+  fill:var(--clr-white);
+}
+[curr-mode="light"] .app-nav svg path {
+  fill:var(--clr-black-fogra);
 }
 
 

@@ -50,12 +50,9 @@ function standardizeName (name: string): string {
 /**  STRUCTURE  **/
 header.infobar {
   display: flex;
+  padding-left:5rem;
 }
-header.infobar nav[aria-label="breadcrumb"] {
-  width:auto;
-  flex: 0 0 auto;
-  padding: 1rem 0 0;
-}
+
 .account-info {
   display:inline-block;
   flex:0 0 auto;
@@ -63,58 +60,34 @@ header.infobar nav[aria-label="breadcrumb"] {
   text-align: right;
 }
 
-/** BREAD **/
-header.infobar nav[aria-label="breadcrumb"] ul {
-  padding: 0 1rem;
-}
-header.infobar nav[aria-label="breadcrumb"] ul li {
-  display: inline-block;
-}
-header.infobar nav[aria-label="breadcrumb"] ul li + li::before {
-  content: "›";
-  display: inline-block;
-  vertical-align: middle;
-  width: 20px;
-  text-align: center;
-  color: var(--clr-breadcrum-icons);
-  font-size: 2em;
-  position: relative;
-  top: -3px;
-  padding-right: 3px;
-}
-header.infobar nav[aria-label="breadcrumb"] ul li a {
-  display: inline-block;
-  padding: 0.5rem;
-}
 
-
+/** ACCOUNT INFO **/
 .account-info span {
   display:inline-block;
   vertical-align: middle;
   margin-left:1rem;
   text-align: center;
 }
-.account-info span div {
-  // color:var(--clr-white);
-}
 .account-info span.icon {
-  width:1rem;
-  height:1rem;
+  width:1.25rem;
+  height:1.25rem;
 }
 .account-info span.icon.jackal {
   width:2rem;
   height:2rem;
 }
 
-.account-info span.icon svg,
-.account-info span.icon img {
+.account-info svg,
+.account-info svg path,
+.account-info img {
   display:block;
   width:100%;
   height:100%;
+  fill:var(--clr-white)!important;
 }
-
-[curr-mode="light"]{
-  // fill:var(--clr-app-bg);
+/** LIGHT MODE **/
+[curr-mode="light"] .account-info svg,
+[curr-mode="light"] .account-info svg path {
+  fill:var(--clr-black-fogra) !important;
 }
-
 </style>

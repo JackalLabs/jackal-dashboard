@@ -1,27 +1,33 @@
 <template>
-  <div class="gov">
-    <div class="topbar">
-      <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+  <div class="template-container">
+    <TopInfoBar :activeStore="props.activeStore" :components="topBarElements" />
+    <div class="main-container">
+      <main>
+        <h1>Staking</h1>
+        <ul class="tiles">
+          <li class="tile">
+            <StakingPanel
+              :panel-label="'Total Staked'"
+              :jkl-amount="38172.62"
+            />
+          </li>
+          <li class="tile">
+            <StakingPanel
+              :panel-label="'Available to Stake'"
+              :jkl-amount="11123.45"
+              :button-label="'Stake'"
+            />
+          </li>
+          <li class="tile">
+            <StakingPanel
+              :panel-label="'Claimable Rewards'"
+              :jkl-amount=".12345"
+              :button-label="'Claim'"
+            />
+          </li>
+        </ul>
+      </main>
     </div>
-    <ul class="tiles"><li>
-      <StakingPanel
-        :panel-label="'Total Staked'"
-        :jkl-amount="38172.62"
-      />
-    </li><li>
-      <StakingPanel
-        :panel-label="'Available to Stake'"
-        :jkl-amount="11123.45"
-        :button-label="'Stake'"
-      />
-    </li><li>
-      <StakingPanel
-        :panel-label="'Claimable Rewards'"
-        :jkl-amount=".12345"
-        :button-label="'Claim'"
-      />
-    </li>
-    </ul>
   </div>
 </template>
 
@@ -68,25 +74,4 @@ async function calculateClaimableTotal () {
 }
 </script>
 
-<style scoped lang="scss">
-// .template-container-cols-col {
-//   flex:0 0 31%;
-//   width:31%;
-//   padding:.25rem;
-//   margin-bottom:2rem;
-//   min-height:158px;
-//   border-radius: 25px;
-//   padding: 1rem 1rem;
-//   display: flex;
-//   flex-direction: column;
-//   color: rgba(255,255,255,.8);
-//   background:rgba(240,158,088, 0.2);
-//   font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-//   font-size:18px;
-//   font-weight:400;
-//   min-height:131px;
-//   border-radius: 1.25rem;
-//   position: relative;
-// }
-
-</style>
+<style lang="scss"></style>
