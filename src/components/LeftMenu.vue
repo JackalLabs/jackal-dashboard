@@ -30,7 +30,7 @@
             </router-link>
           </li>
           <li>
-            <button @click="toggleLight" aria-label="Light Mode" aria-expanded="true">
+            <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
               <span class="icon">
                 <LightModeIcon />
               </span>
@@ -88,11 +88,15 @@ function toggleMenu() {
     ournav[0].classList.remove('collapse');
   }
 }
+
 function toggleLight() {
+  const ourtoggle = document.getElementById("lighttoggle");
   if (document.documentElement.getAttribute("curr-mode") === "light") {
     document.documentElement.setAttribute("curr-mode", "dark");
+    ourtoggle.setAttribute('aria-pressed',"false");
   } else {
     document.documentElement.setAttribute("curr-mode", "light");
+    ourtoggle.setAttribute('aria-pressed',"true");
   }
   console.log(
     // "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
