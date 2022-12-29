@@ -18,18 +18,15 @@
               <span class="text">Home</span>
             </router-link>
           </li>
-          <li>
+          <li v-for='item in navOptions'>
             <router-link
-              v-for="(item, index) in navOptions"
               :key="index"
               :to="item.path"
             >
-              <span class="icon">
+              <span class="icon" aria-hidden="true">
                 <component :is="navSvgList[item.icon]" />
               </span>
-              <span class="text">
-                {{ item.label }}
-              </span>
+              {{ item.label }}
             </router-link>
           </li>
           <li>
@@ -163,7 +160,16 @@ onMounted(() => {
   overflow: hidden;
   background:none;
   border:none;
+  position:static;
 }
+
+.app-nav a:focus,
+.app-nav button:focus {
+  position:relative;
+  z-index: 9999999;
+}
+
+
 .app-nav .icon {
   display: inline-block;
   height: 2rem;
