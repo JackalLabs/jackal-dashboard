@@ -16,25 +16,21 @@
             + New Folder
           </button>
         </div>
-        <FoldersArea />
+        <FoldersArea
+          :activeStore="props.activeStore"
+        />
       </div>
       <div>
         <div class="filebar">
           <h2>Files</h2>
           <div class="options">
-            <button
-              class="listmode btn"
-              :class="{ activemode: mode == 'list' }"
-            >
+            <button class="listmode btn">
               <component :is="miscSvgList['list']" />
             </button>
-            <button
-              class="tilemode btn"
-              :class="{ activemode: mode == 'tile' }"
-            >
+            <button class="tilemode btn">
               <component :is="miscSvgList['tile']" />
             </button>
-            <button class="sortorder btn" @click="firstToLast = !firstToLast">
+            <button class="sortorder btn" @click="data.firstToLast.value = !data.firstToLast">
               <div class="svg">
                 <component :is="miscSvgList['sort']" />
               </div>
@@ -45,22 +41,27 @@
             </button>
           </div>
         </div>
-        <FilesArea :files="childFiles" />
+        <FilesArea
+          :activeStore="props.activeStore"
+        />
       </div>
     </div>
+    <StorageMenu :activeStore="props.activeStore" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { IFileMeta } from 'jackal.js'
-import { onBeforeMount, ref, Ref } from 'vue'
+import type { IFileMeta } from 'jackal.js'
+import { onBeforeMount, onMounted, ref, Ref } from 'vue'
 import FoldersArea from '@/components/Storage/FoldersArea.vue'
 import FilesArea from '@/components/Storage/FilesArea.vue'
+import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 
 import { miscSvgList } from '@/helpers/globals'
 
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
+import StorageMenu from '@/components/Storage/StorageMenu.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -86,6 +87,8 @@ onBeforeMount(async () => {
     const msg = props.activeStore.globalStorage.makeStorageInitMsg()
     await props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
     props.activeStore.globalWallet.setStorageInitStatus(true)
+  } else {
+    await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
   }
   data.initComplete.value = true
 
@@ -96,6 +99,14 @@ onBeforeMount(async () => {
       true
     )
   )
+
+  while (!props.activeStore.currDir) {
+    continue
+  }
+  data.activeStorage.value = true
+
+})
+onMounted(() => {
 })
 
 function sortStandard(a: IFileMeta, b: IFileMeta) {

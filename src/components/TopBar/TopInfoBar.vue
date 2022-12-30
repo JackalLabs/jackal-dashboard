@@ -3,7 +3,8 @@
       <component
         v-for="(element, index) in props.components"
         :key="index"
-        :is="topBarComponents[element]" 
+        :activeStore="props.activeStore"
+        :is="topBarComponents[element]"
       />
       <div class="account-info">
         <span class="icon jackal" aria-hidden="true">
@@ -25,7 +26,7 @@
 
 <script setup lang="ts">
 import { ref, Ref } from 'vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
 import { topBarComponents } from '@/helpers/componentSets'
 import { standardizeName } from '@/helpers/util'

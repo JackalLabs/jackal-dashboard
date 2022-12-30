@@ -45,10 +45,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, Ref } from 'vue'
-import { IFileDownloadHandler, IFileMeta } from 'jackal.js'
+import { ref, Ref } from 'vue'
+import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -104,8 +104,8 @@ async function downloadFile () {
 async function previewFile (status: boolean) {
   props.activeStore.updateLoadingStatus(true)
   if (!status) {
-    data.previewImg = ''
-    data.previewFileSrc = ''
+    data.previewImg.value = ''
+    data.previewFileSrc.value = ''
   } else {
     if (!props.activeStore.currDir) throw new Error('No CurrDir')
     const handler = await props.activeStore.globalFileIo.downloadFile(
@@ -119,9 +119,9 @@ async function previewFile (status: boolean) {
       type: file.type
     })
     if (fileType === 'image') {
-      data.previewImg = URL.createObjectURL(newBlob)
+      data.previewImg.value = URL.createObjectURL(newBlob)
     } else {
-      data.previewFileSrc = URL.createObjectURL(newBlob)
+      data.previewFileSrc.value = URL.createObjectURL(newBlob)
     }
   }
   props.activeStore.updateLoadingStatus(false)
@@ -146,7 +146,7 @@ function formatFileSize (size: number) {
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
 function toggleDropDown (status: boolean) {
-  data.dropdownOpen = status
+  data.dropdownOpen.value = status
 }
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')

@@ -11,8 +11,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 

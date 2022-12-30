@@ -12,10 +12,9 @@
 </template>
 
 <script setup lang="ts">
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { fileSvgList } from '@/helpers/globals'
 
-const props = defineProps<{ activeStore: IPseudovuex, name: string }>()
+const props = defineProps<{ name: string }>()
 </script>
 
 <style scoped lang="scss">

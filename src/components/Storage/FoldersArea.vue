@@ -32,7 +32,7 @@ interface IDataStore {
   dirs: Ref<string[]>,
 }
 
-if (!props.activeStore?.currDir) throw new Error('No CurrDir')
+if (!props.activeStore.currDir) throw new Error('No CurrDir')
 const data: IDataStore = {
   dirs: ref(props.activeStore.currDir.getChildDirs() || []),
 }

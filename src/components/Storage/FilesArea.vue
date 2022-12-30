@@ -5,8 +5,8 @@
       :key="index"
     >
       <SingleFile
+        :activeStore="props.activeStore"
         :meta="fileMeta"
-        :location="props.activeStore.currDir.getFullMerkle()"
       />
     </li>
   </ul>
@@ -14,12 +14,12 @@
     <p class="info-text">Click "Browse Files" to start uploading</p>
     <ul>
       <li
-        v-for="(fileMeta, index) in data.placeholderFiles"
+        v-for="(fileMeta, index) in data.placeholderFiles.value"
         :key="index"
       >
         <SingleFile
+          :activeStore="props.activeStore"
           :meta="fileMeta"
-          :location="'none'"
         />
       </li>
     </ul>
@@ -30,7 +30,7 @@
 import { computed, ref, Ref } from 'vue'
 import type { IFileMeta } from 'jackal.js'
 import SingleFile from '@/components/Storage/SingleFile.vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
