@@ -1,17 +1,19 @@
 <template>
-  <div class="a-stake-container">
+  <div class="card">
     <h2>{{ panelLabel }}</h2>
-    <p class="token-amount">{{ jklAmount }} <span>JKL</span></p>
-    <p class="bottom">
+    <p><span class="big">{{ jklAmount }}</span> JKL</p>
+    <p>
       <span v-if="usd" class="dollar-value">${{ usd }}</span>
+      <span class="dollar-value">$ 25 for test</span>
+    </p>
+    <div class="button-bar">
       <button
         v-if="buttonLabel"
-        class="primary-btn info-panel-btn"
         :style="{}"
         @click="buttonFunc">
         {{ buttonLabel }}
       </button>
-    </p>
+    </div>
   </div>
 </template>
 
@@ -27,135 +29,66 @@ defineProps({
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss" >
+// .card {
+//   h2.card {}
+//   p.token-amount {}
+//   p.token-amount {}
+//   .button-bar {}
+// }
 
-.a-stake-container {
-  padding-bottom:2rem;
-  text-align:left;
-  padding:1rem 1rem 3rem;
-  border-radius:14px;
-  background:rgba(130,224,155, 0.2);
+.card {
   position:relative;
-  h2, p {
-    padding:0;
-    margin:0;
-  }
-  button {
-    position:absolute; 
-    bottom:14px; 
-    right:14px;
-
-    border-color:transparent; 
-    outline-color:transparent;
-
-    padding:.25em 1em;
-    border-radius: 7px;
-  
-  }
-   
+  text-align:left;
+  padding:1rem;
+  border-radius:.5rem;
+  background:rgba(130,224,155, 0.2);
+  color:var(--clr-gray-cadet);
+  height:100%;
+  line-height: 1;
+  vertical-align: baseline;
 }
-ul.tiles {
+.card h2,
+.card p {
   padding:0;
   margin:0;
-  text-align:left;
-}
-li:nth-of-type(2) .a-stake-container{
-  background:rgba(63, 87, 179, 0.2);
-  button {
-    background:rgba(63, 87, 179, 1);
-  }
-}
-li:nth-of-type(3) .a-stake-container{
-  background:rgba(008,180,178, 0.2);
-  button {
-    background:rgba(008,180,178, 1);
-    color:var(--clr-black-fogra);
-  }
-}
-[curr-mode='light'] .a-stake-container {
-  opacity:.8;
-}
-
-.a-stake-container .token-amount {
-  font-size:30px;
-  font-weight: 600;
-  line-height:45px;
-}
-.a-stake-container .token-amount span {
   font-size:18px;
-  font-weight: 400;
-  line-height:27px;
-  display:inline;
+  font-size:1.125rem;
+  line-height: 1;
+  border:none;
+}
+.card p span.big {
+  font-weight:600;
+  font-size:30px;
 }
 
-// .a-stake-container button {
-//   background:inherit;;
-//   color:inherit;
-//   padding:0 1em;
- 
-// }
+.button-bar {
+  display:block;
+  text-align:right;
+}
+.card button {
+  border-color:transparent; 
+  outline-color:transparent;
+  padding:.25em 1em;
+  border-radius: 7px;
+}
 
-// .a-stake-container .primary-btn.info-panel-btn {
-//   border-radius: .5em;
-//   // background:rgba(240, 88, 152, 1);
-//   color:inherit;
-//   padding:0 1em;
-//   outline:1px solid white;
-   
-//   font-family:"Poppins", sans-serif;
-//   font-weight: 600;
-//   font-size:14px;
-//   line-height:1.5;
-  
-//   // outline:2px solid rgba(240, 88, 152, 1);
-//   // border:2px solid rgba(240, 88, 152, 1);
-//   transition:.3s ease;
-  
-//   position:absolute;
-//   bottom:1rem;
-//   right:1rem;
-// }
+.tile:nth-child(2) .card {
+  background:rgba(63, 87, 179, 0.2);
+}
+.tile:nth-child(2) .card .button-bar button {
+    background:rgba(63, 87, 179, 1);
+    color:var(--clr-white);
+  }
 
-// .a-stake-container .primary-btn.info-panel-btn:hover,
-// .a-stake-container .primary-btn.info-panel-btn:focus {
-//   // border-color:var(--clr-white) !important;
-//   // outline-color:var(--clr-black-fogra) !important;
-// }
-// [curr-mode='light'] .a-stake-container:nth-of-type(1){
-//   // background:rgba(240,158,088, 1);
-//   color:var(--clr-black-fogra);
-// }
-// .a-stake-container:nth-of-type(2){
- 
-// }
-// [curr-mode='light'] .a-stake-container:nth-of-type(2){
-//   // background:rgba(63, 87, 179, 1);
-//   .primary-btn.info-panel-btn{border:2px solid #A5B2C8}
-// }
-
-// .a-stake-container:nth-of-type(2) .primary-btn.info-panel-btn {
-//   background:rgba(63, 87, 179, 1);
-//   outline-color:rgba(63, 87, 179, 1);
-//   border-color:rgba(63, 87, 179, 1);
-//   color:inherit;
-
-// }
-
-// .a-stake-container:nth-of-type(3){
-  
-// }
-// [curr-mode='light'] .a-stake-container:nth-of-type(3){
-//   background:rgba(130,224,155, 1);
-//   color:var(--clr-black-fogra);
-//   .primary-btn.info-panel-btn{border:2px solid #0C3A3A}
-// }
+.tile:nth-child(3) .card {
+  background:rgba(240,158,88, 0.2);
+}
+.tile:nth-child(3) .card .button-bar button {
+  background:var(--clr-brown-sandy);
+  color:var(--clr-white);
+}
 
 
-// .a-stake-container:nth-of-type(3) .primary-btn.info-panel-btn {
-//   background:rgba(130,224,155, 1);
-//   outline-color:rgba(130,224,155, 1);
-//   border-color:rgba(130,224,155, 1);
-//   color:var(--clr-black-fogra);
-// }
 
 </style>

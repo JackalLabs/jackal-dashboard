@@ -1,7 +1,7 @@
 <template>
-  <div ref="component" class="storage-menu">
+  <aside ref="component" class="storage-menu">
     <div class="contents">
-      <div id="app-wallet" class="wallet">
+      <!-- <div id="app-wallet" class="wallet">
         <WalletIcon @click="triggerTest" />
         <p class="grey-text">{{ standardizeName(props.activeStore.getPrimaryRns()) }}</p>
       </div>
@@ -25,18 +25,17 @@
             <p class="grey-text">{{ data.jklBalance.value }} JKL</p>
           </div>
         </div>
-      </div>
-      <div class="uploads">
-        <h3>Upload Files</h3>
+      </div> -->
+      <div class="uploads box">
+        <h2>Upload Files</h2>
         <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
           <div v-if="!queueBlocklist.length" class="waiting" :class="data.dragging.value && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
-              <p class="grey-text">or</p>
+              
             </div>
-            <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
-            <button @click="triggerPicker" class="primary-btn">Browse Files</button>
+           
           </div>
           <div v-else-if="getQueue.length" class="ready">
             <img v-if="data.uploadingInProgress.value" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
@@ -50,6 +49,9 @@
             <button :disabled="data.uploadingInProgress.value" @click="betterProcessUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
+        <p class="grey-text">or</p>
+            <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
+            <button @click="triggerPicker" class="primary-btn">Browse Files</button>
       </div>
 <!--      <div class="integrations">-->
 <!--        <h3>Active Integrations</h3>-->
@@ -62,7 +64,7 @@
 <!--        </div>-->
 <!--      </div>-->
     </div>
-  </div>
+  </aside>
 </template>
 
 <script setup lang="ts">
@@ -219,98 +221,31 @@ const queueBlocklist = computed(() => props.activeStore.uploadQueue.map((meta: T
 const getQueue = computed(() => props.activeStore.uploadQueue)
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="scss">
+<style lang="scss">
 $uploadZoneMargins: 34px;
 $uploadZoneListHeightModifier: calc(#{$uploadZoneMargins} * 3);
 $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
 
-h3 {
-    font-size: 18px;
+.uploads h2 {
+    text-align:left;
+    border:none;
+    margin:.75rem 0 1rem;
 }
 
-.grey-text {
-  color: #757B87;
-}
-
-.right-menu {
-  display: flex;
-  color: #C0C5CE;
-  font-style: normal;
-  font-weight: 500;
-  overflow-y: auto;
-  overflow-x: hidden;
-  box-sizing: border-box;
-  padding-top: 12px;
-  width: 352px;
-  max-width: 352px;
-  min-width: 352px;
-}
-
-.right-menu::-webkit-scrollbar {
-    display: none;
-}
-
-.contents {
-  display: flex;
-  margin: 0 0px;
-  margin-top: 20px;
-  width: 100%;
-  flex-direction: column;
-  padding: 0px;
-  padding-right: 24px;
-  gap: 33px;
-}
-.contents > * {
-  background: #0B152C;
-  border-radius: 24px;
-}
-.wallet {
-  // background: #040D21;
-  // border: 2px solid #19202E; both in App.vue for lightmode toggle
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  padding: 0 1rem;
-}
-.wallet-icon{
-  margin-right: 1rem;
-  display: flex;
-  align-items: center;
-}
-
-.settings-menu {
-  display: flex;
-  flex-direction: column;
-}
-.balances {
-  padding: 1rem 2rem;
-}
-
-.token{
-  display: flex;
-  align-items: center;
-}
-.token-icon{
-  max-width: 30px;
-  max-height: 30px;
-  margin-right: 1rem;
-}
-.token-info{
-  line-height: 10px;
-}
 .uploads {
-  padding: 1rem 0.5rem;
+  border-radius: 1rem;
+  text-align:center;
+  padding:1rem;
 }
-.uploads h3 {
-  padding: 0 2rem;
-}
+
 .dropzone {
-  height: 250px;
-  margin: 24px;
-  padding: 1rem 0;
-  // background: #040D21; in App.vue for lightmode toggle
-  border-radius: 14px;
+  background:var(--clr-black-fogra);
+  border-radius:1rem;
+  padding:1rem .5rem 0;
+  border:1px solid transparent;
+}
+[curr-mode="light"] .dropzone {
+  background:var(--clr-gray-lavendar); 
 }
 .dropzone.active{
   border: 1px dashed #078286;
@@ -347,12 +282,13 @@ h3 {
 }
 
 .primary-btn{
-  padding: 1rem 2rem;
-  border-radius: 14px;
+  padding: .5rem 2rem;
+  border-radius: .5rem;
   // border: 1px solid #040D21; in app.vue
-  background-color: #078286;
+  background-color: #258181;
   color: #FFFFFF;
   font-weight: bold;
+  border:1px solid transparent;
 }
 
 .primary-btn:hover {
@@ -406,4 +342,59 @@ h3 {
   opacity: 85%;
   max-width: 70%;
 }
+
+// .right-menu {
+//   display: flex;
+//   color: #C0C5CE;
+//   font-style: normal;
+//   font-weight: 500;
+//   overflow-y: auto;
+//   overflow-x: hidden;
+//   box-sizing: border-box;
+//   padding-top: 12px;
+//   width: 352px;
+//   max-width: 352px;
+//   min-width: 352px;
+// }
+
+// .right-menu::-webkit-scrollbar {
+//     display: none;
+// }
+
+
+.wallet {
+  // background: #040D21;
+  // border: 2px solid #19202E; both in App.vue for lightmode toggle
+  // border-radius: 16px;
+  // display: flex;
+  // align-items: center;
+  // padding: 0 1rem;
+}
+// .wallet-icon{
+//   margin-right: 1rem;
+//   display: flex;
+//   align-items: center;
+// }
+
+// .settings-menu {
+//   display: flex;
+//   flex-direction: column;
+// }
+// .balances {
+//   padding: 1rem 2rem;
+// }
+
+// .token{
+//   display: flex;
+//   align-items: center;
+// }
+// .token-icon{
+//   max-width: 30px;
+//   max-height: 30px;
+//   margin-right: 1rem;
+// }
+// .token-info{
+//   line-height: 10px;
+// }
+
 </style>
