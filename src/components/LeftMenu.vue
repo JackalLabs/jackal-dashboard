@@ -5,7 +5,7 @@
           <JackalLogo v-if="data.menuActive" />
           <JackalHead v-else />
         </div>
-        
+
         <ul :class="[!data.menuActive && 'no-left-menu']">
           <li>
             <router-link
@@ -80,15 +80,15 @@ const data: IData = {
 // const emit = defineEmits(["toggleMenu"]);
 
 function toggleMenu() {
-  const ourtoggle = document.getElementById("navtoggle");
-  const ourtogglestate = ourtoggle.getAttribute("aria-pressed");
-  const ournav = document.getElementsByClassName("app-nav");
-  if(ourtogglestate == "false"){
-    ourtoggle.setAttribute('aria-pressed',"true");
-    ournav[0].classList.add('collapse');
+  const ourToggle = document.getElementById("navtoggle") as HTMLElement;
+  const ourToggleState = ourToggle.getAttribute("aria-pressed");
+  const ourNav = document.getElementsByClassName("app-nav");
+  if(ourToggleState == "false"){
+    ourToggle.setAttribute('aria-pressed',"true");
+    ourNav[0].classList.add('collapse');
   }else{
-    ourtoggle.setAttribute('aria-pressed',"false");
-    ournav[0].classList.remove('collapse');
+    ourToggle.setAttribute('aria-pressed',"false");
+    ourNav[0].classList.remove('collapse');
   }
 }
 function toggleLight() {
