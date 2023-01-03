@@ -27,19 +27,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, Ref } from 'vue'
+import { computed, ref, Ref, watch } from 'vue'
 import type { IFileMeta } from 'jackal.js'
 import SingleFile from '@/components/Storage/SingleFile.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
+import { prop } from 'vue-class-component'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
+  // files: Ref<IFileMeta[]>
   placeholderFiles: Ref<IFileMeta[]>
 }
 
 const data: IDataStore = {
+  // files: ref([] as IFileMeta[]),
   placeholderFiles: ref([
     {
       name: 'Important Doc',
@@ -67,7 +70,8 @@ function triggerAlertsEvent (message: string, error: boolean) {
   eventEmit('alerts', { message, error })
 }
 
-const files = computed(() => props.activeStore.currDir?.getChildFiles() || [])
+const files = computed(() => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || [])
+// watch(props.activeStore.uploadQueue, () => data.files.value = props.activeStore.currDir?.getChildFiles() || [])
 </script>
 
 <style scoped lang="scss">

@@ -1,6 +1,6 @@
 <template>
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
-   
+
 
       <div v-if="data.activeStore === null" class="patience">
         <img
@@ -12,9 +12,9 @@
       <div v-else class="app-container">
         <ProgressLinear v-if="data.processing"/>
         <LeftMenu :current="currNavPath" />
-        
+
         <div class="app-body">
-         
+
             <Suspense>
               <router-view
                 :activeStore="data.activeStore"
@@ -26,7 +26,7 @@
 
         </div>
       </div>
-   
+
     <AlertsModule
       v-if="data.showAlerts"
       :error="data.alerts.error"
@@ -85,8 +85,8 @@ const appRoot: Ref<HTMLElement | null> = ref(null)
 
 watch(() => bus.value.get('alerts'), (val) => {
   const [alertsEventBus] = val || []
-  // alertsEventListener({message: alertsEventBus.message, error: alertsEventBus.error})
-  alertsEventListenerTest({message: alertsEventBus.message, error: alertsEventBus.error, active: !data.value.showAlerts})
+  alertsEventListener({message: alertsEventBus.message, error: alertsEventBus.error})
+  // alertsEventListenerTest({message: alertsEventBus.message, error: alertsEventBus.error, active: !data.value.showAlerts})
 })
 watch(() => bus.value.get('progress'), () => {
   data.value.processing = !data.value.processing

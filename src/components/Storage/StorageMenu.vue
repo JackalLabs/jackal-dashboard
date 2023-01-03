@@ -33,14 +33,16 @@
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
-              
+
             </div>
-           
+
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <img v-if="data.uploadingInProgress.value" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
-<!--            <img v-if="uploadingInProgress && getCurrMode === 'light'" class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />-->
-            <div v-else-if="!data.uploadingInProgress.value" class="queue-list">
+            <template v-if="data.uploadingInProgress.value">
+              <img v-if="getCurrMode === 'dark'" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
+              <img v-else class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />
+            </template>
+            <div v-else class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ truncate(name) }}</span><span>test</span>
                 <button @click="stripFromQueue" :id="name"><component :is="miscSvgList['cancel']" :key="index" /></button>
@@ -53,39 +55,25 @@
             <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
       </div>
-<!--      <div class="integrations">-->
-<!--        <h3>Active Integrations</h3>-->
-<!--        <div v-for="(item, index) in intItems" :key="index" class="integration-list">-->
-<!--          <img class="integration-icon" src="../../public/jkl_token_icon.png" />-->
-<!--          <div class="integration-info">-->
-<!--            <p>{{ item.title }}</p>-->
-<!--            <p class="grey-text">{{ item.description }}</p>-->
-<!--          </div>-->
-<!--        </div>-->
-<!--      </div>-->
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import IRnsItem from '@/interfaces/IRnsItem'
-import { Options, Vue } from 'vue-class-component'
-import { IFileUploadHandler, FileUploadHandler, TFileOrFFile, IFileMeta, IFolderHandler } from 'jackal.js'
+import { computed, ref } from 'vue'
+import { FileUploadHandler } from 'jackal.js'
+
+import type { Ref } from 'vue'
+import type { IFileUploadHandler, TFileOrFFile, IFileMeta, IFolderHandler } from 'jackal.js'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 import { miscSvgList } from '@/helpers/globals'
-import WalletIcon from '@/assets/svg/WalletIcon.vue'
+import { truncate } from '@/helpers/util'
+import useEventsBus from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
-import { truncate, standardizeName } from '@/helpers/util'
-import { getStore } from '@/pseudovuex'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { Ref } from 'vue'
-import { computed, ref } from 'vue'
-import useEventsBus from '@/helpers/eventBus'
-
-
 const props = defineProps<{ activeStore: IPseudovuex }>()
-const emit = defineEmits(['notification'])
+// const emit = defineEmits(['notification'])
 
 interface IDataStore {
   uploadingInProgress: Ref<boolean>,
@@ -112,18 +100,19 @@ const singleFile: Ref<HTMLElement | null> = ref(null)
 const component: Ref<HTMLElement | null> = ref(null)
 
 const { eventEmit } = useEventsBus()
-function triggerTest () {
-  eventEmit('testEvent', { message: 'Hello', error: false })
+function triggerAlerts (message: string, error: boolean) {
+  eventEmit('alerts', { message, error })
 }
-function saveSettings () {
-  if (storeSettings.rns) {
-    props.activeStore.setPrimaryRns(storeSettings.rns.value)
-  }
-  if (storeSettings.provider) {
-    // props.activeStore.globalFileIo.forceProvider({ ip: storeUpdates.provider.value })
-  }
-  storeSettings.showMenu.value = false
-}
+
+// function saveSettings () {
+//   if (storeSettings.rns) {
+//     props.activeStore.setPrimaryRns(storeSettings.rns.value)
+//   }
+//   if (storeSettings.provider) {
+//     // props.activeStore.globalFileIo.forceProvider({ ip: storeUpdates.provider.value })
+//   }
+//   storeSettings.showMenu.value = false
+// }
 function dragover (e: any) {
   e.preventDefault()
   data.dragging.value = true
@@ -145,11 +134,9 @@ interface IProcessable {
 }
 
 async function processQueuePrep (toQueue: IProcessable) {
-
-
   const preQueue: File[] = []
 
-  if (toQueue.items?.length) {
+  if (toQueue.items?.length && toQueue.items[0].kind === 'file') {
     const { items } = toQueue
     preQueue.push(
       ...[...items].filter(file => file.kind === 'file' && !queueBlocklist.value.includes(file.getAsFile()?.name || ''))
@@ -161,12 +148,12 @@ async function processQueuePrep (toQueue: IProcessable) {
       ...[...files].filter(file => !queueBlocklist.value.includes(file.name))
     )
   } else {
-    console.warn('is something wrong in doDrop ???')
+    console.warn('is something wrong in processQueuePrep ???')
   }
 
   const preppedQueue: IFileUploadHandler[] = await Promise.all(
     preQueue.map(async (file) => {
-      return await FileUploadHandler.trackFile(file, props.activeStore.getFileParent()) as IFileUploadHandler
+      return await FileUploadHandler.trackFile(file, props.activeStore.getFileParent())
     }))
   console.dir(preppedQueue)
   props.activeStore.addToQueue(preppedQueue)
@@ -196,7 +183,7 @@ async function betterProcessUploads () {
   const metas: IFileMeta[] = props.activeStore.uploadQueue.map((handler: TFileOrFFile) => (handler as IFileUploadHandler).getMeta())
   const prevChildren = { ...props.activeStore.currDir?.getChildFiles() }
   props.activeStore.addChildFiles(metas)
-  props.activeStore.addToQueue([...props.activeStore.uploadQueue, props.activeStore.currDir as IFolderHandler])
+  props.activeStore.addToQueue([props.activeStore.currDir as IFolderHandler])
   await props.activeStore.globalFileIo.uploadFiles(
     props.activeStore.uploadQueue,
     props.activeStore.globalWallet.getJackalAddress(),
@@ -208,17 +195,18 @@ async function betterProcessUploads () {
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
-  triggerNotification('Upload Completed', false)
+  triggerAlerts('Upload Completed', false)
 }
-function triggerNotification (message: string, error: boolean) {
-  emit('notification', {
-    message,
-    error
-  })
-}
+// function triggerNotification (message: string, error: boolean) {
+//   emit('notification', {
+//     message,
+//     error
+//   })
+// }
 
 const queueBlocklist = computed(() => props.activeStore.uploadQueue.map((meta: TFileOrFFile) => meta.getWhoAmI()))
 const getQueue = computed(() => props.activeStore.uploadQueue)
+const getCurrMode = computed(() => document.documentElement.getAttribute("curr-mode"))
 </script>
 
 <style lang="scss">
@@ -245,7 +233,7 @@ $uploadZoneSides: calc(#{$uploadZoneMargins} * 2);
   border:1px solid transparent;
 }
 [curr-mode="light"] .dropzone {
-  background:var(--clr-gray-lavendar); 
+  background:var(--clr-gray-lavendar);
 }
 .dropzone.active{
   border: 1px dashed #078286;
