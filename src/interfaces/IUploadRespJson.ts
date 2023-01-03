@@ -1,4 +1,4 @@
-export interface UploadRespJson {
+export default interface IUploadRespJson {
   dir?: boolean;
   iv?: Uint8Array;
   key?: Uint8Array;

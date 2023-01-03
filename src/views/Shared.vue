@@ -12,10 +12,9 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { Options, Vue } from 'vue-class-component'
-import { getViewingKey } from '@/helpers/util'
-import SharedFile from '@/components/SharedFile.vue'
+import SharedFile from '@/components/Storage/SharedFile.vue'
 
 @Options({
   components: {
@@ -33,56 +32,56 @@ import SharedFile from '@/components/SharedFile.vue'
   computed: {},
   mounted () {
     // query all messages (this fn should prolly be on its own in util :D )
-    const queryAllMessages = async () => {
-      this.updateLoadingStatus(true)
-      try {
-        const res = await this.getJackalContract?.get_messages(getViewingKey())
-
-        // Filter out the first placeholder message
-        let messages = await res && res.messages.filter((e, i) => {
-          return i !== 0 && e
-        })
-
-        // parse JSON contents
-        messages = messages && messages.map(e => {
-          return {
-            contents: JSON.parse(e.contents),
-            owner: e.owner
-          }
-        })
-
-        // Filter files that got access revoked
-        const filtered = filterMessages(messages)
-
-        await this.updateAllMessages(filtered)
-      } catch (error) {
-        console.log(error)
-      }
-      this.updateLoadingStatus(false)
-    }
-
-    const filterMessages = (sample) => {
-      const math = {}
-      const result = []
-      sample && sample.map(
-        e => {
-          const { path, value } = e.contents
-          math[path] = math[path] || 0
-          math[path] = math[path] + value
-        }
-      )
-      sample && sample.map(
-        e => {
-          const { path } = e.contents
-          if (math[path] === 1) {
-            result.push(e)
-          }
-        }
-      )
-      return result
-    }
-
-    queryAllMessages()
+    // const queryAllMessages = async () => {
+    //   this.updateLoadingStatus(true)
+    //   try {
+    //     const res = await this.getJackalContract?.get_messages(getViewingKey())
+    //
+    //     // Filter out the first placeholder message
+    //     let messages = await res && res.messages.filter((e, i) => {
+    //       return i !== 0 && e
+    //     })
+    //
+    //     // parse JSON contents
+    //     messages = messages && messages.map(e => {
+    //       return {
+    //         contents: JSON.parse(e.contents),
+    //         owner: e.owner
+    //       }
+    //     })
+    //
+    //     // Filter files that got access revoked
+    //     const filtered = filterMessages(messages)
+    //
+    //     await this.updateAllMessages(filtered)
+    //   } catch (error) {
+    //     console.log(error)
+    //   }
+    //   this.updateLoadingStatus(false)
+    // }
+    //
+    // const filterMessages = (sample) => {
+    //   const math = {}
+    //   const result = []
+    //   sample && sample.map(
+    //     e => {
+    //       const { path, value } = e.contents
+    //       math[path] = math[path] || 0
+    //       math[path] = math[path] + value
+    //     }
+    //   )
+    //   sample && sample.map(
+    //     e => {
+    //       const { path } = e.contents
+    //       if (math[path] === 1) {
+    //         result.push(e)
+    //       }
+    //     }
+    //   )
+    //   return result
+    // }
+    //
+    // queryAllMessages()
   }
 })
 

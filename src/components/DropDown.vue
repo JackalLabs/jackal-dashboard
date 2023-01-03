@@ -11,10 +11,37 @@
         </div>
     </div>
 </div>
+  <ul class="dropdown-content">
+    <li
+      v-for="(item, i) in items"
+      :key="i"
+      class="menu-item"
+      @click="emitEvent(item.action)"
+    >
+      <component :is="item.svg"/>
+<span>{{item.name}}</span>
+    </li>
+  </ul>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { Options, Vue } from 'vue-class-component'
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { IFileMeta } from 'jackal.js'
+import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
+import { computed } from 'vue'
+
+
+interface menuItem {
+  svg: string,
+  label: string,
+  emitTag: string
+}
+
+const props = defineProps<{ menuItems: menuItem[] }>()
+const work = computed(() => props.menuItems.map((item) => item.emitTag))
+const emit = defineEmits(value[props.menuItems])
+
 
 @Options({
   props: [

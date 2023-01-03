@@ -1,0 +1,13 @@
+/* _text.scss
+----------------------------------------------- */
+ @font-face {
+    font-family: "Poppins";
+    src: local("Poppins"),
+    url(assets/fonts/Poppins/Poppins-Regular.ttf) format("truetype");
+  }
+  
+  @font-face {
+    font-family: "PoppinsSemi";
+    src: local("PoppinsSemi"),
+    url(assets/fonts/Poppins/Poppins-Medium.ttf) format("truetype");
+  }

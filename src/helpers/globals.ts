@@ -1,15 +1,34 @@
-import PdfIconSvg from '@/assets/svg/icons/pdf.vue'
-import TxtIconSvg from '@/assets/svg/icons/txt.vue'
-import ImgIconSvg from '@/assets/svg/icons/img.vue'
-import GIFIconSvg from '@/assets/svg/icons/gif.vue'
-import Mp4IconSvg from '@/assets/svg/icons/mp4.vue'
-import DocIconSvg from '@/assets/svg/icons/doc.vue'
-import FallBackIcon from '@/assets/svg/icons/fallback.vue'
+/** File Icons */
+import PdfIconSvg from '@/assets/svg/icons/PdfFileIcon.vue'
+import TxtIconSvg from '@/assets/svg/icons/TxtFileIcon.vue'
+import ImgIconSvg from '@/assets/svg/icons/ImgFileIcon.vue'
+import GIFIconSvg from '@/assets/svg/icons/GifFileIcon.vue'
+import Mp4IconSvg from '@/assets/svg/icons/Mp4FileIcon.vue'
+import DocIconSvg from '@/assets/svg/icons/DocFileIcon.vue'
+import ZipIcon from '@/assets/svg/icons/ZipFileIcon.vue'
+import FallBackIcon from '@/assets/svg/icons/FallbackFileIcon.vue'
+/** Nav Icons */
+import HomeIcon from '@/assets/svg/HomeIcon.vue'
+import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
+import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
+import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
+/** Other Icons */
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
-import ZipIcon from '@/assets/svg/ZipIcon.vue'
-import { TestnetConfig } from '@/interfaces/ITestnetConfig'
+import WalletIcon from '@/assets/svg/WalletIcon.vue'
+import CancelIcon from '@/assets/svg/CancelIcon.vue'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import ListIcon from '@/assets/svg/ListIcon.vue'
+import SquaresIcon from '@/assets/svg/SquaresIcon.vue'
+import SortIcon from '@/assets/svg/SortIcon.vue'
+import FolderIcon from '@/assets/svg/FolderIcon.vue'
 
-export const svgMasterList: { [name: string]: any } = {
+import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
+import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
+import ShareIcon from '@/assets/svg/ShareIcon.vue'
+import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+
+export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
   plain: TxtIconSvg,
   jpg: ImgIconSvg,
@@ -21,15 +40,38 @@ export const svgMasterList: { [name: string]: any } = {
   mp4: Mp4IconSvg,
   html: DocIconSvg,
   sh: DocIconSvg,
-  optionsIcon: OptionsIcon,
   zip: ZipIcon,
-  fallback: FallBackIcon
+  fallback: FallBackIcon,
+  folder: FolderIcon
+}
+export const navSvgList: { [name: string]: any } = {
+  home: HomeIcon,
+  tagged: TaggedIcon,
+  gov: GovernanceIcon,
+  settings: SettingsIcon
+}
+
+export const miscSvgList: { [name: string]: any } = {
+  cancel: CancelIcon,
+  upload: UploadIcon,
+  wallet: WalletIcon,
+  list: ListIcon,
+  squares: SquaresIcon,
+  sort: SortIcon,
+  settings: SettingsIcon,
+  folder: FolderIcon,
+  delete: DeleteIcon,
+  download: DownloadIcon,
+  share: ShareIcon,
+  link: GetLinkIcon,
+  options: OptionsIcon,
+
 }
 
 /**
  * Keplr Config
  */
-export const JackalMainnetConfig: TestnetConfig = {
+export const JackalMainnetConfig: ITestnetConfig = {
   chainId: 'jackal-1',
   chainName: 'Jackal Mainnet',
   rpc: 'https://rpc.jackalprotocol.com',
@@ -62,17 +104,17 @@ export const JackalMainnetConfig: TestnetConfig = {
     {
       coinDenom: 'JKL',
       coinMinimalDenom: 'ujkl',
-      coinDecimals: 6
+      coinDecimals: 6,
+      gasPriceStep: {
+        low: 0.1,
+        average: 0.25,
+        high: 0.4
+      }
     }
   ],
-  gasPriceStep: {
-    low: 0.1,
-    average: 0.25,
-    high: 0.4
-  },
   features: []
 }
-export const JackalLocalnetConfig: TestnetConfig = {
+export const JackalLocalnetConfig: ITestnetConfig = {
   chainId: 'canine-1',
   chainName: 'jackal localnet',
   rpc: 'http://localhost:26657',
@@ -105,13 +147,13 @@ export const JackalLocalnetConfig: TestnetConfig = {
     {
       coinDenom: 'JKL',
       coinMinimalDenom: 'ujkl',
-      coinDecimals: 6
+      coinDecimals: 6,
+      gasPriceStep: {
+        low: 0.1,
+        average: 0.25,
+        high: 0.4
+      }
     }
   ],
-  gasPriceStep: {
-    low: 0.1,
-    average: 0.25,
-    high: 0.4
-  },
   features: []
 }

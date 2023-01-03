@@ -1,0 +1,117 @@
+/******************************************/
+/********** Site Specific Reset ***********/
+/******************************************/
+
+/** archatecture **/
+.app-container * {
+  box-sizing: border-box;
+  color: inherit;
+}
+.app-container a {
+  text-decoration: none;
+}
+
+*:focus {
+  /* https://www.w3.org/WAI/WCAG21/Techniques/css/C40 */
+  outline: 2px transparent solid;
+  box-shadow: 0 0 0 2px #f9f9d1, 0 0 0 4px #396196, 0 0 4px 8px #f9f9d1;
+}
+
+.app-container h1,
+.app-container h2,
+.app-container h3,
+.app-container h4,
+.app-container h5,
+.app-container h6 {
+  padding:0;
+  margin:2rem 0 0 0;
+  line-height: .5;
+  color:inherit;
+}
+
+.app-container h1 {
+  font-size: 24px;
+  font-size:1.5rem;
+  margin-bottom:1.5rem;
+}
+.app-container h2 {
+  font-size:18px;
+  font-size:1.125rem;
+  padding-bottom:.5rem;
+}
+[curr-mode="light"] .app-container h2 {
+  border-bottom-color:var(--clr-gray-med);
+}
+.app-container h3 {
+  text-transform: uppercase;
+}
+[curr-mode="light"] .app-container h3 {
+  text-transform: uppercase;
+}
+
+body main p,
+body main ul,
+body main ol {
+  line-height: 1.5;
+}
+body * {
+  box-sizing: border-box;
+  font-family: "Poppins";
+  font-size: 16px;
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+/******************************************/
+/************** UTILS *********************/
+/******************************************/
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.box {
+  background: var(--clr-box-bg);
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+[curr-mode="light"] .box {
+  background: #fafafa;
+  color: inherit;
+}
+
+
+
+
+/* tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top:1rem;
+}
+  table caption {
+    text-align: left;
+    padding-bottom: 0.5rem;
+  }
+  table thead th {
+      font-weight: bold;
+      text-align: left;
+    }
+  
+  table tbody th,
+  table tbody td {
+    text-align: left;
+  }
+  caption {
+    border-bottom: 1px solid #666;
+  }
+
