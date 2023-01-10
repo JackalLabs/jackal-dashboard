@@ -35,6 +35,11 @@ interface IDataStore {
 const data: IDataStore = {
   existingNames: await props.activeStore.getAllOwnedRnsNames()
 }
+
+function listRns () {
+  const msg = props.activeStore.globalRns.makeListMsg('test', '1ujkl')
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
 </script>
 
 <style lang="scss"></style>
