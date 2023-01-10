@@ -7,22 +7,22 @@
         <ul class="tiles">
           <li class="tile">
             <StakingPanel
-              :panel-label="'Total Staked'"
-              :jkl-amount="38172.62"
+              :panelLabel="'Total Staked'"
+              :jklAmount="38172.62"
             />
           </li>
           <li class="tile">
             <StakingPanel
-              :panel-label="'Available to Stake'"
-              :jkl-amount="11123.45"
-              :button-label="'Stake'"
+              :panelLabel="'Available to Stake'"
+              :jklAmount="11123.45"
+              :buttonLabel="'Stake'"
             />
           </li>
           <li class="tile">
             <StakingPanel
-              :panel-label="'Claimable Rewards'"
-              :jkl-amount=".12345"
-              :button-label="'Claim'"
+              :panelLabel="'Claimable Rewards'"
+              :jklAmount=".12345"
+              :buttonLabel="'Claim'"
             />
           </li>
         </ul>
