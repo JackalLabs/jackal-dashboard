@@ -43,7 +43,7 @@
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
     "@cosmjs/stargate": "^0.28.11",
-    "jackal.js": "^1.1.8",
+    "jackal.js": "file:jackal.js-1.1.8.tgz",
     "make-random": "^3.0.0",
     "node-stdlib-browser": "^1.2.0",
     "vue": "^3.2.45",

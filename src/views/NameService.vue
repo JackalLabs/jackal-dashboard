@@ -77,21 +77,21 @@ const data: IDataStore = {
 }
 
 const dummyData: IRnsRegistrationItem = {
-  nameToRegister: "Hello",
-  yearsToRegister: 2023,
-  data: "This is data"
+  nameToRegister: `${Date.now()}.jkl`,
+  yearsToRegister: 3,
+  data: "{}"
 }
 
 function listRns (rns: string, price: string) {
-  const msg = props.activeStore.globalRns.makeListMsg(rns, price)
-  // console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  const msg = props.activeStore.globalRns.makeListMsg(`${rns}.jkl`, `${price}ujkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 
   data.forSale.value[rns] = price
 }
 
 function unlistRns (rns: string) {
-  const msg = props.activeStore.globalRns.makeDelistMsg(rns)
-  // console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  const msg = props.activeStore.globalRns.makeDelistMsg(`${rns}.jkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 
   delete data.forSale.value[rns]
 }
