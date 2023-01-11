@@ -12,6 +12,9 @@ import type {
   IStoragePaymentInfo
 } from 'jackal.js'
 
+import type IRnsBidItem from '../IRnsBidItem'
+import type IRnsForSaleItem from '../IRnsForSaleItem'
+
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
