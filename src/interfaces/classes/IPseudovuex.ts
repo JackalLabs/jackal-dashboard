@@ -48,5 +48,9 @@ export default interface IPseudovuex {
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
+  getSingleBid (): Promise<IRnsBidItem>
+  getAllBids (): Promise<string[]>
+  getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
+  getAllForSaleRnsNames (): Promise<string[]>
   getAllOwnedRnsNames (): Promise<string[]>
 }
