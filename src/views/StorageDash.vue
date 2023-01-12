@@ -1,51 +1,45 @@
 <template>
-  
-    <div v-if="data.activeStorage.value" class="template-container">
-      <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
-      <div class="main-container">
-        <main>
-          <h1>[Storage]</h1>
-          <div v-if="data.initComplete.value" class="content">
-            
-            <h2>Available Folders</h2>
-            <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
-              + New Folder
+  <div v-if="data.activeStorage.value" class="template-container">
+    <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
+    <div class="main-container">
+      <main>
+        <h1>[Storage]</h1>
+        <div v-if="data.initComplete.value" class="content">
+          <h2>Available Folders</h2>
+          <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
+            + New Folder
+          </button>
+          <FoldersArea
+            :activeStore="props.activeStore"
+          />
+          <h2>Files</h2>
+          <div class="tiles">
+            <button class="listmode btn">
+              <component :is="miscSvgList['list']" />
             </button>
-           
-            <FoldersArea
-              :activeStore="props.activeStore"
-            />
-
-            <h2>Files</h2>
-            <div class="tiles">
-              <button class="listmode btn">
-                <component :is="miscSvgList['list']" />
-              </button>
-              <button class="tilemode btn">
-                <component :is="miscSvgList['tile']" />
-              </button>
-              <button class="sortorder btn" @click="data.firstToLast.value = !data.firstToLast">
-                <div class="svg">
-                  <component :is="miscSvgList['sort']" />
-                </div>
-                <span>Name</span>
-              </button>
-              <button class="select btn">
-                <span>Select</span>
-              </button>
-            </div>
-
-            <FilesArea
-              :activeStore="props.activeStore"
-            />
-            
-          </div><!-- /.content -->
-        </main>
-        <aside>
-          <StorageMenu :activeStore="props.activeStore" />
-        </aside>
-      </div><!-- main-container -->
-    </div>
+            <button class="tilemode btn">
+              <component :is="miscSvgList['tile']" />
+            </button>
+            <button class="sortorder btn" @click="data.firstToLast.value = !data.firstToLast">
+              <div class="svg">
+                <component :is="miscSvgList['sort']" />
+              </div>
+              <span>Name</span>
+            </button>
+            <button class="select btn">
+              <span>Select</span>
+            </button>
+          </div>
+          <FilesArea
+            :activeStore="props.activeStore"
+          />
+        </div><!-- /.content -->
+      </main>
+      <aside>
+        <StorageMenu :activeStore="props.activeStore" />
+      </aside>
+    </div><!-- main-container -->
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -69,12 +63,16 @@ function triggerAlertsEvent (message: string, error: boolean) {
 }
 
 interface IDataStore {
+  topBarElements: string[],
   initComplete: Ref<boolean>,
   firstToLast: Ref<boolean>,
   activeStorage: Ref<boolean>
 }
 
 const data: IDataStore = {
+  topBarElements: [
+    'breadcrumbs'
+  ],
   initComplete: ref(false),
   firstToLast: ref(true),
   activeStorage: ref(false)
@@ -90,13 +88,15 @@ onBeforeMount(async () => {
   }
   data.initComplete.value = true
 
-  props.activeStore.setCurrDir(
-    await props.activeStore.globalFileIo.downloadFile(
-      'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-      props.activeStore.globalWallet.getJackalAddress(),
-      true
+  if (!props.activeStore.currDir) {
+    props.activeStore.setCurrDir(
+      await props.activeStore.globalFileIo.downloadFile(
+        'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+        props.activeStore.globalWallet.getJackalAddress(),
+        true
+      )
     )
-  )
+  }
 
   while (!props.activeStore.currDir) {
     continue

@@ -2,24 +2,35 @@
     <nav aria-label="breadcrumb">
       <ul class="box">
         <li
-          v-for="(name, index) in location"
+          v-for="(name, index) in location()"
           :key="index"
-        > <a href="#" @click="newLoc(name)">{{ name }}</a></li>
+        >
+          <a href="#" @click="jumpToBreadcrumb(index)">{{ name }}</a>
+        </li>
       </ul>
     </nav>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const location = computed(() => ['Home', 'pictures', 'tuscany2018',])
+function location () {
+  if (props.activeStore.currDir) {
+    const loc = props.activeStore.getFileParent().split('/')
+    loc.shift()
+    return loc
+  } else {
+    return ['Home', 'pictures', 'tuscany2018'] // placeholder location for test page
+  }
+}
 
-function newLoc (name: string) {
-  const path = props.activeStore.getFileParent()
-  props.activeStore.setCurrentFolder(path, name)
+function jumpToBreadcrumb (index: number) {
+  const indexWithOffset = Number(index) + 1
+  const path = props.activeStore.getFileParent().split('/')
+  const newPath = path.slice(0, indexWithOffset)
+  props.activeStore.setCurrentFolder(newPath.join('/'), path[indexWithOffset])
 }
 </script>
 

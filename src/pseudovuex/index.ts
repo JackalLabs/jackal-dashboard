@@ -91,7 +91,7 @@ export default class PStore implements IPseudovuex {
     console.dir(dest)
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    // this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
   }
 
   async setUsage (): Promise<void> {
@@ -142,9 +142,10 @@ export default class PStore implements IPseudovuex {
     // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
 
     const name = prompt('Enter New Folder Name') as string || ''
+    if (!name) throw new Error('Folder Creation Cancelled')
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
-    // await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
     this.currDir = newDir
   }
 
