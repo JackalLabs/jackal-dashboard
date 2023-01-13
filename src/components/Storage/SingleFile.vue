@@ -13,7 +13,7 @@
     <li @click="downloadFile">
       <ul>
         <li>{{ props.meta.name }}</li>
-        <li>{{ data.fileShortType.toUpperCase() || 'Unknown' }} File</li>
+<!--        <li>{{ data.fileShortType.toUpperCase() || 'Unknown' }} File</li>-->
         <li>{{ formatFileSize(props.meta.size) }}</li>
       </ul>
     </li>
@@ -51,7 +51,7 @@ import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
-
+console.log(props.meta.type)
 interface menuItem {
   svg: string,
   label: string,
