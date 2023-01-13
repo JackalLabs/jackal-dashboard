@@ -14,7 +14,7 @@
             </button>
             <button 
               class="primary-btn"
-              @click="unlistRns(rns)">
+              @click="delistRns(rns)">
               Unlist
             </button>
           </li>
@@ -46,6 +46,7 @@ import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { onBeforeMount, ref } from 'vue'
 import type { Ref } from 'vue'
+import type { IRnsRecordItem, IRnsRegistrationItem } from 'jackal.js/dist/interfaces';
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -64,12 +65,6 @@ interface IDataStore {
   forSale: Ref<{ [key: string] : string }>
 }
 
-interface IRnsRegistrationItem {
-  nameToRegister: string,
-  yearsToRegister: number,
-  data: string
-}
-
 const data: IDataStore = {
   existingNames: await props.activeStore.getAllOwnedRnsNames(),
   placeholder: ['a', 'b', 'c'],
@@ -82,6 +77,45 @@ const dummyData: IRnsRegistrationItem = {
   data: "{}"
 }
 
+// Functions relating to rnsHandler in jackal.js
+
+function acceptBid(rns: string, from: string) {
+  const msg = props.activeStore.globalRns.makeAcceptBidMsg(`${rns}.jkl`, from)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function addRecord(recordValues: IRnsRecordItem) {
+  const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function bidRns(rns: string, bid: string) {
+  const msg = props.activeStore.globalRns.makeBidMsg(`${rns}.jkl`, `${bid}ujkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function buyRns (rns: string) {
+  const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function cancelBidRns(rns: string) {
+  const msg = props.activeStore.globalRns.makeCancelBidMsg(`${rns}.jkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function delistRns (rns: string) {
+  const msg = props.activeStore.globalRns.makeDelistMsg(`${rns}.jkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+
+  delete data.forSale.value[rns]
+}
+
+function deleteRecord(rns: string) {
+  const msg = props.activeStore.globalRns.makeDelRecordMsg(`${rns}.jkl`)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
 function listRns (rns: string, price: string) {
   const msg = props.activeStore.globalRns.makeListMsg(`${rns}.jkl`, `${price}ujkl`)
   console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
@@ -89,20 +123,13 @@ function listRns (rns: string, price: string) {
   data.forSale.value[rns] = price
 }
 
-function unlistRns (rns: string) {
-  const msg = props.activeStore.globalRns.makeDelistMsg(`${rns}.jkl`)
-  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
-
-  delete data.forSale.value[rns]
-}
-
-function buyRns (rns: string) {
-  const msg = props.activeStore.globalRns.makeBuyMsg(rns)
-  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
-}
-
 function registerRns (registrationValues: IRnsRegistrationItem) {
   const msg = props.activeStore.globalRns.makeNewRegistrationMsg(registrationValues)
+  console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+}
+
+function transferRns(rns: string, receiver: string) {
+  const msg = props.activeStore.globalRns.makeTransferMsg(`${rns}.jkl`, receiver)
   console.dir(props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 }
 
