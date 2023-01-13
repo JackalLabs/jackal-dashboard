@@ -1,32 +1,25 @@
 <template>
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
-
-
-      <div v-if="data.activeStore === null" class="patience">
-        <img
-          class="loading-animation"
-          src="./assets/images/jackal_loader_light.gif"
-        />
+    <div v-if="data.activeStore === null" class="patience">
+      <img
+        class="loading-animation"
+        src="./assets/images/jackal_loader_light.gif"
+      />
+    </div>
+    <div v-else class="app-container">
+      <ProgressLinear v-if="data.processing"/>
+      <LeftMenu :current="currNavPath" />
+      <div class="app-body">
+        <Suspense>
+          <router-view
+            :activeStore="data.activeStore"
+            @alerts="alertsEventListener"
+            @loadEnd="processingStatus(false)"
+            @loadStart="processingStatus(true)"
+          />
+        </Suspense>
       </div>
-
-      <div v-else class="app-container">
-        <ProgressLinear v-if="data.processing"/>
-        <LeftMenu :current="currNavPath" />
-
-        <div class="app-body">
-
-            <Suspense>
-              <router-view
-                :activeStore="data.activeStore"
-                @alerts="alertsEventListener"
-                @loadEnd="processingStatus(false)"
-                @loadStart="processingStatus(true)"
-              />
-            </Suspense>
-
-        </div>
-      </div>
-
+    </div>
     <AlertsModule
       v-if="data.showAlerts"
       :error="data.alerts.error"
