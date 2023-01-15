@@ -4,20 +4,25 @@
       <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
       <div class="main-container">
         <main>
-          <h1>[Storage]</h1>
+          <h1>Storage</h1>
           <div v-if="data.initComplete.value" class="content">
             
             <h2>Available Folders</h2>
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
               + New Folder
             </button>
+            <ul class="tiles">
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />PDF</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Img</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Other</button></li>
+            </ul>
            
-            <FoldersArea
+            <!-- <FoldersArea
               :activeStore="props.activeStore"
-            />
+            /> -->
 
             <h2>Files</h2>
-            <div class="tiles">
+            <!-- <div class="tiles">
               <button class="listmode btn">
                 <component :is="miscSvgList['list']" />
               </button>
@@ -33,7 +38,7 @@
               <button class="select btn">
                 <span>Select</span>
               </button>
-            </div>
+            </div> -->
 
             <FilesArea
               :activeStore="props.activeStore"
@@ -124,6 +129,13 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
 </script>
 
 <style lang="scss">
+.new-folder-btn {float:right; padding:1rem; position:relative; top:-.5rem}
+.tiles li {text-align:center;}
+
+// .files, .files * {color:inherit;}
+// .app-container h2 {line-height: 2;}
+// button {background:none;border:none}
+// .new-folder-btn {padding:1rem;}
 // .storage {
 //   display: flex;
 //   flex-direction: row;
