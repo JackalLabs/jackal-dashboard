@@ -1,25 +1,25 @@
 <template>
-  
+
     <div v-if="data.activeStorage.value" class="template-container">
-      <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
+      <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
       <div class="main-container">
         <main>
           <h1>Storage</h1>
           <div v-if="data.initComplete.value" class="content">
-            
+
             <h2>Available Folders</h2>
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
               + New Folder
             </button>
             <ul class="tiles">
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />PDF</button></li>
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Img</button></li>
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Other</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />PDF Sample</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Img Sample</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Other Sample</button></li>
             </ul>
-           
-            <!-- <FoldersArea
+
+            <FoldersArea
               :activeStore="props.activeStore"
-            /> -->
+            />
 
             <h2>Files</h2>
             <!-- <div class="tiles">
@@ -43,7 +43,7 @@
             <FilesArea
               :activeStore="props.activeStore"
             />
-            
+
           </div><!-- /.content -->
         </main>
         <aside>
@@ -55,7 +55,8 @@
 
 <script setup lang="ts">
 import type { IFileMeta } from 'jackal.js'
-import { onBeforeMount, onMounted, ref, Ref } from 'vue'
+import { onBeforeMount, onMounted, ref } from 'vue'
+import type { Ref } from 'vue'
 import FoldersArea from '@/components/Storage/FoldersArea.vue'
 import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'

@@ -139,10 +139,11 @@ export default class PStore implements IPseudovuex {
 
   async addAndOpenFolder (): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
-    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
-
     const name = prompt('Enter New Folder Name') as string || ''
-    if (!name) throw new Error('Folder Creation Cancelled')
+    if (!name) {
+      console.warn('Folder Creation Cancelled')
+      return
+    }
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
     await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
