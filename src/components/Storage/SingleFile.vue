@@ -9,20 +9,27 @@
       <button type="button" class="tooltip-toggle" aria-pressed="false">
         <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
         <span class="tooltip-container">
-          <span class="file-type">{{ data.fileShortType.toUpperCase() || 'Unknown' }} </span>
+<!--          <span class="file-type">{{ data.fileShortType.toUpperCase() || 'Unknown' }} </span>-->
+          <span class="file-type">TBD</span>
           <span class="tool-tip">
             <span aria-hidden="true">Click to </span> preview</span>
         </span>
       </button>
-    
+
     </td>
     <td>{{ props.meta.name }}</td>
     <td>{{ formatFileSize(props.meta.size) }}</td>
     <td>
-      <button type="button" class="disclosure-toggle menu" aria-controls="" aria-expanded="false" @click="toggleoptions(this)">
+      <button
+        type="button"
+        class="disclosure-toggle menu"
+        aria-controls=""
+        aria-expanded="false"
+        @click="toggleOptions($event.currentTarget)"
+      >
         <component class="optionIcon" :is="miscSvgList['options']" />
       </button>
-      <div class="disclosure-container">
+      <div v-if="data.dropdownOpen.value" class="disclosure-container">
         <transition name="fade" appear>
           <ul class="dropdown">
             <li
@@ -41,7 +48,7 @@
       </div>
       <!-- Dropdown -->
     </td>
-  
+
 </template>
 
 <script setup lang="ts">
@@ -162,14 +169,16 @@ async function deleteFile () {
   props.activeStore.updateLoadingStatus(false)
 }
 //roy
-function toggleoptions(x) {
+function toggleOptions(target: Element) {
   console.log("roy")
-  console.log(x)
-  let testvar = x.getAttribute('aria-expanded');
-  if(testvar == true){
-    x.setAttribute('aria-expanded',false);
-  }else{
-    x.setAttribute('aria-expanded',true);
+  console.log(target)
+  console.log(target.getAttribute('aria-expanded'))
+  if (target.getAttribute('aria-expanded') === 'true'){
+    target.setAttribute('aria-expanded', 'false')
+    toggleDropDown(false)
+  } else {
+    target.setAttribute('aria-expanded', 'true')
+    toggleDropDown(true)
   }
 }
 
@@ -227,7 +236,7 @@ function toggleoptions(x) {
 
 
 
-/* 
+/*
 unlike a menu, this will not be hidden from screen readers
 visual keyboard users will be able to see it with focus
 mouse uses will have the hover state
