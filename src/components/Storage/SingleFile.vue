@@ -36,7 +36,7 @@
               v-for="(item, index) in data.menuItems"
               :key="index"
               class="dropdown-item"
-              @click="item.func"
+              @click="callMenuFunc(item.func)"
             >
             <button type="button">
               <component :is="miscSvgList[item.svg]"/>
@@ -47,12 +47,16 @@
         </transition>
       </div>
       <!-- Dropdown -->
+      <FileModal v-if="data.previewImg.value || data.previewFileSrc.value" :dataUrl="dataUrl" />
     </td>
 
 </template>
 
 <script setup lang="ts">
-import { ref, Ref } from 'vue'
+import FileModal from '@/components/FileModal.vue'
+
+import { computed, ref } from 'vue'
+import type { Ref } from 'vue'
 import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -94,6 +98,21 @@ const data: IDataStore = {
   dropdownOpen: ref(false)
 }
 
+const dataUrl = computed(() => data.previewImg.value || data.previewFileSrc.value)
+
+async function callMenuFunc (funcName: string) {
+  console.log('hit')
+  switch (funcName) {
+    case 'downloadFile':
+      await downloadFile()
+      break
+    case 'deleteFile':
+      await deleteFile()
+      break
+    default:
+      console.error('Function Selection Error')
+  }
+}
 async function downloadFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   const handler = await props.activeStore.globalFileIo.downloadFile(

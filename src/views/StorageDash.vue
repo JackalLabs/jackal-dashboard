@@ -5,7 +5,7 @@
       <div class="main-container">
         <main>
           <h1>Storage</h1>
-          <div v-if="data.initComplete.value" class="content">
+          <div v-if="data.initComplete.value" class="popup-content">
 
             <h2>Available Folders</h2>
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">

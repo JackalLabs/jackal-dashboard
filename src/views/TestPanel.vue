@@ -5,7 +5,7 @@
     <div class="main-container">
       <main>
         <h1>Test Panel</h1>
-       
+
         <H2>Tiles</H2>
         <ul class="tiles">
           <li class="tile box"><button @click="triggerProgressEvent">Hide/Show Progress Bar</button></li>
@@ -14,7 +14,7 @@
           <li class="tile box"><button @click="triggerAlertsEvent(failureMessage, true)">Hide/Show Failure Alert</button></li>
           <li class="tile box"><button @click="triggerAlertsEvent(successMessage, false)">Hide/Show Success Alert</button></li>
         </ul>
-       
+
         <h3>Tiles with random elements</h3>
         <div class="tiles">
           <div>thing1</div>
@@ -48,7 +48,7 @@
             />
           </li>
         </ul>
-        
+
       <h2>Tables</h2>
         <table>
           <caption>Files</caption>
@@ -67,7 +67,7 @@
               <td>7MB</td>
               <td>
                 <button type="button" class="containertoggle" aria-controls="uniqueid1" aria-expanded="false">...</button>
-                <div class="container" id="uniqueid1">
+                <div class="popup-container" id="uniqueid1">
                   <ul>
                     <li><button type="button" class="undelegate"><span class="icon"></span><span class="text">Undelegate</span></button></li>
                     <li><button type="button" class="redelegate"><span class="icon"></span><span class="text">Redelegate</span></button></li>
@@ -83,7 +83,7 @@
             <td>7MB</td>
             <td>
               <button type="button" class="containertoggle" aria-controls="uniqueid2" aria-expanded="false">...</button>
-              <div class="container" id="uniqueid1">
+              <div class="popup-container" id="uniqueid1">
                   <ul>
                     <li><button type="button" class="undelegate"><span class="icon"></span><span class="text">Undelegate</span></button></li>
                     <li><button type="button" class="redelegate"><span class="icon"></span><span class="text">Redelegate</span></button></li>
@@ -99,7 +99,7 @@
             <td>7MB</td>
             <td>
               <button type="button" class="containertoggle" aria-controls="uniqueid3" aria-expanded="false">...</button>
-              <div class="container" id="uniqueid1">
+              <div class="popup-container" id="uniqueid1">
                   <ul>
                     <li><button type="button" class="undelegate"><span class="icon"></span><span class="text">Undelegate</span></button></li>
                     <li><button type="button" class="redelegate"><span class="icon"></span><span class="text">Redelegate</span></button></li>
@@ -109,7 +109,7 @@
             </td>
 
             </tr>
-            
+
           </tbody>
         </table>
 
@@ -175,12 +175,12 @@
               <li>List Item</li>
               <li>List Item</li>
               <li>List Item</li>
-            
+
             </ul>
               </li>
               <li>List Item</li>
               <li>List Item</li>
-            
+
             </ul>
 
           </div>
@@ -214,7 +214,7 @@
           </ul>
         </div>
       </aside>
-      
+
     </div><!-- main-container -->
   </div>
 </template>
@@ -255,8 +255,8 @@ function updateShowRightMenu () {
   var testvar = document.getElementById("asidetoggle");
   var theaside = document.getElementsByTagName("aside");
   var theasidestyle = theaside.getAttribute("style");
- 
-  
+
+
   if(testvarstyle == null){
     theaside[0].classList.add("hidden");
   }else{
@@ -270,7 +270,7 @@ function updateShowRightMenu () {
 
 
 
-table .containertoggle:hover + .container {
+table .containertoggle:hover + .popup-container {
   background:var(--clr-box-bg);
   position:absolute;
   top:100%;
@@ -279,19 +279,19 @@ table .containertoggle:hover + .container {
   padding:1rem;
   border-radius:.5rem;
 }
-table .containertoggle + .container ul {
+table .containertoggle + .popup-container ul {
   width:100%;
   list-style-type:none;
   padding:0;
   margin:0;
 }
-table .containertoggle + .container ul li {
+table .containertoggle + .popup-container ul li {
   width:100%;
 }
-table .containertoggle + .container ul li + li {
+table .containertoggle + .popup-container ul li + li {
   margin-top:.5rem;
 }
-table .containertoggle + .container ul li button {
+table .containertoggle + .popup-container ul li button {
   display:block;
   width:100%;
   padding:.5rem 1.5rem;
