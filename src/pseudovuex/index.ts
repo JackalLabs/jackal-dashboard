@@ -14,8 +14,6 @@ import type {
   TFileOrFFile,
   IStoragePaymentInfo
 } from 'jackal.js'
-import { Buffer } from "buffer"
-window.Buffer = Buffer
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
@@ -146,7 +144,7 @@ export default class PStore implements IPseudovuex {
     }
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
-    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    await this.globalFileIo.uploadFolders({ newDir, parentDir: this.currDir }, this.globalWallet.getJackalAddress())
     this.currDir = newDir
   }
 
