@@ -14,8 +14,6 @@ import type {
   TFileOrFFile,
   IStoragePaymentInfo
 } from 'jackal.js'
-import { Buffer } from "buffer"
-window.Buffer = Buffer
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
@@ -91,7 +89,7 @@ export default class PStore implements IPseudovuex {
     console.dir(dest)
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    // this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
   }
 
   async setUsage (): Promise<void> {
@@ -139,12 +137,14 @@ export default class PStore implements IPseudovuex {
 
   async addAndOpenFolder (): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
-    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
-
     const name = prompt('Enter New Folder Name') as string || ''
+    if (!name) {
+      console.warn('Folder Creation Cancelled')
+      return
+    }
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
-    // await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
+    await this.globalFileIo.uploadFolders({ newDir, parentDir: this.currDir }, this.globalWallet.getJackalAddress())
     this.currDir = newDir
   }
 

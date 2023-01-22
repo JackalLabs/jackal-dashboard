@@ -1,23 +1,28 @@
 <template>
-  
+
     <div v-if="data.activeStorage.value" class="template-container">
-      <TopInfoBar v-if="showTopMenu" :activeStore="props.activeStore" :components="topBarElements" />
+      <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
       <div class="main-container">
         <main>
-          <h1>[Storage]</h1>
-          <div v-if="data.initComplete.value" class="content">
-            
+          <h1>Storage</h1>
+          <div v-if="data.initComplete.value" class="popup-content">
+
             <h2>Available Folders</h2>
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
               + New Folder
             </button>
-           
+            <ul class="tiles">
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />PDF Sample</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Img Sample</button></li>
+              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Other Sample</button></li>
+            </ul>
+
             <FoldersArea
               :activeStore="props.activeStore"
             />
 
             <h2>Files</h2>
-            <div class="tiles">
+            <!-- <div class="tiles">
               <button class="listmode btn">
                 <component :is="miscSvgList['list']" />
               </button>
@@ -33,12 +38,12 @@
               <button class="select btn">
                 <span>Select</span>
               </button>
-            </div>
+            </div> -->
 
             <FilesArea
               :activeStore="props.activeStore"
             />
-            
+
           </div><!-- /.content -->
         </main>
         <aside>
@@ -50,7 +55,8 @@
 
 <script setup lang="ts">
 import type { IFileMeta } from 'jackal.js'
-import { onBeforeMount, onMounted, ref, Ref } from 'vue'
+import { onBeforeMount, onMounted, ref } from 'vue'
+import type { Ref } from 'vue'
 import FoldersArea from '@/components/Storage/FoldersArea.vue'
 import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
@@ -69,12 +75,16 @@ function triggerAlertsEvent (message: string, error: boolean) {
 }
 
 interface IDataStore {
+  topBarElements: string[],
   initComplete: Ref<boolean>,
   firstToLast: Ref<boolean>,
   activeStorage: Ref<boolean>
 }
 
 const data: IDataStore = {
+  topBarElements: [
+    'breadcrumbs'
+  ],
   initComplete: ref(false),
   firstToLast: ref(true),
   activeStorage: ref(false)
@@ -90,13 +100,15 @@ onBeforeMount(async () => {
   }
   data.initComplete.value = true
 
-  props.activeStore.setCurrDir(
-    await props.activeStore.globalFileIo.downloadFile(
-      'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-      props.activeStore.globalWallet.getJackalAddress(),
-      true
+  if (!props.activeStore.currDir) {
+    props.activeStore.setCurrDir(
+      await props.activeStore.globalFileIo.downloadFile(
+        'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+        props.activeStore.globalWallet.getJackalAddress(),
+        true
+      )
     )
-  )
+  }
 
   while (!props.activeStore.currDir) {
     continue
@@ -124,6 +136,13 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
 </script>
 
 <style lang="scss">
+.new-folder-btn {float:right; padding:1rem; position:relative; top:-.5rem}
+.tiles li {text-align:center;}
+
+// .files, .files * {color:inherit;}
+// .app-container h2 {line-height: 2;}
+// button {background:none;border:none}
+// .new-folder-btn {padding:1rem;}
 // .storage {
 //   display: flex;
 //   flex-direction: row;

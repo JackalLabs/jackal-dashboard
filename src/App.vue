@@ -1,32 +1,25 @@
 <template>
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
-
-
-      <div v-if="data.activeStore === null" class="patience">
-        <img
-          class="loading-animation"
-          src="./assets/images/jackal_loader_light.gif"
-        />
+    <div v-if="data.activeStore === null" class="patience">
+      <img
+        class="loading-animation"
+        src="./assets/images/jackal_loader_light.gif"
+      />
+    </div>
+    <div v-else class="app-container">
+      <ProgressLinear v-if="data.processing"/>
+      <LeftMenu :current="currNavPath" />
+      <div class="app-body">
+        <Suspense>
+          <router-view
+            :activeStore="data.activeStore"
+            @alerts="alertsEventListener"
+            @loadEnd="processingStatus(false)"
+            @loadStart="processingStatus(true)"
+          />
+        </Suspense>
       </div>
-
-      <div v-else class="app-container">
-        <ProgressLinear v-if="data.processing"/>
-        <LeftMenu :current="currNavPath" />
-
-        <div class="app-body">
-
-            <Suspense>
-              <router-view
-                :activeStore="data.activeStore"
-                @alerts="alertsEventListener"
-                @loadEnd="processingStatus(false)"
-                @loadStart="processingStatus(true)"
-              />
-            </Suspense>
-
-        </div>
-      </div>
-
+    </div>
     <AlertsModule
       v-if="data.showAlerts"
       :error="data.alerts.error"
@@ -45,7 +38,7 @@ import ProgressLinear from '@/components/ProgressLinear.vue'
 import Img from '@/assets/svg/icons/ImgFileIcon.vue'
 
 import type IAlertsEvent from '@/interfaces/IAlertsEvent'
-import { JackalLocalnetConfig, JackalMainnetConfig } from '@/helpers/globals'
+import { JackalLocalnetConfig, JackalMainnetConfig, JackalTestnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IAlertsEventTest from '@/interfaces/IAlertsEventTest'
@@ -86,7 +79,6 @@ const appRoot: Ref<HTMLElement | null> = ref(null)
 watch(() => bus.value.get('alerts'), (val) => {
   const [alertsEventBus] = val || []
   alertsEventListener({message: alertsEventBus.message, error: alertsEventBus.error})
-  // alertsEventListenerTest({message: alertsEventBus.message, error: alertsEventBus.error, active: !data.value.showAlerts})
 })
 watch(() => bus.value.get('progress'), () => {
   data.value.processing = !data.value.processing
@@ -107,61 +99,31 @@ async function initPackage () {
     throw new Error('Keplr must be installed!')
   }
 
-  await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
   // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
-console.log('pre store')
+  await window.keplr.experimentalSuggestChain(JackalTestnetConfig)
+  // await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
   setStore(
     await PStore.initStore({
       // signerChain: 'jackal-1',
       // enabledChains: ['jackal-1'],
-      signerChain: 'canine-1',
-      enabledChains: ['canine-1'],
-      queryAddr: 'http://localhost:8091',
-      txAddr: 'http://localhost:26657'
-      // queryAddr: 'http://rpc.jackalprotocol.com:9091',
-      // queryAddr: 'http://grpc-web.jackalprotocol.com:8091',
+      signerChain: 'lupulella-2',
+      enabledChains: ['lupulella-2'],
+      // signerChain: 'canine-1',
+      // enabledChains: ['canine-1'],
+      // queryAddr: 'https://grpc.jackalprotocol.com',
       // txAddr: 'https://rpc.jackalprotocol.com'
+      queryAddr: 'https://testnet-grpc.jackalprotocol.com',
+      txAddr: 'https://testnet-rpc.jackalprotocol.com'
+      // queryAddr: 'http://localhost:8091',
+      // txAddr: 'http://localhost:26657'
     })
   )
-  console.log('post store')
   const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getAllOwnedRnsNames()
   activeStore.setPrimaryRns(
     rnsNames.length ? rnsNames[0] : activeStore.globalWallet.getJackalAddress()
   )
   data.value.activeStore = activeStore
-
-  // if (!globalWallet.checkIfInit()) {
-  //   alert('New Account Detected, please click ok to initialize the account')
-  //   const msg = globalRns.makeFreeRnsMsg()
-  //   console.dir(await globalWallet.getProtoHandler().broadcaster([msg]))
-  //   // await globalFileIo.generateInitialDirs()
-  //   const existingNames = await globalRns.findExistingNames()
-  //   if (existingNames.length > 1) {
-  //     alert('you need to select a primary rns name! (todo)')
-  //   } else {
-  //     activeStore.setPrimaryRns(
-  //       (await globalRns.findExistingNames())[0].name
-  //     )
-  //   }
-  // } else {
-  //   activeStore.setPrimaryRns((await globalRns.findExistingNames())[0].name)
-  // }
-  //
-  // console.log('jkladdr')
-  // console.log(globalWallet.getJackalAddress())
-  // console.dir(activeStore)
-  //
-  // await activeStore.setUsage()
-  // console.dir(activeStore.usage)
-
-  // activeStore.setCurrDir(
-  //   await globalFileIo.downloadFile(
-  //     'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-  //     globalWallet.getJackalAddress(),
-  //     true
-  //   )
-  // )
 }
 
 function toggleLeftMenu () {
@@ -179,17 +141,9 @@ async function alertsEventListener (alertsData: IAlertsEvent) {
   data.value.alerts = {message: '', error: false}
 }
 
-async function alertsEventListenerTest (alertsData: IAlertsEventTest) {
-  const {message, error} = alertsData
-  data.value.alerts = {message, error}
-  data.value.showAlerts = alertsData.active
-}
-
 onMounted(async () => {
-  // window.onload = async () => {
   await initPackage()
   data.value.loadComplete = true
-  // }
 })
 </script>
 
