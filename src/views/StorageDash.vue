@@ -11,10 +11,52 @@
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
               + New Folder
             </button>
-            <ul class="tiles">
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />PDF</button></li>
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Img</button></li>
-              <li class="box"><button type="button"><component :is="miscSvgList['folder']" />Other</button></li>
+            <ul class="tiles folders">
+              <li class="box">
+                <button type="button">
+                  <span class="icon" aria-hidden="true">
+                    <component :is="miscSvgList['folder']" />
+                  </span>
+                  <span class="text">
+                    PDF
+                  </span>
+                 
+                </button>
+              </li>
+              <li class="box">
+                <button type="button">
+                  <span class="icon" aria-hidden="true">
+                    <component :is="miscSvgList['folder']" />
+                  </span>
+                  <span class="text">
+                    Audio
+                  </span>
+                 
+                </button>
+              </li>
+              <li class="box">
+                <button type="button">
+                  <span class="icon" aria-hidden="true">
+                    <component :is="miscSvgList['folder']" />
+                  </span>
+                  <span class="text">
+                    Other
+                  </span>
+                 
+                </button>
+              </li>
+              <li class="box">
+                <button type="button">
+                  <span class="icon" aria-hidden="true">
+                    <component :is="miscSvgList['folder']" />
+                  </span>
+                  <span class="text">
+                    How long can these names be?  Like a full sentence?
+                  </span>
+                 
+                </button>
+              </li>
+              
             </ul>
            
             <!-- <FoldersArea
@@ -46,9 +88,9 @@
             
           </div><!-- /.content -->
         </main>
-        <aside>
+     
           <StorageMenu :activeStore="props.activeStore" />
-        </aside>
+       
       </div><!-- main-container -->
     </div>
 </template>
@@ -129,144 +171,59 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
 </script>
 
 <style lang="scss">
-.new-folder-btn {float:right; padding:1rem; position:relative; top:-.5rem}
-.tiles li {text-align:center;}
+.new-folder-btn {
+    float: right;
+    padding: 1rem;
+    position: relative;
+    top: -.5rem
+}
+.tiles.folders li {
+    flex:0 0 auto;
+    background:none;
+}
+.tiles.folders button {
+    width:100%;
+    text-align: center;
+    position:relative;
+    padding-right:2.5em;
+    border-radius:.5rem;
+    transition:.3s ease;   
+}
+.tiles.folders .icon {
+    width:auto;
+    background:none;
+}
+.tiles.folders .icon svg {
+    max-width:300px;
+    max-height:300px;
+    width:100%;
+    height:100px;
+    opacity:.25;
+    transition:.3s ease;
+}
+.tiles.folders .text {
+    display:block;
+    background:none;
+    border:none;
+    text-align:center;
+    color:white;
+    font-weight:bolder;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translateX(-50%) translateY(calc(-50% + .5em));
+}
+.tiles.folders button:hover {
+    background:var(--clr-box-bg);
+}
+[curr-mode=light] .tiles.folders button:hover {
+    background:#fafafa;
+}
 
-// .files, .files * {color:inherit;}
-// .app-container h2 {line-height: 2;}
-// button {background:none;border:none}
-// .new-folder-btn {padding:1rem;}
-// .storage {
-//   display: flex;
-//   flex-direction: row;
-//   overflow-y: auto;
-//   padding: 0 50px;
-// }
-// .storage::-webkit-scrollbar {
-//   display: none;
-// }
-// h2 {
-//   margin-bottom: 10px;
-// }
-// h3 {
-//   width: fit-content;
-//   margin: 3rem auto;
-// }
-// .content {
-//   width: 100%;
-//   display: flex;
-//   flex-direction: column;
-//   padding: 0px;
-//   gap: 24px;
-// }
-// .topper {
-//   width: 100%;
-//   margin-top: 36px;
-//   display: flex;
-//   flex-direction: row;
-// }
-// .filebar {
-//   display: flex;
-//   justify-content: space-between;
-//   flex-direction: row;
-// }
-// .options {
-//   display: flex;
-//   flex-direction: row;
-//   align-items: center;
-//   justify-content: space-around;
-//   gap: 10px;
-// }
-// //Buttons
-// .btn {
-//   border: 0;
-//   box-shadow: none;
-//   background: none;
-//   display: flex;
-//   justify-content: center;
-//   align-content: center;
-//   align-items: center;
-//   font-size: large;
-// }
-// .settings-btn {
-//   height: 53px;
-//   width: 60px;
-//   margin-left: 30px;
-//   // background: #0B152C;
-//   border-radius: 14px;
-
-//   box-shadow: none;
-//   display: flex;
-//   justify-content: center;
-//   align-content: center;
-//   align-items: center;
-//   font-size: large;
-// }
-// .settings component {
-//   height: 23.5px;
-//   width: 21px;
-//   background: #757b87;
-// }
-// .folder-top {
-//   display: flex;
-//   align-items: center;
-//   justify-content: space-between;
-//   margin-bottom: 1rem;
-// }
-// .new-folder-btn {
-//   color: #c0c5ce;
-//   background: none;
-//   border: none;
-// }
-// .listmode {
-//   height: 46px;
-//   width: 46px;
-// }
-// .listmode component {
-//   height: 10px;
-//   width: 12px;
-//   background: #c0c5ce;
-// }
-// .tilemode {
-//   height: 46px;
-//   width: 46px;
-// }
-// .tilemode component {
-//   height: 10px;
-//   width: 10px;
-//   background: #c0c5ce;
-// }
-// .sortorder {
-//   height: 46px;
-//   width: fit-content;
-//   color: #c0c5ce;
-// }
-// $SVGSize: 20px;
-
-// .sortorder > .svg {
-//   margin-right: 5px;
-//   width: $SVGSize;
-//   height: $SVGSize;
-// }
-
-// .btn > svg {
-//   width: $SVGSize;
-//   height: $SVGSize;
-// }
-
-// .svg > svg {
-//   width: 100%;
-//   height: 100%;
-// }
-
-// .select {
-//   height: 46px;
-//   width: fit-content;
-//   color: #c0c5ce;
-// }
-// //End Buttons
-
-// .activemode svg path {
-//   fill: #08b4b2;
-// }
+.tiles.folders button:hover .icon svg {
+    opacity:1;   
+}
+[curr-mode=light] .tiles.folders button .text {
+    color:#333333;
+}
 </style>

@@ -48,20 +48,7 @@ function newLoc (name: string) {
 }
 </script>
 
-<style scoped lang="scss">
-.folders{
-  margin-left: 2rem;
-  display: flex;
-  flex-wrap: wrap;
-  // justify-content: space-evenly;
-  gap: 40px;
-  width: fit-content;
-}
+<style lang="scss">
 
-.info-text{
-  font-size: 1.2rem;
-  color: #757B87;
-  margin: auto;
-}
 
 </style>

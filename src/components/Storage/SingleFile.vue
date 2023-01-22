@@ -170,17 +170,39 @@ async function deleteFile () {
 }
 //roy
 function toggleOptions(target: Element) {
-  console.log("roy")
-  console.log(target)
-  console.log(target.getAttribute('aria-expanded'))
+  const ourtable = document.getElementsByClassName("files-table");
+  const optionstatus = ourtable[0].getAttribute("data-options");
+
+  if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
+    ourtable[0].setAttribute("data-options","active");
+  }
+
   if (target.getAttribute('aria-expanded') === 'true'){
-    target.setAttribute('aria-expanded', 'false')
-    toggleDropDown(false)
+    target.setAttribute('aria-expanded', 'false');
+    toggleDropDown(false);
+    clearOptions();
   } else {
-    target.setAttribute('aria-expanded', 'true')
-    toggleDropDown(true)
+    target.setAttribute('aria-expanded', 'true');
+    toggleDropDown(true);
+    ourtable[0].setAttribute("data-options","active");
   }
 }
+
+function clearOptions(){
+  const ourtable = document.getElementsByClassName("files-table");
+  ourtable[0].setAttribute("data-options","");
+}
+
+
+
+
+// funtion clearoptions2(){
+//   const ourtoggles = document.getElementsByClassName("disclosure-toggle");
+//   ourtoggles.array.forEach(element => {
+//     this.setAttribute("aria-expanded","false");
+//   });
+
+// }
 
 
 
@@ -192,7 +214,8 @@ function toggleOptions(target: Element) {
 /* show/hide funtionality - the toggle and container must be direct siblings in that order */
 /* to do - add js for aria-expanded attribute */
 .disclosure-toggle {width:100%;}
-.disclosure-toggle svg {max-width:100px; max-height:100px;text-transform:uppercase}
+.disclosure-toggle svg {max-width:50px; max-height:50px;text-transform:uppercase}
+@media(max-width:1024px) {}
 
 .disclosure-toggle:hover + .disclosure-container *,
 .disclosure-toggle:focus + .disclosure-container *,
@@ -220,6 +243,12 @@ function toggleOptions(target: Element) {
     left: calc(100% - 2px);
     background: var(--clr-box-bg);
 }
+[curr-mode=light] .disclosure-container {
+  background:#fafafa;
+  color:var(--clr-box-bg);
+  border:thin solid #ccc;
+}
+
 .disclosure-container ul {
     padding: 0;
     margin: 0;
@@ -232,17 +261,13 @@ function toggleOptions(target: Element) {
     margin-right: .5rem;
 }
 
-
-
-
-
 /*
 unlike a menu, this will not be hidden from screen readers
 visual keyboard users will be able to see it with focus
 mouse uses will have the hover state
 */
 .tooltip-toggle {width:100%;}
-.tooltip-toggle svg {max-width:100px; max-height:100px;}
+.tooltip-toggle svg {width:50px; height:50px;}
 .tooltip-toggle:hover > .tooltip-container,
 .tooltip-toggle:focus > .tooltip-container {opacity:1; transition:.3s ease;}
 
@@ -257,6 +282,11 @@ mouse uses will have the hover state
     background: var(--clr-box-bg);
     opacity:0;
 }
+[curr-mode=light] .tooltip-container {
+  background:#fafafa;
+  color:var(--clr-box-bg);
+  border:thin solid #ccc;
+ }
 
 .tooltip-container .file-type {
     display: block;

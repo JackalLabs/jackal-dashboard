@@ -94,120 +94,120 @@ export default class File extends Vue { }
 </script>
 
 <style scoped lang="scss">
-.file {
-  box-sizing: border-box;
-    height: 80px;
-    width: 100%;
-    display: inline-grid;
-    cursor: pointer;
-    grid-template-columns: 80px auto 300px;
-    padding-right: 12px;
-    border-radius: 12px;
-    border-style: solid;
-    border-width: 1px;
-    border-color: rgba(0, 0, 0, 0);
-}
+// .file {
+//   box-sizing: border-box;
+//     height: 80px;
+//     width: 100%;
+//     display: inline-grid;
+//     cursor: pointer;
+//     grid-template-columns: 80px auto 300px;
+//     padding-right: 12px;
+//     border-radius: 12px;
+//     border-style: solid;
+//     border-width: 1px;
+//     border-color: rgba(0, 0, 0, 0);
+// }
 
-.file:hover {
-    background-color: #0B152C;
-    border-style: solid;
-    border-width: 1px;
-    border-color: #172138;
-    color: white;
-}
+// .file:hover {
+//     background-color: #0B152C;
+//     border-style: solid;
+//     border-width: 1px;
+//     border-color: #172138;
+//     color: white;
+// }
 
-.file:hover > .ftext {
-  color: #E6E6E6;
-}
+// .file:hover > .ftext {
+//   color: #E6E6E6;
+// }
 
-.svg{
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    position: relative;
-}
-.svg .tooltiptext {
-  opacity: 0;
-  width: 120px;
-  bottom: -12px;
-  left: 50%;
-  margin-left: -60px;
-  position: absolute;
-  z-index: 1;
-  background: #078286;
-  border-radius: 16px;
-  text-align: center;
-  font-size: 13px;
-  padding: 2px;
-  transition: all 0.3s ease-out;
-}
-.svg:hover .tooltiptext {
-  opacity: 70%;
-}
-.svg:focus-visible {
-  outline: none;
-}
+// .svg{
+//     display: flex;
+//     width: 100%;
+//     height: 100%;
+//     align-items: center;
+//     position: relative;
+// }
+// .svg .tooltiptext {
+//   opacity: 0;
+//   width: 120px;
+//   bottom: -12px;
+//   left: 50%;
+//   margin-left: -60px;
+//   position: absolute;
+//   z-index: 1;
+//   background: #078286;
+//   border-radius: 16px;
+//   text-align: center;
+//   font-size: 13px;
+//   padding: 2px;
+//   transition: all 0.3s ease-out;
+// }
+// .svg:hover .tooltiptext {
+//   opacity: 70%;
+// }
+// .svg:focus-visible {
+//   outline: none;
+// }
 
-.file > .svg > svg {
-    height: 60%;
-    width: 100%;
-    aspect-ratio: 1/1;
-}
+// .file > .svg > svg {
+//     height: 60%;
+//     width: 100%;
+//     aspect-ratio: 1/1;
+// }
 
-.file-name {
-  padding-left: 1rem;
-  padding-right: 3rem;
-}
-.file-owner {
-  font-size: 10px;
-}
+// .file-name {
+//   padding-left: 1rem;
+//   padding-right: 3rem;
+// }
+// .file-owner {
+//   font-size: 10px;
+// }
 
-.filtext {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-    word-break: break-all;
+// .filtext {
+//     cursor: pointer;
+//     display: flex;
+//     align-items: center;
+//     overflow-wrap: break-word;
+//     word-wrap: break-word;
+//     word-break: break-all;
 
-}
+// }
 
-.file-file-count  {
-    color: #757B87;
-}
-.optionIcon:hover {
-  fill: rgba(255, 255, 255, 0.5);
-  background-color: rgba(255, 255, 255, 0.5);
-  border-radius: 8px;
-}
+// .file-file-count  {
+//     color: #757B87;
+// }
+// .optionIcon:hover {
+//   fill: rgba(255, 255, 255, 0.5);
+//   background-color: rgba(255, 255, 255, 0.5);
+//   border-radius: 8px;
+// }
 
-.preview-container{
-  position: absolute;
-  width: 100vw;
-  height: 100vh;
-  margin: auto;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  background: #040D2185;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.preview-container img{
-  max-width: 400px;
-}
+// .preview-container{
+//   position: absolute;
+//   width: 100vw;
+//   height: 100vh;
+//   margin: auto;
+//   top: 0;
+//   left: 0;
+//   z-index: 1;
+//   background: #040D2185;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+// }
+// .preview-container img{
+//   max-width: 400px;
+// }
 
-.fade-enter-active {
-  transition: all 0.3s ease-out;
-}
-.fade-leave-active {
-    transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
-}
-.fade-enter-from,
-.fade-leave-to {
-  transform: translateY(-20px);
-  opacity: 0;
-}
+// .fade-enter-active {
+//   transition: all 0.3s ease-out;
+// }
+// .fade-leave-active {
+//     transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+// }
+// .fade-enter-from,
+// .fade-leave-to {
+//   transform: translateY(-20px);
+//   opacity: 0;
+// }
 </style>
