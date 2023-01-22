@@ -189,6 +189,13 @@ onMounted(() => {
   fill:var( --clr-app-color);
 }
 
+/*******************************/
+/********* Light Mode Toggle ***********/
+/*******************************/
+#lighttoggle svg path.moon {fill:none}
+#lighttoggle svg path.sun {fill:currentColor}
+[curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
+[curr-mode="light"] #lighttoggle svg path.sun {fill:none}
 
 /*******************************/
 /********* COLLAPSE ***********/

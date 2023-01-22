@@ -1,17 +1,14 @@
 <template>
   <div class="popup">
-    <slot />
+    <div class="popup-container">
+        <slot name="contents"/>
+    </div>
   </div>
 </template>
 
-<script>
-import { Options, Vue } from 'vue-class-component'
+<script setup lang="ts"></script>
 
-@Options({})
-export default class PopupModal extends Vue {}
-</script>
-
-<style scoped lang="scss">
+<style lang="scss">
 .popup {
   position: absolute;
   top: 0;
@@ -24,6 +21,23 @@ export default class PopupModal extends Vue {}
   justify-content: center;
   z-index: 20;
   color: #cdcdcd;
+}
+
+.popup-container {
+  height: 95vh;
+  width: 95vw;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.33);
+  transition: all 0.3s ease;
+  font-family: Helvetica, Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.popup-container * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .close-popup {
