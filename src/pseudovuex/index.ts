@@ -14,6 +14,8 @@ import type {
   TFileOrFFile,
   IStoragePaymentInfo
 } from 'jackal.js'
+import { Buffer } from 'buffer'
+window.Buffer = Buffer
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
