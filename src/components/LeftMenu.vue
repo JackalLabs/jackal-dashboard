@@ -10,7 +10,7 @@
           <li>
             <router-link
               :to="'/'"
-              :class="[{ 'left-menu-active': '/' === current }]"
+              :class="[{ 'left-menu-active': '/' === props.current }]"
             >
               <span class="icon">
                 <HomeIcon/>
@@ -18,7 +18,10 @@
               <span class="text">Home</span>
             </router-link>
           </li>
-          <li v-for='item in navOptions'>
+          <li
+            v-for='(item, index) in navOptions'
+            :key="index"
+          >
             <router-link
               :key="index"
               :to="item.path"
@@ -59,22 +62,19 @@ import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
 import HomeIcon from "@/assets/svg/HomeIcon.vue";
-import FolderIcon from "@/assets/svg/FolderIcon.vue";
+
+const props = defineProps({
+  current: { type: String, required: true },
+})
 
 interface IData {
   menuActive: boolean;
   dark: boolean;
 }
-
-const props = defineProps({
-  current: { type: String, required: true },
-});
 const data: IData = {
   menuActive: true,
   dark: true,
-};
-
-// const emit = defineEmits(["toggleMenu"]);
+}
 
 function toggleMenu() {
   const ourToggle = document.getElementById("navtoggle") as HTMLElement;
@@ -90,24 +90,18 @@ function toggleMenu() {
 }
 
 function toggleLight() {
-  const ourtoggle = document.getElementById("lighttoggle");
+  const ourToggle = document.getElementById("lighttoggle") as HTMLElement;
   if (document.documentElement.getAttribute("curr-mode") === "light") {
     document.documentElement.setAttribute("curr-mode", "dark");
-    ourtoggle.setAttribute('aria-pressed',"false");
+    ourToggle.setAttribute('aria-pressed',"false");
   } else {
     document.documentElement.setAttribute("curr-mode", "light");
-    ourtoggle.setAttribute('aria-pressed',"true");
+    ourToggle.setAttribute('aria-pressed',"true");
   }
-  console.log(
-    // "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
-  );
 }
 
 onMounted(() => {
   document.documentElement.setAttribute("curr-mode", "dark");
-  // console.log(
-  //   "CURRENT MODE: " + document.documentElement.getAttribute("curr-mode")
-  // );
 });
 </script>
 
@@ -160,7 +154,7 @@ onMounted(() => {
   padding: 1rem .5rem;
   margin: 0.5rem 0 .5rem 1rem;
   border-radius: 0.5rem;
-  transition: 0;
+  //transition: 0;
   overflow: hidden;
   background:none;
   border:none;
