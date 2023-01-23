@@ -1,32 +1,31 @@
 <template>
   <div class="card">
-    <h2>{{ panelLabel }}</h2>
-    <p><span class="big">{{ jklAmount }}</span> JKL</p>
+    <h2>{{ props.panelLabel }}</h2>
+    <p><span class="big">{{ props.jklAmount }}</span> JKL</p>
     <p>
-      <span v-if="usd" class="dollar-value">${{ usd }}</span>
+      <span v-if="props.usd" class="dollar-value">${{ props.usd }}</span>
       <span class="dollar-value">$ 25 for test</span>
     </p>
     <div class="button-bar">
-      <button
-        v-if="buttonLabel"
-        :style="{}"
-        @click="buttonFunc">
-        {{ buttonLabel }}
-      </button>
+        <button
+          v-if="props.buttonFunc"
+          :style="{}"
+          @click="props.buttonFunc">
+          {{ props.buttonLabel }}
+        </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-
-defineProps({
-  panelLabel: { type: Number, required: true },
-  jklAmount: { type: String, required: true },
-  usd: { type: Number, required: false },
-  panelColor: { type: String, required: false },
-  buttonLabel: { type: String, required: false },
-  buttonFunc: { type: Function, required: false }
-})
+const props = defineProps<{
+  panelLabel: string,
+  jklAmount: string,
+  usd: number,
+  panelColor: string,
+  buttonLabel: string,
+  buttonFunc: any
+}>()
 </script>
 
 <style lang="scss" >
@@ -67,7 +66,7 @@ defineProps({
   text-align:right;
 }
 .card button {
-  border-color:transparent; 
+  border-color:transparent;
   outline-color:transparent;
   padding:.25em 1em;
   border-radius: 7px;

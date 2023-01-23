@@ -62,7 +62,7 @@ import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
-console.log(props.meta.type)
+
 interface menuItem {
   svg: string,
   label: string,
@@ -188,7 +188,8 @@ async function deleteFile () {
   props.activeStore.updateLoadingStatus(false)
 }
 //roy
-function toggleOptions(target: Element) {
+function toggleOptions(target: any /** actually an Element */) {
+  if (!target) return
   console.log("roy")
   console.log(target)
   console.log(target.getAttribute('aria-expanded'))

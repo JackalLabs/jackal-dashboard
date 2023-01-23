@@ -30,7 +30,7 @@
 import HomePageTile from "@/components/HomePageTile.vue";
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import { navOptions } from "@/helpers/listOptions";
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 </script>

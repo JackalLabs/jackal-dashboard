@@ -1,41 +1,87 @@
 <template>
   <div class="validator">
-    <ValidatorAvatar :identity="details.description.identity" />
+    <ValidatorAvatar :identity="props.details.description.identity" />
     <div class="name">
-      <span>{{ details.description.moniker }}</span>
+      <span>{{ props.details.description.moniker }}</span>
     </div>
-    <p v-if="!myValidator" class="voting-power">
+    <p v-if="!props.hasDelegation" class="voting-power">
       {{ formatToken(info.tokens) }}
     </p>
-    <p v-if="!myValidator" class="commission-rate">
+    <p v-if="!props.hasDelegation" class="commission-rate">
       {{ (info.commission.commission_rates.rate * 100).toFixed(0) + '%' }}
     </p>
 
     <!-- My Validators -->
-    <p v-if="myValidator" class="amount-staked">
+    <p v-if="props.hasDelegation" class="amount-staked">
       {{ (info.amount_staked / 1000000).toFixed(2) }}
     </p>
-    <p v-if="myValidator" class="claimable-rewards">
+    <p v-if="props.hasDelegation" class="claimable-rewards">
       {{ (info.claimable_rewards / 1000000).toFixed(0) }}
     </p>
 
     <!-- Dropdown -->
-    <div
-      class="dropdown-container"
-      @mouseenter="toggleDropDown(true)"
-      @mouseleave="toggleDropDown(false)"
+    <button
+      type="button"
+      class="disclosure-toggle menu"
+      aria-controls=""
+      aria-expanded="false"
+      @click="toggleOptions($event.currentTarget)"
     >
-      <component class="optionIcon" :is="svg.optionsIcon" />
-      <transition name="fade" appear>
-        <Dropdown
-          class="dropdown"
-          :items="myValidator ? dropDownItems : smolDropDownItems"
-          :page="'governance'"
-          v-on="{ delegate, redelegate, undelegate }"
-          v-show="isOpen"
-        />
-      </transition>
+      <component class="optionIcon" :is="miscSvgList['options']" />
+    </button>
+    <div v-if="data.dropdownOpen.value" class="disclosure-container">
+      <template v-if="props.hasDelegation">
+        <transition name="fade" appear>
+          <ul class="dropdown">
+            <li
+              v-for="(item, index) in data.smolDropDownItems"
+              :key="index"
+              class="dropdown-item"
+              @click="callMenuFunc(item.func)"
+            >
+              <button type="button">
+                <component :is="miscSvgList[item.svg]"/>
+                <span> {{ item.label }} </span>
+              </button>
+            </li>
+          </ul>
+        </transition>
+      </template>
+      <template v-else>
+        <transition name="fade" appear>
+          <ul class="dropdown">
+            <li
+              v-for="(item, index) in data.dropDownItems"
+              :key="index"
+              class="dropdown-item"
+              @click="callMenuFunc(item.func)"
+            >
+              <button type="button">
+                <component :is="miscSvgList[item.svg]"/>
+                <span> {{ item.label }} </span>
+              </button>
+            </li>
+          </ul>
+        </transition>
+      </template>
     </div>
+    <!-- Dropdown -->
+<!--    <div-->
+<!--      class="dropdown-container"-->
+<!--      @mouseenter="toggleDropDown(true)"-->
+<!--      @mouseleave="toggleDropDown(false)"-->
+<!--    >-->
+<!--      <component class="optionIcon" :is="svg.optionsIcon" />-->
+<!--      <transition name="fade" appear>-->
+<!--        <Dropdown-->
+<!--          class="dropdown"-->
+<!--          :items="myValidator ? dropDownItems : smolDropDownItems"-->
+<!--          :page="'governance'"-->
+<!--          v-on="{ delegate, redelegate, undelegate }"-->
+<!--          v-show="isOpen"-->
+<!--        />-->
+<!--      </transition>-->
+<!--    </div>-->
     <!-- Dropdown -->
   </div>
 </template>
@@ -47,50 +93,84 @@ import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
 
 import Dropdown from '@/components/DropDown.vue'
-import { IStakingValidator } from 'jackal.js'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { PropType } from 'vue'
+import type { IStakingValidator } from 'jackal.js'
+import { miscSvgList } from '@/helpers/globals'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
 import ValidatorAvatar from '@/components/Governance/ValidatorAvatar.vue'
 
-defineProps({
-  details: { type: Object as unknown as PropType<IStakingValidator>, required: true },
-  hasDelegation: { type: Boolean, required: true }
-})
+const props = defineProps<{
+  activeStore: IPseudovuex,
+  details: IStakingValidator,
+  hasDelegation: boolean
+}>()
 
-const emit = defineEmits(['pick'])
+interface menuItem {
+  name: string,
+  func: string
+}
+interface IDataStore {
+  avatarUrl: string,
+  dropdownOpen: Ref<boolean>,
+  dropDownItems: menuItem[],
+  smolDropDownItems: menuItem[]
+}
 
-const activeStore: IPseudovuex = await getStore()
-const data = {
-  masterBroadcaster: '',
+const data: IDataStore = {
   avatarUrl: '',
-  isOpen: false,
-  svg: {
-    optionsIcon: OptionsIcon
-  },
+  dropdownOpen: ref(false),
   dropDownItems: [
     {
       name: 'Delegate',
-      action: 'delegate'
+      func: 'delegate'
     },
     {
       name: 'Redelegate',
-      action: 'redelegate'
+      func: 'redelegate'
     },
     {
       name: 'Undelegate',
-      action: 'undelegate'
+      func: 'undelegate'
     }
   ],
   smolDropDownItems: [
     {
       name: 'Delegate',
-      action: 'delegate'
+      func: 'delegate'
     },
     {
       name: 'Redelegate',
-      action: 'redelegate'
+      func: 'redelegate'
     }
   ]
+}
+
+function toggleOptions(target: Element | null) {
+  if (!target) return
+  if (target.getAttribute('aria-expanded') === 'true'){
+    target.setAttribute('aria-expanded', 'false')
+    toggleDropDown(false)
+  } else {
+    target.setAttribute('aria-expanded', 'true')
+    toggleDropDown(true)
+  }
+}
+function toggleDropDown (status: boolean) {
+  data.dropdownOpen.value = status
+}
+async function callMenuFunc (funcName: string) {
+  console.log('hit')
+  switch (funcName) {
+    case 'downloadFile':
+      await downloadFile()
+      break
+    case 'deleteFile':
+      await deleteFile()
+      break
+    default:
+      console.error('Function Selection Error')
+  }
 }
 
 function fetchKeybaseImage (identity: string): Promise<string> {

@@ -5,13 +5,13 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 export default {
   props: {
     identity: String
   },
-  async setup(props) {
-    function fetchKeybaseImage (identity) {
+  async setup(props: any) {
+    function fetchKeybaseImage (identity: string) {
       return fetch(
         `https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${identity}&fields=pictures`
       )

@@ -47,7 +47,8 @@ import StoragePricingModule from '@/components/StoragePricingModule.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 import { storagePricingOptions } from '@/helpers/listOptions'
-import { Ref, ref } from 'vue'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const emit = defineEmits(['alerts'])
