@@ -29,7 +29,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, Ref, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import type { Ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import AlertsModule from '@/components/AlertsModule.vue'
@@ -41,7 +42,6 @@ import type IAlertsEvent from '@/interfaces/IAlertsEvent'
 import { JackalLocalnetConfig, JackalMainnetConfig, JackalTestnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type IAlertsEventTest from '@/interfaces/IAlertsEventTest'
 import useEventsBus from '@/helpers/eventBus'
 
 const {bus} = useEventsBus()

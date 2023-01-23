@@ -220,10 +220,11 @@
 </template>
 
 <script setup lang="ts">
-import { Ref, ref } from 'vue'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 
 import { fileSvgList, navSvgList, miscSvgList } from '@/helpers/globals'
@@ -231,9 +232,11 @@ import { fileSvgList, navSvgList, miscSvgList } from '@/helpers/globals'
 import DocFileIcon from '@/assets/svg/icons/DocFileIcon.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
+const error = false
+const message = 'this is a message'
 
 const showTopMenu: Ref<boolean> = ref(false)
-const showRightMenu: Ref<boolean> = ref(true)
+// const showRightMenu: Ref<boolean> = ref(true)
 
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'
@@ -247,15 +250,16 @@ function triggerProgressEvent () {
   eventEmit('progress')
 }
 
-function updateShowTopMenu () {
-  showTopMenu.value = !showTopMenu.value
-}
+// function updateShowTopMenu () {
+//   showTopMenu.value = !showTopMenu.value
+// }
 function updateShowRightMenu () {
   // showRightMenu.value = !showRightMenu.value
   var testvar = document.getElementById("asidetoggle");
   var theaside = document.getElementsByTagName("aside");
-  var theasidestyle = theaside.getAttribute("style");
+  // var theasidestyle = theaside.getAttribute("style");
 
+  const testvarstyle = ''
 
   if(testvarstyle == null){
     theaside[0].classList.add("hidden");

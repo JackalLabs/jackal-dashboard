@@ -5,10 +5,12 @@
   >
     <span>Storage Used:</span>
     <div class="outerbar mt">
-      <div class="innerbar" :style="{ width: Math.floor(activeStore.usage.used / activeStore.usage.bytes * 100) + '%'}"></div>
+      <div class="innerbar" :style="
+      { width: Math.floor(props.activeStore.usage.spaceUsed / totalSpace * 100) + '%' }"
+      ></div>
     </div>
-    <div>{{fileSize(activeStore.usage.used)}} / {{fileSize(activeStore.usage.bytes)}}</div>
-    <div>{{activeStore.usage.expires == 0 ? 'Free Trial' : `Ends in ${Math.floor(activeStore.usage.expires / 15709)} days`}}</div>
+    <div>{{fileSize(props.activeStore.usage.spaceUsed)}} / {{fileSize(totalSpace)}}</div>
+    <div>{{endDate === 0 ? 'Free Trial' : `Ends in ${Math.floor(endDate / 15709)} days`}}</div>
     <router-link
         :to="'/billing'"
       >
@@ -18,29 +20,22 @@
      Buy Storage
      </button>
       </router-link>
-
   </div>
 </template>
 
-<script lang="ts">
-import { Options, Vue } from 'vue-class-component'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { formatFileSize } from '@/helpers/util'
-import { getStore } from '@/pseudovuex'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-@Options({
-  data: () => ({
-    activeStore: getStore() as IPseudovuex
-  }),
-  methods: {
-    fileSize(size: number) {
-      return formatFileSize(size)
-    }
-  },
-  computed: {
-  }
-})
-export default class StorageUsedBar extends Vue {}
+const props = defineProps<{ activeStore: IPseudovuex }>()
+
+const totalSpace = computed(() => props.activeStore.usage.spaceUsed + props.activeStore.usage.spaceAvailable)
+const endDate = computed(() => Number(props.activeStore.usage.end) || 0)
+
+function fileSize(size: number) {
+  return formatFileSize(size)
+}
 </script>
 
 <style scoped lang="scss">

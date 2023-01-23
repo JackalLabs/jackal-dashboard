@@ -14,8 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, Ref } from 'vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { standardizeName } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()

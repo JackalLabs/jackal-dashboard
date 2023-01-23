@@ -1,18 +1,15 @@
 <template>
 <div class="tagged">
-  <p>Tagged</p>
+  <p>{{ data.jklBalance }}</p>
 </div>
 </template>
 
 <script setup lang="ts">
-
-
-import IRnsItem from '@/interfaces/IRnsItem'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { ref, Ref } from 'vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
-const emit = defineEmits(['notification'])
 
 interface IDataStore {
   uploadingInProgress: Ref<boolean>,
@@ -23,9 +20,6 @@ const data: IDataStore = {
   uploadingInProgress: ref(false),
   dragging: ref(false),
   jklBalance: ref(await props.activeStore.getJackalBalance())
-}
-async function allOwnedRns () {
-  return (await props.activeStore.globalRns.findExistingNames()).filter((rns: IRnsItem) => rns.name !== this.activeStore.primaryRns)
 }
 </script>
 

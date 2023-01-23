@@ -3,12 +3,6 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/shared',
-    name: 'Shared',
-    component: () =>
-      import('@/views/Shared.vue')
-  },
-  {
     path: '/settings',
     name: 'Settings',
     component: () =>
