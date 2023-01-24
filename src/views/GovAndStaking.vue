@@ -67,7 +67,7 @@ const data: IDataStore = {
   jklBalance: ref(await props.activeStore.getJackalBalance()),
   stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
   claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
-  myValidators: ref(await props.activeStore.globalGov.getDelegatedValidators()),
+  myValidators: ref(await props.activeStore.globalGov.getAllDelegatorValidatorDetails()),
   allValidators: await props.activeStore.globalGov.getAllValidatorDetails('')
 }
 
