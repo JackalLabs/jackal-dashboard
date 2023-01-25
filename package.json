@@ -30,6 +30,10 @@
     {
       "name": "Justin Nguyen",
       "email": "justin@jackallabs.io"
+    },
+    {
+      "name": "Christopher Simanjuntak",
+      "email": "chris@jackallabs.io"
     }
   ],
   "license": "SEE LICENSE IN LICENSE",
@@ -43,7 +47,7 @@
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
     "@cosmjs/stargate": "^0.28.11",
-    "jackal.js": "^1.1.12",
+    "jackal.js": "^1.1.13",
     "make-random": "^3.0.0",
     "node-stdlib-browser": "^1.2.0",
     "vue": "^3.2.45",
@@ -68,7 +72,7 @@
     "sass": "^1.49.7",
     "sass-loader": "^10.2.1",
     "start-server-and-test": "^1.14.0",
-    "typescript": "~4.7.4",
+    "typescript": "~4.9.4",
     "vite": "^3.2.4",
     "vite-plugin-node-stdlib-browser": "^0.1.1",
     "vitest": "^0.25.3",
