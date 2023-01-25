@@ -62,7 +62,7 @@ interface IDataStore {
   jklBalance: Ref<string>,
   stakedTotal: Ref<string>,
   claimableTotal: Ref<string>,
-  delegatorValidators: Ref<IStakingValidator[]>,
+  allDelegatorValidators: Ref<IStakingValidator[]>,
   allValidators: IStakingValidator[]
 }
 
@@ -71,7 +71,7 @@ const data: IDataStore = {
   jklBalance: ref(await props.activeStore.getJackalBalance()),
   stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
   claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
-  delegatorValidators: ref(await props.activeStore.globalGov.getDelegatedValidators()),
+  allDelegatorValidators: await props.activeStore.globalGov.getAllDelegatorValidatorDetails(),
   allValidators: await props.activeStore.globalGov.getAllValidatorDetails('')
 }
 
