@@ -62,7 +62,7 @@ interface IDataStore {
   jklBalance: Ref<string>,
   stakedTotal: Ref<string>,
   claimableTotal: Ref<string>,
-  allDelegatorValidators: Ref<IStakingValidator[]>,
+  allDelegatorValidators: IStakingValidator[],
   allValidators: IStakingValidator[]
 }
 
