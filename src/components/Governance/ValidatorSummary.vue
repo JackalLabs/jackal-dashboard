@@ -75,7 +75,7 @@
 <!--      <transition name="fade" appear>-->
 <!--        <Dropdown-->
 <!--          class="dropdown"-->
-<!--          :items="myValidator ? dropDownItems : smolDropDownItems"-->
+<!--          :items="delegatorValidator ? dropDownItems : smolDropDownItems"-->
 <!--          :page="'governance'"-->
 <!--          v-on="{ delegate, redelegate, undelegate }"-->
 <!--          v-show="isOpen"-->
@@ -197,7 +197,7 @@ function fetchKeybaseImage (identity: string): Promise<string> {
 @Options({
   props: [
     'info',
-    'myValidator'
+    'delegatorValidator'
   ],
   components: {
     Dropdown,

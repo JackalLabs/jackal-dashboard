@@ -72,6 +72,7 @@ export default class PStore implements IPseudovuex {
     const gW = wallet
     console.log('io')
     const gF = await FileIo.trackIo(wallet)
+    console.log("Cornel", gF)
     console.log('rns')
     const gR = await RnsHandler.trackRns(wallet)
     console.log('storage')
