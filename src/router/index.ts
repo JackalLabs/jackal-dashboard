@@ -33,6 +33,12 @@ const routes: Array<RouteRecordRaw> = [
       import('@/views/StorageBilling.vue')
   },
   {
+    path: '/airdrop',
+    name: 'AirdropClaim',
+    component: () =>
+      import('@/views/AirdropClaim.vue')
+  },
+  {
     path: '/tests',
     name: 'TestPanel',
     component: () =>
