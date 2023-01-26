@@ -1,5 +1,5 @@
 <template>
-  <ul class="tiles">
+  <ul class="tiles folders">
     <template v-if="dirs.length > 0">
       <FolderTile
         v-for="(dirName, index) of dirs"

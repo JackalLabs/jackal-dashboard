@@ -11,19 +11,19 @@
             <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
               + New Folder
             </button>
-            <ul class="tiles folders">
-              <li class="box">
-                <button type="button">
-                  <span class="icon" aria-hidden="true">
-                    <component :is="miscSvgList['folder']" />
-                  </span>
-                  <span class="text">
-                    PDF
-                  </span>
-                 
-                </button>
-              </li>
-            </ul>
+<!--            <ul class="tiles folders">-->
+<!--              <li class="box">-->
+<!--                <button type="button">-->
+<!--                  <span class="icon" aria-hidden="true">-->
+<!--                    <component :is="miscSvgList['folder']" />-->
+<!--                  </span>-->
+<!--                  <span class="text">-->
+<!--                    PDF-->
+<!--                  </span>-->
+<!--                 -->
+<!--                </button>-->
+<!--              </li>-->
+<!--            </ul>-->
 
             <FoldersArea
               :activeStore="props.activeStore"
@@ -54,9 +54,9 @@
 
           </div><!-- /.content -->
         </main>
-     
+
           <StorageMenu :activeStore="props.activeStore" />
-       
+
       </div><!-- main-container -->
     </div>
 </template>
@@ -160,7 +160,7 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
     position:relative;
     padding-right:2.5em;
     border-radius:.5rem;
-    transition:.3s ease;   
+    transition:.3s ease;
 }
 .tiles.folders .icon {
     width:auto;
@@ -194,7 +194,7 @@ function sortReversed(a: IFileMeta, b: IFileMeta) {
 }
 
 .tiles.folders button:hover .icon svg {
-    opacity:1;   
+    opacity:1;
 }
 [curr-mode=light] .tiles.folders button .text {
     color:#333333;
