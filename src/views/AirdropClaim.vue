@@ -1,9 +1,27 @@
 <template>
   <div class="claim">
     <h1>Airdrop Claim</h1>
-    <span>Your Jackal Address: {{ data.jklAddr.value }}</span>
-    <span>Your Secret Network Address: {{ data.scrtAddr.value }}</span>
-    <button @click="processClaim">Claim</button>
+    <ul>
+      <li>
+        <span>Your Jackal Address:</span>
+        <ul>
+          <li>
+            {{ data.jklAddr.value }}
+          </li>
+        </ul>
+      </li>
+      <li>
+        <span>Your Secret Network Address:</span>
+        <ul>
+          <li>
+            {{ data.scrtAddr.value }}
+          </li>
+        </ul>
+      </li>
+      <li>
+        <button @click="processClaim">Claim</button>
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -12,15 +30,11 @@ import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import useEventsBus from '@/helpers/eventBus'
 
-window.addEventListener('keplr_keystorechange', () => {
-  console.log('Key store in Keplr is changed. Refreshing...')
-  window.location.reload()
-})
-
 const { eventEmit } = useEventsBus()
 function triggerAlertsEvent (message: string, error: boolean) {
   eventEmit('alerts', { message, error })
 }
+
 interface IDataStore {
   verificationUrl: string
   jklAddr: Ref<string>
@@ -53,11 +67,12 @@ async function processClaim () {
       referrerPolicy: 'no-referrer',
       body: JSON.stringify(signed)
     })
-    // TODO
-    if (response) {
-      triggerAlertsEvent('success', false)
+      .then(res => res.json())
+
+    if (response.success) {
+      triggerAlertsEvent(response.msg, false)
     } else {
-      triggerAlertsEvent('fail', true)
+      triggerAlertsEvent(response.msg, true)
     }
   } else {
     throw new Error('Keplr must be installed!')
@@ -74,6 +89,18 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped lang="scss">
-
+<style lang="scss">
+button {
+  display: block;
+  width:calc(100% - 2rem);
+  text-align:left;
+  padding: 1rem .5rem;
+  margin: 0.5rem 0 .5rem 1rem;
+  border-radius: 0.5rem;
+  transition: 0;
+  overflow: hidden;
+  background:none;
+  border:none;
+  position:static;
+}
 </style>
