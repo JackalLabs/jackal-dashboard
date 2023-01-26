@@ -1,55 +1,54 @@
 <template>
-    <td
-      class="svg"
-      tabindex="0"
-      @click="previewFile(true)"
-      @focusout="previewFile(false)"
-      @keydown.esc="previewFile(false)"
+  <li class="box">
+    <span class="icon">
+      <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
+    </span>
+    <span class="text">
+      <ul class="tiles">
+        <li class="bold">{{ props.meta.name }}</li>
+        <li>{{ formatFileSize(props.meta.size) }}</li>
+        <li>
+          <button
+            type="button"
+            tabindex="0"
+            @click="previewFile(true)"
+            @focusout="previewFile(false)"
+            @keydown.esc="previewFile(false)"
+          >
+            <span aria-hidden="true">Click to </span>Preview
+          </button>
+        </li>
+      </ul>
+    </span>
+    <button
+      type="button"
+      class="disclosure-toggle menu"
+      aria-controls=""
+      aria-expanded="false"
+      @click="toggleOptions($event.currentTarget)"
     >
-      <button type="button" class="tooltip-toggle" aria-pressed="false">
-        <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
-        <span class="tooltip-container">
-<!--          <span class="file-type">{{ data.fileShortType.toUpperCase() || 'Unknown' }} </span>-->
-          <span class="file-type">TBD</span>
-          <span class="tool-tip">
-            <span aria-hidden="true">Click to </span> preview</span>
-        </span>
-      </button>
-
-    </td>
-    <td>{{ props.meta.name }}</td>
-    <td>{{ formatFileSize(props.meta.size) }}</td>
-    <td>
-      <button
-        type="button"
-        class="disclosure-toggle menu"
-        aria-controls=""
-        aria-expanded="false"
-        @click="toggleOptions($event.currentTarget)"
-      >
-        <component class="optionIcon" :is="miscSvgList['options']" />
-      </button>
-      <div v-if="data.dropdownOpen.value" class="disclosure-container">
-        <transition name="fade" appear>
-          <ul class="dropdown">
-            <li
-              v-for="(item, index) in data.menuItems"
-              :key="index"
-              class="dropdown-item"
-              @click="callMenuFunc(item.func)"
-            >
+      <component class="optionIcon" :is="miscSvgList['options']" />
+    </button>
+    <div v-if="data.dropdownOpen.value" class="disclosure-container">
+      <transition name="fade" appear>
+        <ul class="dropdown">
+          <li
+            v-for="(item, index) in data.menuItems"
+            :key="index"
+            class="dropdown-item"
+            @click="callMenuFunc(item.func)"
+          >
             <button type="button">
               <component :is="miscSvgList[item.svg]"/>
               <span> {{ item.label }} </span>
             </button>
-            </li>
-          </ul>
-        </transition>
-      </div>
-      <!-- Dropdown -->
-      <FileModal v-if="data.previewImg.value || data.previewFileSrc.value" :dataUrl="dataUrl" />
-    </td>
-
+          </li>
+        </ul>
+      </transition>
+    </div>
+    <!-- Dropdown -->
+    <FileModal v-if="data.previewImg.value || data.previewFileSrc.value" :dataUrl="dataUrl" />
+  </li>
 </template>
 
 <script setup lang="ts">
@@ -69,7 +68,6 @@ interface menuItem {
   func: string
 }
 interface IDataStore {
-  // files: Ref<{ [key: string]: IFileMeta }>,
   fileShortType: string,
   menuItems: menuItem[],
   previewImg: Ref<string>,
@@ -79,7 +77,6 @@ interface IDataStore {
 
 if (!props.activeStore.currDir) throw new Error('No CurrDir')
 const data: IDataStore = {
-  // files: ref(props.activeStore.currDir.getChildFiles()),
   fileShortType: props.meta.type.split('/')[1] || '',
   menuItems: [
     {
@@ -189,30 +186,36 @@ async function deleteFile () {
 }
 //roy
 function toggleOptions(target: any /** actually an Element */) {
-  if (!target) return
-  console.log("roy")
-  console.log(target)
-  console.log(target.getAttribute('aria-expanded'))
+  const ourtable = document.getElementsByClassName("files-table");
+  const optionstatus = ourtable[0].getAttribute("data-options");
+
+  if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
+    ourtable[0].setAttribute("data-options","active");
+  }
+
   if (target.getAttribute('aria-expanded') === 'true'){
-    target.setAttribute('aria-expanded', 'false')
-    toggleDropDown(false)
+    target.setAttribute('aria-expanded', 'false');
+    toggleDropDown(false);
+    clearOptions();
   } else {
-    target.setAttribute('aria-expanded', 'true')
-    toggleDropDown(true)
+    target.setAttribute('aria-expanded', 'true');
+    toggleDropDown(true);
+    ourtable[0].setAttribute("data-options","active");
   }
 }
 
-
-
-
-
+function clearOptions(){
+  const ourtable = document.getElementsByClassName("files-table");
+  ourtable[0].setAttribute("data-options","");
+}
 </script>
 
 <style lang="scss">
 /* show/hide funtionality - the toggle and container must be direct siblings in that order */
 /* to do - add js for aria-expanded attribute */
 .disclosure-toggle {width:100%;}
-.disclosure-toggle svg {max-width:100px; max-height:100px;text-transform:uppercase}
+.disclosure-toggle svg {max-width:50px; max-height:50px;text-transform:uppercase}
+@media(max-width:1024px) {}
 
 .disclosure-toggle:hover + .disclosure-container *,
 .disclosure-toggle:focus + .disclosure-container *,
@@ -240,6 +243,12 @@ function toggleOptions(target: any /** actually an Element */) {
     left: calc(100% - 2px);
     background: var(--clr-box-bg);
 }
+[curr-mode=light] .disclosure-container {
+  background:#fafafa;
+  color:var(--clr-box-bg);
+  border:thin solid #ccc;
+}
+
 .disclosure-container ul {
     padding: 0;
     margin: 0;
@@ -252,17 +261,13 @@ function toggleOptions(target: any /** actually an Element */) {
     margin-right: .5rem;
 }
 
-
-
-
-
 /*
 unlike a menu, this will not be hidden from screen readers
 visual keyboard users will be able to see it with focus
 mouse uses will have the hover state
 */
 .tooltip-toggle {width:100%;}
-.tooltip-toggle svg {max-width:100px; max-height:100px;}
+.tooltip-toggle svg {width:50px; height:50px;}
 .tooltip-toggle:hover > .tooltip-container,
 .tooltip-toggle:focus > .tooltip-container {opacity:1; transition:.3s ease;}
 
@@ -277,6 +282,11 @@ mouse uses will have the hover state
     background: var(--clr-box-bg);
     opacity:0;
 }
+[curr-mode=light] .tooltip-container {
+  background:#fafafa;
+  color:var(--clr-box-bg);
+  border:thin solid #ccc;
+ }
 
 .tooltip-container .file-type {
     display: block;
