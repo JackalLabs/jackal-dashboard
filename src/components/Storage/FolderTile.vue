@@ -6,7 +6,8 @@
       </span>
       <span class="label">
       {{ props.name }}
-    </button>
+      </span>
+    </a>
   </li>
 </template>
 

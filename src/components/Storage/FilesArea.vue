@@ -1,101 +1,95 @@
 <template>
   <div>
-  <table v-if="files.length > 0" class="files-table">
-    <thead>
-        <tr>
-          <th scop="col" aria-sort="ascending">
-            <button type="button">
-              File Type
-              <div class="svg" aria-hidden="true">
+    <template v-if="data.displayMode.value === 0">
+      <table class="files-table">
+        <thead>
+          <tr>
+            <th scop="col" aria-sort="ascending">
+              <button
+                type="button"
+                @click="changeMode(1)"
+              >
+                Display Mode
+                <div class="svg" aria-hidden="true">
                   <component :is="miscSvgList['sort']" />
                 </div>
-            </button>
-          
-          </th>
-          <th scop="col"><button type="button">File Name</button></th>
-          <th scop="col"><button type="button">File Size</button></th>
-          <th scop="col">Options</th>
-        </tr>
-      </thead>
-      <tbody>
-    <tr
-      v-for="(fileMeta, index) in files"
-      :key="index"
-    >
-      <SingleFile
-        :activeStore="props.activeStore"
-        :meta="fileMeta"
-      />
-  </tr></tbody>
-</table>
-  <div v-else>
-    <h2>Files as Table</h2>
-    <table class="files-table">
-      <thead>
-        <tr>
-          <th scop="col" aria-sort="ascending">
-            <button type="button">
-              File Type
-              <div class="svg" aria-hidden="true">
-                  <component :is="miscSvgList['sort']" />
-                </div>
-            </button>
+              </button>
+            </th>
+            <th scop="col">
+              <button type="button">
+                File Name
+              </button>
+            </th>
+            <th scop="col">
+              <button type="button">
+                File Size
+              </button>
+            </th>
+            <th scop="col">
+              Options
+            </th>
+          </tr>
+        </thead>
+        <template v-if="files.length > 0">
+          <tbody>
+          <tr
+            v-for="(fileMeta, index) in files"
+            :key="index"
+          >
+            <SingleFileLineItem
+              :activeStore="props.activeStore"
+              :meta="fileMeta"
+            />
+          </tr>
+          </tbody>
+        </template>
 
-          </th>
-          <th scop="col"><button type="button">File Name</button></th>
-          <th scop="col"><button type="button">File Size</button></th>
-          <th scop="col">Options</th>
-        </tr>
-      </thead>
-      <tbody>
-      <tr
-        v-for="(fileMeta, index) in data.placeholderFiles.value"
-        :key="index"
+        <template v-else>
+          <tbody>
+          <tr
+            v-for="(fileMeta, index) in data.placeholderFiles.value"
+            :key="index"
+          >
+            <SingleFileLineItem
+              :activeStore="props.activeStore"
+              :meta="fileMeta"
+            />
+          </tr>
+          </tbody>
+        </template>
+      </table>
+    </template>
+
+    <template v-else>
+      <button
+        type="button"
+        @click="changeMode(0)"
       >
-        <SingleFile
-          :activeStore="props.activeStore"
-          :meta="fileMeta"
-        />
-  </tr></tbody></table>
+        Display Mode
+        <div class="svg" aria-hidden="true">
+          <component :is="miscSvgList['sort']" />
+        </div>
+      </button>
+      <ul class="tiles files">
+        <template v-if="files.length > 0">
+          <SingleFileTileItem
+            v-for="(fileMeta, index) in files"
+            :key="index"
+            :activeStore="props.activeStore"
+            :meta="fileMeta"
+          />
+        </template>
 
-
-    
-  </div>
-  <!-- <h2>Files as tiles (mockup) - proposed</h2>
-  <ul class="tiles files">
-    <li class="box">
-      <span class="icon"><svg fill="none" height="100%" viewBox="0 0 340 340" width="100%" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M87.1242 0H200.797L297.139 100.42V295.737C297.139 320.205 277.344 340 252.961 340H87.1242C62.6565 340 42.8615 320.205 42.8615 295.737V44.2627C42.861 19.795 62.6561 0 87.1242 0V0Z" fill="#F05858" fill-rule="evenodd"></path><path clip-rule="evenodd" d="M200.712 0V99.6552H297.139L200.712 0Z" fill="white" fill-rule="evenodd" opacity="0.302"></path><path d="M92.0515 253.683V191.579H118.473C125.015 191.579 130.198 193.363 134.106 197.016C138.014 200.585 139.968 205.427 139.968 211.459C139.968 217.491 138.014 222.334 134.106 225.902C130.198 229.555 125.015 231.339 118.473 231.339H107.939V253.683H92.0515ZM107.939 217.831H116.689C119.068 217.831 120.937 217.321 122.212 216.132C123.486 215.028 124.166 213.498 124.166 211.46C124.166 209.421 123.486 207.891 122.212 206.787C120.938 205.597 119.068 205.088 116.689 205.088H107.939V217.831ZM146.509 253.683V191.579H168.513C172.846 191.579 176.924 192.174 180.747 193.448C184.57 194.722 188.054 196.507 191.112 198.971C194.17 201.349 196.634 204.578 198.418 208.656C200.117 212.734 201.052 217.406 201.052 222.674C201.052 227.856 200.118 232.529 198.418 236.606C196.634 240.685 194.17 243.913 191.112 246.292C188.053 248.755 184.57 250.539 180.747 251.814C176.924 253.088 172.846 253.683 168.513 253.683H146.509ZM162.056 240.175H166.644C169.108 240.175 171.402 239.92 173.526 239.325C175.564 238.731 177.519 237.796 179.388 236.522C181.172 235.248 182.616 233.463 183.636 231.085C184.655 228.706 185.165 225.902 185.165 222.674C185.165 219.36 184.655 216.557 183.636 214.178C182.616 211.799 181.172 210.015 179.388 208.741C177.519 207.467 175.565 206.532 173.526 205.937C171.402 205.343 169.108 205.088 166.644 205.088H162.056V240.175ZM209.038 253.683V191.579H253.216V205.088H224.925V215.027H247.524V228.451H224.925V253.683H209.038Z" fill="white"></path></svg></span>
-      <span class="text">
-        <ul class="tiles">
-
-          <li class="bold">Important Doc</li>
-          <li>Size: 9.54 MB</li>
-          <li><button type="button">Preview</button></li>
-        </ul>
-      </span>
-    </li>  <li class="box">
-      <span class="icon"><svg fill="none" height="100%" viewBox="0 0 340 340" width="100%" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M87.1242 0H200.797L297.139 100.42V295.737C297.139 320.205 277.344 340 252.961 340H87.1242C62.6565 340 42.8615 320.205 42.8615 295.737V44.2627C42.861 19.795 62.6561 0 87.1242 0V0Z" fill="#F05858" fill-rule="evenodd"></path><path clip-rule="evenodd" d="M200.712 0V99.6552H297.139L200.712 0Z" fill="white" fill-rule="evenodd" opacity="0.302"></path><path d="M92.0515 253.683V191.579H118.473C125.015 191.579 130.198 193.363 134.106 197.016C138.014 200.585 139.968 205.427 139.968 211.459C139.968 217.491 138.014 222.334 134.106 225.902C130.198 229.555 125.015 231.339 118.473 231.339H107.939V253.683H92.0515ZM107.939 217.831H116.689C119.068 217.831 120.937 217.321 122.212 216.132C123.486 215.028 124.166 213.498 124.166 211.46C124.166 209.421 123.486 207.891 122.212 206.787C120.938 205.597 119.068 205.088 116.689 205.088H107.939V217.831ZM146.509 253.683V191.579H168.513C172.846 191.579 176.924 192.174 180.747 193.448C184.57 194.722 188.054 196.507 191.112 198.971C194.17 201.349 196.634 204.578 198.418 208.656C200.117 212.734 201.052 217.406 201.052 222.674C201.052 227.856 200.118 232.529 198.418 236.606C196.634 240.685 194.17 243.913 191.112 246.292C188.053 248.755 184.57 250.539 180.747 251.814C176.924 253.088 172.846 253.683 168.513 253.683H146.509ZM162.056 240.175H166.644C169.108 240.175 171.402 239.92 173.526 239.325C175.564 238.731 177.519 237.796 179.388 236.522C181.172 235.248 182.616 233.463 183.636 231.085C184.655 228.706 185.165 225.902 185.165 222.674C185.165 219.36 184.655 216.557 183.636 214.178C182.616 211.799 181.172 210.015 179.388 208.741C177.519 207.467 175.565 206.532 173.526 205.937C171.402 205.343 169.108 205.088 166.644 205.088H162.056V240.175ZM209.038 253.683V191.579H253.216V205.088H224.925V215.027H247.524V228.451H224.925V253.683H209.038Z" fill="white"></path></svg></span>
-      <span class="text">
-        <ul class="tiles">
-          <li class="bold">Important Doc</li>
-          <li>Size: 9.54 MB</li>
-          <li><button type="button">Preview</button></li>
-        </ul>
-      </span>
-    </li>  <li class="box">
-      <span class="icon"><svg fill="none" height="100%" viewBox="0 0 340 340" width="100%" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M87.1242 0H200.797L297.139 100.42V295.737C297.139 320.205 277.344 340 252.961 340H87.1242C62.6565 340 42.8615 320.205 42.8615 295.737V44.2627C42.861 19.795 62.6561 0 87.1242 0V0Z" fill="#F05858" fill-rule="evenodd"></path><path clip-rule="evenodd" d="M200.712 0V99.6552H297.139L200.712 0Z" fill="white" fill-rule="evenodd" opacity="0.302"></path><path d="M92.0515 253.683V191.579H118.473C125.015 191.579 130.198 193.363 134.106 197.016C138.014 200.585 139.968 205.427 139.968 211.459C139.968 217.491 138.014 222.334 134.106 225.902C130.198 229.555 125.015 231.339 118.473 231.339H107.939V253.683H92.0515ZM107.939 217.831H116.689C119.068 217.831 120.937 217.321 122.212 216.132C123.486 215.028 124.166 213.498 124.166 211.46C124.166 209.421 123.486 207.891 122.212 206.787C120.938 205.597 119.068 205.088 116.689 205.088H107.939V217.831ZM146.509 253.683V191.579H168.513C172.846 191.579 176.924 192.174 180.747 193.448C184.57 194.722 188.054 196.507 191.112 198.971C194.17 201.349 196.634 204.578 198.418 208.656C200.117 212.734 201.052 217.406 201.052 222.674C201.052 227.856 200.118 232.529 198.418 236.606C196.634 240.685 194.17 243.913 191.112 246.292C188.053 248.755 184.57 250.539 180.747 251.814C176.924 253.088 172.846 253.683 168.513 253.683H146.509ZM162.056 240.175H166.644C169.108 240.175 171.402 239.92 173.526 239.325C175.564 238.731 177.519 237.796 179.388 236.522C181.172 235.248 182.616 233.463 183.636 231.085C184.655 228.706 185.165 225.902 185.165 222.674C185.165 219.36 184.655 216.557 183.636 214.178C182.616 211.799 181.172 210.015 179.388 208.741C177.519 207.467 175.565 206.532 173.526 205.937C171.402 205.343 169.108 205.088 166.644 205.088H162.056V240.175ZM209.038 253.683V191.579H253.216V205.088H224.925V215.027H247.524V228.451H224.925V253.683H209.038Z" fill="white"></path></svg></span>
-      <span class="text">
-        <ul class="tiles">
-          <li class="bold">Important Doc</li>
-          <li>Size: 9.54 MB</li>
-          <li><button type="button">Preview</button></li>
-        </ul>
-      </span>
-    </li>
-  
-   
-
-  </ul>
+        <template v-else>
+          <SingleFileTileItem
+            v-for="(fileMeta, index) in data.placeholderFiles.value"
+            :key="index"
+            :activeStore="props.activeStore"
+            :meta="fileMeta"
+          />
+        </template>
+      </ul>
+    </template>
   </div>
 </template>
 
@@ -103,7 +97,8 @@
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { IFileMeta } from 'jackal.js'
-import SingleFile from '@/components/Storage/SingleFile.vue'
+import SingleFileLineItem from '@/components/Storage/SingleFileLineItem.vue'
+import SingleFileTileItem from '@/components/Storage/SingleFileTileItem.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 import { miscSvgList } from '@/helpers/globals'
@@ -111,11 +106,13 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
   // files: Ref<IFileMeta[]>
+  displayMode: Ref<number>
   placeholderFiles: Ref<IFileMeta[]>
 }
 
 const data: IDataStore = {
   // files: ref([] as IFileMeta[]),
+  displayMode: ref(0),
   placeholderFiles: ref([
     {
       name: 'Important Doc',
@@ -144,7 +141,11 @@ function triggerAlertsEvent (message: string, error: boolean) {
 }
 
 const files = computed(() => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || [])
-// watch(props.activeStore.uploadQueue, () => data.files.value = props.activeStore.currDir?.getChildFiles() || [])
+
+function changeMode (modeKey: number) {
+  data.displayMode.value = modeKey
+}
+
 </script>
 
 <style lang="scss">
