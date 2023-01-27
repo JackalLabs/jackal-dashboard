@@ -49,7 +49,7 @@ import type { IStakingValidator } from 'jackal.js'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 
-// import Validator from '@/components/Governance/ValidatorSummary.vue'
+import ValidatorPanel from '@/components/Governance/ValidatorPanel.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -77,16 +77,18 @@ const data: IDataStore = {
 
 console.log('Data', data)
 
-console.log('Test', accessAllDelegatorValidatorDetails())
+console.log('S', await calculateClaimableTotal())
 
-// Async functions relating to govHandler
+// Async functions (without parameters) relating to govHandler
 
 async function calculateClaimableTotal () {
   const rewards = await props.activeStore.globalGov.getTotalRewards()
+  console.log('aaa', rewards)
   const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
     acc += Number(coin.amount)
     return acc
   }, 0)
+  console.log('ccc', (totalRewards / 1000000).toLocaleString())
   return (totalRewards / 1000000).toLocaleString()
 }
 
@@ -95,19 +97,9 @@ async function calculateClaimable (validatorAddress: string) {
   return (Number(rewards) / 1000000).toLocaleString()
 }
 
-async function calculateStakedTotal () {
-  const stakes = await props.activeStore.globalGov.getTotalStaked()
-  return (stakes / 1000000).toLocaleString()
-}
-
 async function accessDelegatorValidatorDetails (validatorAddress: string) {
   const result = await props.activeStore.globalGov.getDelegatorValidatorDetails(validatorAddress)
   return result
-}
-
-async function accessAllDelegatorValidatorDetails () {
-  const result = await props.activeStore.globalGov.getAllDelegatorValidatorDetails()
-  return await result
 }
 
 async function accessValidatorDetails (validatorAddress: string) {
