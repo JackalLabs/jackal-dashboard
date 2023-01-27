@@ -124,23 +124,6 @@ onBeforeMount(async () => {
   data.activeStorage.value = true
 
 })
-onMounted(() => {
-})
-
-function sortStandard(a: IFileMeta, b: IFileMeta) {
-  const A = a.name.toLowerCase()
-  const B = b.name.toLowerCase()
-  if (A < B) {
-    return -1
-  } else if (A > B) {
-    return 1
-  } else {
-    return 0
-  }
-}
-function sortReversed(a: IFileMeta, b: IFileMeta) {
-  return sortStandard(b, a)
-}
 </script>
 
 <style lang="scss">
