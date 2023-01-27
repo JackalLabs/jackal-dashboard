@@ -21,12 +21,17 @@
         </ul>
         <h1>For Sale</h1>
         <ul>
-          <li v-for="(rns, index) in Object.keys(data.forSale.value)" :key="index">
-            {{ rns }} : {{ data.forSale.value[rns] }} JKL
+          <li v-for="(rns, index) in data.forSale.value" :key="index">
+            {{ rns }}
             <button
               class="primary-btn"
               @click="buyRns(rns)">
               Buy
+            </button>
+            <button
+              class="primary-btn"
+              @click="bidRns(rns, '444')">
+              Bid
             </button>
           </li>
         </ul>
@@ -95,7 +100,10 @@ async function bidRns(rns: string, bid: string) {
 }
 
 async function buyRns (rns: string) {
-  const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
+  console.log('buyRns')
+  console.dir(rns)
+  // const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
+  const msg = props.activeStore.globalRns.makeBuyMsg(rns)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 }
 
@@ -108,7 +116,7 @@ async function delistRns (rns: string) {
   const msg = props.activeStore.globalRns.makeDelistMsg(`${rns}.jkl`)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 
-  delete data.forSale.value[rns]
+  data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
 }
 
 async function deleteRecord(rns: string) {
@@ -120,7 +128,7 @@ async function listRns (rns: string, price: string) {
   const msg = props.activeStore.globalRns.makeListMsg(`${rns}.jkl`, `${price}ujkl`)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 
-  data.forSale.value[rns] = price
+  data.forSale.value.push(rns)
 }
 
 async function registerRns (registrationValues: IRnsRegistrationItem) {
