@@ -1,32 +1,6 @@
 <template>
   <aside ref="component" class="storage-menu">
     <div class="box">
-      <!-- <div id="app-wallet" class="wallet">
-        <WalletIcon @click="triggerTest" />
-        <p class="grey-text">{{ standardizeName(props.activeStore.getPrimaryRns()) }}</p>
-      </div>
-      <div v-if="storeSettings.showMenu.value" class="settings-menu">
-        <span>Preferred RNS</span>
-
-        <select v-model="storeSettings.rns">
-          <option>{{ standardizeName(props.activeStore.getPrimaryRns()) }}</option>
-          <option v-for="(rns, index) in props.activeStore.getAllOwnedRnsNames()" :key="index"> {{ rns }}</option>
-        </select>
-        <span>Preferred Provider</span>
-        <input v-model="storeSettings.provider">
-        <button @click="saveSettings">Save</button>
-      </div>
-      <div class="balances">
-        <h3>Wallet Balances</h3>
-        <div class="token">
-          <img class="token-icon" src="../../assets/tokens/jkl_token_icon.png" />
-          <div class="token-info">
-            <p>Jackal</p>
-            <p class="grey-text">{{ data.jklBalance.value }} JKL</p>
-          </div>
-        </div>
-      </div> -->
-
       <div class="uploads">
         <h2>Upload Files</h2>
         <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
@@ -53,9 +27,6 @@
         <p class="grey-text">or</p>
             <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
             <button @click="triggerPicker" class="primary-btn">Browse Files</button>
-
-
-            <!-- <p>More Stuff Here</p> -->
       </div>
     </div>
   </aside>
@@ -75,28 +46,21 @@ import useEventsBus from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
-// const emit = defineEmits(['notification'])
 
+interface IProcessable {
+  items: DataTransferItemList,
+  files: FileList
+}
 interface IDataStore {
   uploadingInProgress: Ref<boolean>,
   dragging: Ref<boolean>,
   jklBalance: Ref<string>
-}
-interface IStoreSettingsStore {
-  showMenu: Ref<boolean>,
-  rns: Ref<string>,
-  provider: Ref<string>
 }
 
 const data: IDataStore = {
   uploadingInProgress: ref(false),
   dragging: ref(false),
   jklBalance: ref(await props.activeStore.getJackalBalance())
-}
-const storeSettings: IStoreSettingsStore = {
-  showMenu: ref(false),
-  rns: ref(''),
-  provider: ref('')
 }
 const singleFile: Ref<HTMLElement | null> = ref(null)
 const component: Ref<HTMLElement | null> = ref(null)
@@ -106,15 +70,6 @@ function triggerAlerts (message: string, error: boolean) {
   eventEmit('alerts', { message, error })
 }
 
-// function saveSettings () {
-//   if (storeSettings.rns) {
-//     props.activeStore.setPrimaryRns(storeSettings.rns.value)
-//   }
-//   if (storeSettings.provider) {
-//     // props.activeStore.globalFileIo.forceProvider({ ip: storeUpdates.provider.value })
-//   }
-//   storeSettings.showMenu.value = false
-// }
 function dragover (e: any) {
   e.preventDefault()
   data.dragging.value = true
@@ -128,11 +83,6 @@ async function doDrop (e: DragEvent) {
   // for .dropzone styling
   data.dragging.value = false
   await processQueuePrep(e.dataTransfer as DataTransfer)
-}
-
-interface IProcessable {
-  items: DataTransferItemList,
-  files: FileList
 }
 
 async function processQueuePrep (toQueue: IProcessable) {
@@ -172,7 +122,7 @@ async function addSingles (e: any) {
   await processQueuePrep(dataTransfer as DataTransfer)
 }
 function stripFromQueue (e: any) {
-  props.activeStore.removeFromQueue(e.currentTarget.getName())
+  props.activeStore.removeFromQueue(e.currentTarget.id)
 }
 async function betterProcessUploads () {
   data.uploadingInProgress.value = true
