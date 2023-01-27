@@ -37,8 +37,29 @@
           </li>
         </ul>
         <h1>Validator</h1>
+        <ul><li v-for="(validator, index) in data.allValidators" :key="index">
+          <ValidatorPanel 
+            :operatorAddress="validator.operatorAddress"
+            :consensusPubkey="validator.consensusPubkey"
+            :jailed="validator.jailed"
+            :status="validator.status"
+            :tokens="validator.tokens"
+            :delegatorShares="validator.delegatorShares"
+            :description="validator.description"
+            :unbondingHeight="validator.unbondingHeight"
+            :unbondingTime="validator.unbondingTime"
+            :commissionRate="validator.commission.commissionRates.rate"
+            :commissionMaxRate="validator.commission.commissionRates.maxRate"
+            :commissionMaxChangeRate="validator.commission.commissionRates.maxChangeRate"
+            :commissionUpdateTime="validator.commission.updateTime"
+            :minSelfDelegation="validator.minSelfDelegation"
+
+            :govStuffs="props.activeStore.globalGov"
+          />
+        </li></ul> 
         <h4>Active</h4>
         <h4>Inactive</h4>
+        <p>Total claimable: {{ totalClaimable }}</p>
       </main>
     </div>
   </div>
@@ -77,8 +98,6 @@ const data: IDataStore = {
 
 console.log('Data', data)
 
-console.log('S', await calculateClaimableTotal())
-
 // Async functions (without parameters) relating to govHandler
 
 async function calculateClaimableTotal () {
@@ -91,37 +110,22 @@ async function calculateClaimableTotal () {
   console.log('ccc', (totalRewards / 1000000).toLocaleString())
   return (totalRewards / 1000000).toLocaleString()
 }
-
-async function calculateClaimable (validatorAddress: string) {
-  const rewards = await props.activeStore.globalGov.getRewards(validatorAddress)
-  return (Number(rewards) / 1000000).toLocaleString()
-}
-
-async function accessDelegatorValidatorDetails (validatorAddress: string) {
-  const result = await props.activeStore.globalGov.getDelegatorValidatorDetails(validatorAddress)
-  return result
-}
+const totalClaimable = await calculateClaimableTotal()
 
 async function accessValidatorDetails (validatorAddress: string) {
   const result = await props.activeStore.globalGov.getValidatorDetails(validatorAddress)
   return result
 }
 
-async function accessAllValidatorDetails (status: string) {
-  const result = await props.activeStore.globalGov.getAllValidatorDetails(status)
-  return result
-}
-
-async function claimingDelegatorRewards (validatorAddress: string[]) {
-  const validatorArr = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddress)).map((val: IStakingValidator) => val.operatorAddress)
-  return await props.activeStore.globalGov.claimDelegatorRewards(validatorArr)
-}
-
-async function delegatingTokens (validatorAddress: string, amount: number) {
-  const token = await props.activeStore.globalGov.delegateTokens(validatorAddress, amount)
-  return token
+async function claimingDelegatorRewards (validatorAddresses: string[]) {
+  const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
+  return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
 }
 
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+ul {
+  list-style-type: none;
+}
+</style>
