@@ -12,6 +12,9 @@ import type {
   IStoragePaymentInfo
 } from 'jackal.js'
 
+import type IRnsBidItem from '../IRnsBidItem'
+import type IRnsForSaleItem from '../IRnsForSaleItem'
+
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
@@ -48,5 +51,9 @@ export default interface IPseudovuex {
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
+  getSingleBid (): Promise<IRnsBidItem>
+  getAllBids (): Promise<string[]>
+  getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
+  getAllForSaleRnsNames (): Promise<string[]>
   getAllOwnedRnsNames (): Promise<string[]>
 }

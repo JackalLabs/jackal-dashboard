@@ -19,7 +19,9 @@ window.Buffer = Buffer
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
+import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsItem from '@/interfaces/IRnsItem'
+import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -186,6 +188,24 @@ export default class PStore implements IPseudovuex {
 
   getLoadingStatus (): boolean {
     return this.loadingStatus
+  }
+
+  async getSingleBid (index: string) : Promise<IRnsBidItem> {
+    return await this.globalRns.findSingleBid(index) || ''
+  }
+
+  async getAllBids (): Promise<string[]> {
+    return await this.globalRns.findAllBids()
+      .then((foundRns: IRnsBidItem[]) => foundRns.map((rns: IRnsBidItem) => rns.index))
+  }
+
+  async getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem> {
+    return await this.globalRns.findSingleForSaleName(rnsName) || ''
+  }
+
+  async getAllForSaleRnsNames (): Promise<string[]> {
+    return await this.globalRns.findAllForSaleNames()
+      .then((foundRns: IRnsForSaleItem[]) => foundRns.map((rns: IRnsForSaleItem) => rns.name))
   }
 
   async getAllOwnedRnsNames (): Promise<string[]> {
