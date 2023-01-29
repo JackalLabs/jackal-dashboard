@@ -1,12 +1,14 @@
 <template>
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
+<!--    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">-->
+    <template v-if="true">
       <div class="main-container">
         <main>
           <h1>Retriever Name Service List</h1>
           <p>Initialize Service?</p>
-          <button @click="initRNS">Run</button>
+<!--          <button @click="initRNS">Run</button>-->
+          <button>Disabled</button>
         </main>
       </div>
     </template>
@@ -35,7 +37,7 @@
           </ul>
           <h2>For Sale</h2>
           <ul>
-            <li v-for="(rns, index) in data.forSale.value" :key="index">
+            <li v-for="(rns, index) in forSaleRnsNames" :key="index">
               {{ rns }}
               <button
                 class="primary-btn"
@@ -142,7 +144,7 @@ async function delistRns (rns: string) {
   const msg = props.activeStore.globalRns.makeDelistMsg(rns)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
 
-  data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
+  // data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
 }
 
 async function deleteRecord(rns: string) {
@@ -160,7 +162,7 @@ async function listRns (rns: string) {
   const msg = props.activeStore.globalRns.makeListMsg(rns, `${price}ujkl`)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
   // TODO make add conditional to success
-  data.forSale.value.push(rns)
+  // data.forSale.value.push(rns)
 }
 
 async function registerRns (registrationValues: IRnsRegistrationItem) {
