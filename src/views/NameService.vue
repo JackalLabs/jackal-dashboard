@@ -1,12 +1,14 @@
 <template>
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
+<!--    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">-->
+    <template v-if="true">
       <div class="main-container">
         <main>
           <h1>Retriever Name Service List</h1>
           <p>Initialize Service?</p>
-          <button @click="initRNS">Run</button>
+<!--          <button @click="initRNS">Run</button>-->
+          <button>Run</button>
         </main>
       </div>
     </template>
