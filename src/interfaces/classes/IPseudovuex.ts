@@ -1,8 +1,6 @@
 import type {
-  IFileDownloadHandler,
   IFileIo,
   IFileMeta,
-  IFileUploadHandler,
   IFolderHandler,
   IGovHandler,
   IRnsHandler,
@@ -11,6 +9,10 @@ import type {
   TFileOrFFile,
   IStoragePaymentInfo
 } from 'jackal.js'
+
+import type IRnsBidItem from '@/interfaces/IRnsBidItem'
+import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
+import type { IRnsBidHashMap, IRnsForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -48,5 +50,9 @@ export default interface IPseudovuex {
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
-  getAllOwnedRnsNames (): Promise<string[]>
+  getSingleBid (index: string): Promise<IRnsBidItem>
+  getAllBids (): Promise<IRnsBidHashMap>
+  getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
+  getAllForSaleRnsNames (): Promise<IRnsForSaleHashMap>
+  getAllOwnedRnsNames (): Promise<IRnsOwnedHashMap>
 }
