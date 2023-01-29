@@ -44,12 +44,26 @@ const routes: Array<RouteRecordRaw> = [
     component: () =>
       import('@/views/AirdropClaim.vue')
   },
+  /** Start Util Routes */
   {
-    path: '/tests',
+    path: '/utils',
+    name: 'UtilsHomePage',
+    component: () =>
+      import('@/views/UtilsHomePage.vue')
+  },
+  {
+    path: '/utils/tests',
     name: 'TestPanel',
     component: () =>
       import('@/views/TestPanel.vue')
   },
+  {
+    path: '/utils/providers',
+    name: 'ProviderDash',
+    component: () =>
+      import('@/views/ProviderDash.vue')
+  },
+  /** End Util Routes */
   {
     path: '/:pathMatch(.*)*',
     name: 'Home',
