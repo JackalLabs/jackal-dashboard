@@ -7,7 +7,20 @@ export function truncate (str: string, chars = 20): string {
 export function standardizeName (name: string): string {
   return (name.length > 25) ? `${name.substring(0, 12)}...${name.substring(name.length, name.length - 12)}` : name
 }
-
+export function sortStandard(a: string, b: string) {
+  const A = a.toLowerCase()
+  const B = b.toLowerCase()
+  if (A < B) {
+    return -1
+  } else if (A > B) {
+    return 1
+  } else {
+    return 0
+  }
+}
+export function sortReversed(a: string, b: string) {
+  return sortStandard(b, a)
+}
 export function formatFileSize (size: number) {
   // raw size is in Bytes
   let fileSize
