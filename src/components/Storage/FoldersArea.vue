@@ -33,11 +33,6 @@ const dirs = computed(() => {
   return props.activeStore.currDir.getChildDirs() || []
 })
 
-const { eventEmit } = useEventsBus()
-function triggerAlertsEvent (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
-
 function openSubfolder (name: string) {
   const path = props.activeStore.getFileParent()
   props.activeStore.setCurrentFolder(path, name)

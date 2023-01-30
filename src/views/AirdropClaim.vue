@@ -28,12 +28,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
-import useEventsBus from '@/helpers/eventBus'
-
-const { eventEmit } = useEventsBus()
-function triggerAlertsEvent (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
+import { triggerAlertsEvent } from '@/helpers/eventBus'
 
 interface IDataStore {
   verificationUrl: string

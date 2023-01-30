@@ -22,6 +22,7 @@ import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -54,6 +55,7 @@ export default class PStore implements IPseudovuex {
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
+  darkMode: boolean
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -66,6 +68,7 @@ export default class PStore implements IPseudovuex {
     this.loadingStatus = false
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
+    this.darkMode = true
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -135,6 +138,7 @@ export default class PStore implements IPseudovuex {
 
   async addAndOpenFolder (): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
+    triggerLoadingEvent('Creating Folder')
     const name = prompt('Enter New Folder Name') as string || ''
     if (!name) {
       console.warn('Folder Creation Cancelled')
@@ -142,8 +146,18 @@ export default class PStore implements IPseudovuex {
     }
     const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
     this.currDir.addChildDirs([name])
-    await this.globalFileIo.uploadFolders({ newDir, parentDir: this.currDir }, this.globalWallet.getJackalAddress())
+    const readyToBroadcast = await this.globalFileIo.rawUploadFolders(
+      { newDir, parentDir: this.currDir },
+      this.globalWallet.getJackalAddress()
+    )
+    triggerLoadingEvent('Pushing Folder To Protocol', true)
+    await this.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
     this.currDir = newDir
+    triggerLoadingEvent()
+  }
+
+  setDarkMode (toggle: boolean): void {
+    this.darkMode = toggle
   }
 
   /**
