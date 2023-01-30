@@ -42,7 +42,7 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 import { miscSvgList } from '@/helpers/globals'
 import { truncate } from '@/helpers/util'
-import { triggerAlertsEvent } from '@/helpers/eventBus'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
@@ -120,28 +120,35 @@ function stripFromQueue (e: any) {
   props.activeStore.removeFromQueue(e.currentTarget.id)
 }
 async function betterProcessUploads () {
-  data.uploadingInProgress.value = true
-  props.activeStore.updateLoadingStatus(true)
-
   if (!props.activeStore.uploadQueue.length) {
     return false
   }
+
+  triggerLoadingEvent('Uploading Files To Network')
+  data.uploadingInProgress.value = true
+  props.activeStore.updateLoadingStatus(true)
 
   const metas: IFileMeta[] = props.activeStore.uploadQueue.map((handler: TFileOrFFile) => (handler as IFileUploadHandler).getMeta())
   const prevChildren = { ...props.activeStore.currDir?.getChildFiles() }
   props.activeStore.addChildFiles(metas)
   props.activeStore.addToQueue([props.activeStore.currDir as IFolderHandler])
-  await props.activeStore.globalFileIo.uploadFiles(
+  const readyToBroadcast = await props.activeStore.globalFileIo.rawUploadFiles(
     props.activeStore.uploadQueue,
     props.activeStore.globalWallet.getJackalAddress(),
     prevChildren
   )
-  // props.activeStore.addChildFiles(metas)
+    .catch((err: Error) => {
+      console.error(err)
+      return []
+    })
   props.activeStore.resetQueue()
+  triggerLoadingEvent('Pushing File Records To Protocol', true)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
 
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
+  triggerLoadingEvent()
   triggerAlertsEvent('Upload Completed', false)
 }
 // function triggerNotification (message: string, error: boolean) {
