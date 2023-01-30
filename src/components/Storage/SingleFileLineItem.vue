@@ -60,6 +60,7 @@ import type { Ref } from 'vue'
 import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -177,14 +178,20 @@ function toggleDropDown (status: boolean) {
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   props.activeStore.updateLoadingStatus(true)
-  await props.activeStore.globalFileIo.deleteTargets([
-    {
-      location: props.activeStore.getFileParent(),
-      name: props.meta.name
-    }
-  ],
-  props.activeStore.currDir
+  triggerLoadingEvent('Deleting File')
+
+  const readyToBroadcast = await props.activeStore.globalFileIo.rawDeleteTargets([
+      {
+        location: props.activeStore.getFileParent(),
+        name: props.meta.name
+      }
+    ],
+    props.activeStore.currDir
   )
+  triggerLoadingEvent('Pushing Folder Update To Protocol', true)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+
+  triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }
 //roy

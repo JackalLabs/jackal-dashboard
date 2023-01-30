@@ -59,6 +59,7 @@ import type { Ref } from 'vue'
 import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -174,7 +175,9 @@ function toggleDropDown (status: boolean) {
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   props.activeStore.updateLoadingStatus(true)
-  await props.activeStore.globalFileIo.deleteTargets([
+  triggerLoadingEvent('Deleting File')
+
+  const readyToBroadcast = await props.activeStore.globalFileIo.rawDeleteTargets([
     {
       location: props.activeStore.getFileParent(),
       name: props.meta.name
@@ -182,16 +185,20 @@ async function deleteFile () {
   ],
   props.activeStore.currDir
   )
+  triggerLoadingEvent('Pushing Folder Update To Protocol', true)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+
+  triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }
 //roy
 function toggleOptions(target: any /** actually an Element */) {
-  const ourtable = document.getElementsByClassName("files-table");
-  const optionstatus = ourtable[0].getAttribute("data-options");
-
-  if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
-    ourtable[0].setAttribute("data-options","active");
-  }
+  // const ourtable = document.getElementsByClassName("files-table");
+  // const optionstatus = ourtable[0].getAttribute("data-options");
+  //
+  // if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
+  //   ourtable[0].setAttribute("data-options","active");
+  // }
 
   if (target.getAttribute('aria-expanded') === 'true'){
     target.setAttribute('aria-expanded', 'false');
@@ -200,7 +207,7 @@ function toggleOptions(target: any /** actually an Element */) {
   } else {
     target.setAttribute('aria-expanded', 'true');
     toggleDropDown(true);
-    ourtable[0].setAttribute("data-options","active");
+    // ourtable[0].setAttribute("data-options","active");
   }
 }
 

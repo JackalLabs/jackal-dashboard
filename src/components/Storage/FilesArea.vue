@@ -135,11 +135,6 @@ const data: IDataStore = {
   ])
 }
 
-const { eventEmit } = useEventsBus()
-function triggerAlertsEvent (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
-
 const files = computed(() => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || [])
 
 function changeMode (modeKey: number) {

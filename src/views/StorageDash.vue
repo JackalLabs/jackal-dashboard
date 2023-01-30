@@ -2,8 +2,8 @@
     <div v-if="data.hasActiveStorage.value" class="template-container">
       <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
 
-<!--      <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">-->
-      <template v-if="true">
+      <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">
+<!--      <template v-if="true">-->
         <div class="main-container">
           <main>
 
@@ -49,11 +49,6 @@ import useEventsBus from '@/helpers/eventBus'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
-
-const { eventEmit } = useEventsBus()
-function triggerAlertsEvent (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
 
 interface IDataStore {
   topBarElements: string[],

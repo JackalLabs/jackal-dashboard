@@ -30,11 +30,16 @@
             </li>
           </ul>
           <h2>All Providers</h2>
-          <ul>
-            <li v-for="(provider, index) in data.raw.value" :key="index">
-              {{ provider.ip }} : Burned Contracts {{ provider.burnedContracts }}
-            </li>
-          </ul>
+          <table>
+            <tr>
+              <th>URL (ip value)</th>
+              <th>Burned Contracts</th>
+            </tr>
+            <tr v-for="(provider, index) in data.raw.value" :key="index">
+              <td>{{ provider.ip }}</td>
+              <td>{{ provider.burnedContracts }}</td>
+            </tr>
+          </table>
         </main>
       </div>
     </template>
@@ -51,6 +56,8 @@ import type {
 import { FileIo } from 'jackal.js'
 import type { Ref } from 'vue'
 import { ref } from 'vue'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { setDelay } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -69,6 +76,7 @@ const data: IDataStore = {
 }
 
 async function buildProviderList () {
+  triggerLoadingEvent('Loading Providers')
   const { filtered, raw, verified } = await FileIo.checkProviders(
     props.activeStore.globalWallet,
     data.filterKey
@@ -76,6 +84,8 @@ async function buildProviderList () {
   data.filtered.value = filtered
   data.raw.value = raw
   data.verified.value = verified
+  await setDelay(500)
+  triggerLoadingEvent()
 }
 </script>
 

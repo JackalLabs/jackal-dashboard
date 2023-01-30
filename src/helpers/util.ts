@@ -40,3 +40,6 @@ export function formatFileSize (size: number) {
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
+export async function setDelay (amt: number) {
+  await new Promise((resolve) => setTimeout(resolve, Number(amt)))
+}
