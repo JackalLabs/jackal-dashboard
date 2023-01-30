@@ -25,6 +25,7 @@ export default interface IPseudovuex {
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
+  darkMode: boolean
 
   /**
    * Setters
@@ -40,6 +41,8 @@ export default interface IPseudovuex {
   updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
   addAndOpenFolder (): Promise<void>
+  setDarkMode (toggle: boolean): void
+
   /**
    * Getters
    */

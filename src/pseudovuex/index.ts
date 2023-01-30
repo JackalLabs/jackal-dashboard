@@ -54,6 +54,7 @@ export default class PStore implements IPseudovuex {
   loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
+  darkMode: boolean
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -66,6 +67,7 @@ export default class PStore implements IPseudovuex {
     this.loadingStatus = false
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
+    this.darkMode = true
   }
 
   static async initStore (walletConfig: IWalletConfig) {
@@ -144,6 +146,9 @@ export default class PStore implements IPseudovuex {
     this.currDir.addChildDirs([name])
     await this.globalFileIo.uploadFolders({ newDir, parentDir: this.currDir }, this.globalWallet.getJackalAddress())
     this.currDir = newDir
+  }
+  setDarkMode (toggle: boolean): void {
+    this.darkMode = toggle
   }
 
   /**

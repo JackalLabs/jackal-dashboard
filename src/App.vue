@@ -8,7 +8,11 @@
     </div>
     <div v-else class="app-container">
       <ProgressLinear v-if="data.processing"/>
-      <LeftMenu v-if="mainNavSet" :current="currNavPath" />
+      <LeftMenu
+        v-if="mainNavSet"
+        :current="currNavPath"
+        :activeStore="data.activeStore"
+      />
       <UtilsMenu v-else :current="currNavPath" />
       <div class="app-body">
         <Suspense>
@@ -20,12 +24,19 @@
           />
         </Suspense>
       </div>
+      <LoadingModule
+        v-if="data.showLoading"
+        :activeStore="data.activeStore"
+        :message="data.loading.message"
+        :runRight="data.loading.runRight"
+      />
     </div>
     <AlertsModule
       v-if="data.showAlerts"
       :error="data.alerts.error"
       :message="data.alerts.message"
     />
+
   </div><!-- #prod -->
 </template>
 
@@ -35,6 +46,7 @@ import type { Ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import AlertsModule from '@/components/AlertsModule.vue'
+import LoadingModule from '@/components/LoadingModule.vue'
 import LeftMenu from '@/components/LeftMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 
@@ -44,6 +56,7 @@ import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 import UtilsMenu from '@/components/UtilsMenu.vue'
+import type ILoadingEvent from '@/interfaces/ILoadingEvent'
 
 const { bus } = useEventsBus()
 
@@ -59,6 +72,11 @@ interface IDataStore {
     error: boolean;
   };
   showAlerts: boolean;
+  loading: {
+    message: string;
+    runRight: boolean;
+  };
+  showLoading: boolean;
   leftMenuActive: boolean;
   loadComplete: boolean;
   processing: boolean;
@@ -71,6 +89,11 @@ const data: Ref<IDataStore> = ref({
     error: false
   },
   showAlerts: false,
+  loading: {
+    message: '',
+    runRight: false
+  },
+  showLoading: true,
   leftMenuActive: true,
   loadComplete: false,
   processing: false
@@ -79,9 +102,13 @@ const appRoot: Ref<HTMLElement | null> = ref(null)
 
 const mainNavSet = computed(() => !currNavPath.value.match(/utils/))
 
-watch(() => bus.value.get('alerts'), (val) => {
+watch(() => bus.value.get('alerts'), (val: IAlertsEvent[]) => {
   const [alertsEventBus] = val || []
-  alertsEventListener({message: alertsEventBus.message, error: alertsEventBus.error})
+  alertsEventListener(alertsEventBus)
+})
+watch(() => bus.value.get('loading'), (val: ILoadingEvent[]) => {
+  const [loadingEventBus] = val || []
+  loadingEventListener(loadingEventBus)
 })
 watch(() => bus.value.get('progress'), () => {
   data.value.processing = !data.value.processing
@@ -141,7 +168,16 @@ async function alertsEventListener (alertsData: IAlertsEvent) {
   // wait 5sec before unmounting AlertsModule
   await new Promise((resolve) => setTimeout(resolve, 5000))
   data.value.showAlerts = false
-  data.value.alerts = {message: '', error: false}
+  data.value.alerts = { message: '', error: false }
+}
+async function loadingEventListener (loadingData?: ILoadingEvent) {
+  if (loadingData?.message) {
+    data.value.loading = loadingData
+    data.value.showLoading = true
+  } else {
+    data.value.showLoading = false
+    data.value.loading = { message: '', runRight: false }
+  }
 }
 
 onMounted(async () => {

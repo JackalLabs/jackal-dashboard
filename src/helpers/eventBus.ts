@@ -12,3 +12,13 @@ export default function useEventsBus() {
     bus
   }
 }
+
+export function triggerAlertsEvent (message: string, error: boolean) {
+  bus.value.set('alerts', { message, error })
+}
+export function triggerProgressEvent () {
+  bus.value.set('progress', null)
+}
+export function triggerLoadingEvent (message: string, runRight: boolean) {
+  bus.value.set('alerts', { message, runRight })
+}

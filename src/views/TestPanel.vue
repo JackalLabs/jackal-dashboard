@@ -247,7 +247,7 @@ import type { Ref } from 'vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus from '@/helpers/eventBus'
+import { triggerAlertsEvent, triggerProgressEvent } from '@/helpers/eventBus'
 
 import { fileSvgList, allSvgList } from '@/helpers/globals'
 import { sortStandard } from '@/helpers/util'
@@ -258,24 +258,10 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 const error = false
 const message = 'this is a message'
 
-const showTopMenu: Ref<boolean> = ref(false)
-// const showRightMenu: Ref<boolean> = ref(true)
-
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'
 const topBarElements: string[] = ['breadcrumbs']
 
-const { eventEmit } = useEventsBus()
-function triggerAlertsEvent (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
-function triggerProgressEvent () {
-  eventEmit('progress')
-}
-
-// function updateShowTopMenu () {
-//   showTopMenu.value = !showTopMenu.value
-// }
 function updateShowRightMenu () {
   // showRightMenu.value = !showRightMenu.value
   var testvar = document.getElementById("asidetoggle");

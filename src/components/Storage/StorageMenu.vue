@@ -42,7 +42,7 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 import { miscSvgList } from '@/helpers/globals'
 import { truncate } from '@/helpers/util'
-import useEventsBus from '@/helpers/eventBus'
+import { triggerAlertsEvent } from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
@@ -64,11 +64,6 @@ const data: IDataStore = {
 }
 const singleFile: Ref<HTMLElement | null> = ref(null)
 const component: Ref<HTMLElement | null> = ref(null)
-
-const { eventEmit } = useEventsBus()
-function triggerAlerts (message: string, error: boolean) {
-  eventEmit('alerts', { message, error })
-}
 
 function dragover (e: any) {
   e.preventDefault()
@@ -147,7 +142,7 @@ async function betterProcessUploads () {
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
-  triggerAlerts('Upload Completed', false)
+  triggerAlertsEvent('Upload Completed', false)
 }
 // function triggerNotification (message: string, error: boolean) {
 //   emit('notification', {

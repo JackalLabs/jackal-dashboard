@@ -62,18 +62,16 @@ import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
 import HomeIcon from "@/assets/svg/HomeIcon.vue";
+import IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-const props = defineProps({
-  current: { type: String, required: true },
-})
+const props = defineProps<{ activeStore: IPseudovuex, current: string }>()
+
 
 interface IData {
   menuActive: boolean;
-  dark: boolean;
 }
 const data: IData = {
-  menuActive: true,
-  dark: true,
+  menuActive: true
 }
 
 function toggleMenu() {
@@ -94,9 +92,11 @@ function toggleLight() {
   if (document.documentElement.getAttribute("curr-mode") === "light") {
     document.documentElement.setAttribute("curr-mode", "dark");
     ourToggle.setAttribute('aria-pressed',"false");
+    props.activeStore.setDarkMode(true)
   } else {
     document.documentElement.setAttribute("curr-mode", "light");
     ourToggle.setAttribute('aria-pressed',"true");
+    props.activeStore.setDarkMode(false)
   }
 }
 
