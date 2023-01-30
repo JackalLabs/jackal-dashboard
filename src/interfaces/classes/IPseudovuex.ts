@@ -12,7 +12,7 @@ import type {
 
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
-import type { IRnsBidHashMap, IRnsForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -32,7 +32,7 @@ export default interface IPseudovuex {
   setCurrentFolder (dirPath: string, dest: string): Promise<void>
   setUsage(): Promise<void>
   purchaseStorage (duration: number, bytes: number): Promise<boolean>
-  setPrimaryRns (newPrimary: any): void
+  setPrimaryRns (newPrimary: string): void
   setCurrDir (newDir: any): void
   addToQueue (toAdd: TFileOrFFile[]): void
   removeFromQueue (toRemove: string): void
@@ -53,6 +53,6 @@ export default interface IPseudovuex {
   getSingleBid (index: string): Promise<IRnsBidItem>
   getAllBids (): Promise<IRnsBidHashMap>
   getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
-  getAllForSaleRnsNames (): Promise<IRnsForSaleHashMap>
+  getAllForSaleRnsNames (): Promise<IRnsExpandedForSaleHashMap>
   getAllOwnedRnsNames (): Promise<IRnsOwnedHashMap>
 }

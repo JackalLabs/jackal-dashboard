@@ -1,114 +1,200 @@
 <template>
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-<!--    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">-->
-    <template v-if="true">
+    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
+<!--    <template v-if="true">-->
       <div class="main-container">
         <main>
-          <h1>Retriever Name Service List</h1>
+          <h1>Retriever Name Service</h1>
           <p>Initialize Service?</p>
-<!--          <button @click="initRNS">Run</button>-->
-          <button>Disabled</button>
+          <button @click="initRNS">Run</button>
+<!--          <button>Disabled</button>-->
         </main>
       </div>
     </template>
 
-    <template v-else>
-      <div class="main-container">
+    <template v-if="props.activeStore.globalWallet.getRnsInitStatus() && data.bootDone.value">
+      <div class="main-container tabs">
         <main>
-          <h1>Retriever Name Service List</h1>
-          <h2>All Owned RNS Addresses</h2>
-          <ul>
-            <li v-for="(name, index) in boughtRnsNames" :key="index">
-              {{ name }} : {{ data.boughtRns[name].expires }}
-              <button
-                class="primary-btn"
-                @click="listRns(name)"
-              >
-                List
-              </button>
-              <button
-                class="primary-btn"
-                @click="delistRns(name)"
-              >
-                Unlist
-              </button>
-            </li>
-          </ul>
-          <h2>For Sale</h2>
-          <ul>
-            <li v-for="(rns, index) in forSaleRnsNames" :key="index">
-              {{ rns }}
-              <button
-                class="primary-btn"
-                @click="buyRns(rns)">
-                Buy
-              </button>
-              <button
-                class="primary-btn"
-                @click="bidRns(rns, '444')">
-                Bid
-              </button>
-            </li>
-          </ul>
-          <button
-            class="primary-btn"
-            @click="registerRns(dummyData)">
-            Register
-          </button>
+          <h1 id="tablabel">Retriever Name Service</h1>
+          <div role="tablist" aria-labelledby="tablabel" class="automatic">
+            <button
+              id="owned-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="ownedtabpanel"
+              @click="changeActiveTab('ownedtabpanel')"
+            >
+              <h2>Owned RNS Addresses</h2>
+            </button>
+            <button
+              id="market-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="markettabpanel"
+              tabindex="-1"
+              @click="changeActiveTab('markettabpanel')"
+            >
+              <h2>RNS Marketplace</h2>
+            </button>
+          </div>
+
+          <div
+            id="ownedtabpanel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="owned-tab"
+            v-if="data.currentTab.value === 'ownedtabpanel'"
+          >
+            <button
+              class="primary-btn"
+              @click="registerRns">
+              Register
+            </button>
+            <ul>
+              <li>
+                {{ data.freeRns.value.name }} (Free) : {{ data.freeRns.value.expires }}
+              </li>
+              <li v-for="(name, index) in boughtRnsNames" :key="index">
+                {{ name }} : {{ rns.boughtRns.value[name].expires }}
+                <button
+                  class="primary-btn"
+                  @click="listRns(name)"
+                >
+                  List
+                </button>
+                <button
+                  class="primary-btn"
+                  @click="delistRns(name)"
+                >
+                  Unlist
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div
+            id="markettabpanel"
+            role="tabpanel"
+            tabindex="0"
+            aria-labelledby="market-tab"
+            v-if="data.currentTab.value === 'markettabpanel'"
+          >
+            <ul>
+              <li v-for="(name, index) in forSaleRnsNames" :key="index">
+                {{ name }} | Mine: {{ rns.forSaleRns.value[name].mine }}
+                <button
+                  class="primary-btn"
+                  @click="buyRns(name)">
+                  Buy
+                </button>
+                <button
+                  class="primary-btn"
+                  @click="bidRns(name, '444')">
+                  Bid
+                </button>
+              </li>
+            </ul>
+          </div>
         </main>
       </div>
     </template>
+    <div class="popup-content">
+<!--      <RnsPurchaseModal v-if="data.purchasing" :func="test" />-->
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
-import type { IRnsForSaleHashMap, IRnsOwnedHashMap, IRnsRecordItem, IRnsRegistrationItem } from 'jackal.js/dist/interfaces'
+import type {
+  IRnsExpandedForSaleHashMap,
+  IRnsOwnedHashMap,
+  IRnsOwnedItem,
+  IRnsRecordItem,
+  IRnsRegistrationItem
+} from 'jackal.js/dist/interfaces'
 import { sortReversed, sortStandard } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
+interface IRnsStore {
+  boughtRns: Ref<IRnsOwnedHashMap>,
+  forSaleRns: Ref<IRnsExpandedForSaleHashMap>
+}
 interface IDataStore {
-  boughtRns: IRnsOwnedHashMap,
+  freeRns: Ref<IRnsOwnedItem>,
   sortByAlpha: Ref<boolean>,
   placeholder: string[],
-  forSaleRns: IRnsForSaleHashMap
+  currentTab: Ref<string>,
+  bootDone: Ref<boolean>,
+  purchasing: Ref<boolean>
 }
 
+const rns: IRnsStore = {
+  boughtRns: ref({}),
+  forSaleRns: ref({})
+}
 const data: IDataStore = {
-  boughtRns: await props.activeStore.getAllOwnedRnsNames(),
+  freeRns: ref(rns.boughtRns.value.free),
   sortByAlpha: ref(true),
   placeholder: ['a', 'b', 'c'],
-  forSaleRns: await props.activeStore.getAllForSaleRnsNames()
+  currentTab: ref('ownedtabpanel'),
+  bootDone: ref(false),
+  purchasing: ref(false)
 }
 
 const boughtRnsNames = computed(() => {
-  const { free, ...bought } = data.boughtRns
+  const { free, ...bought } = rns.boughtRns.value
   return (data.sortByAlpha.value) ? Object.keys(bought).sort(sortStandard) : Object.keys(bought).sort(sortReversed)
 })
 const forSaleRnsNames = computed(() => {
-  const { free, ...bought } = data.boughtRns
-  return (data.sortByAlpha.value) ? Object.keys(bought).sort(sortStandard) : Object.keys(bought).sort(sortReversed)
+  return (data.sortByAlpha.value) ? Object.keys(rns.forSaleRns.value).sort(sortStandard) : Object.keys(rns.forSaleRns.value).sort(sortReversed)
 })
 
-
-const dummyData: IRnsRegistrationItem = {
-  nameToRegister: `${Date.now()}.jkl`,
-  yearsToRegister: 3,
+const rnsDefaults: IRnsRegistrationItem = {
+  nameToRegister: '',
+  yearsToRegister: 1,
   data: "{}"
+}
+
+function test () {
+  alert('yes')
+  data.purchasing.value = false
 }
 
 async function initRNS () {
   const msg = props.activeStore.globalRns.makeRnsInitMsg()
   await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg])
-  props.activeStore.setPrimaryRns((await props.activeStore.getAllOwnedRnsNames())[0])
+  await bootRNS()
   props.activeStore.globalWallet.setRnsInitStatus(true)
 }
+async function bootRNS () {
+  await buildNames()
+  data.freeRns.value = rns.boughtRns.value.free
+  props.activeStore.setPrimaryRns(data.freeRns.value.name)
+  data.bootDone.value = true
+}
+
+async function buildNames () {
+  rns.boughtRns.value = await props.activeStore.getAllOwnedRnsNames()
+  rns.forSaleRns.value = await props.activeStore.getAllForSaleRnsNames()
+}
+
+function changeActiveTab (tab: string): void {
+  data.currentTab.value = tab
+}
+
+onMounted(() => {
+  if (props.activeStore.globalWallet.getRnsInitStatus()) {
+    bootRNS()
+  }
+})
 
 // async functions relating to rnsHandler in jackal.js
 
@@ -133,6 +219,7 @@ async function buyRns (rns: string) {
   // const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
   const msg = props.activeStore.globalRns.makeBuyMsg(rns)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  await buildNames()
 }
 
 async function cancelBidRns(rns: string) {
@@ -143,6 +230,7 @@ async function cancelBidRns(rns: string) {
 async function delistRns (rns: string) {
   const msg = props.activeStore.globalRns.makeDelistMsg(rns)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  await buildNames()
 
   // data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
 }
@@ -161,18 +249,28 @@ async function listRns (rns: string) {
 
   const msg = props.activeStore.globalRns.makeListMsg(rns, `${price}ujkl`)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  await buildNames()
   // TODO make add conditional to success
   // data.forSale.value.push(rns)
 }
 
-async function registerRns (registrationValues: IRnsRegistrationItem) {
-  const msg = props.activeStore.globalRns.makeNewRegistrationMsg(registrationValues)
-  console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+async function registerRns () {
+  const name = prompt('Enter New RNS') as string || ''
+  if (!name) {
+    console.warn('RNS Registration Cancelled')
+    return
+  } else {
+    const toReg: IRnsRegistrationItem = { ...rnsDefaults, nameToRegister: name }
+    const msg = props.activeStore.globalRns.makeNewRegistrationMsg(toReg)
+    console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+    await buildNames()
+  }
 }
 
 async function transferRns(rns: string, receiver: string) {
   const msg = props.activeStore.globalRns.makeTransferMsg(rns, receiver)
   console.dir(await props.activeStore.globalWallet.getProtoHandler().broadcaster([msg]))
+  await buildNames()
 }
 
 </script>
