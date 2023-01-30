@@ -40,20 +40,6 @@
         <ul><li v-for="(validator, index) in data.allValidators" :key="index">
           <ValidatorPanel 
             :operatorAddress="validator.operatorAddress"
-            :consensusPubkey="validator.consensusPubkey"
-            :jailed="validator.jailed"
-            :status="validator.status"
-            :tokens="validator.tokens"
-            :delegatorShares="validator.delegatorShares"
-            :description="validator.description"
-            :unbondingHeight="validator.unbondingHeight"
-            :unbondingTime="validator.unbondingTime"
-            :commissionRate="validator.commission.commissionRates.rate"
-            :commissionMaxRate="validator.commission.commissionRates.maxRate"
-            :commissionMaxChangeRate="validator.commission.commissionRates.maxChangeRate"
-            :commissionUpdateTime="validator.commission.updateTime"
-            :minSelfDelegation="validator.minSelfDelegation"
-
             :govStuffs="props.activeStore.globalGov"
           />
         </li></ul> 
@@ -102,20 +88,13 @@ console.log('Data', data)
 
 async function calculateClaimableTotal () {
   const rewards = await props.activeStore.globalGov.getTotalRewards()
-  console.log('aaa', rewards)
   const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
     acc += Number(coin.amount)
     return acc
   }, 0)
-  console.log('ccc', (totalRewards / 1000000).toLocaleString())
   return (totalRewards / 1000000).toLocaleString()
 }
 const totalClaimable = await calculateClaimableTotal()
-
-async function accessValidatorDetails (validatorAddress: string) {
-  const result = await props.activeStore.globalGov.getValidatorDetails(validatorAddress)
-  return result
-}
 
 async function claimingDelegatorRewards (validatorAddresses: string[]) {
   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
