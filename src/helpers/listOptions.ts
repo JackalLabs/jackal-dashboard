@@ -76,13 +76,27 @@ export const navOptions: INavOption[] = [
     label: 'Governance',
     desc: '',
     path: '/governance'
+  }
+]
+export const utilsNavOptions: INavOption[] = [
+  {
+    icon: 'tagged',
+    label: 'Utils Home',
+    desc: '',
+    path: '/utils'
   },
   {
-    icon: 'settings',
+    icon: 'tagged',
     label: 'Test Panel',
     desc: '',
-    path: '/tests'
-  }
+    path: '/utils/tests'
+  },
+  {
+    icon: 'tagged',
+    label: 'Providers',
+    desc: '',
+    path: '/utils/providers'
+  },
 ]
 
 export interface IIntegrationItem {

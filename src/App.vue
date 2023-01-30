@@ -8,7 +8,8 @@
     </div>
     <div v-else class="app-container">
       <ProgressLinear v-if="data.processing"/>
-      <LeftMenu :current="currNavPath" />
+      <LeftMenu v-if="mainNavSet" :current="currNavPath" />
+      <UtilsMenu v-else :current="currNavPath" />
       <div class="app-body">
         <Suspense>
           <router-view
@@ -36,15 +37,15 @@ import { useRoute } from 'vue-router'
 import AlertsModule from '@/components/AlertsModule.vue'
 import LeftMenu from '@/components/LeftMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
-import Img from '@/assets/svg/icons/ImgFileIcon.vue'
 
 import type IAlertsEvent from '@/interfaces/IAlertsEvent'
 import { JackalLocalnetConfig, JackalMainnetConfig, JackalTestnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
+import UtilsMenu from '@/components/UtilsMenu.vue'
 
-const {bus} = useEventsBus()
+const { bus } = useEventsBus()
 
 window.addEventListener('keplr_keystorechange', () => {
   console.log('Key store in Keplr is changed. Refreshing...')
@@ -75,6 +76,8 @@ const data: Ref<IDataStore> = ref({
   processing: false
 })
 const appRoot: Ref<HTMLElement | null> = ref(null)
+
+const mainNavSet = computed(() => !currNavPath.value.match(/utils/))
 
 watch(() => bus.value.get('alerts'), (val) => {
   const [alertsEventBus] = val || []
