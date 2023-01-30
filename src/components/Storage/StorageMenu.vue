@@ -11,7 +11,7 @@
             </div>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <template v-if="data.uploadingInProgress.value">
+            <template v-if="false && data.uploadingInProgress.value">
               <img v-if="getCurrMode === 'dark'" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
               <img v-else class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />
             </template>
