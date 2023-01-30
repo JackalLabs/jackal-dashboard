@@ -56,6 +56,8 @@ import type {
 import { FileIo } from 'jackal.js'
 import type { Ref } from 'vue'
 import { ref } from 'vue'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { setDelay } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -74,6 +76,7 @@ const data: IDataStore = {
 }
 
 async function buildProviderList () {
+  triggerLoadingEvent('Loading Providers')
   const { filtered, raw, verified } = await FileIo.checkProviders(
     props.activeStore.globalWallet,
     data.filterKey
@@ -81,6 +84,8 @@ async function buildProviderList () {
   data.filtered.value = filtered
   data.raw.value = raw
   data.verified.value = verified
+  await setDelay(500)
+  triggerLoadingEvent()
 }
 </script>
 

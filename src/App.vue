@@ -3,8 +3,9 @@
     <div v-if="data.activeStore === null" class="patience">
       <img
         class="loading-animation"
-        src="./assets/images/jackal_loader_light.gif"
+        src="./assets/images/jackal_loader_dark.gif"
       />
+      <h1>Loading...</h1>
     </div>
     <div v-else class="app-container">
       <ProgressLinear v-if="data.processing"/>
@@ -57,6 +58,7 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 import UtilsMenu from '@/components/UtilsMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
+import { setDelay } from '@/helpers/util'
 
 const { bus } = useEventsBus()
 
@@ -93,7 +95,7 @@ const data: Ref<IDataStore> = ref({
     message: '',
     runRight: false
   },
-  showLoading: true,
+  showLoading: false,
   leftMenuActive: true,
   loadComplete: false,
   processing: false
@@ -103,11 +105,15 @@ const appRoot: Ref<HTMLElement | null> = ref(null)
 const mainNavSet = computed(() => !currNavPath.value.match(/utils/))
 
 watch(() => bus.value.get('alerts'), (val: IAlertsEvent[]) => {
+  console.dir(val)
   const [alertsEventBus] = val || []
+  console.dir(alertsEventBus)
   alertsEventListener(alertsEventBus)
 })
 watch(() => bus.value.get('loading'), (val: ILoadingEvent[]) => {
+  console.dir(val)
   const [loadingEventBus] = val || []
+  console.dir(loadingEventBus)
   loadingEventListener(loadingEventBus)
 })
 watch(() => bus.value.get('progress'), () => {
@@ -150,9 +156,7 @@ async function initPackage () {
   )
   const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getAllOwnedRnsNames()
-  activeStore.setPrimaryRns(
-    rnsNames.length ? rnsNames[0] : activeStore.globalWallet.getJackalAddress()
-  )
+  activeStore.setPrimaryRns(rnsNames.free?.name || activeStore.globalWallet.getJackalAddress())
   data.value.activeStore = activeStore
 }
 
@@ -166,12 +170,12 @@ async function alertsEventListener (alertsData: IAlertsEvent) {
   data.value.showAlerts = true
 
   // wait 5sec before unmounting AlertsModule
-  await new Promise((resolve) => setTimeout(resolve, 5000))
+  await setDelay(5000)
   data.value.showAlerts = false
   data.value.alerts = { message: '', error: false }
 }
-async function loadingEventListener (loadingData?: ILoadingEvent) {
-  if (loadingData?.message) {
+async function loadingEventListener (loadingData: ILoadingEvent | null) {
+  if (loadingData) {
     data.value.loading = loadingData
     data.value.showLoading = true
   } else {
@@ -181,6 +185,9 @@ async function loadingEventListener (loadingData?: ILoadingEvent) {
 }
 
 onMounted(async () => {
+  while (!window) {
+    continue
+  }
   await initPackage()
   data.value.loadComplete = true
 })
@@ -189,6 +196,21 @@ onMounted(async () => {
 <style lang="scss">
 @import '@/assets/css/jackal.scss';
 
+// Erin hacky
+.patience {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+
+}
+.patience > img {
+  max-width: 70%;
+  margin-left: 20%;
+}
+.patience > h1 {
+  font-size: 40px;
+}
 
 // outline
 // .app-container {
