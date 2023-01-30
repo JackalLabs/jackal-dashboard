@@ -23,30 +23,52 @@
         </div>
         <h2>Icons</h2>
         <ul class="tiles">
-          <li class="tile">
+          <li
+            class="tile"
+            v-for="(svgName, index) in Object.keys(fileSvgList).sort(sortStandard)"
+            :key="index"
+          >
+            {{ svgName }}
             <component
-              v-for="(svg, index) in [...new Set(Object.values(fileSvgList))]"
-              :key="index"
-              :is="svg"
+              :is="fileSvgList[svgName]"
               class="svg"
             />
           </li>
-          <li class="tile">
+          <li
+            class="tile"
+            v-for="(svgName, index) in Object.keys(allSvgList).sort(sortStandard)"
+            :key="index"
+          >
+            {{ svgName }}
             <component
-              v-for="(svg, index) in [...new Set(Object.values(navSvgList))]"
-              :key="index"
-              :is="svg"
+              :is="allSvgList[svgName]"
               class="svg"
             />
           </li>
-          <li class="tile">
-            <component
-              v-for="(svg, index) in [...new Set(Object.values(miscSvgList))]"
-              :key="index"
-              :is="svg"
-              class="svg"
-            />
-          </li>
+<!--          <li class="tile">-->
+<!--            <component-->
+<!--              v-for="(svg, index) in [...new Set(Object.values(fileSvgList))]"-->
+<!--              :key="index"-->
+<!--              :is="svg"-->
+<!--              class="svg"-->
+<!--            />-->
+<!--          </li>-->
+<!--          <li class="tile">-->
+<!--            <component-->
+<!--              v-for="(svg, index) in [...new Set(Object.values(navSvgList))]"-->
+<!--              :key="index"-->
+<!--              :is="svg"-->
+<!--              class="svg"-->
+<!--            />-->
+<!--          </li>-->
+<!--          <li class="tile">-->
+<!--            <component-->
+<!--              v-for="(svg, index) in [...new Set(Object.values(miscSvgList))]"-->
+<!--              :key="index"-->
+<!--              :is="svg"-->
+<!--              class="svg"-->
+<!--            />-->
+<!--          </li>-->
         </ul>
 
       <h2>Tables</h2>
@@ -227,7 +249,8 @@ import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 
-import { fileSvgList, navSvgList, miscSvgList } from '@/helpers/globals'
+import { fileSvgList, allSvgList } from '@/helpers/globals'
+import { sortStandard } from '@/helpers/util'
 
 import DocFileIcon from '@/assets/svg/icons/DocFileIcon.vue'
 

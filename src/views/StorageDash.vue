@@ -1,75 +1,48 @@
 <template>
-
-    <div v-if="data.activeStorage.value" class="template-container">
+    <div v-if="data.hasActiveStorage.value" class="template-container">
       <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
-      <div class="main-container">
-        <main>
-          <h1>Storage</h1>
-          <div v-if="data.initComplete.value" class="popup-content">
 
-            <h2>Available Folders</h2>
-            <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
-              + New Folder
-            </button>
-<!--            <ul class="tiles folders">-->
-<!--              <li class="box">-->
-<!--                <button type="button">-->
-<!--                  <span class="icon" aria-hidden="true">-->
-<!--                    <component :is="miscSvgList['folder']" />-->
-<!--                  </span>-->
-<!--                  <span class="text">-->
-<!--                    PDF-->
-<!--                  </span>-->
-<!--                 -->
-<!--                </button>-->
-<!--              </li>-->
-<!--            </ul>-->
+<!--      <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">-->
+      <template v-if="true">
+        <div class="main-container">
+          <main>
 
-            <FoldersArea
-              :activeStore="props.activeStore"
-            />
+            <h1>Storage</h1>
+            <p>Initialize Service?</p>
+            <button @click="initStorage">Run</button>
+          </main>
+        </div>
+      </template>
 
-            <h2>Files</h2>
-            <!-- <div class="tiles">
-              <button class="listmode btn">
-                <component :is="miscSvgList['list']" />
+      <template v-if="props.activeStore.globalWallet.getStorageInitStatus() && data.bootDone.value">
+        <div class="main-container">
+          <main>
+
+            <h1>Storage</h1>
+            <div v-if="data.initComplete.value" class="popup-content">
+
+              <h2>Available Folders</h2>
+              <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
+                + New Folder
               </button>
-              <button class="tilemode btn">
-                <component :is="miscSvgList['tile']" />
-              </button>
-              <button class="sortorder btn" @click="data.firstToLast.value = !data.firstToLast">
-                <div class="svg">
-                  <component :is="miscSvgList['sort']" />
-                </div>
-                <span>Name</span>
-              </button>
-              <button class="select btn">
-                <span>Select</span>
-              </button>
-            </div> -->
+              <FoldersArea :activeStore="props.activeStore" />
 
-            <FilesArea
-              :activeStore="props.activeStore"
-            />
-
-          </div><!-- /.content -->
-        </main>
-
+              <h2>Files</h2>
+              <FilesArea :activeStore="props.activeStore" />
+            </div><!-- /.content -->
+          </main>
           <StorageMenu :activeStore="props.activeStore" />
-
-      </div><!-- main-container -->
+        </div><!-- main-container -->
+      </template>
     </div>
 </template>
 
 <script setup lang="ts">
-import type { IFileMeta } from 'jackal.js'
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import FoldersArea from '@/components/Storage/FoldersArea.vue'
 import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-
-import { miscSvgList } from '@/helpers/globals'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
@@ -86,7 +59,8 @@ interface IDataStore {
   topBarElements: string[],
   initComplete: Ref<boolean>,
   firstToLast: Ref<boolean>,
-  activeStorage: Ref<boolean>
+  hasActiveStorage: Ref<boolean>,
+  bootDone: Ref<boolean>
 }
 
 const data: IDataStore = {
@@ -95,19 +69,19 @@ const data: IDataStore = {
   ],
   initComplete: ref(false),
   firstToLast: ref(true),
-  activeStorage: ref(false)
+  hasActiveStorage: ref(false),
+  bootDone: ref(false)
 }
 
-onBeforeMount(async () => {
-  if (!props.activeStore.globalWallet.getStorageInitStatus()) {
-    const msg = props.activeStore.globalStorage.makeStorageInitMsg()
-    await props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
-    props.activeStore.globalWallet.setStorageInitStatus(true)
-  } else {
-    await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
-  }
+async function initStorage () {
+  const msg = props.activeStore.globalStorage.makeStorageInitMsg()
+  await props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
+  props.activeStore.globalWallet.setStorageInitStatus(true)
   data.initComplete.value = true
+  await bootStorage()
+}
 
+async function bootStorage () {
   if (!props.activeStore.currDir) {
     props.activeStore.setCurrDir(
       await props.activeStore.globalFileIo.downloadFile(
@@ -117,12 +91,23 @@ onBeforeMount(async () => {
       )
     )
   }
-
   while (!props.activeStore.currDir) {
     continue
   }
-  data.activeStorage.value = true
+  data.bootDone.value = true
+}
 
+onMounted(async () => {
+  while (!props.activeStore) {
+    continue
+  }
+  data.hasActiveStorage.value = true
+
+  if (props.activeStore.globalWallet.getStorageInitStatus()) {
+    await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
+    data.initComplete.value = true
+    await bootStorage()
+  }
 })
 </script>
 

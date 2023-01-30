@@ -2,7 +2,8 @@
   <div class="preview-popup">
     <PopupModal>
       <template v-slot:contents>
-          <object :data="props.dataUrl" />
+<!--        TODO put purchase logic here-->
+          <button @click="props.func">btn</button>
       </template>
     </PopupModal>
   </div>
@@ -11,7 +12,7 @@
 <script setup lang="ts">
 import PopupModal from '@/components/PopupModal.vue'
 
-const props = defineProps<{ dataUrl: string }>()
+const props = defineProps<{ func: any }>()
 </script>
 
 <style lang="scss">
