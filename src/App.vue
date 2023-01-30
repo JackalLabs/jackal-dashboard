@@ -123,9 +123,7 @@ async function initPackage () {
   )
   const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getAllOwnedRnsNames()
-  activeStore.setPrimaryRns(
-    rnsNames.length ? rnsNames[0] : activeStore.globalWallet.getJackalAddress()
-  )
+  activeStore.setPrimaryRns(rnsNames.free.name || activeStore.globalWallet.getJackalAddress())
   data.value.activeStore = activeStore
 }
 
