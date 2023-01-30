@@ -21,12 +21,25 @@ import ListIcon from '@/assets/svg/ListIcon.vue'
 import SquaresIcon from '@/assets/svg/SquaresIcon.vue'
 import SortIcon from '@/assets/svg/SortIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
-
-import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+/** Extra Icons */
+import BlankTemplate from '@/assets/svg/BlankTemplate.vue'
+import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
+import ContactIcon from '@/assets/svg/ContactIcon.vue'
+import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
+import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
+import JackalHead from '@/assets/svg/JackalHead.vue'
+import JackalLogo from '@/assets/svg/JackalLogo.vue'
+import LightModeButton from '@/assets/svg/LightModeButton.vue'
+import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
+import SharedIcon from '@/assets/svg/SharedIcon.vue'
+/** Misc Icons */
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+/** End Icons */
+
+import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
@@ -65,7 +78,35 @@ export const miscSvgList: { [name: string]: any } = {
   share: ShareIcon,
   link: GetLinkIcon,
   options: OptionsIcon,
+}
 
+export const allSvgList: { [name: string]: any } = {
+  cancel: CancelIcon,
+  upload: UploadIcon,
+  wallet: WalletIcon,
+  list: ListIcon,
+  squares: SquaresIcon,
+  sort: SortIcon,
+  settings: SettingsIcon,
+  folder: FolderIcon,
+  delete: DeleteIcon,
+  download: DownloadIcon,
+  share: ShareIcon,
+  link: GetLinkIcon,
+  options: OptionsIcon,
+  home: HomeIcon,
+  tagged: TaggedIcon,
+  gov: GovernanceIcon,
+  blank: BlankTemplate,
+  collapse: CollapseIcon,
+  contact: ContactIcon,
+  defaultValidator: DefaultValidatorIcon,
+  integrations: IntegrationsIcon,
+  jackalHead: JackalHead,
+  JackalLogo: JackalLogo,
+  lightModeButton: LightModeButton,
+  lightModeIcon: LightModeIcon,
+  shared: SharedIcon
 }
 
 /**
