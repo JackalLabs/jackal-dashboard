@@ -45,7 +45,7 @@ import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus from '@/helpers/eventBus'
+import useEventsBus, { triggerLoadingEvent } from '@/helpers/eventBus'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
@@ -69,10 +69,15 @@ const data: IDataStore = {
 }
 
 async function initStorage () {
+  triggerLoadingEvent('Readying The Den')
+
   const msg = props.activeStore.globalStorage.makeStorageInitMsg()
-  await props.activeStore.globalFileIo.generateInitialDirs(msg, ['Home'])
+  const readyToBroadcast = await props.activeStore.globalFileIo.rawGenerateInitialDirs(msg, ['Home'])
+  triggerLoadingEvent('Rounding Up The Pups', true)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
   props.activeStore.globalWallet.setStorageInitStatus(true)
   data.initComplete.value = true
+  triggerLoadingEvent()
   await bootStorage()
 }
 
