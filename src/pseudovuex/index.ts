@@ -100,7 +100,7 @@ export default class PStore implements IPseudovuex {
 
   async purchaseStorage (duration: number, bytes: number): Promise<boolean> {
     const addr = this.globalWallet.getJackalAddress()
-    await this.globalStorage.buyStorage(addr, (duration * 432000).toString(), bytes.toString())
+    await this.globalStorage.buyStorage(addr, (duration * 432000), bytes)
     const latest = await this.globalStorage.getPayData(addr)
     return bytes === latest.bytes
   }
