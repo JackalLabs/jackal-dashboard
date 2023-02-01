@@ -72,7 +72,7 @@ const data: IDataStore = {
   filtered: ref([]),
   raw: ref([]),
   verified: ref([]),
-  filterKey: '1.0.0-beta'
+  filterKey: '1.0.0-beta.1'
 }
 
 async function buildProviderList () {

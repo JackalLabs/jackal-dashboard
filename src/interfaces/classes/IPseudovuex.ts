@@ -26,6 +26,7 @@ export default interface IPseudovuex {
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
+  providerVersions: string[]
 
   /**
    * Setters

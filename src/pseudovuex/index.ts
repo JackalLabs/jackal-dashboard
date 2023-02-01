@@ -56,6 +56,7 @@ export default class PStore implements IPseudovuex {
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
+  providerVersions: string[]
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -69,11 +70,14 @@ export default class PStore implements IPseudovuex {
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
     this.darkMode = true
+    this.providerVersions = [
+      '1.0.0-beta.1'
+    ]
   }
 
   static async initStore (walletConfig: IWalletConfig) {
     const wallet = await WalletHandler.trackWallet(walletConfig)
-    const gF = await FileIo.trackIo(wallet, '1.0.0-beta')
+    const gF = await FileIo.trackIo(wallet, '1.0.0-beta.1')
     const gR = await RnsHandler.trackRns(wallet)
     const gS = await StorageHandler.trackStorage(wallet)
     const gG = await GovHandler.trackGov(wallet)
