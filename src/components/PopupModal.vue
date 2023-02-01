@@ -10,6 +10,7 @@
 
 <style lang="scss">
 .generic-modal {background:rgba(0,0,0,.8); position:fixed; z-index: 9; left:0; top:0; width:100%; height:100%;}
+.generic-modal * {display:block; width:70%; height:70%; position:absolute; top:0; left:0; transform:translateX(-50%) translateY(-50%); }
 // .popup {
 //   position: absolute;
 //   top: 0;
