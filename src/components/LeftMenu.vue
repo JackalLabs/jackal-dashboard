@@ -62,7 +62,7 @@ import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
 import HomeIcon from "@/assets/svg/HomeIcon.vue";
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex, current: string }>()
 
