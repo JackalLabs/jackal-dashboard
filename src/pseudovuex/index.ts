@@ -115,6 +115,8 @@ export default class PStore implements IPseudovuex {
     console.dir(payData)
 
     if (payData.timeRemaining > 0) {
+      console.warn('Disabled due to chain bug')
+      return false
       if (payData.bytes >= (tBytes * 1000000000000)) {
         1000000000000
         1000000000000
