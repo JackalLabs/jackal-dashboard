@@ -1,26 +1,80 @@
 <template>
-  <div class="option-column">
-    <h3 class="option-name">{{ option.label }}</h3>
-    <h2 class="storage">{{ option.storageAmount }} {{ option.storageDenom }}</h2>
-    <p class="price-tag">{{ (option.price) ? `${option.price * ((duration) ? 12 : 1)} ${option.priceDenom}` : 'FREE' }}</p>
-    <p class="description">{{ option.description }}</p>
-    <div class="feature" v-for="(feature, index) in option.features" :key="index" >
-<!--      <span>- {{ feature }}</span>-->
-    </div>
-    <button @click="() => {emit('pick', option.storageAmount * Math.pow(1000, 4))}">Select</button>
-  </div>
+  <li class="option-column">
+    <ul>
+      <li>
+        <h2 class="option-name">{{ option.label }}</h2>
+      </li>
+      <li>
+        <h3 class="storage">{{ option.storageAmount }} {{ option.storageDenom }}</h3>
+      </li>
+      <li>
+        <p class="price-tag">
+          {{ (option.price) ? `${monthCount} ${option.priceDenom}` : 'FREE' }}
+        </p>
+      </li>
+      <li>
+        <p class="description">{{ option.description }}</p>
+      </li>
+<!--      <li>-->
+<!--        <ul>-->
+<!--          <li class="feature" v-for="(feature, index) in option.features" :key="index" >-->
+<!--            <span>{{ feature }}</span>-->
+<!--          </li>-->
+<!--        </ul>-->
+<!--      </li>-->
+      <li>
+        <button
+          :disabled="option.price === 0"
+          @click="purchase">Select</button>
+      </li>
+    </ul>
+  </li>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { IStoragePricingOption } from '@/helpers/listOptions'
-import type { PropType } from 'vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
-defineProps({
-  option: { type: Object as unknown as PropType<IStoragePricingOption>, required: true },
-  duration: { type: Boolean, required: true }
+const props = defineProps<{
+  activeStore: IPseudovuex,
+  annual: boolean,
+  option: IStoragePricingOption
+}>()
+
+interface IDataStore {
+  topBarElements: string[]
+}
+
+const data: IDataStore = {
+  topBarElements: [
+    'storagePricing'
+  ]
+}
+
+const monthCount = computed(() => {
+  return (props.annual) ? 12 : 1
 })
 
-const emit = defineEmits(['pick'])
+async function purchase () {
+  triggerLoadingEvent('Purchasing Space')
+  const wasSuccessful = await props.activeStore.purchaseStorage(
+    monthCount.value,
+    props.option.storageAmount
+  )
+    .catch(err => {
+      console.warn(err)
+      triggerLoadingEvent()
+      return false
+    })
+  triggerLoadingEvent()
+  if (wasSuccessful) {
+    triggerAlertsEvent('Storage Successfully Purchased', false)
+  } else {
+    triggerAlertsEvent('Storage Purchase Failed', true)
+  }
+}
 </script>
 
 <style scoped lang="scss">

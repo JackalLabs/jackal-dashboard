@@ -144,7 +144,10 @@ async function betterProcessUploads () {
   props.activeStore.resetQueue()
   triggerLoadingEvent('Pushing File Records To Protocol', true)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
-
+    .catch(err => {
+      console.warn(err)
+      triggerLoadingEvent()
+    })
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
   props.activeStore.updateLoadingStatus(false)
