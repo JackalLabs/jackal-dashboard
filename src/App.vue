@@ -14,7 +14,7 @@
         :current="currNavPath"
         :activeStore="data.activeStore"
       />
-      <UtilsMenu v-else :current="currNavPath" />
+      <UtilsLeftMenu v-else :current="currNavPath" />
       <div class="app-body">
         <Suspense>
           <router-view
@@ -56,7 +56,7 @@ import { JackalLocalnetConfig, JackalMainnetConfig, JackalTestnetConfig } from '
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
-import UtilsMenu from '@/components/UtilsMenu.vue'
+import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
 import { setDelay } from '@/helpers/util'
 

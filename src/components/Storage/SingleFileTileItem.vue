@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import FileModal from '@/components/FileModal.vue'
+import FileModal from '@/components/Modals/FileModal.vue'
 
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'

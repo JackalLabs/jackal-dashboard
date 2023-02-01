@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import PopupModal from '@/components/PopupModal.vue'
+import PopupModal from '@/components/Modals/PopupModal.vue'
 const props = defineProps<{ dataUrl: string }>()
 </script>
 

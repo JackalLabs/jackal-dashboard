@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import PopupModal from '@/components/PopupModal.vue'
+import PopupModal from '@/components/Modals/PopupModal.vue'
 import { IRnsRegistrationItem } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ func: any }>()

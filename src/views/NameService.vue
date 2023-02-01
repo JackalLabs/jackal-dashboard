@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import RnsPurchaseModal from '@/components/RnsPurchaseModal.vue'
+import RnsPurchaseModal from '@/components/Modals/RnsPurchaseModal.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { computed, onMounted, ref } from 'vue'
