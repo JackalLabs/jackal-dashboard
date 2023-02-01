@@ -22,7 +22,7 @@ import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
-import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -56,6 +56,7 @@ export default class PStore implements IPseudovuex {
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
+  storageBillsAnnually: boolean
   providerVersions: string[]
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
@@ -70,6 +71,7 @@ export default class PStore implements IPseudovuex {
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
     this.darkMode = true
+    this.storageBillsAnnually = true
     this.providerVersions = [
       '1.0.0-beta.1'
     ]
@@ -102,11 +104,54 @@ export default class PStore implements IPseudovuex {
     this.usage = (result) ? result : { spaceAvailable: 0, spaceUsed: 0, address: '' }
   }
 
+  setStorageBilling (annual: boolean): void {
+    this.storageBillsAnnually = annual
+  }
+  
   async purchaseStorage (duration: number, bytes: number): Promise<boolean> {
     const addr = this.globalWallet.getJackalAddress()
     await this.globalStorage.buyStorage(addr, (duration * 432000), bytes)
     const latest = await this.globalStorage.getPayData(addr)
     return bytes === latest.bytes
+  }
+
+  async purchaseStorage (duration: number, tBytes: number): Promise<boolean> {
+    const myAddress = this.globalWallet.getJackalAddress()
+    const payData = await this.globalStorage.getPayData(myAddress)
+    console.info('purchaseStorage() payData')
+    console.dir(payData)
+
+    if (payData.timeRemaining > 0) {
+      if (payData.bytes >= (tBytes * 1000000000000)) {
+        1000000000000
+        1000000000000
+        triggerAlertsEvent('Cannot downgrade until current plan expires', true)
+        return false
+      }
+      const upgradeResp = await this.globalStorage.upgradeStorage(
+        myAddress,
+        duration,
+        tBytes
+      )
+        .catch(err => {
+          throw new Error(err)
+        })
+      console.info('purchaseStorage() upgradeResp')
+      console.dir(upgradeResp)
+      return (upgradeResp.code === 0)
+    } else {
+      const buyResp = await this.globalStorage.buyStorage(
+        myAddress,
+        duration,
+        tBytes
+      )
+        .catch(err => {
+          throw new Error(err)
+        })
+      console.info('purchaseStorage() buyResp')
+      console.error(buyResp)
+      return (buyResp.code === 0)
+    }
   }
 
   setPrimaryRns (newPrimary: string): void {
@@ -156,6 +201,10 @@ export default class PStore implements IPseudovuex {
     )
     triggerLoadingEvent('Pushing Folder To Protocol', true)
     await this.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+      .catch(err => {
+        console.warn(err)
+        triggerLoadingEvent()
+      })
     this.currDir = newDir
     triggerLoadingEvent()
   }
@@ -200,6 +249,10 @@ export default class PStore implements IPseudovuex {
 
   getLoadingStatus (): boolean {
     return this.loadingStatus
+  }
+
+  getStorageBilling (): boolean {
+    return this.storageBillsAnnually
   }
 
   async getSingleBid (index: string) : Promise<IRnsBidItem> {

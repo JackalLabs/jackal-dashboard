@@ -105,15 +105,11 @@ const appRoot: Ref<HTMLElement | null> = ref(null)
 const mainNavSet = computed(() => !currNavPath.value.match(/utils/))
 
 watch(() => bus.value.get('alerts'), (val: IAlertsEvent[]) => {
-  console.dir(val)
   const [alertsEventBus] = val || []
-  console.dir(alertsEventBus)
   alertsEventListener(alertsEventBus)
 })
 watch(() => bus.value.get('loading'), (val: ILoadingEvent[]) => {
-  console.dir(val)
   const [loadingEventBus] = val || []
-  console.dir(loadingEventBus)
   loadingEventListener(loadingEventBus)
 })
 watch(() => bus.value.get('progress'), () => {

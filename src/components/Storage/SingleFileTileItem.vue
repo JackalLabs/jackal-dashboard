@@ -187,7 +187,10 @@ async function deleteFile () {
   )
   triggerLoadingEvent('Pushing Folder Update To Protocol', true)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
-
+    .catch(err => {
+      console.warn(err)
+      triggerLoadingEvent()
+    })
   triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }

@@ -75,6 +75,10 @@ async function initStorage () {
   const readyToBroadcast = await props.activeStore.globalFileIo.rawGenerateInitialDirs(msg, ['Home'])
   triggerLoadingEvent('Rounding Up The Pups', true)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+    .catch(err => {
+      console.warn(err)
+      triggerLoadingEvent()
+    })
   props.activeStore.globalWallet.setStorageInitStatus(true)
   data.initComplete.value = true
   triggerLoadingEvent()
