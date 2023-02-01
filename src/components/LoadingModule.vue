@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 const props = defineProps<{ activeStore: IPseudovuex, message: string, runRight: boolean }>()
 </script>
 
