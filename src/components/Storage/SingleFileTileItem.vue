@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import FileModal from '@/components/FileModal.vue'
+import FileModal from '@/components/Modals/FileModal.vue'
 
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
@@ -187,7 +187,10 @@ async function deleteFile () {
   )
   triggerLoadingEvent('Pushing Folder Update To Protocol', true)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
-
+    .catch(err => {
+      console.warn(err)
+      triggerLoadingEvent()
+    })
   triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }

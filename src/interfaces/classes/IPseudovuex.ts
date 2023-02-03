@@ -26,6 +26,7 @@ export default interface IPseudovuex {
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
+  storageBillsAnnually: boolean
   providerVersions: string[]
 
   /**
@@ -33,6 +34,7 @@ export default interface IPseudovuex {
    */
   setCurrentFolder (dirPath: string, dest: string): Promise<void>
   setUsage(): Promise<void>
+  setStorageBilling (annual: boolean): void
   purchaseStorage (duration: number, bytes: number): Promise<boolean>
   setPrimaryRns (newPrimary: string): void
   setCurrDir (newDir: any): void
@@ -54,6 +56,7 @@ export default interface IPseudovuex {
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
+  getStorageBilling (): boolean
   getSingleBid (index: string): Promise<IRnsBidItem>
   getAllBids (): Promise<IRnsBidHashMap>
   getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
