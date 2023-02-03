@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import PopupModal from '@/components/Modals/PopupModal.vue'
-import { IRnsRegistrationItem } from 'jackal.js/dist/interfaces'
+import type { IRnsRegistrationItem } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ func: any }>()
 
