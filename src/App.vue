@@ -201,8 +201,8 @@ onMounted(async () => {
 
 }
 .patience > img {
-  max-width: 70%;
-  margin-left: 20%;
+  max-width: 45%;
+  margin-left: 10%;
 }
 .patience > h1 {
   font-size: 40px;
