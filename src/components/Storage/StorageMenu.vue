@@ -17,16 +17,18 @@
             </template>
             <div v-else class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
-                <span>{{ truncate(name) }}</span><span>test</span>
-                <button @click="stripFromQueue" :id="name"><component :is="miscSvgList['cancel']" :key="index" /></button>
+                <span>{{ truncate(name) }}</span>
+                <button @click="stripFromQueue" :id="name">
+                  <component :is="miscSvgList['cancel']" :key="index" />
+                </button>
               </div>
             </div>
             <button :disabled="data.uploadingInProgress.value" @click="betterProcessUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
         <p class="grey-text">or</p>
-            <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
-            <button @click="triggerPicker" class="primary-btn">Browse Files</button>
+        <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
+        <button @click="triggerPicker" class="primary-btn">Browse Files</button>
       </div>
     </div>
   </aside>
