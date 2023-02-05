@@ -146,9 +146,11 @@ function changeMode (modeKey: number) {
 <style lang="scss">
 table {width:100%}
 table.files-table thead tr {}
+table.files-table th,
+table.files-table td {padding:.25rem;}
 table.files-table tbody tr:first-child td {padding-top:.75rem;}
 table.files-table th {border-bottom:1px solid #333; font-weight: bold; padding:.5rem; font-weight:bold; }
-
+table.files-table td {position:relative;}
 
 table.files-table th:nth-child(1),
 table.files-table td:nth-child(1) {width:125px}
