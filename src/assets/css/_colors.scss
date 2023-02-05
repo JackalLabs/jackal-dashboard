@@ -14,7 +14,7 @@
     --clr-blue-tiffany: #08b4b2;
     
     
-    --clr-teal: #1b8286;
+    --clr-teal: #008A8A;
     --clr-brown-sandy: #f09e58;
     --clr-apple-granny-smith: #82e09b;
     
@@ -36,7 +36,7 @@
     --clr-app-bg: #111;
     --clr-app-color: #efefef;
     --clr-box-bg: #333;
-    --clr-nav-curr-bg: teal;
-    --clr-breadcrum-icons: teal;
+    --clr-nav-curr-bg: var(--clr-teal);
+    --clr-breadcrum-icons: var(--clr-teal);
     --clr-alert: #f05858;
 }
