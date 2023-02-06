@@ -89,6 +89,31 @@ body * {
   color: inherit;
 }
 
+/* general cta - first implemented on storage billing and airdrop claim pages*/
+.cta {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--clr-teal);
+  background: var(--clr-teal);
+  padding: 1rem .5rem;
+  border-radius: .5rem;
+  transition: .3s;
+}
+[curr-mode="light"] .cta {
+  color:var(--clr-white);
+}
+.cta:hover {
+  border-color: var(--clr-white);
+  color:var(--clr-white);
+}
+[curr-mode="light"] .cta:hover {
+  border-color: var(--clr-teal);
+  color:var(--clr-teal);
+  background-color: var(--clr-white);
+}
+.cta[disabled]{
+  opacity:.3;
+}
 
 
 

@@ -186,8 +186,11 @@ onMounted(() => {
 /*******************************/
 /********* Light Mode Toggle ***********/
 /*******************************/
+#lighttoggle {position:absolute;bottom:2rem;color:var(--clr-teal);width:auto;}
+#lighttoggle .icon {margin:0;}
 #lighttoggle svg path.moon {fill:none}
-#lighttoggle svg path.sun {fill:currentColor}
+#lighttoggle svg path.sun {fill:var(--clr-nav-curr-bg)}
+[curr-mode="light"] #lighttoggle {color:var(--clr-nav-curr-bg)}
 [curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
 [curr-mode="light"] #lighttoggle svg path.sun {fill:none}
 

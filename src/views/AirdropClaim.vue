@@ -1,27 +1,23 @@
 <template>
-  <div class="claim">
-    <h1>Airdrop Claim</h1>
-    <ul>
-      <li>
-        <span>Your Jackal Address:</span>
-        <ul>
-          <li>
-            {{ data.jklAddr.value }}
-          </li>
-        </ul>
-      </li>
-      <li>
-        <span>Your Secret Network Address:</span>
-        <ul>
-          <li>
-            {{ data.scrtAddr.value }}
-          </li>
-        </ul>
-      </li>
-      <li>
-        <button @click="processClaim">Claim</button>
-      </li>
-    </ul>
+  <div class="template-container">
+    <div class="main-container">
+      <main>
+        <h1>Airdrop Claim</h1>
+        <div class="claim box">
+          <ul>
+            <li class="address">
+              <span>Your Jackal Address:</span>
+              {{ data.jklAddr.value }}
+            </li>
+            <li class="secretaddress">
+              <span>Your Secret Network Address:</span>
+              {{ data.scrtAddr.value }}          
+            </li>
+          </ul>
+          <button class="cta" @click="processClaim">Claim</button>
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
@@ -85,17 +81,14 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
-button {
-  display: block;
-  width:calc(100% - 2rem);
-  text-align:left;
-  padding: 1rem .5rem;
-  margin: 0.5rem 0 .5rem 1rem;
-  border-radius: 0.5rem;
-  transition: 0;
-  overflow: hidden;
-  background:none;
-  border:none;
-  position:static;
+.claim {
+    display: inline-block;
+    padding: 1rem 2rem 2rem;
+}
+.claim ul {
+    padding: 0 0 0 1rem;
+}
+.claim ul li {
+    line-height: 2;
 }
 </style>
