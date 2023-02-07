@@ -1,7 +1,7 @@
 <template>
   <li class="tile">
     <router-link
-      class="home-page-tile"
+      class="home-page-tile custom-states"
       :to="path"
     >
     <span class="icon">
