@@ -2,6 +2,7 @@
 /********** Site Specific Reset ***********/
 /******************************************/
 
+.site.scss {}
 /** archatecture **/
 .app-container * {
   box-sizing: border-box;
@@ -11,11 +12,12 @@
   text-decoration: none;
 }
 
-*:focus {
+*:not(.custom-states):focus {
   /* https://www.w3.org/WAI/WCAG21/Techniques/css/C40 */
   outline: 2px transparent solid;
   box-shadow: 0 0 0 2px #f9f9d1, 0 0 0 4px #396196, 0 0 4px 8px #f9f9d1;
 }
+*.custom-state:focus {outline:none}
 
 .app-container h1,
 .app-container h2,
