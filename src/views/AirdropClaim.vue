@@ -32,7 +32,7 @@ interface IDataStore {
   scrtAddr: Ref<string>
 }
 const data: IDataStore = {
-  verificationUrl: '',
+  verificationUrl: 'https://airdropdb.jackalprotocol.com/verify',
   jklAddr: ref(''),
   scrtAddr: ref('')
 }
