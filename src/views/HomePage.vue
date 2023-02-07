@@ -13,14 +13,14 @@
             :label="item.label"
             :desc="item.desc"
             :path="item.path"
-            :class="custom-states"
+            class="custom-states"
           />
           <HomePageTile
             :icon="'home'"
             :label="'Billing'"
             :desc="''"
             :path="'/billing'"
-            :class="custom-states"
+            class="custom-states"
           />
         </ul>
       </main>
