@@ -1,7 +1,7 @@
 <template>
   <div class="template-container">
     <div class="main-container">
-      <main>
+      <main class="airdrop-main">
         <h1>Airdrop Claim</h1>
         <div class="claim box">
           <ul>
@@ -11,7 +11,7 @@
             </li>
             <li class="secretaddress">
               <span>Your Secret Network Address:</span>
-              {{ data.scrtAddr.value }}          
+              {{ data.scrtAddr.value }}
             </li>
           </ul>
           <button class="cta" @click="processClaim">Claim</button>
@@ -81,6 +81,11 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
+.airdrop-main {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+}
 .claim {
     display: inline-block;
     padding: 1rem 2rem 2rem;
