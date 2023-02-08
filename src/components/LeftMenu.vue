@@ -32,6 +32,18 @@
               <span class="text">{{ item.label }}</span>
             </router-link>
           </li>
+<!--          TODO - remove after airdrop-->
+          <li>
+            <router-link
+              :to="'/airdrop'"
+            >
+              <span class="icon" aria-hidden="true">
+                <img class="scrt-icon" src="@/assets/tokens/scrt_token_icon.png" alt=""/>
+              </span>
+              <span class="text">SCRT Airdrop</span>
+            </router-link>
+          </li>
+<!--          TODO - END-->
           <li>
             <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
               <span class="icon">
@@ -107,6 +119,11 @@ onMounted(() => {
 
 
 <style lang="scss">
+// TODO - remove after airdrop
+.scrt-icon {
+  height: 100%;
+  width: 100%;
+}
 .app-nav .box {
   /** component specific customization **/
   position:fixed;
