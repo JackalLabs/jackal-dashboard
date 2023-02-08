@@ -11,7 +11,6 @@
           <img src="@/assets/tokens/jkl_token_icon.png" alt=""/>
         </span>
         <span class="text">
-          Jackal
             <div>{{ data.jklBalance.value }} JKL</div>
         </span>
         <span class="icon" aria-hidden="true">
