@@ -13,49 +13,39 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 const props = defineProps<{ activeStore: IPseudovuex, message: string, runRight: boolean }>()
 </script>
 
-<style scoped>
-/*.loading-animation {}*/
-/*.loading {}*/
-/*.patience h2 {}*/
-
-
-
+<style>
 .loading {
   background: rgba(0, 0, 0, .8);
   position: fixed;
-  z-index: 9;
   left: 0;
   top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.loading-animation {
-  position: fixed;
+  width: 100vw;
+  height: 100vh;
   z-index: 9;
-  top: 15%;
+  padding:0;
+  margin:0;
+  text-align:center;
+}
+
+.loading .loading-animation {
   width: 100%;
-  /*height: 100%;*/
-  display: block;
+  height:auto;
+  display: inline-block;
+  padding:0;
+  margin:3rem 0 0 0;
 }
-.run-right {
-  transform: scaleX(-1);
-  left: -10rem;
+.loading .loading-animation img{
+    display:block;
+  width: 100%;
+   
 }
 
-img {
-  width: 90%;
-}
-
-h2 {
-  position: absolute;
-  bottom: 1rem;
-  left: 0;
+.app-container .loading h2 {
   width: 100%;
   text-align: center;
   display: block;
-  font-size: 3rem;
+  font-size: 4rem;
+    padding-top:2rem;
 }
 
-/*  what differentiates shown vs not shown */
 </style>

@@ -1,84 +1,33 @@
 /* _tiles.scss
 ----------------------------------------------- */
-ul.tiles {
-  padding:0;
+.tiles.scss {}
+
+ul.tiles,
+ol.tiles {
+  /* incase tiles are done using lists */
   list-style-type:none;
 }
+
 .tiles {
+  /* anything with a class of tiles */
   width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content:flex-start;
   gap:2%;
   margin:1rem 0 0 0;
+  padding:0;
 }
+
 .tiles > * {
+  /* the direct child of tiles */
+  display:block;
   width: auto;
   flex: 1 1 auto;
   min-width:200px;
   margin-bottom:1rem;
-}
-
-.tiles a {
-  display:block;
-  border-radius: .5rem;
-  overflow:hidden;
-}
-
-.tiles .icon,
-.tiles .text {
-  display:block;
-  width:100%;
-  text-align: center;
   padding:.5rem;
-  vertical-align: middle;
+  border:1px solid currentColor;
+  border-radius:.5rem;
+  text-align:center;
 }
-
-.tiles .text {
-  text-align:left;
-  background:var(--clr-box-bg);
-  border-top:thin solid #666;
-}
-
-.tiles .icon {
-  background:var(--clr-box-bg);
-  padding-top:1rem;
-}
-.tiles svg,
-.tiles img {
-  width:3rem;
-  height:3rem;
-  display:inline-block;
-}
-
-
-/** light mode **/
-// [curr-mode="light"] .tiles {opacity: .8;}
-[curr-mode="light"] .tiles .text {
-  color:var(--clr-black-fogra);
-  background:var(--clr-white);
-}
-
-[curr-mode="light"] .tiles .icon {
-  background:var(--clr-white);
-}
-
-.tiles a .icon {transition:.3s;}
-
-
-// outline(s)
-// .tiles {
-//   .tile {
-//     .icon {}
-//     .text {}
-//   }
-// }
-
-// .tiles {
-//   .tile {
-//     a {
-//       .icon {}
-//       .text {}
-//     }
-//   }
-// }

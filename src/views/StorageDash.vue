@@ -20,11 +20,13 @@
 
             <h1>Storage</h1>
             <div v-if="data.initComplete.value" class="popup-content">
+              <div class="inline-content">
+                <h2>Available Folders</h2>
+                <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
+                  + New Folder
+                </button>
+              </div>
 
-              <h2>Available Folders</h2>
-              <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
-                + New Folder
-              </button>
               <FoldersArea :activeStore="props.activeStore" />
 
               <h2>Files</h2>
@@ -116,11 +118,27 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
+.inline-content {
+  display:flex;
+  align-content: center;
+  justify-content: space-between;
+}
+
+.inline-content h2,
+.inline-content button {
+  padding:1rem 0;
+  margin:0;
+  line-height:1rem;
+  position: relative;
+}
+
+
+
 .new-folder-btn {
-    float: right;
-    padding: 1rem;
-    position: relative;
-    top: -.5rem
+    // float: right;
+    // padding: 1rem;
+    // position: relative;
+    // top: -.5rem
 }
 .tiles.folders li {
     flex:0 0 auto;
