@@ -114,12 +114,12 @@ export default class PStore implements IPseudovuex {
     console.info('purchaseStorage() payData')
     console.dir(payData)
 
+    let respCode = -1
+    let respErr = ''
     if (payData.timeRemaining > 0) {
       console.warn('Disabled due to chain bug')
       return false
       if (payData.bytes >= (tBytes * 1000000000000)) {
-        1000000000000
-        1000000000000
         triggerAlertsEvent('Cannot downgrade until current plan expires', true)
         return false
       }
@@ -133,7 +133,8 @@ export default class PStore implements IPseudovuex {
         })
       console.info('purchaseStorage() upgradeResp')
       console.dir(upgradeResp)
-      return (upgradeResp.code === 0)
+      respCode = upgradeResp.code
+      respErr = upgradeResp.rawLog || ''
     } else {
       const buyResp = await this.globalStorage.buyStorage(
         myAddress,
@@ -145,7 +146,19 @@ export default class PStore implements IPseudovuex {
         })
       console.info('purchaseStorage() buyResp')
       console.error(buyResp)
-      return (buyResp.code === 0)
+      respCode = buyResp.code
+      respErr = buyResp.rawLog || ''
+    }
+    switch (respCode) {
+      case 0:
+        triggerAlertsEvent('Storage Successfully Purchased', false)
+        return true
+      case 5:
+        triggerAlertsEvent('Insufficient Funds', true)
+        return false
+      default:
+        triggerAlertsEvent(`Unexpected Error\nCode - ${respCode}\n${respErr}`, true)
+        return false
     }
   }
 

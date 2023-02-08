@@ -29,9 +29,21 @@
               <span class="icon" aria-hidden="true">
                 <component :is="navSvgList[item.icon]" />
               </span>
-              {{ item.label }}
+              <span class="text">{{ item.label }}</span>
             </router-link>
           </li>
+<!--          TODO - remove after airdrop-->
+          <li>
+            <router-link
+              :to="'/airdrop'"
+            >
+              <span class="icon" aria-hidden="true">
+                <img class="scrt-icon" src="@/assets/tokens/scrt_token_icon.png" alt=""/>
+              </span>
+              <span class="text">SCRT Airdrop</span>
+            </router-link>
+          </li>
+<!--          TODO - END-->
           <li>
             <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
               <span class="icon">
@@ -107,6 +119,11 @@ onMounted(() => {
 
 
 <style lang="scss">
+// TODO - remove after airdrop
+.scrt-icon {
+  height: 100%;
+  width: 100%;
+}
 .app-nav .box {
   /** component specific customization **/
   position:fixed;
@@ -165,8 +182,19 @@ onMounted(() => {
 .app-nav button:focus {
   position:relative;
   z-index: 9999999;
+  border:none;
+  box-shadow:none;
+  outline:none;
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness: 3px;
 }
-
+.app-nav a:hover,
+.app-nav button:hover {
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness: 3px;
+}
 
 .app-nav .icon {
   display: inline-block;
@@ -186,10 +214,18 @@ onMounted(() => {
 /*******************************/
 /********* Light Mode Toggle ***********/
 /*******************************/
+#lighttoggle {position:absolute;bottom:2rem;width:auto; transition: .3s;}
+#lighttoggle .icon {margin:0;}
 #lighttoggle svg path.moon {fill:none}
 #lighttoggle svg path.sun {fill:currentColor}
+#lighttoggle:hover,
+#lighttoggle:focus {outline:2px solid currentColor}
+
+[curr-mode="light"] #lighttoggle {}
 [curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
 [curr-mode="light"] #lighttoggle svg path.sun {fill:none}
+
+
 
 /*******************************/
 /********* COLLAPSE ***********/
@@ -225,8 +261,13 @@ onMounted(() => {
 /********* Active **********/
 /*******************************/
 .app-nav a[aria-current] {
-  background: var(--clr-nav-curr-bg);
+  background: #acfffd;
+  color:#333;
 }
+.app-nav a[aria-current] svg path {
+  fill:currentColor;
+}
+
 [curr-mode="light"] .app-nav a[aria-current] {
   color: var(--clr-app-color);
 }
@@ -255,10 +296,24 @@ onMounted(() => {
   padding:0;
   width:auto;
   z-index:999999;
+  transition: background-color .2s;
 }
+
+
+#navtoggle:hover,
+#navtoggle:focus {
+  background:#0000;
+}
+
 [curr-mode="light"] #navtoggle {
-  background:none;
+  background:#0000;
 }
+[curr-mode="light"] #navtoggle:hover,
+[curr-mode="light"] #navtoggle:focus {
+  background:var(--clr-white);
+}
+
+
 #navtoggle .icon {
   padding:2rem .5rem;
   margin:0;

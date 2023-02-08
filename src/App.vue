@@ -194,18 +194,36 @@ onMounted(async () => {
 
 // Erin hacky
 .patience {
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  justify-content: center;
 
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9;
+  padding:0;
+  margin:0;
+  text-align:center;
 }
-.patience > img {
-  max-width: 45%;
-  margin-left: 10%;
+
+.patience .loading-animation {
+  width: 100%;
+  height:auto;
+  display: inline-block;
+  padding:0;
+  margin:3rem 0 0 0;
 }
-.patience > h1 {
-  font-size: 40px;
+.patience .loading-animation img{
+  display:block;
+  width: 100%;
+}
+
+.patience h1 {
+  width: 100%;
+  text-align: center;
+  display: block;
+  font-size: 4rem;
+  padding-top:2rem;
 }
 
 // outline
@@ -254,7 +272,7 @@ onMounted(async () => {
 }
 main {
   flex: 1 1 auto;
-  padding: 1rem 5rem 3rem;
+  padding: 1rem 3rem 3rem;
 }
 
 

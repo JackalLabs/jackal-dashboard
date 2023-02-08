@@ -29,7 +29,7 @@
               <span class="icon" aria-hidden="true">
                 <component :is="navSvgList[item.icon]" />
               </span>
-              {{ item.label }}
+              <span class="text">{{ item.label }}</span>
             </router-link>
           </li>
           <li>
@@ -186,8 +186,11 @@ onMounted(() => {
 /*******************************/
 /********* Light Mode Toggle ***********/
 /*******************************/
+#lighttoggle {position:absolute;bottom:2rem;width:auto;}
+#lighttoggle .icon {margin:0;}
 #lighttoggle svg path.moon {fill:none}
 #lighttoggle svg path.sun {fill:currentColor}
+[curr-mode="light"] #lighttoggle {}
 [curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
 [curr-mode="light"] #lighttoggle svg path.sun {fill:none}
 
@@ -225,23 +228,19 @@ onMounted(() => {
 /********* Active **********/
 /*******************************/
 .app-nav a[aria-current] {
-  background: var(--clr-nav-curr-bg);
+  background: #acfffd;
+  color:var(--clr-box-bg);
 }
+.app-nav a[aria-current] svg path {
+  fill:currentColor;
+}
+
 [curr-mode="light"] .app-nav a[aria-current] {
-  color: var(--clr-app-color);
+  color:var(--clr-box-bg);
 }
 [curr-mode="light"] .app-nav a[aria-current] svg path {
-  fill: var(--clr-white);
+  fill:currentColor;
 }
-
-/** LIGHT MODE **/
-.app-nav svg path {
-  fill:var(--clr-white);
-}
-[curr-mode="light"] .app-nav svg path {
-  fill:var(--clr-black-fogra);
-}
-
 
 /*******************************/
 /********* nav toggle **********/
