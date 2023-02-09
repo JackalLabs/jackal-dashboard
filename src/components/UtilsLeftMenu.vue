@@ -61,7 +61,7 @@ import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
-import HomeIcon from "@/assets/svg/HomeIcon.vue";
+import HomeIcon from "@/assets/svg/nav/HomeIcon.vue";
 
 const props = defineProps({
   current: { type: String, required: true },

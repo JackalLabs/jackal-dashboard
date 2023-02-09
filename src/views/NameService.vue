@@ -200,56 +200,105 @@ onMounted(() => {
 // async functions relating to rnsHandler in jackal.js
 
 async function acceptBid(rns: string, from: string) {
+  triggerLoadingEvent('Accepting Offer', true)
   const msg = props.activeStore.globalRns.makeAcceptBidMsg(rns, from)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
 }
 
 async function addRecord(recordValues: IRnsRecordItem) {
+  triggerLoadingEvent('TBD')
   const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
 }
 
 async function bidRns(rns: string, bid: string) {
+  triggerLoadingEvent('Submitting Offer')
   const msg = props.activeStore.globalRns.makeBidMsg(rns, `${bid}ujkl`)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
 }
 
 async function buyRns (rns: string) {
+  triggerLoadingEvent('Purchasing Listing')
   console.log('buyRns')
   console.dir(rns)
   // const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
   const msg = props.activeStore.globalRns.makeBuyMsg(rns)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
   await buildNames()
 }
 
 async function cancelBidRns(rns: string) {
+  triggerLoadingEvent('Cancelling Offer')
   const msg = props.activeStore.globalRns.makeCancelBidMsg(rns)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
 }
 
 async function delistRns (rns: string) {
+  triggerLoadingEvent('Removing From Marketplace')
   const msg = props.activeStore.globalRns.makeDelistMsg(rns)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
   await buildNames()
 
   // data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
 }
 
 async function deleteRecord(rns: string) {
+  triggerLoadingEvent('Deleting RNS Address')
   const msg = props.activeStore.globalRns.makeDelRecordMsg(rns)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
 }
 
 async function listRns (rns: string) {
   const price = prompt('Enter Sell Price') as string || ''
   if (!price) {
-    console.warn('RNS Listing Cancelled')
+    triggerAlertsEvent('RNS Listing Cancelled', true)
     return
   }
 
+  triggerLoadingEvent('Listing RNS Address On Marketplace')
+  // TODO - Make this jkl not ujkl
   const msg = props.activeStore.globalRns.makeListMsg(rns, `${price}ujkl`)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
   await buildNames()
   // TODO make add conditional to success
   // data.forSale.value.push(rns)
@@ -267,8 +316,12 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
     await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    await buildNames()
+      .catch(err => {
+        console.error(err)
+        triggerLoadingEvent()
+      })
     triggerLoadingEvent()
+    await buildNames()
   }
 }
 
@@ -276,8 +329,12 @@ async function transferRns(rns: string, receiver: string) {
   triggerLoadingEvent(`Sending ${rns} to ${receiver}`)
   const msg = props.activeStore.globalRns.makeTransferMsg(rns, receiver)
   await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-  await buildNames()
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
   triggerLoadingEvent()
+  await buildNames()
 }
 
 </script>
