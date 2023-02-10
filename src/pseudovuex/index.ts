@@ -2,13 +2,14 @@ import {
   FileIo,
   FolderHandler, GovHandler,
   RnsHandler, StorageHandler,
-  WalletHandler
+  ABCIHandler, WalletHandler
 } from 'jackal.js'
 import type {
   IFileIo,
   IFileMeta,
   IFolderHandler, IGovHandler,
   IRnsHandler, IStorageHandler,
+  IABCIHandler,
   IWalletConfig,
   IWalletHandler,
   TFileOrFFile,
@@ -46,6 +47,7 @@ export function setStore (store: IPseudovuex) {
 export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
+  readonly globalABCI: IABCIHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
