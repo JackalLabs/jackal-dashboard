@@ -71,7 +71,7 @@ export const navOptions: INavOption[] = [
     icon: 'staking',
     label: 'Staking',
     desc: '',
-    path: '/'
+    path: '/staking'
   },
   {
     icon: 'gov',
