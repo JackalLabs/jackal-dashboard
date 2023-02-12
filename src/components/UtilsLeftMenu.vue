@@ -107,6 +107,7 @@ onMounted(() => {
 
 
 <style lang="scss">
+
 .app-nav .box {
   /** component specific customization **/
   position:fixed;
@@ -126,7 +127,7 @@ onMounted(() => {
   width:170px;
 }
 .logo svg {
-  fill:#fafafa;
+ 
   margin-right:.5rem;
   width:auto;
   height:auto;
@@ -165,8 +166,19 @@ onMounted(() => {
 .app-nav button:focus {
   position:relative;
   z-index: 9999999;
+  border:none;
+  box-shadow:none;
+  outline:none;
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness: 3px;
 }
-
+.app-nav a:hover,
+.app-nav button:hover {
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness: 3px;
+}
 
 .app-nav .icon {
   display: inline-block;
@@ -179,20 +191,23 @@ onMounted(() => {
 .app-nav .icon svg {
   width:100%;
   height:100%;
-  color:inherit;
-  fill:var( --clr-app-color);
 }
 
 /*******************************/
 /********* Light Mode Toggle ***********/
 /*******************************/
-#lighttoggle {position:absolute;bottom:2rem;width:auto;}
+#lighttoggle {position:absolute;bottom:2rem;width:auto; transition: .3s;}
 #lighttoggle .icon {margin:0;}
 #lighttoggle svg path.moon {fill:none}
 #lighttoggle svg path.sun {fill:currentColor}
+#lighttoggle:hover,
+#lighttoggle:focus {outline:2px solid currentColor}
+
 [curr-mode="light"] #lighttoggle {}
 [curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
 [curr-mode="light"] #lighttoggle svg path.sun {fill:none}
+
+
 
 /*******************************/
 /********* COLLAPSE ***********/
@@ -229,18 +244,14 @@ onMounted(() => {
 /*******************************/
 .app-nav a[aria-current] {
   background: #acfffd;
-  color:var(--clr-box-bg);
-}
-.app-nav a[aria-current] svg path {
-  fill:currentColor;
+  color:#333;
 }
 
 [curr-mode="light"] .app-nav a[aria-current] {
-  color:var(--clr-box-bg);
+  color: var(--clr-app-bg);
 }
-[curr-mode="light"] .app-nav a[aria-current] svg path {
-  fill:currentColor;
-}
+
+/** LIGHT MODE **/
 
 /*******************************/
 /********* nav toggle **********/
@@ -254,10 +265,24 @@ onMounted(() => {
   padding:0;
   width:auto;
   z-index:999999;
+  transition: background-color .2s;
 }
+
+
+#navtoggle:hover,
+#navtoggle:focus {
+  background:#0000;
+}
+
 [curr-mode="light"] #navtoggle {
-  background:none;
+  background:#0000;
 }
+[curr-mode="light"] #navtoggle:hover,
+[curr-mode="light"] #navtoggle:focus {
+  background:var(--clr-white);
+}
+
+
 #navtoggle .icon {
   padding:2rem .5rem;
   margin:0;
