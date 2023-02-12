@@ -35,14 +35,15 @@ const props = defineProps<{
 //   p.token-amount {}
 //   .button-bar {}
 // }
+
 .tile {border:none;}
 .card {
   position:relative;
   text-align:left;
   padding:1rem;
   border-radius:.5rem;
-  background:rgba(130,224,155, 0.2);
-  color:var(--clr-gray-cadet);
+  background:#197171;
+  color:var(--clr-white);
   height:100%;
   line-height: 1;
   vertical-align: baseline;
@@ -66,28 +67,24 @@ const props = defineProps<{
   text-align:right;
 }
 .card button {
-  border-color:transparent;
+  color:inherit;
+  border:2px solid currentColor;
   outline-color:transparent;
   padding:.25em 1em;
   border-radius: 7px;
+  box-shadow:0px 0px 0px #0000;
+  transition:.4s;
 }
-
+.card button:hover,
+.card button:focus {
+  background: inherit;
+	box-shadow: 0px 0px 25px #ccc;
+}
 .tile:nth-child(2) .card {
-  background:rgba(63, 87, 179, 0.2);
+  background:var(--clr-blue-cerulean);
 }
-.tile:nth-child(2) .card .button-bar button {
-    background:rgba(63, 87, 179, 1);
-    color:var(--clr-white);
-  }
-
 .tile:nth-child(3) .card {
-  background:rgba(240,158,88, 0.2);
+  background:var(--clr-white);
+  color:var(--clr-app-bg);
 }
-.tile:nth-child(3) .card .button-bar button {
-  background:var(--clr-brown-sandy);
-  color:var(--clr-white);
-}
-
-
-
 </style>
