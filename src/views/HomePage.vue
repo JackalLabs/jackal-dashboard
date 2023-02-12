@@ -79,7 +79,7 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 .tiles.home li:nth-child(1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
 .tiles.home li:nth-child(2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
 .tiles.home li:nth-child(3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
-.tiles.home li:nth-child(4) a {background:var(--clr-black-rich);color:var(--clr-white)}
+.tiles.home li:nth-child(4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
 .tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
 
 /* default */
@@ -128,8 +128,6 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 .tiles.home li:nth-child(5) a:focus .text,
 [curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
 [curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
-
-
 
 
 
