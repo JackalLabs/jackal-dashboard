@@ -22,17 +22,19 @@
           <input type="text"/>
         </div>
         <h2>Icons</h2>
-        <ul class="tiles">
+        <ul class="tiles icons">
           <li
             class="tile"
             v-for="(svgName, index) in Object.keys(fileSvgList).sort(sortStandard)"
             :key="index"
           >
-            {{ svgName }}
+            <span class="text">{{ svgName }}</span>
+            <span class="icon">
             <component
               :is="fileSvgList[svgName]"
               class="svg"
             />
+          </span>
           </li>
           <li
             class="tile"
@@ -354,7 +356,10 @@ table .icon svg {max-width:2rem; max-height:2rem;}
 }
 
 
-
+.tiles.icons > * {flex:0 0 auto; min-width:10px; text-align:center;}
+.tiles.icons * > * {display:block;}
+.tiles.icons * > *.icon {margin-top:.5rem;}
+.tiles.icons * > *.icon > * {display:inline-block;}
 
 
 /* just for reference */
