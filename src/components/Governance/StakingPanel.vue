@@ -35,7 +35,7 @@ const props = defineProps<{
 //   p.token-amount {}
 //   .button-bar {}
 // }
-
+.tile {border:none;}
 .card {
   position:relative;
   text-align:left;
