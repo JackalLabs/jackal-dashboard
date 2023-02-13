@@ -40,55 +40,95 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 <style lang="scss">
 /*  pattern:  .tiles.home > li > a > .icon + .text {} */
 
-.tiles > * {padding:0; flex:0 0 23%; border-color:transparent}
-.tiles.home a {display:block; border-radius: .5rem; overflow:hidden; padding:1px 1px 0 1px}
-.tiles li:nth-child(1) a  {background:var(--clr-apple-granny-smith);color:var(--clr-app-bg);}
-.tiles li:nth-child(2) a  {background:var(--clr-blue-cerulean); color:var(--clr-white)}
-.tiles li:nth-child(3) a  {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
-.tiles li:nth-child(4) a  {background:var(--clr-black-rich);color:var(--clr-white)}
-.tiles li:nth-child(5) a  {background:var(--clr-white);color:var(--clr-app-bg)}
+.app-container .tiles.home>li.tile {
+  padding: 0;
+  flex: 0 0 23%;
+  border-color: transparent;
+  background: transparent;
+}
+
+.tiles.home a {
+  display: block;
+  border-radius: .5rem;
+  overflow: hidden;
+  padding: 1px 1px 0 1px;
+}
 
 .tiles.home a .icon {
-    display:block;
-    padding:2rem .5rem;
-    background:var(--clr-box-bg);
-    border-top-left-radius: .5rem;
-    border-top-right-radius: .5rem;
-    border-bottom:1px solid var(--clr-box-bg);
-    transition:.3s ease-in-out
+  display: block;
+  padding: 2rem 0;
+  border-top-left-radius: .5rem;
+  border-top-right-radius: .5rem;
+  text-align:center;
 }
 
 .tiles.home a .icon svg {
-  width:3rem;
-  height:3rem;
-  display:inline-block;
-  fill:var(--clr-blue-cadet);
-}
-.tiles.home a .icon svg path {
-  fill:inherit;
+  width: 3rem;
+  height: 3rem;
+  display: inline-block;
 }
 
 .tiles.home a .text {
   display:block;
-  padding:.5rem;
+  outline: none;
+  padding:.5rem 1rem;
   text-align:left;
 }
 
-.tiles.home a:focus {
-  outline:none;
+/* tile specific */
+.tiles.home li:nth-child(1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
+.tiles.home li:nth-child(2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
+.tiles.home li:nth-child(3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
+.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+
+/* default */
+.tiles.home li a .icon {
+  background: var(--clr-box-bg);
+  color:var(--clr-white);
+  border-bottom: 1px solid var(--clr-box-bg);
+  transition:.3s;
+}
+/* hover and focus */
+.tiles.home li a:hover .icon,
+.tiles.home li a:focus .icon {
+  background: inherit;
+  color:inherit;
+  border-bottom: 1px solid var(--clr-box-bg);
+}
+/* light mode default */
+[curr-mode="light"] .tiles.home li a {padding:2px 2px 0 2px}
+[curr-mode="light"] .tiles.home li a .icon {
+  background:var(--clr-white);
+  color:var(--clr-app-bg);
+  border-color:#0000;
+}
+/* light mode hover and focus */
+[curr-mode="light"] .tiles.home li a:hover .icon,
+[curr-mode="light"] .tiles.home li a:focus .icon {
+  background:inherit;
+  color:inherit;
+  border-bottom:1px solid currentColor;
 }
 
-.tiles.home > *:hover .icon,
-[curr-mode="light"] .tiles.home > *:hover .icon,
-.tiles.home a:focus .icon,
-[curr-mode="light"] .tiles.home a:focus .icon {background:#0000;}
 
-.tiles.home > *:hover .icon svg,
-.tiles.home > *:hover .icon svg path,
-.tiles.home a:focus .icon svg,
-.tiles.home a:focus .icon svg path {fill:currentColor}
+.tiles.home li:nth-child(5) a:hover,
+.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); } 
 
-[curr-mode="light"] .tiles.home a {padding:2px 2px 0 2px}
-[curr-mode="light"] .tiles.home a .icon {background:var(--clr-white);border-bottom-color:var(--clr-app-color)}
+.tiles.home li:nth-child(5) a .text,
+.tiles.home li:nth-child(5) a .icon,
+[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
+[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
+
+.tiles.home li:nth-child(5) a:hover .icon,
+.tiles.home li:nth-child(5) a:focus .icon,
+[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
+[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
+.tiles.home li:nth-child(5) a:hover .text,
+.tiles.home li:nth-child(5) a:focus .text,
+[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
+[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
+
+
 
 </style>
