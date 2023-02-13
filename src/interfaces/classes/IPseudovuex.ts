@@ -27,7 +27,6 @@ export default interface IPseudovuex {
   usage: IStoragePaymentInfo
   darkMode: boolean
   storageBillsAnnually: boolean
-  providerVersions: string[]
 
   /**
    * Setters

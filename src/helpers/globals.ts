@@ -47,6 +47,10 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 
+export const providerVersions: string[] = [
+  '1.0.0-beta.1'
+]
+
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
   plain: TxtIconSvg,
