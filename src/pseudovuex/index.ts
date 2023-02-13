@@ -2,14 +2,14 @@ import {
   FileIo,
   FolderHandler, GovHandler,
   RnsHandler, StorageHandler,
-  ABCIHandler, WalletHandler
+  AbciHandler, WalletHandler
 } from 'jackal.js'
 import type {
   IFileIo,
   IFileMeta,
   IFolderHandler, IGovHandler,
   IRnsHandler, IStorageHandler,
-  IABCIHandler,
+  IAbciHandler,
   IWalletConfig,
   IWalletHandler,
   TFileOrFFile,
@@ -24,6 +24,7 @@ import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import { providerVersions } from '@/helpers/globals'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -47,10 +48,10 @@ export function setStore (store: IPseudovuex) {
 export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
-  readonly globalABCI: IABCIHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
+  // readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   private primaryRns: string
   uploadQueue: TFileOrFFile[]
@@ -59,7 +60,6 @@ export default class PStore implements IPseudovuex {
   usage: IStoragePaymentInfo
   darkMode: boolean
   storageBillsAnnually: boolean
-  providerVersions: string[]
 
   private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
     this.globalWallet = w
@@ -67,6 +67,7 @@ export default class PStore implements IPseudovuex {
     this.globalRns = r
     this.globalStorage = s
     this.globalGov = g
+    // this.globalAbci = a
     this.primaryRns = ''
     this.uploadQueue = []
     this.loadingStatus = false
@@ -74,17 +75,15 @@ export default class PStore implements IPseudovuex {
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
     this.darkMode = true
     this.storageBillsAnnually = true
-    this.providerVersions = [
-      '1.0.0-beta.1'
-    ]
   }
 
   static async initStore (walletConfig: IWalletConfig) {
     const wallet = await WalletHandler.trackWallet(walletConfig)
-    const gF = await FileIo.trackIo(wallet, '1.0.0-beta.1')
+    const gF = await FileIo.trackIo(wallet, providerVersions)
     const gR = await RnsHandler.trackRns(wallet)
     const gS = await StorageHandler.trackStorage(wallet)
     const gG = await GovHandler.trackGov(wallet)
+    // const gA = await AbciHandler.trackAbci(wallet)
     return new PStore(wallet, gF, gR, gS, gG)
   }
 
