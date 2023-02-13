@@ -36,6 +36,16 @@
             />
           </li>
         </ul>
+        <h1>Validator</h1>
+        <ul><li v-for="(validator, index) in data.allValidators" :key="index">
+          <ValidatorPanel 
+            :operatorAddress="validator.operatorAddress"
+            :govStuffs="props.activeStore.globalGov"
+          />
+        </li></ul> 
+        <h4>Active</h4>
+        <h4>Inactive</h4>
+        <p>Total claimable: {{ totalClaimable }}</p>
       </main>
     </div>
   </div>
@@ -46,10 +56,11 @@ import type { IStakingValidator } from 'jackal.js'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 
-// import Validator from '@/components/Governance/ValidatorSummary.vue'
+import ValidatorPanel from '@/components/Governance/ValidatorPanel.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type { ICoin, IMiner } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -58,7 +69,7 @@ interface IDataStore {
   jklBalance: Ref<string>,
   stakedTotal: Ref<string>,
   claimableTotal: Ref<string>,
-  myValidators: Ref<IStakingValidator[]>,
+  allDelegatorValidators: IStakingValidator[],
   allValidators: IStakingValidator[]
 }
 
@@ -67,22 +78,33 @@ const data: IDataStore = {
   jklBalance: ref(await props.activeStore.getJackalBalance()),
   stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
   claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
-  myValidators: ref(await props.activeStore.globalGov.getAllDelegatorValidatorDetails()),
+  allDelegatorValidators: await props.activeStore.globalGov.getAllDelegatorValidatorDetails(),
   allValidators: await props.activeStore.globalGov.getAllValidatorDetails('')
 }
 
-// async function claimRewardsClick () {
-//   const validatorArr = (await props.activeStore.globalGov.getMyValidators()).map((val: IStakingValidator) => val.operatorAddress)
-//   return await props.activeStore.globalGov.claimDelegatorRewards(validatorArr)
-// }
-// async function calculateClaimableTotal () {
-//   const rewards = await props.activeStore.globalGov.getTotalRewards()
-//   const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
-//     acc += Number(coin.amount)
-//     return acc
-//   }, 0)
-//   return (totalRewards / 1000000).toLocaleString()
-// }
+console.log('Data', data)
+
+// Async functions (without parameters) relating to govHandler
+
+async function calculateClaimableTotal () {
+  const rewards = await props.activeStore.globalGov.getTotalRewards()
+  const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
+    acc += Number(coin.amount)
+    return acc
+  }, 0)
+  return (totalRewards / 1000000).toLocaleString()
+}
+const totalClaimable = await calculateClaimableTotal()
+
+async function claimingDelegatorRewards (validatorAddresses: string[]) {
+  const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
+  return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
+}
+
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+ul {
+  list-style-type: none;
+}
+</style>
