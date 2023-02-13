@@ -4,48 +4,7 @@
     <div class="main-container">
       <main>
         <h1>Staking</h1>
-        <ul class="tiles">
-          <li class="tile">
-            <StakingPanel
-              :panelLabel="'Total Staked'"
-              :jklAmount="'38172.62'"
-              :usd="0"
-              :panelColor="''"
-              :buttonLabel="''"
-              :buttonFunc="''"
-            />
-          </li>
-          <li class="tile">
-            <StakingPanel
-              :panelLabel="'Available to Stake'"
-              :jklAmount="'11123.45'"
-              :buttonLabel="'Stake'"
-              :buttonFunc="''"
-              :usd="0"
-              :panelColor="''"
-            />
-          </li>
-          <li class="tile">
-            <StakingPanel
-              :panelLabel="'Claimable Rewards'"
-              :jklAmount="'.12345'"
-              :buttonLabel="'Claim'"
-              :buttonFunc="''"
-              :usd="0"
-              :panelColor="''"
-            />
-          </li>
-        </ul>
-        <h1>Validator</h1>
-        <ul><li v-for="(validator, index) in data.allValidators" :key="index">
-          <ValidatorPanel 
-            :operatorAddress="validator.operatorAddress"
-            :govStuffs="props.activeStore.globalGov"
-          />
-        </li></ul> 
-        <h4>Active</h4>
-        <h4>Inactive</h4>
-        <p>Total claimable: {{ totalClaimable }}</p>
+        <h2>Coming Soon</h2>
       </main>
     </div>
   </div>
