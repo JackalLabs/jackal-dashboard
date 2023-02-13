@@ -143,6 +143,7 @@ onMounted(async () => {
 .tiles.folders li {
     flex:0 0 auto;
     background:none;
+    border:none;
 }
 .tiles.folders button {
     width:100%;
