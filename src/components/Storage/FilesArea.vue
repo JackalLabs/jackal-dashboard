@@ -45,17 +45,7 @@
         </template>
 
         <template v-else>
-          <tbody>
-          <tr
-            v-for="(fileMeta, index) in data.placeholderFiles.value"
-            :key="index"
-          >
-            <SingleFileLineItem
-              :activeStore="props.activeStore"
-              :meta="fileMeta"
-            />
-          </tr>
-          </tbody>
+          <h3>Ready to upload!</h3>
         </template>
       </table>
     </template>
@@ -81,12 +71,7 @@
         </template>
 
         <template v-else>
-          <SingleFileTileItem
-            v-for="(fileMeta, index) in data.placeholderFiles.value"
-            :key="index"
-            :activeStore="props.activeStore"
-            :meta="fileMeta"
-          />
+          <h3>Ready to upload!</h3>
         </template>
       </ul>
     </template>
@@ -105,34 +90,11 @@ import { miscSvgList } from '@/helpers/globals'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
-  // files: Ref<IFileMeta[]>
   displayMode: Ref<number>
-  placeholderFiles: Ref<IFileMeta[]>
 }
 
 const data: IDataStore = {
-  // files: ref([] as IFileMeta[]),
-  displayMode: ref(0),
-  placeholderFiles: ref([
-    {
-      name: 'Important Doc',
-      lastModified: 0,
-      size: 10000000,
-      type: 'application/pdf'
-    },
-    {
-      name: 'Jackal Whitepaper',
-      lastModified: 0,
-      size: 550000,
-      type: 'application/pdf'
-    },
-    {
-      name: 'Spicy Meme',
-      lastModified: 0,
-      size: 90000,
-      type: 'image/jpeg'
-    }
-  ])
+  displayMode: ref(0)
 }
 
 const files = computed(() => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || [])

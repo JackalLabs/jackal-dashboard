@@ -6,6 +6,9 @@
         <div class="claim box">
           <ul>
             <li class="address">
+              <span>Help Test The Airdrop! Only Testnet Jackal Is Dropped At This Time!</span>
+            </li>
+            <li class="address">
               <span>Your Jackal Address:</span>
               {{ data.jklAddr.value }}
             </li>
@@ -82,18 +85,51 @@ onMounted(async () => {
 
 <style lang="scss">
 .airdrop-main {
-  display: flex;
-  flex-flow: column;
-  align-items: center;
+  text-align:center;
 }
+h1 {text-align:left;}
+
 .claim {
     display: inline-block;
     padding: 1rem 2rem 2rem;
+    outline:2px solid #0000;
+    box-shadow: 0px 0px 0px var(--clr-nav-curr-bg);
+    animation: 1s airdrop forwards;
+    position:relative;
+
 }
 .claim ul {
     padding: 0 0 0 1rem;
 }
 .claim ul li {
-    line-height: 2;
+  list-style-type:none;
+  text-align:left;
+  line-height: 2;
 }
+
+
+@keyframes airdrop {
+  0% {
+    top:0;
+    box-shadow: 0px 0px 0px #0000;
+    outline:0px solid #0000;
+  }
+  50%{
+    outline:2px solid #ccc;
+    box-shadow: 0px 0px 55px var(--clr-nav-curr-bg);
+  }
+  75%{
+    outline:0px solid #0000;
+  }
+  90%{
+    top:25%;
+
+  }
+  100%{
+    top:25%;
+    box-shadow: 0px 0px 35px var(--clr-nav-curr-bg);
+  }
+}
+
+
 </style>

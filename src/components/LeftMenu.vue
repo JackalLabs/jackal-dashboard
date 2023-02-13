@@ -38,7 +38,7 @@
               :to="'/airdrop'"
             >
               <span class="icon" aria-hidden="true">
-                <img class="scrt-icon" src="@/assets/tokens/scrt_token_icon.png" alt=""/>
+                <ScrtLogo />
               </span>
               <span class="text">SCRT Airdrop</span>
             </router-link>
@@ -70,10 +70,11 @@ import { navOptions } from "@/helpers/listOptions";
 import { navSvgList } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
+import ScrtLogo from "@/assets/svg/nav/ScrtLogo.vue";
 import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
-import HomeIcon from "@/assets/svg/HomeIcon.vue";
+import HomeIcon from "@/assets/svg/nav/HomeIcon.vue";
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex, current: string }>()
@@ -120,10 +121,6 @@ onMounted(() => {
 
 <style lang="scss">
 // TODO - remove after airdrop
-.scrt-icon {
-  height: 100%;
-  width: 100%;
-}
 .app-nav .box {
   /** component specific customization **/
   position:fixed;
@@ -143,7 +140,7 @@ onMounted(() => {
   width:170px;
 }
 .logo svg {
-  fill:#fafafa;
+ 
   margin-right:.5rem;
   width:auto;
   height:auto;
@@ -207,8 +204,6 @@ onMounted(() => {
 .app-nav .icon svg {
   width:100%;
   height:100%;
-  color:inherit;
-  fill:var( --clr-app-color);
 }
 
 /*******************************/
@@ -264,24 +259,16 @@ onMounted(() => {
   background: #acfffd;
   color:#333;
 }
-.app-nav a[aria-current] svg path {
-  fill:currentColor;
-}
+
 
 [curr-mode="light"] .app-nav a[aria-current] {
   color: var(--clr-app-color);
 }
-[curr-mode="light"] .app-nav a[aria-current] svg path {
-  fill: var(--clr-white);
-}
+
 
 /** LIGHT MODE **/
-.app-nav svg path {
-  fill:var(--clr-white);
-}
-[curr-mode="light"] .app-nav svg path {
-  fill:var(--clr-black-fogra);
-}
+
+
 
 
 /*******************************/

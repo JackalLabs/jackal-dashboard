@@ -1,7 +1,3 @@
-import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import HomeIcon from '@/assets/svg/HomeIcon.vue'
-import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
-
 export interface IStoragePricingOption {
   label: string,
   storageAmount: number,
@@ -60,16 +56,22 @@ export interface INavOption {
 
 export const navOptions: INavOption[] = [
   {
-    icon: 'home',
+    icon: 'storage',
     label: 'Storage',
     desc: '',
     path: '/storage'
   },
   {
-    icon: 'tagged',
+    icon: 'rns',
     label: 'Name Service',
     desc: '',
     path: '/rns'
+  },
+  {
+    icon: 'staking',
+    label: 'Staking',
+    desc: '',
+    path: '/staking'
   },
   {
     icon: 'gov',
@@ -80,19 +82,19 @@ export const navOptions: INavOption[] = [
 ]
 export const utilsNavOptions: INavOption[] = [
   {
-    icon: 'tagged',
+    icon: 'starSolid',
     label: 'Utils Home',
     desc: '',
     path: '/utils'
   },
   {
-    icon: 'tagged',
+    icon: 'starSolid',
     label: 'Test Panel',
     desc: '',
     path: '/utils/tests'
   },
   {
-    icon: 'tagged',
+    icon: 'starSolid',
     label: 'Providers',
     desc: '',
     path: '/utils/providers'
