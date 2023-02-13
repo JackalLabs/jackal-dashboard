@@ -55,10 +55,10 @@ async function calculateClaimableTotal () {
 }
 const totalClaimable = await calculateClaimableTotal()
 
-async function claimingDelegatorRewards (validatorAddresses: string[]) {
-  const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
-  return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
-}
+// async function claimingDelegatorRewards (validatorAddresses: string[]) {
+//   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
+//   return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
+// }
 
 </script>
 
