@@ -142,13 +142,13 @@ async function previewFile (status: boolean) {
     ) as IFileDownloadHandler
     const file = await handler.receiveBacon()
     const fileType = file.type.split('/')[0]
-    const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
-      type: file.type
-    })
+    // const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
+    //   type: file.type
+    // })
     if (fileType === 'image') {
-      data.previewImg.value = URL.createObjectURL(newBlob)
+      data.previewImg.value = URL.createObjectURL(file)
     } else {
-      data.previewFileSrc.value = URL.createObjectURL(newBlob)
+      data.previewFileSrc.value = URL.createObjectURL(file)
     }
   }
   props.activeStore.updateLoadingStatus(false)

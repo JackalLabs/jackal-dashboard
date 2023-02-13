@@ -18,31 +18,31 @@ const routes: Array<RouteRecordRaw> = [
     path: '/rns',
     name: 'NameService',
     component: () =>
-      import('@/views/NameService.vue')
+      import('@/views/NameServiceDash.vue')
   },
   {
     path: '/governance',
-    name: 'GovAndStaking',
+    name: 'Governance',
     component: () =>
-      import('@/views/GovAndStaking.vue')
+      import('@/views/GovDash.vue')
+  },
+  {
+    path: '/staking',
+    name: 'Staking',
+    component: () =>
+      import('@/views/StakingDash.vue')
   },
   {
     path: '/billing',
     name: 'StorageBilling',
     component: () =>
-      import('@/views/StorageBilling.vue')
-  },
-  {
-    path: '/providers',
-    name: 'ProviderDash',
-    component: () =>
-      import('@/views/ProviderDash.vue')
+      import('@/views/StorageBillingPanel.vue')
   },
   {
     path: '/airdrop',
     name: 'AirdropClaim',
     component: () =>
-      import('@/views/AirdropClaim.vue')
+      import('@/views/AirdropClaimPanel.vue')
   },
   /** Start Util Routes */
   {

@@ -8,10 +8,12 @@ import DocIconSvg from '@/assets/svg/icons/DocFileIcon.vue'
 import ZipIcon from '@/assets/svg/icons/ZipFileIcon.vue'
 import FallBackIcon from '@/assets/svg/icons/FallbackFileIcon.vue'
 /** Nav Icons */
-import HomeIcon from '@/assets/svg/HomeIcon.vue'
-import TaggedIcon from '@/assets/svg/TaggedIcon.vue'
-import GovernanceIcon from '@/assets/svg/GovernanceIcon.vue'
-import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
+import GovernanceIcon from '@/assets/svg/nav/GovernanceIcon.vue'
+import HomeIcon from '@/assets/svg/nav/HomeIcon.vue'
+import IntegrationsIcon from '@/assets/svg/nav/IntegrationsIcon.vue'
+import NameServiceIcon from '@/assets/svg/nav/NameServiceIcon.vue'
+import StakingIcon from '@/assets/svg/nav/StakingIcon.vue'
+import StorageIcon from '@/assets/svg/nav/StorageIcon.vue'
 /** Other Icons */
 import OptionsIcon from '@/assets/svg/OptionsIcon.vue'
 import WalletIcon from '@/assets/svg/WalletIcon.vue'
@@ -23,23 +25,31 @@ import SortIcon from '@/assets/svg/SortIcon.vue'
 import FolderIcon from '@/assets/svg/FolderIcon.vue'
 /** Extra Icons */
 import BlankTemplate from '@/assets/svg/BlankTemplate.vue'
+import BallotIcon from '@/assets/svg/BallotIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
-import IntegrationsIcon from '@/assets/svg/IntegrationsIcon.vue'
 import JackalHead from '@/assets/svg/JackalHead.vue'
 import JackalLogo from '@/assets/svg/JackalLogo.vue'
 import LightModeButton from '@/assets/svg/LightModeButton.vue'
 import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
 import SharedIcon from '@/assets/svg/SharedIcon.vue'
+import StarHollowIcon from '@/assets/svg/StarHollowIcon.vue'
+import StarSolidIcon from '@/assets/svg/StarSolidIcon.vue'
 /** Misc Icons */
 import DeleteIcon from '@/assets/svg/DeleteIcon.vue'
 import DownloadIcon from '@/assets/svg/DownloadIcon.vue'
+import DownloadCloudIcon from '@/assets/svg/DownloadCloudIcon.vue'
 import ShareIcon from '@/assets/svg/ShareIcon.vue'
 import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
+import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 /** End Icons */
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+
+export const providerVersions: string[] = [
+  '1.0.0-beta.1'
+]
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
@@ -58,14 +68,17 @@ export const fileSvgList: { [name: string]: any } = {
   folder: FolderIcon
 }
 export const navSvgList: { [name: string]: any } = {
-  home: HomeIcon,
-  tagged: TaggedIcon,
   gov: GovernanceIcon,
-  settings: SettingsIcon
+  home: HomeIcon,
+  integrations: IntegrationsIcon,
+  rns: NameServiceIcon,
+  staking: StakingIcon,
+  storage: StorageIcon
 }
 
 export const miscSvgList: { [name: string]: any } = {
   cancel: CancelIcon,
+  ballot: BallotIcon,
   upload: UploadIcon,
   wallet: WalletIcon,
   list: ListIcon,
@@ -75,33 +88,22 @@ export const miscSvgList: { [name: string]: any } = {
   folder: FolderIcon,
   delete: DeleteIcon,
   download: DownloadIcon,
+  downloadCloud: DownloadCloudIcon,
   share: ShareIcon,
   link: GetLinkIcon,
   options: OptionsIcon,
+  starHollow: StarHollowIcon,
+  starSolid: StarSolidIcon
 }
 
 export const allSvgList: { [name: string]: any } = {
-  cancel: CancelIcon,
-  upload: UploadIcon,
-  wallet: WalletIcon,
-  list: ListIcon,
-  squares: SquaresIcon,
-  sort: SortIcon,
-  settings: SettingsIcon,
-  folder: FolderIcon,
-  delete: DeleteIcon,
-  download: DownloadIcon,
-  share: ShareIcon,
-  link: GetLinkIcon,
-  options: OptionsIcon,
-  home: HomeIcon,
-  tagged: TaggedIcon,
-  gov: GovernanceIcon,
+  ...fileSvgList,
+  ...navSvgList,
+  ...miscSvgList,
   blank: BlankTemplate,
   collapse: CollapseIcon,
   contact: ContactIcon,
   defaultValidator: DefaultValidatorIcon,
-  integrations: IntegrationsIcon,
   jackalHead: JackalHead,
   JackalLogo: JackalLogo,
   lightModeButton: LightModeButton,
