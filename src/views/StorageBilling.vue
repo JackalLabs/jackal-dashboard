@@ -42,38 +42,77 @@ const data: IDataStore = {
 </script>
 
 <style lang="scss">
+.app-container h1 {padding-left:.25em;}
+input + .slider.round {outline:2px solid #0000;}
+input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
 
-.pricing-container .tiles > * {
-    flex: 1 1 20%;
-    position: relative;
-    padding-bottom: 10rem; /* saves room for size/ price/ and cta */
+[curr-mode="light"] input + .slider.round  {opacity:.5}
+[curr-mode="light"] input:focus + .slider.round {outline:2px solid var(--clr-app-bg) !important; opacity:1;}
+
+.pricing-container .price-options.tiles .box > h2 + p + .group ul li {}
+.price-options.tiles>.box {
+  flex: 1 1 20%;
+  position: relative;
+  border: none;
+  text-align: left;
+  padding:1em;
+  /* saves room for size/ price/ and cta */
+  padding-bottom: 8em;
 }
+
 .pricing-container .tiles h2 {
-    letter-spacing: 3px;
-    text-align: center;
-    position: relative;
+  letter-spacing: 3px;
+  text-align: center;
+  position: relative;
+  border-bottom: 1px solid var(--clr-nav-curr-bg);
+  margin: 1em auto;
 }
 
-.pricing-container .tiles h2::after {
-    content: "";
-    display: block;
-    width: 100%;
-    margin: .5rem auto 0;
-    border-top: 1px solid #008A8A;
+.pricing-container p {}
+
+.pricing-container ul {
+  padding: 0;
+  text-align:center;
 }
-.pricing-container h2 + p {margin-top:0;}
-.pricing-container .tiles li {line-height:2;}
+
+.pricing-container .tiles li {
+  line-height: 2;
+  list-style-type: none;
+  display: inline-block;
+  width: auto;
+}
+
+.pricing-container .tiles li+li {
+  margin-left: 1em;
+  padding-left: 1em;
+  border-left: 1px solid var(--clr-blue-cadet)
+}
 
 .pricing-container .group {
-    position: absolute;
-    bottom: 1rem;
-    left: 1rem;
-    width: calc(100% - 2rem);
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  width: calc(100% - 2rem);
 }
-.pricing-container .cta {background:none;}
 
-[curr-mode="light"] .cta {color:var(--clr-teal);}
+.pricing-container .cta {
+  background: none;
+  outline:2px solid #0000;
+}
+.pricing-container .cta:focus {
+  box-shadow:none;
+  outline:2px solid var(--clr-white);
+}
 
-.pricing-container .box:nth-of-type(4) .cta {background: #008A8A; color: var(--clr-white)}
+[curr-mode="light"] .pricing-container .cta {
+  color: var(--clr-teal);
+}
+[curr-mode="light"] .pricing-container .cta:focus {
+  outline:2px solid var(--clr-app-bg);
+}
 
+.pricing-container .box:nth-of-type(4) .cta {
+  background: #008A8A;
+  color: var(--clr-white)
+}
 </style>
