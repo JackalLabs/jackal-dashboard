@@ -117,9 +117,12 @@ async function callMenuFunc (funcName: string) {
 async function downloadFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   const handler = await props.activeStore.globalFileIo.downloadFile(
-      await props.activeStore.currDir.getChildMerkle(props.meta.name),
-      props.activeStore.globalWallet.getJackalAddress(),
-      false
+    {
+      hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      owner: props.activeStore.globalWallet.getJackalAddress(),
+      isFolder: false
+    },
+    0
     ) as IFileDownloadHandler
   const file = await handler.receiveBacon()
   const aTag: any = document.createElement('a')
@@ -136,9 +139,12 @@ async function previewFile (status: boolean) {
   } else {
     if (!props.activeStore.currDir) throw new Error('No CurrDir')
     const handler = await props.activeStore.globalFileIo.downloadFile(
-      await props.activeStore.currDir.getChildMerkle(props.meta.name),
-      props.activeStore.globalWallet.getJackalAddress(),
-      false
+      {
+        hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+        owner: props.activeStore.globalWallet.getJackalAddress(),
+        isFolder: false
+      },
+      0
     ) as IFileDownloadHandler
     const file = await handler.receiveBacon()
     const fileType = file.type.split('/')[0]
