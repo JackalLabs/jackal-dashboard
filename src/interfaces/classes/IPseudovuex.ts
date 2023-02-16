@@ -3,6 +3,7 @@ import type {
   IFileMeta,
   IFolderHandler,
   IGovHandler,
+  IOracleHandler,
   IRnsHandler,
   IStorageHandler,
   IWalletHandler,
@@ -17,6 +18,7 @@ import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } fro
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
+  readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
