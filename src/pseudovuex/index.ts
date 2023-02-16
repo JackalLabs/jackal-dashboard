@@ -109,7 +109,14 @@ export default class PStore implements IPseudovuex {
     console.dir(dest)
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+    this.currDir = await this.globalFileIo.downloadFile(
+      {
+        hexAddress: hexTarget,
+        owner: this.globalWallet.getJackalAddress(),
+        isFolder: true
+      },
+      0
+    ) as IFolderHandler
   }
 
   async setUsage (): Promise<void> {
