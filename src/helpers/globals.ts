@@ -47,6 +47,7 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 /** End Icons */
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
 
 export const providerVersions: string[] = [
   '1.0.0-beta.1'
@@ -69,12 +70,10 @@ export const fileSvgList: { [name: string]: any } = {
   folder: FolderIcon
 }
 export const navSvgList: { [name: string]: any } = {
-  bill: BillIcon,
   gov: GovernanceIcon,
   home: HomeIcon,
   integrations: IntegrationsIcon,
   rns: NameServiceIcon,
-  settings: SettingsIcon,
   staking: StakingIcon,
   storage: StorageIcon
 }
@@ -82,6 +81,7 @@ export const navSvgList: { [name: string]: any } = {
 export const miscSvgList: { [name: string]: any } = {
   cancel: CancelIcon,
   ballot: BallotIcon,
+  bill: BillIcon,
   upload: UploadIcon,
   wallet: WalletIcon,
   list: ListIcon,
@@ -95,6 +95,7 @@ export const miscSvgList: { [name: string]: any } = {
   share: ShareIcon,
   link: GetLinkIcon,
   options: OptionsIcon,
+  scrt: ScrtLogo,
   starHollow: StarHollowIcon,
   starSolid: StarSolidIcon
 }

@@ -28,6 +28,13 @@
             :path="'/settings'"
             class="custom-states"
           />
+          <HomePageTile
+            :icon="'scrt'"
+            :label="'SCRT Airdrop'"
+            :desc="''"
+            :path="'/airdrop'"
+            class="custom-states"
+          />
         </ul>
       </main>
     </div>
