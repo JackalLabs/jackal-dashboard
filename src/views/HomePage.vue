@@ -1,10 +1,9 @@
 <template>
   <div class="template-container">
-  <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-  <div class="main-container">
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+    <div class="main-container">
       <main>
         <h1>Dashboard</h1>
-
         <ul class="tiles home">
           <HomePageTile
             v-for="(item, index) in navOptions"
@@ -22,10 +21,17 @@
             :path="'/billing'"
             class="custom-states"
           />
+          <HomePageTile
+            :icon="'settings'"
+            :label="'Settings'"
+            :desc="''"
+            :path="'/settings'"
+            class="custom-states"
+          />
         </ul>
       </main>
+    </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
