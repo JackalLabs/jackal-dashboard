@@ -76,11 +76,12 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 }
 
 /* tile specific */
-.tiles.home li:nth-child(1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
-.tiles.home li:nth-child(2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
-.tiles.home li:nth-child(3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
-.tiles.home li:nth-child(4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
-.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
+.tiles.home li:nth-child(5n+2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
+.tiles.home li:nth-child(5n+3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
+//.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+5) a {background:var(--clr-blue-cadet);color:var(--clr-app-bg)}
 
 /* default */
 .tiles.home li a .icon {
@@ -112,22 +113,22 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 }
 
 
-.tiles.home li:nth-child(5) a:hover,
-.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); } 
-
-.tiles.home li:nth-child(5) a .text,
-.tiles.home li:nth-child(5) a .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
-
-.tiles.home li:nth-child(5) a:hover .icon,
-.tiles.home li:nth-child(5) a:focus .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
-.tiles.home li:nth-child(5) a:hover .text,
-.tiles.home li:nth-child(5) a:focus .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
+//.tiles.home li:nth-child(5) a:hover,
+//.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); }
+//
+//.tiles.home li:nth-child(5) a .text,
+//.tiles.home li:nth-child(5) a .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
+//
+//.tiles.home li:nth-child(5) a:hover .icon,
+//.tiles.home li:nth-child(5) a:focus .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
+//.tiles.home li:nth-child(5) a:hover .text,
+//.tiles.home li:nth-child(5) a:focus .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
 
 
 
