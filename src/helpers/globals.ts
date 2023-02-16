@@ -26,6 +26,7 @@ import FolderIcon from '@/assets/svg/FolderIcon.vue'
 /** Extra Icons */
 import BlankTemplate from '@/assets/svg/BlankTemplate.vue'
 import BallotIcon from '@/assets/svg/BallotIcon.vue'
+import BillIcon from '@/assets/svg/BillIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
@@ -68,10 +69,12 @@ export const fileSvgList: { [name: string]: any } = {
   folder: FolderIcon
 }
 export const navSvgList: { [name: string]: any } = {
+  bill: BillIcon,
   gov: GovernanceIcon,
   home: HomeIcon,
   integrations: IntegrationsIcon,
   rns: NameServiceIcon,
+  settings: SettingsIcon,
   staking: StakingIcon,
   storage: StorageIcon
 }

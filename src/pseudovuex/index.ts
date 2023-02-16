@@ -133,13 +133,12 @@ export default class PStore implements IPseudovuex {
     const payData = await this.globalStorage.getPayData(myAddress)
     console.info('purchaseStorage() payData')
     console.dir(payData)
+    // console.log('Actual Cost:', await this.globalStorage.getStorageJklPrice(tBytes, duration))
 
     let respCode = -1
     let respErr = ''
     if (payData.timeRemaining > 0) {
-      console.warn('Disabled due to chain bug')
-      return false
-      if (payData.bytes >= (tBytes * 1000000000000)) {
+      if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
         triggerAlertsEvent('Cannot downgrade until current plan expires', true)
         return false
       }

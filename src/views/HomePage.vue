@@ -16,7 +16,7 @@
             class="custom-states"
           />
           <HomePageTile
-            :icon="'home'"
+            :icon="'bill'"
             :label="'Billing'"
             :desc="''"
             :path="'/billing'"
