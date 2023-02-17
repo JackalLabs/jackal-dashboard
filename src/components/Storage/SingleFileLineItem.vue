@@ -222,9 +222,9 @@ async function deleteFile () {
   triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }
-function toggleOptions (target: Element) {
+function toggleOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAria(table, target)
+  data.dropdownOpen.value = toggleAria(table, target as Element)
 }
 </script>
 
