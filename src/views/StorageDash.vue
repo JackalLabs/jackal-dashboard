@@ -91,9 +91,12 @@ async function bootStorage () {
   if (!props.activeStore.currDir) {
     props.activeStore.setCurrDir(
       await props.activeStore.globalFileIo.downloadFile(
-        'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-        props.activeStore.globalWallet.getJackalAddress(),
-        true
+        {
+          hexAddress: 'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
+          owner: props.activeStore.globalWallet.getJackalAddress(),
+          isFolder: true
+        },
+        0
       )
     )
   }

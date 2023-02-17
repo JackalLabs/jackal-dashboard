@@ -33,16 +33,16 @@
             </router-link>
           </li>
 <!--          TODO - remove after airdrop-->
-          <li>
-            <router-link
-              :to="'/airdrop'"
-            >
-              <span class="icon" aria-hidden="true">
-                <ScrtLogo />
-              </span>
-              <span class="text">SCRT Airdrop</span>
-            </router-link>
-          </li>
+<!--          <li>-->
+<!--            <router-link-->
+<!--              :to="'/airdrop'"-->
+<!--            >-->
+<!--              <span class="icon" aria-hidden="true">-->
+<!--                <ScrtLogo />-->
+<!--              </span>-->
+<!--              <span class="text">SCRT Airdrop</span>-->
+<!--            </router-link>-->
+<!--          </li>-->
 <!--          TODO - END-->
           <li>
             <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
@@ -70,7 +70,7 @@ import { navOptions } from "@/helpers/listOptions";
 import { navSvgList } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
-import ScrtLogo from "@/assets/svg/nav/ScrtLogo.vue";
+import ScrtLogo from "@/assets/svg/ScrtLogo.vue";
 import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
@@ -140,7 +140,7 @@ onMounted(() => {
   width:170px;
 }
 .logo svg {
- 
+
   margin-right:.5rem;
   width:auto;
   height:auto;

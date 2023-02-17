@@ -5,17 +5,17 @@
       :to="path"
     >
     <span class="icon">
-      <component :is="navSvgList[icon]" />
+      <component :is="allSvgList[icon]" />
     </span>
     <span class="text">
       {{ label }}
     </span>
-    </router-link> 
+    </router-link>
   </li>
 </template>
 
 <script setup lang="ts">
-import { navSvgList } from '@/helpers/globals'
+import { allSvgList } from '@/helpers/globals'
 
 defineProps({
   icon: { type: String, required: true },

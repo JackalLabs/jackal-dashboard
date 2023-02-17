@@ -2,7 +2,7 @@ import {
   FileIo,
   FolderHandler, GovHandler,
   RnsHandler, StorageHandler,
-  AbciHandler, WalletHandler
+  AbciHandler, WalletHandler, OracleHandler
 } from 'jackal.js'
 import type {
   IFileIo,
@@ -12,6 +12,7 @@ import type {
   IAbciHandler,
   IWalletConfig,
   IWalletHandler,
+  IOracleHandler,
   TFileOrFFile,
   IStoragePaymentInfo
 } from 'jackal.js'
@@ -48,10 +49,11 @@ export function setStore (store: IPseudovuex) {
 export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
+  readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
-  // readonly globalAbci: IAbciHandler
+  readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   private primaryRns: string
   uploadQueue: TFileOrFFile[]
@@ -61,13 +63,22 @@ export default class PStore implements IPseudovuex {
   darkMode: boolean
   storageBillsAnnually: boolean
 
-  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, s: IStorageHandler, g: IGovHandler) {
+  private constructor (
+    w: IWalletHandler,
+    f: IFileIo,
+    o: IOracleHandler,
+    r: IRnsHandler,
+    s: IStorageHandler,
+    g: IGovHandler,
+    a: IAbciHandler
+  ) {
     this.globalWallet = w
     this.globalFileIo = f
+    this.globalOracle = o
     this.globalRns = r
     this.globalStorage = s
     this.globalGov = g
-    // this.globalAbci = a
+    this.globalAbci = a
     this.primaryRns = ''
     this.uploadQueue = []
     this.loadingStatus = false
@@ -80,11 +91,12 @@ export default class PStore implements IPseudovuex {
   static async initStore (walletConfig: IWalletConfig) {
     const wallet = await WalletHandler.trackWallet(walletConfig)
     const gF = await FileIo.trackIo(wallet, providerVersions)
+    const gO = await OracleHandler.trackOracle(wallet)
     const gR = await RnsHandler.trackRns(wallet)
     const gS = await StorageHandler.trackStorage(wallet)
     const gG = await GovHandler.trackGov(wallet)
-    // const gA = await AbciHandler.trackAbci(wallet)
-    return new PStore(wallet, gF, gR, gS, gG)
+    const gA = await AbciHandler.trackAbci(wallet)
+    return new PStore(wallet, gF, gO, gR, gS, gG, gA)
   }
 
   /**
@@ -97,7 +109,14 @@ export default class PStore implements IPseudovuex {
     console.dir(dest)
     const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
     if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
+    this.currDir = await this.globalFileIo.downloadFile(
+      {
+        hexAddress: hexTarget,
+        owner: this.globalWallet.getJackalAddress(),
+        isFolder: true
+      },
+      0
+    ) as IFolderHandler
   }
 
   async setUsage (): Promise<void> {
@@ -114,13 +133,12 @@ export default class PStore implements IPseudovuex {
     const payData = await this.globalStorage.getPayData(myAddress)
     console.info('purchaseStorage() payData')
     console.dir(payData)
+    // console.log('Actual Cost:', await this.globalStorage.getStorageJklPrice(tBytes, duration))
 
     let respCode = -1
     let respErr = ''
     if (payData.timeRemaining > 0) {
-      console.warn('Disabled due to chain bug')
-      return false
-      if (payData.bytes >= (tBytes * 1000000000000)) {
+      if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
         triggerAlertsEvent('Cannot downgrade until current plan expires', true)
         return false
       }

@@ -26,6 +26,7 @@ import FolderIcon from '@/assets/svg/FolderIcon.vue'
 /** Extra Icons */
 import BlankTemplate from '@/assets/svg/BlankTemplate.vue'
 import BallotIcon from '@/assets/svg/BallotIcon.vue'
+import BillIcon from '@/assets/svg/BillIcon.vue'
 import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
 import ContactIcon from '@/assets/svg/ContactIcon.vue'
 import DefaultValidatorIcon from '@/assets/svg/DefaultValidatorIcon.vue'
@@ -46,9 +47,11 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 /** End Icons */
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
+import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
+import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 
 export const providerVersions: string[] = [
-  '1.0.0-beta.1'
+  '1.0.0'
 ]
 
 export const fileSvgList: { [name: string]: any } = {
@@ -79,8 +82,10 @@ export const navSvgList: { [name: string]: any } = {
 export const miscSvgList: { [name: string]: any } = {
   cancel: CancelIcon,
   ballot: BallotIcon,
+  bill: BillIcon,
   upload: UploadIcon,
   wallet: WalletIcon,
+  market: MarketplaceIcon,
   list: ListIcon,
   squares: SquaresIcon,
   sort: SortIcon,
@@ -92,6 +97,7 @@ export const miscSvgList: { [name: string]: any } = {
   share: ShareIcon,
   link: GetLinkIcon,
   options: OptionsIcon,
+  scrt: ScrtLogo,
   starHollow: StarHollowIcon,
   starSolid: StarSolidIcon
 }
