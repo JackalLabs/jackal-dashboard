@@ -61,6 +61,7 @@ import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { toggleAria } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -160,26 +161,44 @@ async function previewFile (status: boolean) {
   props.activeStore.updateLoadingStatus(false)
 }
 function formatFileSize (size: number) {
+  const kb = 1000
+  const mb = kb * 1000
+  const gb = mb * 1000
   // raw size is in Bytes
   let fileSize
   let fileUnit
-  if (size > 1073741824) {
-    fileSize = size / 1073741824
-    fileUnit = 'GB'
-  } else if (size > 1048576) {
-    fileSize = size / 1048576
-    fileUnit = 'MB'
-  } else if (size > 1024) {
-    fileSize = size / 1024
-    fileUnit = 'KB'
-  } else {
-    fileSize = size
-    fileUnit = 'B'
+  switch (true) {
+    case (size >= gb):
+      fileSize = size / gb
+      fileUnit = 'GB'
+      break
+    case (size >= mb):
+      fileSize = size / mb
+      fileUnit = 'MB'
+      break
+    case (size >= kb):
+      fileSize = size / kb
+      fileUnit = 'KB'
+      break
+    default:
+      fileSize = size
+      fileUnit = 'B'
+      break
   }
+  // if (size > 1073741824) {
+  //   fileSize = size / 1073741824
+  //   fileUnit = 'GB'
+  // } else if (size > 1048576) {
+  //   fileSize = size / 1048576
+  //   fileUnit = 'MB'
+  // } else if (size > 1024) {
+  //   fileSize = size / 1024
+  //   fileUnit = 'KB'
+  // } else {
+  //   fileSize = size
+  //   fileUnit = 'B'
+  // }
   return `${fileSize.toFixed(2)} ${fileUnit}`
-}
-function toggleDropDown (status: boolean) {
-  data.dropdownOpen.value = status
 }
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
@@ -203,46 +222,10 @@ async function deleteFile () {
   triggerLoadingEvent()
   props.activeStore.updateLoadingStatus(false)
 }
-//roy
-function toggleOptions(target: any /** actually an Element */) {
-  const ourtable = document.getElementsByClassName("files-table");
-  const optionstatus = ourtable[0].getAttribute("data-options");
-
-  if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
-    ourtable[0].setAttribute("data-options","active");
-  }
-
-  if (target.getAttribute('aria-expanded') === 'true'){
-    target.setAttribute('aria-expanded', 'false');
-    toggleDropDown(false);
-    clearOptions();
-  } else {
-    target.setAttribute('aria-expanded', 'true');
-    toggleDropDown(true);
-    ourtable[0].setAttribute("data-options","active");
-  }
+function toggleOptions (target: Element) {
+  const table = document.getElementsByClassName('files-table')[0]
+  data.dropdownOpen.value = toggleAria(table, target)
 }
-
-function clearOptions(){
-  const ourtable = document.getElementsByClassName("files-table");
-  ourtable[0].setAttribute("data-options","");
-}
-
-
-
-
-// funtion clearoptions2(){
-//   const ourtoggles = document.getElementsByClassName("disclosure-toggle");
-//   ourtoggles.array.forEach(element => {
-//     this.setAttribute("aria-expanded","false");
-//   });
-
-// }
-
-
-
-
-
 </script>
 
 <style lang="scss">
