@@ -48,6 +48,7 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 
 import type ITestnetConfig from '@/interfaces/ITestnetConfig'
 import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
+import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 
 export const providerVersions: string[] = [
   '1.0.0-beta.1'
@@ -84,6 +85,7 @@ export const miscSvgList: { [name: string]: any } = {
   bill: BillIcon,
   upload: UploadIcon,
   wallet: WalletIcon,
+  market: MarketplaceIcon,
   list: ListIcon,
   squares: SquaresIcon,
   sort: SortIcon,

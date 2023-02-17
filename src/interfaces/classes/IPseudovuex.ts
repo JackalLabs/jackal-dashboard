@@ -1,4 +1,5 @@
 import type {
+  IAbciHandler,
   IFileIo,
   IFileMeta,
   IFolderHandler,
@@ -22,6 +23,7 @@ export default interface IPseudovuex {
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
+  readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
