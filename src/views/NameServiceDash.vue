@@ -2,13 +2,11 @@
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
     <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
-<!--    <template v-if="true">-->
       <div class="main-container">
         <main>
           <h1>Retriever Name Service</h1>
           <p>Initialize Service?</p>
           <button @click="initRNS">Run</button>
-<!--          <button>Disabled</button>-->
         </main>
       </div>
     </template>
@@ -37,10 +35,12 @@
               tabindex="-1"
               @click="changeActiveTab('markettabpanel')"
             >
+              <span class="icon" aria-hidden="true">
+                <component :is="miscSvgList.market" />
+              </span>
               <h2>RNS Marketplace</h2>
             </button>
           </div>
-
           <div
             id="ownedtabpanel"
             role="tabpanel"
@@ -53,26 +53,52 @@
               @click="openRegistration">
               Register
             </button>
-            <ul>
-              <li>
-                {{ data.freeRns.value.name }} (Free) : {{ data.freeRns.value.expires }}
-              </li>
-              <li v-for="(name, index) in boughtRnsNames" :key="index">
-                {{ name }} : {{ rns.boughtRns.value[name].expires }}
-                <button
-                  class="primary-btn"
-                  @click="listRns(name)"
+            <table class="files-table">
+              <thead>
+                <tr>
+                  <th scop="col" aria-sort="ascending">
+  <!--                  Blank space for offers icon-->
+                  </th>
+                  <th scop="col">
+                    <button type="button">
+                      RNS Address
+                    </button>
+                  </th>
+                  <th scop="col">
+                    <button type="button">
+                      Estimated Expiration
+                    </button>
+                  </th>
+                  <th scop="col">
+<!--                  Blank space for... something-->
+                  </th>
+                  <th scop="col">
+                    Options
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <RnsOwnedLineItem
+                    :activeStore="props.activeStore"
+                    :listed="false"
+                    :meta="data.freeRns.value"
+                    :build="buildNames"
+                  />
+                </tr>
+                <tr
+                  v-for="(name, index) in boughtRnsNames"
+                  :key="index"
                 >
-                  List
-                </button>
-                <button
-                  class="primary-btn"
-                  @click="delistRns(name)"
-                >
-                  Unlist
-                </button>
-              </li>
-            </ul>
+                  <RnsOwnedLineItem
+                    :activeStore="props.activeStore"
+                    :listed="!!rns.forSaleRns.value[`${name}.jkl`]"
+                    :meta="rns.boughtRns.value[name]"
+                    :build="buildNames"
+                  />
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div
@@ -82,21 +108,43 @@
             aria-labelledby="market-tab"
             v-if="data.currentTab.value === 'markettabpanel'"
           >
-            <ul>
-              <li v-for="(name, index) in forSaleRnsNames" :key="index">
-                {{ name }} | Mine: {{ rns.forSaleRns.value[name].mine }}
-                <button
-                  class="primary-btn"
-                  @click="buyRns(name)">
-                  Buy
-                </button>
-                <button
-                  class="primary-btn"
-                  @click="bidRns(name, '444')">
-                  Bid
-                </button>
-              </li>
-            </ul>
+            <table class="files-table">
+              <thead>
+              <tr>
+                <th scop="col" aria-sort="ascending">
+<!--                  Blank space for owned icon-->
+                </th>
+                <th scop="col">
+                  <button type="button">
+                    RNS Address
+                  </button>
+                </th>
+                <th scop="col">
+                  <button type="button">
+                    List Price
+                  </button>
+                </th>
+                <th scop="col">
+<!--                  Purchase Button-->
+                </th>
+                <th scop="col">
+                  Actions
+                </th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr
+                v-for="(name, index) in forSaleRnsNames"
+                :key="index"
+              >
+                <RnsMarketLineItem
+                  :activeStore="props.activeStore"
+                  :meta="rns.forSaleRns.value[name]"
+                  :build="buildNames"
+                />
+              </tr>
+              </tbody>
+            </table>
           </div>
         </main>
       </div>
@@ -115,11 +163,13 @@ import type {
   IRnsExpandedForSaleHashMap,
   IRnsOwnedHashMap,
   IRnsOwnedItem,
-  IRnsRecordItem,
   IRnsRegistrationItem
 } from 'jackal.js/dist/interfaces'
 import { sortReversed, sortStandard } from '@/helpers/util'
+import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import RnsOwnedLineItem from '@/components/rnsOwnedLineItem.vue'
+import RnsMarketLineItem from '@/components/rnsMarketLineItem.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -159,12 +209,6 @@ const forSaleRnsNames = computed(() => {
   return (data.sortByAlpha.value) ? forSaleKeys.sort(sortStandard) : forSaleKeys.sort(sortReversed)
 })
 
-// const rnsDefaults: IRnsRegistrationItem = {
-//   nameToRegister: '',
-//   yearsToRegister: 1,
-//   data: "{}"
-// }
-
 function openRegistration () {
   data.purchasing.value = true
 }
@@ -191,119 +235,6 @@ function changeActiveTab (tab: string): void {
   data.currentTab.value = tab
 }
 
-onMounted(() => {
-  if (props.activeStore.globalWallet.getRnsInitStatus()) {
-    bootRNS()
-  }
-})
-
-// async functions relating to rnsHandler in jackal.js
-
-async function acceptBid(rns: string, from: string) {
-  triggerLoadingEvent('Accepting Offer', true)
-  const msg = props.activeStore.globalRns.makeAcceptBidMsg(rns, from)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
-
-async function addRecord(recordValues: IRnsRecordItem) {
-  triggerLoadingEvent('TBD')
-  const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
-
-async function bidRns(rns: string, bid: string) {
-  triggerLoadingEvent('Submitting Offer')
-  const msg = props.activeStore.globalRns.makeBidMsg(rns, `${bid}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
-
-async function buyRns (rns: string) {
-  triggerLoadingEvent('Purchasing Listing')
-  console.log('buyRns')
-  console.dir(rns)
-  // const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
-  const msg = props.activeStore.globalRns.makeBuyMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-  await buildNames()
-}
-
-async function cancelBidRns(rns: string) {
-  triggerLoadingEvent('Cancelling Offer')
-  const msg = props.activeStore.globalRns.makeCancelBidMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
-
-async function delistRns (rns: string) {
-  triggerLoadingEvent('Removing From Marketplace')
-  const msg = props.activeStore.globalRns.makeDelistMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-  await buildNames()
-
-  // data.forSale.value = data.forSale.value.filter((entry) => entry !== rns)
-}
-
-async function deleteRecord(rns: string) {
-  triggerLoadingEvent('Deleting RNS Address')
-  const msg = props.activeStore.globalRns.makeDelRecordMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
-
-async function listRns (rns: string) {
-  const price = prompt('Enter Sell Price') as string || ''
-  if (!price) {
-    triggerAlertsEvent('RNS Listing Cancelled', true)
-    return
-  }
-
-  triggerLoadingEvent('Listing RNS Address On Marketplace')
-  // TODO - Make this jkl not ujkl
-  const msg = props.activeStore.globalRns.makeListMsg(rns, `${price}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-  await buildNames()
-  // TODO make add conditional to success
-  // data.forSale.value.push(rns)
-}
-
 async function registerRns (regBundle: IRnsRegistrationItem) {
   data.purchasing.value = false
   if (!regBundle) {
@@ -325,18 +256,11 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
   }
 }
 
-async function transferRns(rns: string, receiver: string) {
-  triggerLoadingEvent(`Sending ${rns} to ${receiver}`)
-  const msg = props.activeStore.globalRns.makeTransferMsg(rns, receiver)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-  await buildNames()
-}
-
+onMounted(() => {
+  if (props.activeStore.globalWallet.getRnsInitStatus()) {
+    bootRNS()
+  }
+})
 </script>
 
 <style lang="scss">

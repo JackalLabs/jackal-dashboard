@@ -40,6 +40,22 @@ export function formatFileSize (size: number) {
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
+export function parseExpiration (blockCount: number, ) {
+
+}
 export async function setDelay (amt: number) {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
+
+export function toggleAria (dataElement: Element, target: Element) {
+  if (target.getAttribute('aria-expanded') === 'true') {
+    target.setAttribute('aria-expanded', 'false')
+    dataElement.setAttribute('data-options','')
+    return false
+  } else {
+    target.setAttribute('aria-expanded', 'true')
+    dataElement.setAttribute('data-options','active')
+    return true
+  }
+}
+
