@@ -58,4 +58,12 @@ export function toggleAria (dataElement: Element, target: Element) {
     return true
   }
 }
-
+export function readLocalstorage (tag: string) {
+  return localStorage.getItem(tag)
+}
+export function writeLocalstorage (tag: string, value: string) {
+  localStorage.setItem(tag, value)
+}
+export function resetLocalstorage () {
+  localStorage.clear()
+}
