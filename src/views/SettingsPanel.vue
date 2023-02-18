@@ -1,7 +1,13 @@
 <template>
-<div class="tagged">
-  <p>{{ data.jklBalance }}</p>
-</div>
+  <div class="template-container">
+    <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
+    <div class="main-container">
+      <main>
+        <h1>Settings</h1>
+        <h2>Coming Soon</h2>
+      </main>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
