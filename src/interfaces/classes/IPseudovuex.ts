@@ -9,7 +9,8 @@ import type {
   IStorageHandler,
   IWalletHandler,
   TFileOrFFile,
-  IStoragePaymentInfo
+  IStoragePaymentInfo,
+  IPayData
 } from 'jackal.js'
 
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
@@ -60,6 +61,7 @@ export default interface IPseudovuex {
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
   getStorageBilling (): boolean
+  getCurrentStorageLevel (): Promise<IPayData>
   getSingleBid (index: string): Promise<IRnsBidItem>
   getAllBids (): Promise<IRnsBidHashMap>
   getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>
