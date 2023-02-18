@@ -51,7 +51,7 @@ import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
 import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 
 export const providerVersions: string[] = [
-  '1.0.0'
+  '1.0.1'
 ]
 
 export const fileSvgList: { [name: string]: any } = {
