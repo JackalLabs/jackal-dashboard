@@ -3,10 +3,8 @@
       <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
 
       <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">
-<!--      <template v-if="true">-->
         <div class="main-container">
           <main>
-
             <h1>Storage</h1>
             <p>Initialize Service?</p>
             <button @click="initStorage">Run</button>
@@ -17,7 +15,6 @@
       <template v-if="props.activeStore.globalWallet.getStorageInitStatus() && data.bootDone.value">
         <div class="main-container">
           <main>
-
             <h1>Storage</h1>
             <div v-if="data.initComplete.value" class="popup-content">
               <div class="inline-content">
@@ -26,9 +23,7 @@
                   + New Folder
                 </button>
               </div>
-
               <FoldersArea :activeStore="props.activeStore" />
-
               <h2>Files</h2>
               <FilesArea :activeStore="props.activeStore" />
             </div><!-- /.content -->
@@ -47,8 +42,9 @@ import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus, { triggerLoadingEvent } from '@/helpers/eventBus'
+import useEventsBus, { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
+import router from '@/router'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -71,8 +67,8 @@ const data: IDataStore = {
 }
 
 async function initStorage () {
+  if (!(await hasStorage())) return false
   triggerLoadingEvent('Readying The Den')
-
   const msg = props.activeStore.globalStorage.makeStorageInitMsg()
   const readyToBroadcast = await props.activeStore.globalFileIo.rawGenerateInitialDirs(msg, ['Home'])
   triggerLoadingEvent('Rounding Up The Pups', true)
@@ -106,6 +102,17 @@ async function bootStorage () {
   data.bootDone.value = true
 }
 
+async function hasStorage () {
+  const { bytes } = await props.activeStore.getCurrentStorageLevel()
+  if (bytes > 0) {
+    return true
+  } else {
+    await router.push('/billing')
+    triggerAlertsEvent('Must Purchase Storage First', true)
+    return false
+  }
+}
+
 onMounted(async () => {
   while (!props.activeStore) {
     continue
@@ -113,6 +120,8 @@ onMounted(async () => {
   data.hasActiveStorage.value = true
 
   if (props.activeStore.globalWallet.getStorageInitStatus()) {
+    /** I blame Marston for this */
+    if (!(await hasStorage())) return false
     await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
     data.initComplete.value = true
     await bootStorage()

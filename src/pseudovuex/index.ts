@@ -4,17 +4,21 @@ import {
   RnsHandler, StorageHandler,
   AbciHandler, WalletHandler, OracleHandler
 } from 'jackal.js'
+
 import type {
+  IAbciHandler,
   IFileIo,
   IFileMeta,
-  IFolderHandler, IGovHandler,
-  IRnsHandler, IStorageHandler,
-  IAbciHandler,
-  IWalletConfig,
-  IWalletHandler,
+  IFolderHandler,
+  IGovHandler,
   IOracleHandler,
+  IRnsHandler,
+  IStorageHandler,
+  IWalletHandler,
   TFileOrFFile,
-  IStoragePaymentInfo
+  IStoragePaymentInfo,
+  IWalletConfig,
+  IPayData
 } from 'jackal.js'
 import { Buffer } from 'buffer'
 window.Buffer = Buffer
@@ -280,6 +284,9 @@ export default class PStore implements IPseudovuex {
 
   getStorageBilling (): boolean {
     return this.storageBillsAnnually
+  }
+  async getCurrentStorageLevel (): Promise<IPayData> {
+    return await this.globalStorage.getPayData(this.globalWallet.getJackalAddress())
   }
 
   async getSingleBid (index: string) : Promise<IRnsBidItem> {
