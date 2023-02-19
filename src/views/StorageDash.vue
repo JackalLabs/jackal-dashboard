@@ -7,7 +7,12 @@
           <main>
             <h1>Storage</h1>
             <p>Initialize Service?</p>
-            <button @click="initStorage">Run</button>
+            <button
+              class="primary-btn"
+              @click="initStorage"
+            >
+              Run
+            </button>
           </main>
         </div>
       </template>

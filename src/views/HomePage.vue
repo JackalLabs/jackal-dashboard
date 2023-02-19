@@ -6,33 +6,12 @@
         <h1>Dashboard</h1>
         <ul class="tiles home">
           <HomePageTile
-            v-for="(item, index) in navOptions"
+            v-for="(item, index) in tileItems"
             :key="index"
             :icon="item.icon"
             :label="item.label"
             :desc="item.desc"
             :path="item.path"
-            class="custom-states"
-          />
-          <HomePageTile
-            :icon="'bill'"
-            :label="'Billing'"
-            :desc="''"
-            :path="'/billing'"
-            class="custom-states"
-          />
-          <HomePageTile
-            :icon="'settings'"
-            :label="'Settings'"
-            :desc="''"
-            :path="'/settings'"
-            class="custom-states"
-          />
-          <HomePageTile
-            :icon="'scrt'"
-            :label="'SCRT Airdrop'"
-            :desc="''"
-            :path="'/airdrop'"
             class="custom-states"
           />
         </ul>
@@ -44,10 +23,33 @@
 <script setup lang="ts">
 import HomePageTile from "@/components/HomePageTile.vue";
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import { navOptions } from "@/helpers/listOptions";
+import { navOptions } from '@/helpers/listOptions'
+import type { INavOption } from '@/helpers/listOptions'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
+
+const tileItems: INavOption[] = [
+  ...navOptions,
+  {
+    icon: 'bill',
+    label: 'Billing',
+    desc: '',
+    path: '/billing'
+  },
+  {
+    icon: 'settings',
+    label: 'Settings',
+    desc: '',
+    path: '/settings'
+  },
+  {
+    icon: 'scrt',
+    label: 'SCRT Airdrop',
+    desc: '',
+    path: '/airdrop'
+  }
+]
 </script>
 
 <style lang="scss">

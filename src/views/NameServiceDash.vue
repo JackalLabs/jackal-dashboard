@@ -6,7 +6,12 @@
         <main>
           <h1>Retriever Name Service</h1>
           <p>Initialize Service?</p>
-          <button @click="initRNS">Run</button>
+          <button
+            class="primary-btn"
+            @click="initRNS"
+          >
+            Run
+          </button>
         </main>
       </div>
     </template>
@@ -18,6 +23,7 @@
           <div role="tablist" aria-labelledby="tablabel" class="automatic">
             <button
               id="owned-tab"
+              class="primary-btn"
               type="button"
               role="tab"
               aria-selected="true"
@@ -28,6 +34,7 @@
             </button>
             <button
               id="market-tab"
+              class="primary-btn"
               type="button"
               role="tab"
               aria-selected="false"

@@ -15,7 +15,7 @@
       <div class="main-container">
         <main>
           <h1>Network Storage Providers List</h1>
-          <h2>Filter Key : "{{ data.filterKey }}"</h2>
+          <h2>Filter Key(s) : "{{ providerVersions }}"</h2>
           <button @click="buildProviderList">Refresh</button>
           <h2>Verified Providers</h2>
           <ul>
@@ -47,7 +47,6 @@
 </template>
 
 <script setup lang="ts">
-
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type {
@@ -58,6 +57,7 @@ import type { Ref } from 'vue'
 import { ref } from 'vue'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
 import { setDelay } from '@/helpers/util'
+import { providerVersions } from '@/helpers/globals'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -65,21 +65,19 @@ interface IDataStore {
   filtered: Ref<IMiner[]>,
   raw: Ref<IMiner[]>,
   verified: Ref<IMiner[]>,
-  filterKey: string
 }
 
 const data: IDataStore = {
   filtered: ref([]),
   raw: ref([]),
   verified: ref([]),
-  filterKey: '1.0.0-beta.1'
 }
 
 async function buildProviderList () {
   triggerLoadingEvent('Loading Providers')
   const { filtered, raw, verified } = await FileIo.checkProviders(
     props.activeStore.globalWallet,
-    data.filterKey
+    providerVersions
   )
   data.filtered.value = filtered
   data.raw.value = raw
