@@ -89,10 +89,12 @@ h1 {text-align:left;}
 .claim {
     display: inline-block;
     padding: 1rem 2rem 2rem;
+    margin-right:5rem;
     outline:2px solid #0000;
     box-shadow: 0px 0px 0px var(--clr-nav-curr-bg);
-    animation: 1s airdrop forwards;
+    animation: .5s airdrop forwards;
     position:relative;
+    transition-timing-function: ease;
 
 }
 .claim ul {
@@ -106,27 +108,35 @@ h1 {text-align:left;}
 
 
 @keyframes airdrop {
+
   0% {
     top:0;
     box-shadow: 0px 0px 0px #0000;
-    outline:0px solid #0000;
-  }
-  50%{
-    outline:2px solid #ccc;
-    box-shadow: 0px 0px 55px var(--clr-nav-curr-bg);
-  }
-  75%{
-    outline:0px solid #0000;
-  }
-  90%{
-    top:25%;
-    
   }
   100%{
+    box-shadow: 0px 0px 75px var(--clr-nav-curr-bg);
     top:25%;
-    box-shadow: 0px 0px 35px var(--clr-nav-curr-bg);
   }
-}
 
+  // 0% {
+  //   top:0;
+  //   box-shadow: 0px 0px 0px #0000;
+  //   outline:0px solid #0000;
+  // }
+  // 50%{
+  //   outline:2px solid #ccc;
+  //   box-shadow: 0px 0px 55px var(--clr-nav-curr-bg);
+  // }
+  // 75%{
+  //   outline:0px solid #0000;
+  // }
+  // 90%{
+  //   top:25%;
+    
+  // }
+  // 100%{
+  //   top:25%;
+  //   box-shadow: 0px 0px 35px var(--clr-nav-curr-bg);
+  }
 
 </style>
