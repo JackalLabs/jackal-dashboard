@@ -2,30 +2,14 @@
   <nav class="app-nav" aria-label="Primary">
       <div class="box">
         <div class="logo">
-          <JackalLogo v-if="data.menuActive" />
-          <JackalHead v-else />
+          <JackalLogo />
         </div>
-
-        <ul :class="[!data.menuActive && 'no-left-menu']">
-          <li>
-            <router-link
-              :to="'/'"
-              :class="[{ 'left-menu-active': '/' === props.current }]"
-            >
-              <span class="icon">
-                <HomeIcon/>
-              </span>
-              <span class="text">Home</span>
-            </router-link>
-          </li>
+        <ul>
           <li
-            v-for='(item, index) in navOptions'
+            v-for='(item, index) in navItems'
             :key="index"
           >
-            <router-link
-              :key="index"
-              :to="item.path"
-            >
+            <router-link :to="item.path">
               <span class="icon" aria-hidden="true">
                 <component :is="navSvgList[item.icon]" />
               </span>
@@ -40,7 +24,7 @@
 <!--          TODO - remove after testnet-->
               <br>
               <br>
-              <span>RC-1</span>
+              <span>{{ version }}</span>
 <!--          TODO - END-->
             </button>
           </li>
@@ -59,25 +43,27 @@
 
 <script setup lang="ts">
 import { onMounted } from "vue";
-import { navOptions } from "@/helpers/listOptions";
+import { navOptions } from '@/helpers/listOptions'
+import type { INavOption } from '@/helpers/listOptions'
 import { navSvgList } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
-import JackalHead from "@/assets/svg/JackalHead.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
-import HomeIcon from "@/assets/svg/nav/HomeIcon.vue";
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-const props = defineProps<{ activeStore: IPseudovuex, current: string }>()
+const props = defineProps<{ activeStore: IPseudovuex }>()
 
-
-interface IData {
-  menuActive: boolean;
-}
-const data: IData = {
-  menuActive: true
-}
+const version = 'RC-1'
+const navItems: INavOption[] = [
+  {
+    icon: 'home',
+    label: 'Home',
+    desc: '',
+    path: '/'
+  },
+  ...navOptions
+]
 
 function toggleMenu() {
   const ourToggle = document.getElementById("navtoggle") as HTMLElement;
