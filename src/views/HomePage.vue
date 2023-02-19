@@ -1,13 +1,12 @@
 <template>
   <div class="template-container">
-  <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-  <div class="main-container">
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+    <div class="main-container">
       <main>
         <h1>Dashboard</h1>
-
         <ul class="tiles home">
           <HomePageTile
-            v-for="(item, index) in navOptions"
+            v-for="(item, index) in tileItems"
             :key="index"
             :icon="item.icon"
             :label="item.label"
@@ -15,26 +14,42 @@
             :path="item.path"
             class="custom-states"
           />
-          <HomePageTile
-            :icon="'home'"
-            :label="'Billing'"
-            :desc="''"
-            :path="'/billing'"
-            class="custom-states"
-          />
         </ul>
       </main>
+    </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
 import HomePageTile from "@/components/HomePageTile.vue";
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import { navOptions } from "@/helpers/listOptions";
+import { navOptions } from '@/helpers/listOptions'
+import type { INavOption } from '@/helpers/listOptions'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
+
+const tileItems: INavOption[] = [
+  ...navOptions,
+  {
+    icon: 'bill',
+    label: 'Billing',
+    desc: '',
+    path: '/billing'
+  },
+  {
+    icon: 'settings',
+    label: 'Settings',
+    desc: '',
+    path: '/settings'
+  },
+  {
+    icon: 'scrt',
+    label: 'SCRT Airdrop',
+    desc: '',
+    path: '/airdrop'
+  }
+]
 </script>
 
 <style lang="scss">
@@ -76,11 +91,12 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 }
 
 /* tile specific */
-.tiles.home li:nth-child(1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
-.tiles.home li:nth-child(2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
-.tiles.home li:nth-child(3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
-.tiles.home li:nth-child(4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
-.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+1) a {background:var(--clr-apple-granny-smith); color:var(--clr-app-bg);}
+.tiles.home li:nth-child(5n+2) a {background:var(--clr-blue-cerulean); color:var(--clr-white)}
+.tiles.home li:nth-child(5n+3) a {background:var(--clr-brown-sandy);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+4) a {background:#197171;color:var(--clr-white)}/* has contrast of 3.14:1 with app bg */
+//.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+.tiles.home li:nth-child(5n+5) a {background:var(--clr-blue-cadet);color:var(--clr-app-bg)}
 
 /* default */
 .tiles.home li a .icon {
@@ -112,22 +128,22 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 }
 
 
-.tiles.home li:nth-child(5) a:hover,
-.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); } 
-
-.tiles.home li:nth-child(5) a .text,
-.tiles.home li:nth-child(5) a .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
-
-.tiles.home li:nth-child(5) a:hover .icon,
-.tiles.home li:nth-child(5) a:focus .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
-.tiles.home li:nth-child(5) a:hover .text,
-.tiles.home li:nth-child(5) a:focus .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
-[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
+//.tiles.home li:nth-child(5) a:hover,
+//.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); }
+//
+//.tiles.home li:nth-child(5) a .text,
+//.tiles.home li:nth-child(5) a .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
+//
+//.tiles.home li:nth-child(5) a:hover .icon,
+//.tiles.home li:nth-child(5) a:focus .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
+//.tiles.home li:nth-child(5) a:hover .text,
+//.tiles.home li:nth-child(5) a:focus .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
+//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
 
 
 

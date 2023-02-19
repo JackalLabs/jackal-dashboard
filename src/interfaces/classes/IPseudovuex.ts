@@ -1,13 +1,16 @@
 import type {
+  IAbciHandler,
   IFileIo,
   IFileMeta,
   IFolderHandler,
   IGovHandler,
+  IOracleHandler,
   IRnsHandler,
   IStorageHandler,
   IWalletHandler,
   TFileOrFFile,
-  IStoragePaymentInfo
+  IStoragePaymentInfo,
+  IPayData
 } from 'jackal.js'
 
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
@@ -17,9 +20,11 @@ import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } fro
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   readonly globalFileIo: IFileIo
+  readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
+  readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   uploadQueue: TFileOrFFile[]
   loadingStatus: boolean
@@ -27,7 +32,6 @@ export default interface IPseudovuex {
   usage: IStoragePaymentInfo
   darkMode: boolean
   storageBillsAnnually: boolean
-  providerVersions: string[]
 
   /**
    * Setters
@@ -57,6 +61,7 @@ export default interface IPseudovuex {
   rnsToBech32 (rns: string): Promise<string>
   getLoadingStatus (): boolean
   getStorageBilling (): boolean
+  getCurrentStorageLevel (): Promise<IPayData>
   getSingleBid (index: string): Promise<IRnsBidItem>
   getAllBids (): Promise<IRnsBidHashMap>
   getSingleForSaleRnsName (rnsName: string) : Promise<IRnsForSaleItem>

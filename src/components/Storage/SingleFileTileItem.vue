@@ -114,10 +114,13 @@ async function callMenuFunc (funcName: string) {
 async function downloadFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   const handler = await props.activeStore.globalFileIo.downloadFile(
-      await props.activeStore.currDir.getChildMerkle(props.meta.name),
-      props.activeStore.globalWallet.getJackalAddress(),
-      false
-    ) as IFileDownloadHandler
+    {
+      hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      owner: props.activeStore.globalWallet.getJackalAddress(),
+      isFolder: false
+    },
+    0
+  ) as IFileDownloadHandler
   const file = await handler.receiveBacon()
   const aTag: any = document.createElement('a')
   aTag.href = URL.createObjectURL(file)
@@ -133,19 +136,22 @@ async function previewFile (status: boolean) {
   } else {
     if (!props.activeStore.currDir) throw new Error('No CurrDir')
     const handler = await props.activeStore.globalFileIo.downloadFile(
-      await props.activeStore.currDir.getChildMerkle(props.meta.name),
-      props.activeStore.globalWallet.getJackalAddress(),
-      false
+      {
+        hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+        owner: props.activeStore.globalWallet.getJackalAddress(),
+        isFolder: false
+      },
+      0
     ) as IFileDownloadHandler
     const file = await handler.receiveBacon()
     const fileType = file.type.split('/')[0]
-    const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
-      type: file.type
-    })
+    // const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
+    //   type: file.type
+    // })
     if (fileType === 'image') {
-      data.previewImg.value = URL.createObjectURL(newBlob)
+      data.previewImg.value = URL.createObjectURL(file)
     } else {
-      data.previewFileSrc.value = URL.createObjectURL(newBlob)
+      data.previewFileSrc.value = URL.createObjectURL(file)
     }
   }
   props.activeStore.updateLoadingStatus(false)

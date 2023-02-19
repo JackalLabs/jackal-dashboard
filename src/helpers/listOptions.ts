@@ -15,23 +15,23 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     storageDenom: 'GB',
     price: 0,
     priceDenom: 'JKL',
-    description: '2GB of storage to help you store of share a few files for a quick project.',
+    description: '2GB of storage to help you store or share a few files for a quick project.',
     features: ['Feature 1', 'Feature 2']
   },
   {
     label: 'ADVANCED',
     storageAmount: 1,
     storageDenom: 'TB',
-    price: 4,
+    price: 8,
     priceDenom: 'JKL',
-    description: 'Enough space for most individual users to conveniently store and share most of their documents and personal projects.',
+    description: 'Enough space for most individual users to conveniently store and share their documents and personal projects.',
     features: ['Feature 1', 'Feature 2', 'Feature 3']
   },
   {
     label: 'ELITE',
     storageAmount: 5,
     storageDenom: 'TB',
-    price: 20,
+    price: 8,
     priceDenom: 'JKL',
     description: 'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
     features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
@@ -40,7 +40,7 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     label: 'PRO',
     storageAmount: 100,
     storageDenom: 'TB',
-    price: 400,
+    price: 8,
     priceDenom: 'JKL',
     description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
     features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
@@ -66,18 +66,18 @@ export const navOptions: INavOption[] = [
     label: 'Name Service',
     desc: '',
     path: '/rns'
-  },
-  {
-    icon: 'staking',
-    label: 'Staking',
-    desc: '',
-    path: '/'
-  },
-  {
-    icon: 'gov',
-    label: 'Governance',
-    desc: '',
-    path: '/governance'
+  // },
+  // {
+  //   icon: 'staking',
+  //   label: 'Staking',
+  //   desc: '',
+  //   path: '/staking'
+  // },
+  // {
+  //   icon: 'gov',
+  //   label: 'Governance',
+  //   desc: '',
+  //   path: '/governance'
   }
 ]
 export const utilsNavOptions: INavOption[] = [
