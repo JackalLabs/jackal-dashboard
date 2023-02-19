@@ -6,7 +6,7 @@
         type="checkbox"
         ref="billedAnnually"
         @click="toggleAnnual"
-        checked
+        :checked="data.billedAnnually.value"
       />
       <span class="slider round"></span>
     </label>
