@@ -17,13 +17,14 @@
       <div class="main-container tabs">
         <main>
           <h1 id="tablabel">Retriever Name Service</h1>
-          <div role="tablist" aria-labelledby="tablabel" class="automatic">
+          <div role="tablist" aria-labelledby="tablabel" class="automatic nameservicevue">
             <button
               id="owned-tab"
               type="button"
               role="tab"
               aria-selected="true"
               aria-controls="ownedtabpanel"
+              class="primary-btn"
               @click="changeActiveTab('ownedtabpanel')"
             >
               <h2>Owned RNS Addresses</h2>
@@ -35,6 +36,7 @@
               aria-selected="false"
               aria-controls="markettabpanel"
               tabindex="-1"
+              class="primary-btn"
               @click="changeActiveTab('markettabpanel')"
             >
               <h2>RNS Marketplace</h2>
@@ -46,34 +48,47 @@
             role="tabpanel"
             tabindex="0"
             aria-labelledby="owned-tab"
+            class="nameservicevue"
             v-if="data.currentTab.value === 'ownedtabpanel'"
           >
-            <button
-              class="primary-btn"
-              @click="openRegistration">
-              Register
-            </button>
-            <ul>
-              <li>
-                {{ data.freeRns.value.name }} (Free) : {{ data.freeRns.value.expires }}
-              </li>
-              <li v-for="(name, index) in boughtRnsNames" :key="index">
-                {{ name }} : {{ rns.boughtRns.value[name].expires }}
-                <button
-                  class="primary-btn"
-                  @click="listRns(name)"
-                >
-                  List
-                </button>
-                <button
-                  class="primary-btn"
-                  @click="delistRns(name)"
-                >
-                  Unlist
-                </button>
-              </li>
-            </ul>
+            <div class="alignment-container">
+            <div class="btn-container">
+              <button
+                class="primary-btn register"
+                @click="openRegistration">
+                Register
+              </button>
+            </div>
+            <div class="list-container">
+              <ul class="box">
+                <li>
+                  <span class="title">
+                    {{ data.freeRns.value.name }} (Free) : {{ data.freeRns.value.expires }}
+                  </span>
+                </li>
+                <li v-for="(name, index) in boughtRnsNames" :key="index">
+                  <span class="title">
+                    {{ name }} : {{ rns.boughtRns.value[name].expires }}
+                  </span>
+                  <span class="btns">
+                    <button
+                      class="primary-btn"
+                      @click="listRns(name)"
+                    >
+                      List
+                    </button>
+                    <button
+                      class="primary-btn"
+                      @click="delistRns(name)"
+                    >
+                      Unlist
+                    </button>
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
+        </div>
 
           <div
             id="markettabpanel"
@@ -82,21 +97,27 @@
             aria-labelledby="market-tab"
             v-if="data.currentTab.value === 'markettabpanel'"
           >
-            <ul>
-              <li v-for="(name, index) in forSaleRnsNames" :key="index">
-                {{ name }} | Mine: {{ rns.forSaleRns.value[name].mine }}
-                <button
-                  class="primary-btn"
-                  @click="buyRns(name)">
-                  Buy
-                </button>
-                <button
-                  class="primary-btn"
-                  @click="bidRns(name, '444')">
-                  Bid
-                </button>
-              </li>
-            </ul>
+            <div class="list-container">
+              <ul class="box">
+                <li v-for="(name, index) in forSaleRnsNames" :key="index">
+                  <span class="title">
+                    {{ name }} | Mine: {{ rns.forSaleRns.value[name].mine }}
+                  </span>
+                  <span class="btns">
+                    <button
+                      class="primary-btn"
+                      @click="buyRns(name)">
+                      Buy
+                    </button>
+                    <button
+                      class="primary-btn"
+                      @click="bidRns(name, '444')">
+                      Bid
+                    </button>
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
         </main>
       </div>
@@ -340,7 +361,11 @@ async function transferRns(rns: string, receiver: string) {
 </script>
 
 <style lang="scss">
+[role="tablist"].nameservicevue {}
+[role="tablist"].nameservicevue button {}
+[role="tablist"].nameservicevue button h2 {}
 
+<<<<<<< Updated upstream
 .primary-btn{
   padding: .5rem 2rem;
   margin: 0.2rem;
@@ -358,4 +383,79 @@ async function transferRns(rns: string, receiver: string) {
   border: 1px solid #078286;
 }
 
+=======
+[role="tablist"].nameservicevue button[aria-selected="true"] {
+    border-bottom: 2px solid var(--clr-white);
+}
+
+[role="tablist"].nameservicevue button:focus {
+    box-shadow: none;
+    outline: 2px solid var(--clr-white);
+}
+
+[role="tabpanel"]:focus,
+[role="tabpanel"] .primary-btn:focus {
+    box-shadow: none
+}
+
+[role="tabpanel"] .list-container {
+    display: inline-block;
+}
+[role="tabpanel"] ul.box {
+    padding: .5rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .2)
+}
+
+[role="tabpanel"] ul.box li {
+    list-style-type: none;
+    border-bottom: 1px solid rgba(255, 255, 255, .2);
+    padding: .5rem 0;
+    overflow: hidden;
+}
+
+[role="tabpanel"] ul.box li:last-of-type {
+    border-color: #0000;
+}
+
+[role="tabpanel"] ul.box li .title,
+[role="tabpanel"] ul.box li .btns {
+    vertical-align: middle;
+}
+
+[role="tabpanel"] ul.box li .title {
+    padding-top: calc(.5rem + 4px);
+    display: inline-block;
+}
+
+[role="tabpanel"] ul.box li .btns {
+    float: right;
+    padding-left: 1rem;
+}
+
+[role="tabpanel"] .primary-btn {
+    width: auto;
+    border-radius: .25rem;
+    border: 2px solid #0000;
+    background: var(--clr-teal);
+    color: var(--clr-white);
+    padding: .5rem 1rem;
+    display: inline-block;
+    margin: 0;
+}
+[role="tabpanel"] .primary-btn + button {
+    margin-left: .5rem;
+}
+
+[role="tabpanel"] .primary-btn:focus {
+    border: 2px solid var(--clr-white)
+}
+
+.alignment-container {
+    display: inline-block;
+}
+[role="tabpanel"] .primary-btn.register {
+    margin: 1rem 1rem 0 0;
+    float: right;
+}
+>>>>>>> Stashed changes
 </style>
