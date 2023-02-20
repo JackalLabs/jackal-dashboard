@@ -11,11 +11,7 @@
             </div>
           </div>
           <div v-else-if="getQueue.length" class="ready">
-            <template v-if="false && data.uploadingInProgress.value">
-              <img v-if="getCurrMode === 'dark'" class="loading-animation" src="../../assets/images/jackal_loader_light.gif" />
-              <img v-else class="loading-animation" src="../../assets/images/jackal_loader_dark.gif" />
-            </template>
-            <div v-else class="queue-list">
+            <div class="queue-list">
               <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
                 <span>{{ truncate(name) }}</span>
                 <button @click="stripFromQueue" :id="name">
@@ -128,8 +124,6 @@ async function betterProcessUploads () {
 
   triggerLoadingEvent('Uploading Files To Network')
   data.uploadingInProgress.value = true
-  props.activeStore.updateLoadingStatus(true)
-
   const metas: IFileMeta[] = props.activeStore.uploadQueue.map((handler: TFileOrFFile) => (handler as IFileUploadHandler).getMeta())
   const prevChildren = { ...props.activeStore.currDir?.getChildFiles() }
   props.activeStore.addChildFiles(metas)
@@ -152,20 +146,12 @@ async function betterProcessUploads () {
     })
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
-  props.activeStore.updateLoadingStatus(false)
   triggerLoadingEvent()
   triggerAlertsEvent('Upload Completed', false)
 }
-// function triggerNotification (message: string, error: boolean) {
-//   emit('notification', {
-//     message,
-//     error
-//   })
-// }
 
 const queueBlocklist = computed(() => props.activeStore.uploadQueue.map((meta: TFileOrFFile) => meta.getWhoAmI()))
 const getQueue = computed(() => props.activeStore.uploadQueue)
-const getCurrMode = computed(() => document.documentElement.getAttribute("curr-mode"))
 </script>
 
 <style lang="scss">
