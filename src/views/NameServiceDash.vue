@@ -264,6 +264,9 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
 }
 
 onMounted(() => {
+  while (!props.activeStore) {
+    continue
+  }
   if (props.activeStore.globalWallet.getRnsInitStatus()) {
     bootRNS()
   }
