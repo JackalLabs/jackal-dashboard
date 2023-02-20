@@ -45,7 +45,7 @@
 import { onMounted } from "vue";
 import { navOptions } from '@/helpers/listOptions'
 import type { INavOption } from '@/helpers/listOptions'
-import { navSvgList } from "@/helpers/globals";
+import { navSvgList, version } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
@@ -54,7 +54,6 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const version = 'RC-1'
 const navItems: INavOption[] = [
   {
     icon: 'home',
