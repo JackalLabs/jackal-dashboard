@@ -59,6 +59,10 @@ import useEventsBus from '@/helpers/eventBus'
 import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
 import { setDelay } from '@/helpers/util'
+// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/mainnet'
+// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/testnet'
+import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/localnet'
+// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/customnet'
 
 const { bus } = useEventsBus()
 
@@ -131,23 +135,13 @@ async function initPackage () {
     throw new Error('Keplr must be installed!')
   }
 
-  // await window.keplr.experimentalSuggestChain(JackalMainnetConfig)
-  // await window.keplr.experimentalSuggestChain(JackalTestnetConfig)
-  await window.keplr.experimentalSuggestChain(JackalLocalnetConfig)
+  await window.keplr.experimentalSuggestChain(keplrConfig)
   setStore(
     await PStore.initStore({
-      // signerChain: 'jackal-1',
-      // enabledChains: ['jackal-1'],
-      // signerChain: 'lupulella-2',
-      // enabledChains: ['lupulella-2'],
-      signerChain: 'canine-1',
-      enabledChains: ['canine-1'],
-      // queryAddr: 'https://grpc.jackalprotocol.com',
-      // txAddr: 'https://rpc.jackalprotocol.com'
-      // queryAddr: 'https://testnet-grpc.jackalprotocol.com',
-      // txAddr: 'https://testnet-rpc.jackalprotocol.com'
-      queryAddr: 'http://localhost:8091',
-      txAddr: 'http://localhost:26657'
+      signerChain,
+      enabledChains,
+      queryAddr,
+      txAddr
     })
   )
   const activeStore: IPseudovuex = await getStore()
