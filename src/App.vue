@@ -52,17 +52,13 @@ import LeftMenu from '@/components/LeftMenu.vue'
 import ProgressLinear from '@/components/ProgressLinear.vue'
 
 import type IAlertsEvent from '@/interfaces/IAlertsEvent'
-import { JackalLocalnetConfig, JackalMainnetConfig, JackalTestnetConfig } from '@/helpers/globals'
 import PStore, { getStore, setStore } from '@/pseudovuex'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
 import { setDelay } from '@/helpers/util'
-// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/mainnet'
-// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/testnet'
-import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/localnet'
-// import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config/customnet'
+import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config'
 
 const { bus } = useEventsBus()
 
