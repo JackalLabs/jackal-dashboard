@@ -47,7 +47,7 @@ import FilesArea from '@/components/Storage/FilesArea.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus, { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import router from '@/router'
 
@@ -84,7 +84,6 @@ async function initStorage () {
     })
   props.activeStore.globalWallet.setStorageInitStatus(true)
   data.initComplete.value = true
-  triggerLoadingEvent()
   await bootStorage()
 }
 
@@ -104,6 +103,7 @@ async function bootStorage () {
   while (!props.activeStore.currDir) {
     continue
   }
+  triggerLoadingEvent()
   data.bootDone.value = true
 }
 
@@ -127,6 +127,7 @@ onMounted(async () => {
   if (props.activeStore.globalWallet.getStorageInitStatus()) {
     /** I blame Marston for this */
     if (!(await hasStorage())) return false
+    triggerLoadingEvent('Joining The Pack')
     await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
     data.initComplete.value = true
     await bootStorage()
