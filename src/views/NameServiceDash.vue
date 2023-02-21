@@ -85,7 +85,9 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr
+                  v-if="data.freeRns.value"
+                >
                   <RnsOwnedLineItem
                     :activeStore="props.activeStore"
                     :listed="false"
@@ -229,7 +231,7 @@ async function initRNS () {
 async function bootRNS () {
   await buildNames()
   data.freeRns.value = rns.boughtRns.value.free
-  props.activeStore.setPrimaryRns(data.freeRns.value.name)
+  props.activeStore.setPrimaryRns(data.freeRns.value?.name)
   data.bootDone.value = true
 }
 
@@ -274,6 +276,11 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+td {position:relative;}
+[role="tablist"] > button,
+[role="tablist"] > button > *  {display:inline-block; width:auto; vertical-align: middle;}
+
+
 
 .primary-btn{
   padding: .5rem 2rem;
