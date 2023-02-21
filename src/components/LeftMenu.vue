@@ -100,29 +100,30 @@ onMounted(() => {
 // TODO - remove after airdrop
 .app-nav .box {
   /** component specific customization **/
-  position:fixed;
-  top:0;
-  left:0;
-  height:100vh;
-  width:256px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 256px;
   margin: 0;
-  border-radius:0;
+  border-radius: 0;
 }
 
 /*******************************/
 /********* LOGO ****************/
 /*******************************/
 .logo {
-  margin:1rem auto 0;
-  width:170px;
+  margin: 1rem auto 0;
+  width: 170px;
 }
+
 .logo svg {
 
-  margin-right:.5rem;
-  width:auto;
-  height:auto;
-  display:inline-block;
-  margin:0;
+  margin-right: .5rem;
+  width: auto;
+  height: auto;
+  display: inline-block;
+  margin: 0;
 }
 
 /*******************************/
@@ -130,43 +131,46 @@ onMounted(() => {
 /*******************************/
 .app-nav ul {
   padding: 1rem 0 2rem 0;
-  margin:0;
-  height:100%;
+  margin: 0;
+  height: 100%;
   overflow-y: scroll;
 }
+
 .app-nav ul li:first-child {
-  margin-top:1rem;
+  margin-top: 1rem;
 }
+
 .app-nav a,
 .app-nav button {
   display: block;
-  width:calc(100% - 2rem);
-  text-align:left;
+  width: calc(100% - 2rem);
+  text-align: left;
   padding: 1rem .5rem;
   margin: 0.5rem 0 .5rem 1rem;
   border-radius: 0.5rem;
   //transition: 0;
   overflow: hidden;
-  background:none;
-  border:none;
-  position:static;
+  background: none;
+  border: none;
+  position: static;
 }
 
 .app-nav a:focus,
 .app-nav button:focus {
-  position:relative;
+  position: relative;
   z-index: 9999999;
-  border:none;
-  box-shadow:none;
-  outline:none;
-  text-decoration:underline;
-  text-decoration-color:currentColor;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
   text-decoration-thickness: 3px;
 }
+
 .app-nav a:hover,
 .app-nav button:hover {
-  text-decoration:underline;
-  text-decoration-color:currentColor;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
   text-decoration-thickness: 3px;
 }
 
@@ -176,28 +180,51 @@ onMounted(() => {
   width: 2rem;
   vertical-align: middle;
   margin-right: 0.5rem;
-  overflow:hidden;
+  overflow: hidden;
 }
+
 .app-nav .icon svg {
-  width:100%;
-  height:100%;
+  width: 100%;
+  height: 100%;
 }
 
 /*******************************/
 /********* Light Mode Toggle ***********/
 /*******************************/
-#lighttoggle {position:absolute;bottom:2rem;width:auto; transition: .3s;}
-#lighttoggle .icon {margin:0;}
-#lighttoggle svg path.moon {fill:none}
-#lighttoggle svg path.sun {fill:currentColor}
+#lighttoggle {
+  position: absolute;
+  bottom: 2rem;
+  width: auto;
+  transition: .3s;
+  outline: 2px solid #0000;
+}
+
+#lighttoggle .icon {
+  margin: 0;
+}
+
+#lighttoggle svg path.moon {
+  fill: none
+}
+
+#lighttoggle svg path.sun {
+  fill: currentColor
+}
+
 #lighttoggle:hover,
-#lighttoggle:focus {outline:2px solid currentColor}
+#lighttoggle:focus {
+  outline: 2px solid currentColor;
+}
 
 [curr-mode="light"] #lighttoggle {}
-[curr-mode="light"] #lighttoggle svg path.moon {fill:currentColor}
-[curr-mode="light"] #lighttoggle svg path.sun {fill:none}
 
+[curr-mode="light"] #lighttoggle svg path.moon {
+  fill: currentColor
+}
 
+[curr-mode="light"] #lighttoggle svg path.sun {
+  fill: none
+}
 
 /*******************************/
 /********* COLLAPSE ***********/
@@ -206,27 +233,41 @@ onMounted(() => {
   width: 5rem;
   flex: 0 0 5rem;
 }
+
 .app-nav.collapse .box {
-  width:5rem;
+  width: 5rem;
 }
+
 .app-nav.collapse .logo {
-  width:3.5rem;
-  overflow:hidden;
-  padding-left:.5rem;
+  width: 3.5rem;
+  overflow: hidden;
+  padding-left: .5rem;
 }
+
 .app-nav.collapse a,
 .app-nav.collapse button {
   white-space: nowrap;
   width: 3rem;
-  text-align:center;
-  margin:0 auto;
+  text-align: center;
+  margin: 0 auto;
 }
+
 .app-nav.collapse .text {
   height: 1px;
   width: 1px;
   padding-left: 3px;
   overflow: hidden;
-  position:absolute;
+  position: absolute;
+}
+
+.app-nav.collapse a:focus,
+.app-nav.collapse button:focus {
+  outline: 2px solid var(--clr-white);
+}
+
+[curr-mode="light"] .app-nav.collapse a:focus,
+[curr-mode="light"] .app-nav.collapse button:focus {
+  outline:2px solid var(--clr-app-bg);
 }
 
 /*******************************/
@@ -234,71 +275,66 @@ onMounted(() => {
 /*******************************/
 .app-nav a[aria-current] {
   background: #acfffd;
-  color:#333;
+  color: #333;
 }
-
 
 [curr-mode="light"] .app-nav a[aria-current] {
   color: var(--clr-app-color);
 }
 
-
-/** LIGHT MODE **/
-
-
-
-
 /*******************************/
 /********* nav toggle **********/
 /*******************************/
 #navtoggle {
-  position:absolute;
-  left:calc(100% - 4px);
-  bottom:.5rem;
-  background:var(--clr-box-bg);
-  margin:0;
-  padding:0;
-  width:auto;
-  z-index:999999;
+  position: absolute;
+  left: calc(100% - 4px);
+  bottom: .5rem;
+  background: var(--clr-box-bg);
+  margin: 0;
+  padding: 0;
+  width: auto;
+  z-index: 999999;
   transition: background-color .2s;
 }
 
-
 #navtoggle:hover,
 #navtoggle:focus {
-  background:#0000;
+  background: #0000;
 }
 
 [curr-mode="light"] #navtoggle {
-  background:#0000;
+  background: #0000;
 }
+
 [curr-mode="light"] #navtoggle:hover,
 [curr-mode="light"] #navtoggle:focus {
-  background:var(--clr-white);
+  background: var(--clr-white);
 }
-
 
 #navtoggle .icon {
-  padding:2rem .5rem;
-  margin:0;
-  height:auto;
-  width:auto;
-  border-top-right-radius:.5rem;
-  border-bottom-right-radius:.5rem;
+  padding: 2rem .5rem;
+  margin: 0;
+  height: auto;
+  width: auto;
+  border-top-right-radius: .5rem;
+  border-bottom-right-radius: .5rem;
 }
+
 #navtoggle .icon svg {
-  height:1rem;
-  width:1rem;
-  transform:rotate(180deg);
+  height: 1rem;
+  width: 1rem;
+  transform: rotate(180deg);
 }
+
 .collapse #navtoggle .icon svg {
-  transform:rotate(0deg);
+  transform: rotate(0deg);
 }
+
 #navtoggle .text {
-  height:1px;
-  width:1px;
-  overflow:hidden;
-  display:inline-block;
-  position:absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  display: inline-block;
+  position: absolute;
 }
 </style>
