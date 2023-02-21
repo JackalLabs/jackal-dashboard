@@ -39,7 +39,7 @@ export default interface IPseudovuex {
   setUsage(): Promise<void>
   setStorageBilling (annual: boolean): void
   purchaseStorage (duration: number, bytes: number): Promise<boolean>
-  setPrimaryRns (newPrimary: string): void
+  setPrimaryRns (newPrimary?: string): void
   setCurrDir (newDir: any): void
   addToQueue (toAdd: TFileOrFFile[]): void
   removeFromQueue (toRemove: string): void
