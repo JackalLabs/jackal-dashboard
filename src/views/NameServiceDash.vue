@@ -271,6 +271,11 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+td {position:relative;}
+[role="tablist"] > button,
+[role="tablist"] > button > *  {display:inline-block; width:auto; vertical-align: middle;}
+
+
 
 .primary-btn{
   padding: .5rem 2rem;
