@@ -31,3 +31,78 @@ ol.tiles {
   border-radius:.5rem;
   text-align:center;
 }
+
+
+.tiles.files {
+
+}
+.tiles.files li .tiles li {}
+
+.tiles.files,
+.tiles.files li,
+.tiles.files li ul,
+.tiles.files li ul li  {
+  min-width:0;
+}
+ul.tiles.files li.box {
+  flex: 1 0 32%;
+  display: flex;
+  min-width: 186px;
+}
+
+ul.tiles.files li .icon,
+ul.tiles.files li .text {
+  border: none;
+}
+
+ul.tiles.files li .icon svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+@media(max-width:1024px) {}
+
+ul.tiles.files li .text {
+  border-left: thin solid gray
+}
+
+ul.tiles.files ul.tiles {
+  list-style-type: none;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+ul.tiles.files ul.tiles li {
+  text-align: left;
+  width: 100%;
+}
+
+
+ul.tiles.files ul li.bold {
+  text-transform: uppercase;
+  font-weight: bold
+}
+
+ul.tiles.files ul li button {
+  text-transform: uppercase;
+  font-weight: bold;
+  background: var(--clr-blue-cadet);
+  padding: 1rem;
+  width: 100%;
+  color: var(--clr-blue-royal);
+  border:2px solid var(--clr-blue-cadet);
+  transition:.3s ease;
+  font-weight:bold;
+}
+ul.tiles.files ul li button:hover {
+  color: var(--clr-blue-cadet);
+  background:  var(--clr-box-bg);
+}
+[curr-mode=light] ul.tiles.files ul li button:hover {
+  color: var(--clr-blue-royal);
+  border-color: var(--clr-blue-royal);
+  background:  #00000000;
+}
