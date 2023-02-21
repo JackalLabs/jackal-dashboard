@@ -183,8 +183,8 @@ export default class PStore implements IPseudovuex {
     }
   }
 
-  setPrimaryRns (newPrimary: string): void {
-    this.primaryRns = newPrimary
+  setPrimaryRns (newPrimary?: string): void {
+    this.primaryRns = newPrimary || this.globalWallet.getJackalAddress()
   }
 
   setCurrDir (newDir: any): void {
