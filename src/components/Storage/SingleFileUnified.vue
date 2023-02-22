@@ -136,7 +136,6 @@ async function downloadFile () {
   aTag.click()
 }
 async function previewFile (status: boolean) {
-  props.activeStore.updateLoadingStatus(true)
   if (!status) {
     data.previewImg.value = ''
     data.previewFileSrc.value = ''
@@ -161,7 +160,6 @@ async function previewFile (status: boolean) {
       data.previewFileSrc.value = URL.createObjectURL(file)
     }
   }
-  props.activeStore.updateLoadingStatus(false)
 }
 function formatFileSize (size: number) {
   // raw size is in Bytes
@@ -187,7 +185,6 @@ function toggleDropDown (status: boolean) {
 }
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
-  props.activeStore.updateLoadingStatus(true)
   triggerLoadingEvent('Deleting File')
 
   const readyToBroadcast = await props.activeStore.globalFileIo.rawDeleteTargets([
@@ -205,7 +202,6 @@ async function deleteFile () {
       triggerLoadingEvent()
     })
   triggerLoadingEvent()
-  props.activeStore.updateLoadingStatus(false)
 }
 //roy
 function toggleOptions(target: any /** actually an Element */) {

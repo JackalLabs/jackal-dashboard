@@ -61,7 +61,6 @@ export default class PStore implements IPseudovuex {
   currDir?: IFolderHandler
   private primaryRns: string
   uploadQueue: TFileOrFFile[]
-  loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
@@ -85,7 +84,6 @@ export default class PStore implements IPseudovuex {
     this.globalAbci = a
     this.primaryRns = ''
     this.uploadQueue = []
-    this.loadingStatus = false
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
     this.darkMode = true
@@ -185,8 +183,8 @@ export default class PStore implements IPseudovuex {
     }
   }
 
-  setPrimaryRns (newPrimary: string): void {
-    this.primaryRns = newPrimary
+  setPrimaryRns (newPrimary?: string): void {
+    this.primaryRns = newPrimary || this.globalWallet.getJackalAddress()
   }
 
   setCurrDir (newDir: any): void {
@@ -205,10 +203,6 @@ export default class PStore implements IPseudovuex {
 
   resetQueue (): void {
     this.uploadQueue = []
-  }
-
-  updateLoadingStatus (toSet: boolean): void {
-    this.loadingStatus = toSet
   }
 
   addChildFiles (children: IFileMeta[]): void {
@@ -276,10 +270,6 @@ export default class PStore implements IPseudovuex {
 
   async rnsToBech32 (rns: string): Promise<string> {
     return await this.globalRns.findMatchingAddress(rns) || ''
-  }
-
-  getLoadingStatus (): boolean {
-    return this.loadingStatus
   }
 
   getStorageBilling (): boolean {

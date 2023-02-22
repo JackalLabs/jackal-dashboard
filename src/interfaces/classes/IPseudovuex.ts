@@ -27,7 +27,6 @@ export default interface IPseudovuex {
   readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   uploadQueue: TFileOrFFile[]
-  loadingStatus: boolean
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
@@ -40,12 +39,11 @@ export default interface IPseudovuex {
   setUsage(): Promise<void>
   setStorageBilling (annual: boolean): void
   purchaseStorage (duration: number, bytes: number): Promise<boolean>
-  setPrimaryRns (newPrimary: string): void
+  setPrimaryRns (newPrimary?: string): void
   setCurrDir (newDir: any): void
   addToQueue (toAdd: TFileOrFFile[]): void
   removeFromQueue (toRemove: string): void
   resetQueue (): void
-  updateLoadingStatus (toSet: boolean): void
   addChildFiles (children: IFileMeta[]): void
   addAndOpenFolder (): Promise<void>
   setDarkMode (toggle: boolean): void
@@ -59,7 +57,6 @@ export default interface IPseudovuex {
   getJackalBalance (): Promise<string>
   getTotalClaimableRewards (): Promise<string>
   rnsToBech32 (rns: string): Promise<string>
-  getLoadingStatus (): boolean
   getStorageBilling (): boolean
   getCurrentStorageLevel (): Promise<IPayData>
   getSingleBid (index: string): Promise<IRnsBidItem>

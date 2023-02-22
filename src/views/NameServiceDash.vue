@@ -85,7 +85,9 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr
+                  v-if="data.freeRns.value"
+                >
                   <RnsOwnedLineItem
                     :activeStore="props.activeStore"
                     :listed="false"
@@ -229,7 +231,7 @@ async function initRNS () {
 async function bootRNS () {
   await buildNames()
   data.freeRns.value = rns.boughtRns.value.free
-  props.activeStore.setPrimaryRns(data.freeRns.value.name)
+  props.activeStore.setPrimaryRns(data.freeRns.value?.name)
   data.bootDone.value = true
 }
 
@@ -264,6 +266,9 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
 }
 
 onMounted(() => {
+  while (!props.activeStore) {
+    continue
+  }
   if (props.activeStore.globalWallet.getRnsInitStatus()) {
     bootRNS()
   }
