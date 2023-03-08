@@ -243,18 +243,14 @@ async function buildNames () {
 }
 
 function changeActiveTab (target: any): void {
-  console.log(target)
   if (data.currentTabParentId.value === target.id) {
     // do nothing
   } else {
     toggleAriaSelected(document.getElementById(data.currentTabParentId.value) as HTMLElement)
     toggleAriaSelected(target as HTMLElement)
     data.currentTab.value = target.getAttribute('aria-controls')
-    console.log(data.currentTab.value)
     data.currentTabParentId.value = target.id
   }
-
-  // data.currentTab.value = tab
 }
 
 async function registerRns (regBundle: IRnsRegistrationItem) {
