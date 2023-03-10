@@ -8,14 +8,14 @@ import type {
   IRnsHandler,
   IStorageHandler,
   IWalletHandler,
-  TFileOrFFile,
   IStoragePaymentInfo,
   IPayData
 } from 'jackal.js'
 
+import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
-import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -26,7 +26,7 @@ export default interface IPseudovuex {
   readonly globalGov: IGovHandler
   readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
-  uploadQueue: TFileOrFFile[]
+  uploadQueue: IUploadQueue
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
@@ -41,11 +41,11 @@ export default interface IPseudovuex {
   purchaseStorage (duration: number, bytes: number): Promise<boolean>
   setPrimaryRns (newPrimary?: string): void
   setCurrDir (newDir: any): void
-  addToQueue (toAdd: TFileOrFFile[]): void
+  addToQueue (toAdd: IUploadQueue): void
   removeFromQueue (toRemove: string): void
   resetQueue (): void
-  addChildFiles (children: IFileMeta[]): void
-  addAndOpenFolder (): Promise<void>
+  addQueueToExistingChildren (): void
+  addAndOpenFolder (follow: boolean): Promise<void>
   setDarkMode (toggle: boolean): void
 
   /**

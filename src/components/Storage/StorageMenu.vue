@@ -4,22 +4,22 @@
       <div class="uploads">
         <h2>Upload Files</h2>
         <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
-          <div v-if="!queueBlocklist.length" class="waiting" :class="data.dragging.value && 'active'">
+          <div v-if="!queueList.length" class="waiting" :class="data.dragging.value && 'active'">
             <UploadIcon/>
             <div class="dragndrop">
               <p class="grey-text">Drag and drop files</p>
             </div>
           </div>
-          <div v-else-if="getQueue.length" class="ready">
+          <div v-else class="ready">
             <div class="queue-list">
-              <div v-for="(name, index) in queueBlocklist" :key="index" class="file" >
+              <div v-for="(name, index) in queueList" :key="index" class="file" >
                 <span>{{ truncate(name) }}</span>
                 <button @click="stripFromQueue" :id="name">
                   <component :is="miscSvgList['cancel']" :key="index" />
                 </button>
               </div>
             </div>
-            <button :disabled="data.uploadingInProgress.value" @click="betterProcessUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
+            <button :disabled="data.uploadingInProgress.value" @click="processUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
           </div>
         </div>
         <p class="grey-text">or</p>
@@ -42,6 +42,9 @@ import { miscSvgList } from '@/helpers/globals'
 import { truncate } from '@/helpers/util'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import IUploadQueue from '@/interfaces/IUploadQueue'
+import type IUploadListItem from '@/interfaces/IUploadListItem'
+import type { IUploadList } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -62,6 +65,8 @@ const data: IDataStore = {
 }
 const singleFile: Ref<HTMLElement | null> = ref(null)
 const component: Ref<HTMLElement | null> = ref(null)
+
+const queueList = computed(() => Object.keys(props.activeStore.uploadQueue))
 
 function dragover (e: any) {
   e.preventDefault()
@@ -84,22 +89,23 @@ async function processQueuePrep (toQueue: IProcessable) {
   if (toQueue.items?.length && toQueue.items[0].kind === 'file') {
     const { items } = toQueue
     preQueue.push(
-      ...[...items].filter(file => file.kind === 'file' && !queueBlocklist.value.includes(file.getAsFile()?.name || ''))
+      ...[...items].filter(file => file.kind === 'file' && !queueList.value.includes(file.getAsFile()?.name || ''))
         .map(item => item.getAsFile() as File)
     )
   } else if (toQueue.files?.length) {
     const { files } = toQueue
     preQueue.push(
-      ...[...files].filter(file => !queueBlocklist.value.includes(file.name))
+      ...[...files].filter(file => !queueList.value.includes(file.name))
     )
   } else {
     console.warn('is something wrong in processQueuePrep ???')
   }
 
-  const preppedQueue: IFileUploadHandler[] = await Promise.all(
-    preQueue.map(async (file) => {
-      return await FileUploadHandler.trackFile(file, props.activeStore.getFileParent())
-    }))
+  const preppedQueue: IUploadQueue = {}
+  for (let file of preQueue) {
+    preppedQueue[file.name] = await FileUploadHandler.trackFile(file, props.activeStore.getFileParent())
+  }
+
   console.dir(preppedQueue)
   props.activeStore.addToQueue(preppedQueue)
 }
@@ -117,41 +123,47 @@ async function addSingles (e: any) {
 function stripFromQueue (e: any) {
   props.activeStore.removeFromQueue(e.currentTarget.id)
 }
-async function betterProcessUploads () {
-  if (!props.activeStore.uploadQueue.length) {
+async function processUploads () {
+  if (!queueList.value.length) {
     return false
   }
-
   triggerLoadingEvent('Uploading Files To Network')
   data.uploadingInProgress.value = true
-  const metas: IFileMeta[] = props.activeStore.uploadQueue.map((handler: TFileOrFFile) => (handler as IFileUploadHandler).getMeta())
-  const prevChildren = { ...props.activeStore.currDir?.getChildFiles() }
-  props.activeStore.addChildFiles(metas)
-  props.activeStore.addToQueue([props.activeStore.currDir as IFolderHandler])
-  const readyToBroadcast = await props.activeStore.globalFileIo.rawUploadFiles(
-    props.activeStore.uploadQueue,
-    props.activeStore.globalWallet.getJackalAddress(),
-    prevChildren
+
+  const existingChildren = props.activeStore.currDir?.getChildFiles() || {}
+  const uploadList: IUploadList = {}
+  await Promise.all(
+    queueList.value.map(async (fileName) => {
+      uploadList[fileName] = {
+        data: null,
+        exists: !!existingChildren[fileName],
+        handler: props.activeStore.uploadQueue[fileName],
+        key: fileName,
+        uploadable: await props.activeStore.uploadQueue[fileName].getForUpload()
+      }
+    })
   )
-    .catch((err: Error) => {
-      console.error(err)
-      return []
-    })
-  props.activeStore.resetQueue()
-  triggerLoadingEvent('Pushing File Records To Protocol', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+  props.activeStore.addQueueToExistingChildren()
+  uploadList['..'] = {
+    data: null,
+    exists: true,
+    handler: props.activeStore.currDir as IFolderHandler,
+    key: '..',
+    uploadable: await props.activeStore.currDir?.getForUpload() as File
+  }
+  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList)
     .catch(err => {
-      console.warn(err)
+      console.error(err)
       triggerLoadingEvent()
+      triggerAlertsEvent('Upload Failed', true)
     })
+
+  props.activeStore.resetQueue()
   data.jklBalance.value = await props.activeStore.getJackalBalance()
   data.uploadingInProgress.value = false
   triggerLoadingEvent()
   triggerAlertsEvent('Upload Completed', false)
 }
-
-const queueBlocklist = computed(() => props.activeStore.uploadQueue.map((meta: TFileOrFFile) => meta.getWhoAmI()))
-const getQueue = computed(() => props.activeStore.uploadQueue)
 </script>
 
 <style lang="scss">

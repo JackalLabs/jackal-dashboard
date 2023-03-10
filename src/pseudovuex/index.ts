@@ -8,14 +8,13 @@ import {
 import type {
   IAbciHandler,
   IFileIo,
-  IFileMeta,
+  IFileUploadHandler,
   IFolderHandler,
   IGovHandler,
   IOracleHandler,
   IRnsHandler,
   IStorageHandler,
   IWalletHandler,
-  TFileOrFFile,
   IStoragePaymentInfo,
   IWalletConfig,
   IPayData
@@ -23,11 +22,18 @@ import type {
 import { Buffer } from 'buffer'
 window.Buffer = Buffer
 
+import type {
+  IFileMetaHashMap,
+  IRnsBidHashMap,
+  IRnsExpandedForSaleHashMap,
+  IRnsOwnedHashMap
+} from 'jackal.js/dist/interfaces'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
-import type { IRnsBidHashMap, IRnsExpandedForSaleHashMap, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
+
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import { providerVersions } from '@/helpers/globals'
 
@@ -60,7 +66,7 @@ export default class PStore implements IPseudovuex {
   readonly globalAbci: IAbciHandler
   currDir?: IFolderHandler
   private primaryRns: string
-  uploadQueue: TFileOrFFile[]
+  uploadQueue: IUploadQueue
   downloads: {[key: string]: HTMLAnchorElement}
   usage: IStoragePaymentInfo
   darkMode: boolean
@@ -83,7 +89,7 @@ export default class PStore implements IPseudovuex {
     this.globalGov = g
     this.globalAbci = a
     this.primaryRns = ''
-    this.uploadQueue = []
+    this.uploadQueue = {}
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
     this.darkMode = true
@@ -92,6 +98,9 @@ export default class PStore implements IPseudovuex {
 
   static async initStore (walletConfig: IWalletConfig) {
     const wallet = await WalletHandler.trackWallet(walletConfig)
+      .catch(err => {
+        throw err
+      })
     const gF = await FileIo.trackIo(wallet, providerVersions)
     const gO = await OracleHandler.trackOracle(wallet)
     const gR = await RnsHandler.trackRns(wallet)
@@ -150,7 +159,7 @@ export default class PStore implements IPseudovuex {
         tBytes
       )
         .catch(err => {
-          throw new Error(err)
+          throw err
         })
       console.info('purchaseStorage() upgradeResp')
       console.dir(upgradeResp)
@@ -163,7 +172,7 @@ export default class PStore implements IPseudovuex {
         tBytes
       )
         .catch(err => {
-          throw new Error(err)
+          throw err
         })
       console.info('purchaseStorage() buyResp')
       console.error(buyResp)
@@ -188,29 +197,32 @@ export default class PStore implements IPseudovuex {
   }
 
   setCurrDir (newDir: any): void {
-    console.dir(this)
     this.currDir = newDir
   }
 
-  addToQueue (toAdd: TFileOrFFile[]): void {
+  addToQueue (toAdd: IUploadQueue): void {
     console.dir(toAdd)
-    this.uploadQueue.push(...toAdd)
+    this.uploadQueue = { ...this.uploadQueue, ...toAdd}
   }
 
   removeFromQueue (toRemove: string): void {
-    this.uploadQueue = this.uploadQueue.filter((handler: TFileOrFFile) => handler.getWhoAmI() !== toRemove)
+    delete this.uploadQueue[toRemove]
   }
 
   resetQueue (): void {
-    this.uploadQueue = []
+    this.uploadQueue = {}
   }
 
-  addChildFiles (children: IFileMeta[]): void {
+  addQueueToExistingChildren (): void {
     if (!this.currDir) throw new Error('No currDir')
-    this.currDir.addChildFiles(children)
+    const queueMeta: IFileMetaHashMap = {}
+    for (let name of Object.keys(this.uploadQueue)) {
+      queueMeta[name] = (this.uploadQueue[name] as IFileUploadHandler).getMeta()
+    }
+    this.currDir.addChildFiles(queueMeta)
   }
 
-  async addAndOpenFolder (): Promise<void> {
+  async addAndOpenFolder (follow: boolean): Promise<void> {
     if (!this.currDir) throw new Error('No currDir')
     triggerLoadingEvent('Creating Folder')
     const name = prompt('Enter New Folder Name') as string || ''
@@ -230,7 +242,9 @@ export default class PStore implements IPseudovuex {
         console.warn(err)
         triggerLoadingEvent()
       })
-    this.currDir = newDir
+    if (follow) {
+      this.currDir = newDir
+    }
     triggerLoadingEvent()
   }
 
