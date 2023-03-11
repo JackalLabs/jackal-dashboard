@@ -61,7 +61,7 @@ import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
-import { toggleAria } from '@/helpers/util'
+import { toggleAriaExpanded } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -220,7 +220,7 @@ async function deleteFile () {
 }
 function toggleOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAria(table, target as Element)
+  data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
 }
 </script>
 
