@@ -80,7 +80,7 @@ import { miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
-import { toggleAria } from '@/helpers/util'
+import { toggleAriaExpanded } from '@/helpers/util'
 import type { IRnsRecordItem } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{
@@ -234,7 +234,7 @@ async function callMenuFunc (funcName: string) {
 }
 function toggleOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAria(table, target as Element)
+  data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
 }
 </script>
 
