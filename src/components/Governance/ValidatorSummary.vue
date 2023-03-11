@@ -62,7 +62,8 @@
 import { miscSvgList } from '@/helpers/globals'
 import type { IGovHandler, IStakingValidator } from 'jackal.js'
 import { toggleAriaExpanded } from '@/helpers/util'
-import { ref, Ref } from 'vue'
+import { ref } from 'vue'
+import type { Ref } from 'vue'
 
 const props = defineProps<{
   govStuffs: IGovHandler,

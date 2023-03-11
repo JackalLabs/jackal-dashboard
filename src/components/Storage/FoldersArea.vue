@@ -38,7 +38,7 @@ function openSubfolder (name: string) {
   props.activeStore.setCurrentFolder(path, name)
 }
 function wrappedCreateFolder () {
-  props.activeStore.addAndOpenFolder()
+  props.activeStore.addAndOpenFolder(false)
 }
 
 </script>

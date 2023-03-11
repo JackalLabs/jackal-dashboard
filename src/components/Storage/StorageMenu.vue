@@ -42,8 +42,7 @@ import { miscSvgList } from '@/helpers/globals'
 import { truncate } from '@/helpers/util'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
-import IUploadQueue from '@/interfaces/IUploadQueue'
-import type IUploadListItem from '@/interfaces/IUploadListItem'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
 import type { IUploadList } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
