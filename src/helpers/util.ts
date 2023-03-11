@@ -48,7 +48,7 @@ export async function setDelay (amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
 
-export function toggleAria (dataElement: Element, target: Element): boolean {
+export function toggleAriaExpanded (dataElement: Element, target: Element): boolean {
   if (target.getAttribute('aria-expanded') === 'true') {
     target.setAttribute('aria-expanded', 'false')
     dataElement.setAttribute('data-options','')
@@ -56,6 +56,15 @@ export function toggleAria (dataElement: Element, target: Element): boolean {
   } else {
     target.setAttribute('aria-expanded', 'true')
     dataElement.setAttribute('data-options','active')
+    return true
+  }
+}
+export function toggleAriaSelected (target: HTMLElement): boolean {
+  if (target.getAttribute('aria-selected') === 'true') {
+    target.setAttribute('aria-selected', 'false')
+    return false
+  } else {
+    target.setAttribute('aria-selected', 'true')
     return true
   }
 }

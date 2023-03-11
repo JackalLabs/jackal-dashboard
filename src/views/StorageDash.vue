@@ -24,7 +24,7 @@
             <div v-if="data.initComplete.value" class="popup-content">
               <div class="inline-content">
                 <h2>Available Folders</h2>
-                <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder">
+                <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder(false)">
                   + New Folder
                 </button>
               </div>

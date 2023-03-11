@@ -51,7 +51,7 @@ export const providerVersions: string[] = [
   '1.0.1'
 ]
 
-export const version: string = 'RC-1.1'
+export const version: string = 'RC-2.1'
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,

@@ -132,23 +132,23 @@ async function initPackage () {
   }
 
   await window.keplr.experimentalSuggestChain(keplrConfig)
-  setStore(
-    await PStore.initStore({
-      signerChain,
-      enabledChains,
-      queryAddr,
-      txAddr
+    .catch(err => {
+      console.error(err)
     })
-  )
+  const createdStore = await PStore.initStore({
+    signerChain,
+    enabledChains,
+    queryAddr,
+    txAddr
+  })
+    .catch(err => {
+      throw err
+    })
+  setStore(createdStore)
   const activeStore: IPseudovuex = await getStore()
   const rnsNames = await activeStore.getAllOwnedRnsNames()
   activeStore.setPrimaryRns(rnsNames.free?.name || activeStore.globalWallet.getJackalAddress())
   data.value.activeStore = activeStore
-}
-
-function toggleLeftMenu () {
-  console.log("ping")
-  // data.value.leftMenuActive = !data.value.leftMenuActive
 }
 
 async function alertsEventListener (alertsData: IAlertsEvent) {
@@ -175,6 +175,10 @@ onMounted(async () => {
     continue
   }
   await initPackage()
+    .catch(err => {
+      console.warn('App initPackage() critical error')
+      console.error(err)
+    })
   data.value.loadComplete = true
 })
 </script>
