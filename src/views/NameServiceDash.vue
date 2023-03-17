@@ -226,7 +226,7 @@ function openRegistration () {
 
 async function initRNS () {
   const msg = props.activeStore.globalRns.makeRnsInitMsg()
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg],{})
   await bootRNS()
   props.activeStore.globalWallet.setRnsInitStatus(true)
 }
@@ -264,7 +264,7 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
   } else {
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
-    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
       .catch(err => {
         console.error(err)
         triggerLoadingEvent()

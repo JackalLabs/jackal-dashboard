@@ -144,15 +144,16 @@ export default class PStore implements IPseudovuex {
     const payData = await this.globalStorage.getPayData(myAddress)
     console.info('purchaseStorage() payData')
     console.dir(payData)
+    console.log(this.globalWallet.getSigner())
     // console.log('Actual Cost:', await this.globalStorage.getStorageJklPrice(tBytes, duration))
 
     let respCode = -1
     let respErr = ''
     if (payData.timeRemaining > 0) {
-      if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
-        triggerAlertsEvent('Cannot downgrade until current plan expires', true)
-        return false
-      }
+      // if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
+      //   triggerAlertsEvent('Cannot downgrade until current plan expires', true)
+      //   return false
+      // }
       const upgradeResp = await this.globalStorage.upgradeStorage(
         myAddress,
         duration,
@@ -237,7 +238,7 @@ export default class PStore implements IPseudovuex {
       this.globalWallet.getJackalAddress()
     )
     triggerLoadingEvent('Pushing Folder To Protocol', true)
-    await this.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+    await this.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, {})
       .catch(err => {
         console.warn(err)
         triggerLoadingEvent()
