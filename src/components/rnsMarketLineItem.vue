@@ -119,7 +119,7 @@ async function bidRns () {
   triggerLoadingEvent('Submitting Offer')
   const jklPrice = ujklPrice * 1000000
   const msg = props.activeStore.globalRns.makeBidMsg(data.cleanName, `${jklPrice}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -130,7 +130,7 @@ async function bidRns () {
 async function buyRns () {
   triggerLoadingEvent('Purchasing Listing')
   const msg = props.activeStore.globalRns.makeBuyMsg(data.cleanName)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -142,7 +142,7 @@ async function buyRns () {
 async function cancelBidRns () {
   triggerLoadingEvent('Cancelling Offer')
   const msg = props.activeStore.globalRns.makeCancelBidMsg(data.cleanName)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -153,7 +153,7 @@ async function cancelBidRns () {
 async function delistRns () {
   triggerLoadingEvent('Removing From Marketplace')
   const msg = props.activeStore.globalRns.makeDelistMsg(data.cleanName)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()

@@ -126,7 +126,7 @@ async function downloadFile () {
       owner: props.activeStore.globalWallet.getJackalAddress(),
       isFolder: false
     },
-    0
+    { track: 0 }
   ) as IFileDownloadHandler
   const file = await handler.receiveBacon()
   const aTag: any = document.createElement('a')
@@ -147,7 +147,7 @@ async function previewFile (status: boolean) {
         owner: props.activeStore.globalWallet.getJackalAddress(),
         isFolder: false
       },
-      0
+      { track: 0 }
     ) as IFileDownloadHandler
     const file = await handler.receiveBacon()
     const fileType = file.type.split('/')[0]
@@ -196,7 +196,7 @@ async function deleteFile () {
     props.activeStore.currDir
   )
   triggerLoadingEvent('Pushing Folder Update To Protocol', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, {})
     .catch(err => {
       console.warn(err)
       triggerLoadingEvent()

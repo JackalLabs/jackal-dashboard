@@ -85,7 +85,7 @@ function hideDelete () {
   data.showDelete.value = !data.showDelete.value
 }
 async function processDelete () {
-  const msgs = await props.activeStore.globalFileIo.rawDeleteTargets()
+  // const msgs = await props.activeStore.globalFileIo.rawDeleteTargets()
   // TODO - build out currdir update
 }
 function wrappedCreateFolder () {
