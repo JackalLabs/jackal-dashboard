@@ -126,7 +126,7 @@ export default class PStore implements IPseudovuex {
         owner: this.globalWallet.getJackalAddress(),
         isFolder: true
       },
-      0
+      { track: 0 }
     ) as IFolderHandler
   }
 
