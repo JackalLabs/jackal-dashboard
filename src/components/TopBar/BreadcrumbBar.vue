@@ -13,16 +13,19 @@
 
 <script setup lang="ts">
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { useRoute } from 'vue-router'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 function location () {
-  if (props.activeStore.currDir) {
+  if (useRoute()?.path === '/utils/tests') {
+    return ['Home', 'pictures', 'tuscany2018'] // placeholder location for test page
+  } else if (props.activeStore.currDir) {
     const loc = props.activeStore.getFileParent().split('/')
     loc.shift()
     return loc
   } else {
-    return ['Home', 'pictures', 'tuscany2018'] // placeholder location for test page
+    return []
   }
 }
 
