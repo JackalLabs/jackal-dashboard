@@ -25,11 +25,16 @@
         class="disclosure-toggle menu"
         aria-controls=""
         aria-expanded="false"
-        @click="toggleOptions($event.currentTarget)"
+        @click="openOptions($event.currentTarget)"
+        @focusout="closeOptions"
       >
         <component class="optionIcon" :is="miscSvgList['options']" />
       </button>
-      <div v-if="data.dropdownOpen.value" class="disclosure-container">
+      <div
+        v-if="data.dropdownOpen.value"
+        class="disclosure-container"
+        tabindex="-1"
+      >
         <transition name="fade" appear>
           <ul class="dropdown">
             <li
@@ -62,6 +67,7 @@ import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
 import { toggleAriaExpanded } from '@/helpers/util'
+import { downloadProgress } from '@/pseudovuex/siblingLinks'
 
 const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
 
@@ -117,13 +123,15 @@ async function callMenuFunc (funcName: string) {
 }
 async function downloadFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
+  const { name } = props.meta
+  downloadProgress.value[name] = { track: 0 }
   const handler = await props.activeStore.globalFileIo.downloadFile(
     {
-      hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      hexAddress: await props.activeStore.currDir.getChildMerkle(name),
       owner: props.activeStore.globalWallet.getJackalAddress(),
       isFolder: false
     },
-    0
+    downloadProgress.value[name]
     ) as IFileDownloadHandler
   const file = await handler.receiveBacon()
   const aTag: any = document.createElement('a')
@@ -138,13 +146,15 @@ async function previewFile (status: boolean) {
     data.previewFileSrc.value = ''
   } else {
     if (!props.activeStore.currDir) throw new Error('No CurrDir')
+    const { name } = props.meta
+    downloadProgress.value[name] = { track: 0 }
     const handler = await props.activeStore.globalFileIo.downloadFile(
       {
-        hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+        hexAddress: await props.activeStore.currDir.getChildMerkle(name),
         owner: props.activeStore.globalWallet.getJackalAddress(),
         isFolder: false
       },
-      0
+      downloadProgress.value[name]
     ) as IFileDownloadHandler
     const file = await handler.receiveBacon()
     const fileType = file.type.split('/')[0]
@@ -183,19 +193,6 @@ function formatFileSize (size: number) {
       fileUnit = 'B'
       break
   }
-  // if (size > 1073741824) {
-  //   fileSize = size / 1073741824
-  //   fileUnit = 'GB'
-  // } else if (size > 1048576) {
-  //   fileSize = size / 1048576
-  //   fileUnit = 'MB'
-  // } else if (size > 1024) {
-  //   fileSize = size / 1024
-  //   fileUnit = 'KB'
-  // } else {
-  //   fileSize = size
-  //   fileUnit = 'B'
-  // }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
 async function deleteFile () {
@@ -211,16 +208,20 @@ async function deleteFile () {
     props.activeStore.currDir
   )
   triggerLoadingEvent('Pushing Folder Update To Protocol', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, {})
     .catch(err => {
       console.warn(err)
       triggerLoadingEvent()
     })
   triggerLoadingEvent()
 }
-function toggleOptions (target: any) {
+function openOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
+  toggleAriaExpanded(table, target as Element)
+  data.dropdownOpen.value = true
+}
+function closeOptions () {
+  data.dropdownOpen.value = false
 }
 </script>
 

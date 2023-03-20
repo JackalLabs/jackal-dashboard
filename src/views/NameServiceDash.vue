@@ -28,7 +28,7 @@
               role="tab"
               aria-selected="true"
               aria-controls="ownedtabpanel"
-              @click="changeActiveTab('ownedtabpanel')"
+              @click="changeActiveTab($event.currentTarget)"
             >
               <h2>Owned RNS Addresses</h2>
             </button>
@@ -40,7 +40,7 @@
               aria-selected="false"
               aria-controls="markettabpanel"
               tabindex="-1"
-              @click="changeActiveTab('markettabpanel')"
+              @click="changeActiveTab($event.currentTarget)"
             >
               <span class="icon" aria-hidden="true">
                 <component :is="miscSvgList.market" />
@@ -226,7 +226,7 @@ function openRegistration () {
 
 async function initRNS () {
   const msg = props.activeStore.globalRns.makeRnsInitMsg()
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg],{})
   await bootRNS()
   props.activeStore.globalWallet.setRnsInitStatus(true)
 }
@@ -264,7 +264,7 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
   } else {
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
-    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
       .catch(err => {
         console.error(err)
         triggerLoadingEvent()

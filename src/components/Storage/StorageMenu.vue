@@ -43,7 +43,7 @@ import { truncate } from '@/helpers/util'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import UploadIcon from '@/assets/svg/UploadIcon.vue'
 import type IUploadQueue from '@/interfaces/IUploadQueue'
-import type { IUploadList } from 'jackal.js/dist/interfaces'
+import type { IStaggeredTracker, IUploadList } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -55,12 +55,17 @@ interface IDataStore {
   uploadingInProgress: Ref<boolean>,
   dragging: Ref<boolean>,
   jklBalance: Ref<string>
+  tracker: Ref<IStaggeredTracker>
 }
 
 const data: IDataStore = {
   uploadingInProgress: ref(false),
   dragging: ref(false),
-  jklBalance: ref(await props.activeStore.getJackalBalance())
+  jklBalance: ref(await props.activeStore.getJackalBalance()),
+  tracker: ref({
+    complete: 0,
+    timer: 120
+  })
 }
 const singleFile: Ref<HTMLElement | null> = ref(null)
 const component: Ref<HTMLElement | null> = ref(null)
@@ -150,7 +155,7 @@ async function processUploads () {
     key: '..',
     uploadable: await props.activeStore.currDir?.getForUpload() as File
   }
-  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList)
+  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList, data.tracker.value)
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()

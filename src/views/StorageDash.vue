@@ -33,14 +33,17 @@
               <FilesArea :activeStore="props.activeStore" />
             </div><!-- /.content -->
           </main>
-          <StorageMenu :activeStore="props.activeStore" />
+          <aside>
+            <StorageMenu :activeStore="props.activeStore" />
+            <DownloadMenu v-if="downloadCount > 0"/>
+          </aside>
         </div><!-- main-container -->
       </template>
     </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import FoldersArea from '@/components/Storage/FoldersArea.vue'
 import FilesArea from '@/components/Storage/FilesArea.vue'
@@ -50,6 +53,8 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import router from '@/router'
+import { downloadProgress } from '@/pseudovuex/siblingLinks'
+import DownloadMenu from '@/components/Storage/DownloadMenu.vue'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -71,13 +76,15 @@ const data: IDataStore = {
   bootDone: ref(false)
 }
 
+const downloadCount = computed(() => Object.keys(downloadProgress.value).length)
+
 async function initStorage () {
   if (!(await hasStorage())) return false
   triggerLoadingEvent('Readying The Den')
   const msg = props.activeStore.globalStorage.makeStorageInitMsg()
   const readyToBroadcast = await props.activeStore.globalFileIo.rawGenerateInitialDirs(msg, ['Home'])
   triggerLoadingEvent('Rounding Up The Pups', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast)
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, { memo: 'test memo', step: true })
     .catch(err => {
       console.warn(err)
       triggerLoadingEvent()
@@ -96,7 +103,7 @@ async function bootStorage () {
           owner: props.activeStore.globalWallet.getJackalAddress(),
           isFolder: true
         },
-        0
+        { track: 0 }
       )
     )
   }
@@ -132,6 +139,9 @@ onMounted(async () => {
     data.initComplete.value = true
     await bootStorage()
   }
+})
+onUnmounted(() => {
+  downloadProgress.value = {}
 })
 </script>
 
