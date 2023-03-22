@@ -46,6 +46,7 @@
   },
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
+    "@cosmjs/proto-signing": "^0.28.13",
     "jackal.js": "^1.1.26",
     "make-random": "^3.0.0",
     "node-stdlib-browser": "^1.2.0",
