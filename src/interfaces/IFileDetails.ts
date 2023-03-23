@@ -1,4 +1,4 @@
-export interface FileDetails {
+export default interface IFileDetails {
 	name: string,
 	cid: string,
 	dataId: string,

@@ -1,6 +1,6 @@
-import { Currency } from '@/interfaces/ICurrency'
+import type ICurrency from '@/interfaces/ICurrency'
 
-export interface TestnetConfig {
+export default interface ITestnetConfig {
 	chainId: string,
 	chainName: string,
 	rpc: string,
@@ -22,12 +22,7 @@ export interface TestnetConfig {
 		bech32PrefixConsAddr: string,
 		bech32PrefixConsPub: string,
 	},
-	currencies: Currency[],
-	feeCurrencies: Currency[],
-	gasPriceStep: {
-		low: number,
-		average: number,
-		high: number,
-	},
+	currencies: ICurrency[],
+	feeCurrencies: ICurrency[],
 	features: string[],
 }

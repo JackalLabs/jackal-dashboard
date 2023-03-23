@@ -1,59 +1,74 @@
-import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 
 const routes: Array<RouteRecordRaw> = [
-  // {
-  //   path: '/assets',
-  //   name: 'Assets',
-  //   component: () =>
-  //     import(/* webpackChunkName: "assets" */ '../views/Assets.vue')
-  // },
-  // {
-  //   path: '/tagged',
-  //   name: 'Tagged',
-  //   component: () =>
-  //     import(/* webpackChunkName: "tagged" */ '../views/Tagged.vue')
-  // },
   {
-    path: '/shared',
-    name: 'Shared',
+    path: '/settings',
+    name: 'Settings',
     component: () =>
-      import(/* webpackChunkName: "shared" */ '../views/Shared.vue')
+      import('@/views/SettingsPanel.vue')
   },
-  // {
-  //   path: '/integrations',
-  //   name: 'Integrations',
-  //   component: () =>
-  //     import(/* webpackChunkName: "integrations" */ '../views/Integrations.vue')
-  // },
-  // {
-  //   path: '/contact',
-  //   name: 'Contact',
-  //   component: () =>
-  //     import(/* webpackChunkName: "contact" */ '../views/Contact.vue')
-  // },
+  {
+    path: '/storage',
+    name: 'Storage',
+    component: () =>
+      import('@/views/StorageDash.vue')
+  },
   {
     path: '/rns',
-    name: 'RNS',
+    name: 'NameService',
     component: () =>
-      import(/* webpackChunkName: "rns" */ '../views/NameService.vue')
+      import('@/views/NameServiceDash.vue')
   },
   {
     path: '/governance',
     name: 'Governance',
     component: () =>
-      import(/* webpackChunkName: "governance" */ '../views/Governance.vue')
+      import('@/views/GovDash.vue')
+  },
+  {
+    path: '/staking',
+    name: 'Staking',
+    component: () =>
+      import('@/views/StakingDash.vue')
   },
   {
     path: '/billing',
-    name: 'Billing',
+    name: 'StorageBilling',
     component: () =>
-      import(/* webpackChunkName: "billing" */ '../views/Billing.vue')
+      import('@/views/StorageBillingPanel.vue')
   },
+  {
+    path: '/airdrop',
+    name: 'AirdropClaim',
+    component: () =>
+      import('@/views/AirdropClaimPanel.vue')
+  },
+  /** Start Util Routes */
+  {
+    path: '/utils',
+    name: 'UtilsHomePage',
+    component: () =>
+      import('@/views/UtilsHomePage.vue')
+  },
+  {
+    path: '/utils/tests',
+    name: 'TestPanel',
+    component: () =>
+      import('@/views/TestPanel.vue')
+  },
+  {
+    path: '/utils/providers',
+    name: 'ProviderDash',
+    component: () =>
+      import('@/views/ProviderDash.vue')
+  },
+  /** End Util Routes */
   {
     path: '/:pathMatch(.*)*',
     name: 'Home',
     component: () =>
-      import(/* webpackChunkName: "home" */ '../views/Home.vue')
+      import('@/views/HomePage.vue')
   }
 ]
 
