@@ -1,140 +1,340 @@
 import {
-  FileIo,
-  FolderHandler, GovHandler,
-  IFileIo,
-  IFileMeta,
-  IFolderHandler, IGovHandler,
-  IRnsHandler,
-  IWalletConfig,
-  IWalletHandler,
-  RnsHandler,
-  TFileOrFFile,
-  WalletHandler
-} from 'jackal.js'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import ICoin from '@/interfaces/ICoin'
-import { IUsage } from '@/interfaces/IUsage'
+	FileIo,
+	FolderHandler,
+	GovHandler,
+	RnsHandler,
+	StorageHandler,
+	AbciHandler,
+	WalletHandler,
+	OracleHandler
+} from "jackal.js"
+
+import type {
+	IAbciHandler,
+	IFileIo,
+	IFileUploadHandler,
+	IFolderHandler,
+	IGovHandler,
+	IOracleHandler,
+	IRnsHandler,
+	IStorageHandler,
+	IWalletHandler,
+	IStoragePaymentInfo,
+	IWalletConfig,
+	IPayData
+} from "jackal.js"
+import { Buffer } from "buffer"
+window.Buffer = Buffer
+
+import type {
+	IFileMetaHashMap,
+	IRnsBidHashMap,
+	IRnsExpandedForSaleHashMap,
+	IRnsOwnedHashMap
+} from "jackal.js/dist/interfaces"
+import type IPseudovuex from "@/interfaces/classes/IPseudovuex"
+import type ICoin from "@/interfaces/ICoin"
+import type IRnsBidItem from "@/interfaces/IRnsBidItem"
+import type IRnsForSaleItem from "@/interfaces/IRnsForSaleItem"
+import type IUploadQueue from "@/interfaces/IUploadQueue"
+
+import { triggerAlertsEvent, triggerLoadingEvent } from "@/helpers/eventBus"
+import { providerVersions } from "@/helpers/globals"
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
-export function getStore () {
-  return activeStore
+export function getStore(): Promise<IPseudovuex> {
+	return new Promise((resolve, reject) => {
+		try {
+			while (activeStore == null) {
+				continue
+			}
+			resolve(activeStore)
+		} catch (err) {
+			reject(err)
+		}
+	})
+	// return activeStore
 }
-export function setStore (store: IPseudovuex) {
-  activeStore = store
+export function setStore(store: IPseudovuex) {
+	activeStore = store
 }
 
 export default class PStore implements IPseudovuex {
-  readonly globalWallet: IWalletHandler
-  readonly globalFileIo: IFileIo
-  readonly globalRns: IRnsHandler
-  readonly globalGov: IGovHandler
-  currDir?: IFolderHandler
-  primaryRns?: string
-  uploadQueue: TFileOrFFile[]
-  loadingStatus: boolean
-  downloads: {[key: string]: HTMLAnchorElement}
-  usage: IUsage | null
+	readonly globalWallet: IWalletHandler
+	readonly globalFileIo: IFileIo
+	readonly globalOracle: IOracleHandler
+	readonly globalRns: IRnsHandler
+	readonly globalStorage: IStorageHandler
+	readonly globalGov: IGovHandler
+	readonly globalAbci: IAbciHandler
+	currDir?: IFolderHandler
+	private primaryRns: string
+	uploadQueue: IUploadQueue
+	downloads: { [key: string]: HTMLAnchorElement }
+	usage: IStoragePaymentInfo
+	darkMode: boolean
+	storageBillsAnnually: boolean
 
-  private constructor (w: IWalletHandler, f: IFileIo, r: IRnsHandler, g: IGovHandler) {
-    this.globalWallet = w
-    this.globalFileIo = f
-    this.globalRns = r
-    this.globalGov = g
-    this.uploadQueue = []
-    this.loadingStatus = false
-    this.downloads = {}
-    this.usage = null
-  }
+	private constructor(
+		w: IWalletHandler,
+		f: IFileIo,
+		o: IOracleHandler,
+		r: IRnsHandler,
+		s: IStorageHandler,
+		g: IGovHandler,
+		a: IAbciHandler
+	) {
+		this.globalWallet = w
+		this.globalFileIo = f
+		this.globalOracle = o
+		this.globalRns = r
+		this.globalStorage = s
+		this.globalGov = g
+		this.globalAbci = a
+		this.primaryRns = ""
+		this.uploadQueue = {}
+		this.downloads = {}
+		this.usage = { spaceAvailable: 0, spaceUsed: 0, address: "" }
+		this.darkMode = true
+		this.storageBillsAnnually = true
+	}
 
-  static async initStore (walletConfig: IWalletConfig) {
-    const wallet = await WalletHandler.trackWallet(walletConfig)
-    const gW = wallet
-    const gF = await FileIo.trackIo(wallet)
-    const gR = await RnsHandler.trackRns(wallet)
-    const gG = await GovHandler.trackGov(wallet)
-    return new PStore(gW, gF, gR, gG)
-  }
+	static async initStore(walletConfig: IWalletConfig) {
+		const wallet = await WalletHandler.trackWallet(walletConfig).catch(
+			(err) => {
+				throw err
+			}
+		)
+		const gF = await FileIo.trackIo(wallet, providerVersions)
+		const gO = await OracleHandler.trackOracle(wallet)
+		const gR = await RnsHandler.trackRns(wallet)
+		const gS = await StorageHandler.trackStorage(wallet)
+		const gG = await GovHandler.trackGov(wallet)
+		const gA = await AbciHandler.trackAbci(wallet)
+		return new PStore(wallet, gF, gO, gR, gS, gG, gA)
+	}
 
-  /**
-   * Setters
-   */
-  async setCurrentFolder (dirPath: string, dest: string): Promise<void> {
-    console.log('dirPath')
-    console.dir(dirPath)
-    console.log('dest')
-    console.dir(dest)
-    const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
-    if (!this.globalFileIo || !this.globalWallet) throw new Error('No globalFileIo or globalWallet set!')
-    this.currDir = await this.globalFileIo.downloadFile(hexTarget, this.globalWallet.getJackalAddress(), true) as IFolderHandler
-  }
+	/**
+	 * Setters
+	 */
+	async setCurrentFolder(dirPath: string, dest: string): Promise<void> {
+		console.log("dirPath")
+		console.dir(dirPath)
+		console.log("dest")
+		console.dir(dest)
+		const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
+		if (!this.globalFileIo || !this.globalWallet)
+			throw new Error("No globalFileIo or globalWallet set!")
+		this.currDir = (await this.globalFileIo.downloadFile(
+			{
+				hexAddress: hexTarget,
+				owner: this.globalWallet.getJackalAddress(),
+				isFolder: true
+			},
+			{ track: 0 }
+		)) as IFolderHandler
+	}
 
-  setUsage(usage: IUsage): void {
-    this.usage = usage
-  }
+	async setUsage(): Promise<void> {
+		const result = await this.globalStorage.getStoragePaymentInfo(
+			this.globalWallet.getJackalAddress()
+		)
+		this.usage = result
+			? result
+			: { spaceAvailable: 0, spaceUsed: 0, address: "" }
+	}
 
-  setPrimaryRns (newPrimary: any): void {
-    this.primaryRns = newPrimary
-  }
+	setStorageBilling(annual: boolean): void {
+		this.storageBillsAnnually = annual
+	}
 
-  setCurrDir (newDir: any): void {
-    console.dir(this)
-    this.currDir = newDir
-  }
+	async getStoragePrice(space: number, duration: number): Promise<number> {
+		const jklPrice = await this.globalStorage
+			.getStorageJklPrice(space, duration)
+			.catch((err) => {
+				throw err
+			})
+		return jklPrice
+	}
 
-  addToQueue (toAdd: TFileOrFFile[]): void {
-    console.dir(toAdd)
-    this.uploadQueue.push(...toAdd)
-  }
+	async purchaseStorage(duration: number, tBytes: number): Promise<boolean> {
+		const myAddress = this.globalWallet.getJackalAddress()
+		const payData = await this.globalStorage.getPayData(myAddress)
+		console.info("purchaseStorage() payData")
+		console.dir(payData)
+		console.log(this.globalWallet.getSigner())
+		// console.log('Actual Cost:', await this.globalStorage.getStorageJklPrice(tBytes, duration))
 
-  removeFromQueue (toRemove: string): void {
-    this.uploadQueue = this.uploadQueue.filter((handler: TFileOrFFile) => handler.getWhoAmI() !== toRemove)
-  }
+		let respCode = -1
+		let respErr = ""
+		if (payData.timeRemaining > 0) {
+			// if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
+			//   triggerAlertsEvent('Cannot downgrade until current plan expires', true)
+			//   return false
+			// }
+			const upgradeResp = await this.globalStorage
+				.upgradeStorage(myAddress, duration, tBytes)
+				.catch((err) => {
+					throw err
+				})
+			console.info("purchaseStorage() upgradeResp")
+			console.dir(upgradeResp)
+			respCode = upgradeResp.code
+			respErr = upgradeResp.rawLog || ""
+		} else {
+			const buyResp = await this.globalStorage
+				.buyStorage(myAddress, duration, tBytes)
+				.catch((err) => {
+					throw err
+				})
+			console.info("purchaseStorage() buyResp")
+			console.error(buyResp)
+			respCode = buyResp.code
+			respErr = buyResp.rawLog || ""
+		}
+		switch (respCode) {
+			case 0:
+				triggerAlertsEvent("Storage Successfully Purchased", false)
+				return true
+			case 5:
+				triggerAlertsEvent("Insufficient Funds", true)
+				return false
+			default:
+				triggerAlertsEvent(
+					`Unexpected Error\nCode - ${respCode}\n${respErr}`,
+					true
+				)
+				return false
+		}
+	}
 
-  resetQueue (): void {
-    this.uploadQueue = []
-  }
+	setPrimaryRns(newPrimary?: string): void {
+		this.primaryRns = newPrimary || this.globalWallet.getJackalAddress()
+	}
 
-  updateLoadingStatus (toSet: boolean): void {
-    this.loadingStatus = toSet
-  }
+	setCurrDir(newDir: any): void {
+		this.currDir = newDir
+	}
 
-  addChildFiles (children: IFileMeta[]): void {
-    if (!this.currDir) throw new Error('No currDir')
-    this.currDir.addChildFiles(children)
-  }
+	addToQueue(toAdd: IUploadQueue): void {
+		console.dir(toAdd)
+		this.uploadQueue = { ...this.uploadQueue, ...toAdd }
+	}
 
-  async addAndOpenFolder (folderName: string): Promise<void> {
-    if (!this.currDir) throw new Error('No currDir')
-    // this.currDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(folderName))
+	removeFromQueue(toRemove: string): void {
+		delete this.uploadQueue[toRemove]
+	}
 
-    const name = prompt('Enter New Folder Name') as string || ''
-    const newDir = await FolderHandler.trackNewFolder(this.currDir.makeChildDirInfo(name))
-    this.currDir.addChildDirs([name])
-    await this.globalFileIo.uploadFolders([newDir, this.currDir], this.globalWallet.getJackalAddress())
-    this.currDir = newDir
-  }
+	resetQueue(): void {
+		this.uploadQueue = {}
+	}
 
-  /**
-   * Getters
-   */
-  getFileParent (): string {
-    if (!this.currDir) throw new Error('No currDir')
-    return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
-  }
+	addQueueToExistingChildren(): void {
+		if (!this.currDir) throw new Error("No currDir")
+		const queueMeta: IFileMetaHashMap = {}
+		for (let name of Object.keys(this.uploadQueue)) {
+			queueMeta[name] = (this.uploadQueue[name] as IFileUploadHandler).getMeta()
+		}
+		this.currDir.addChildFiles(queueMeta)
+	}
 
-  async getJackalBalance (): Promise<string> {
-    if (!this.globalWallet) throw new Error('No globalWallet set!')
-    const res: ICoin = await this.globalWallet.getJackalBalance()
-    return (Number(res.amount) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 3 })
-  }
+	async addAndOpenFolder(follow: boolean): Promise<void> {
+		if (!this.currDir) throw new Error("No currDir")
+		const name = (prompt("Enter New Folder Name") as string) || ""
+		if (!name) {
+			console.warn("Folder Creation Cancelled")
+			return
+		}
+		triggerLoadingEvent("Creating Folder")
+		const newDir = await FolderHandler.trackNewFolder(
+			this.currDir.makeChildDirInfo(name)
+		)
+		this.currDir.addChildDirs([name])
+		const readyToBroadcast = await this.globalFileIo.rawUploadFolders(
+			{ newDir, parentDir: this.currDir },
+			this.globalWallet.getJackalAddress()
+		)
+		triggerLoadingEvent("Pushing Folder To Protocol", true)
+		await this.globalWallet
+			.getProtoHandler()
+			.debugBroadcaster(readyToBroadcast, {})
+			.catch((err) => {
+				console.warn(err)
+				triggerLoadingEvent()
+			})
+		if (follow) {
+			this.currDir = newDir
+		}
+		triggerLoadingEvent()
+	}
 
-  async rnsToBech32 (rns: string): Promise<string> {
-    if (!this.globalRns) throw new Error('No globalRns set!')
-    return await this.globalRns.findMatchingAddress(rns) || ''
-  }
+	setDarkMode(toggle: boolean): void {
+		this.darkMode = toggle
+	}
 
-  getLoadingStatus (): boolean {
-    return this.loadingStatus
-  }
+	/**
+	 * Getters
+	 */
+	getPrimaryRns(): string {
+		return this.primaryRns
+	}
+
+	getFileParent(): string {
+		if (!this.currDir) throw new Error("No currDir")
+		return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
+	}
+
+	getChildDirs(): string[] {
+		return this.currDir?.getChildDirs() || []
+	}
+
+	async getJackalBalance(): Promise<string> {
+		const res: ICoin = await this.globalWallet.getJackalBalance()
+		return (Number(res.amount) / 1000000).toLocaleString(undefined, {
+			maximumFractionDigits: 3
+		})
+	}
+
+	async getTotalClaimableRewards(): Promise<string> {
+		const rewards = await this.globalGov.getTotalRewards()
+		const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
+			acc += Number(coin.amount)
+			return acc
+		}, 0)
+		return (totalRewards / 1000000).toLocaleString()
+	}
+
+	async rnsToBech32(rns: string): Promise<string> {
+		return (await this.globalRns.findMatchingAddress(rns)) || ""
+	}
+
+	getStorageBilling(): boolean {
+		return this.storageBillsAnnually
+	}
+	async getCurrentStorageLevel(): Promise<IPayData> {
+		return await this.globalStorage.getPayData(
+			this.globalWallet.getJackalAddress()
+		)
+	}
+
+	async getSingleBid(index: string): Promise<IRnsBidItem> {
+		return (await this.globalRns.findSingleBid(index)) || ""
+	}
+
+	async getAllBids(): Promise<IRnsBidHashMap> {
+		return await this.globalRns.findAllBids()
+	}
+
+	async getSingleForSaleRnsName(rnsName: string): Promise<IRnsForSaleItem> {
+		return (await this.globalRns.findSingleForSaleName(rnsName)) || ""
+	}
+
+	async getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap> {
+		return await this.globalRns.findExpandedForSaleNames()
+	}
+
+	async getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap> {
+		return await this.globalRns.findExistingNames()
+	}
 }

@@ -1,0 +1,340 @@
+<template>
+  <aside ref="component" class="storage-menu">
+    <div class="box">
+      <div class="uploads">
+        <h2>Upload Files</h2>
+        <div class="dropzone" :class="data.dragging.value && 'active'" @dragover="dragover" @dragleave="dragleave" @drop="doDrop">
+          <div v-if="!queueList.length" class="waiting" :class="data.dragging.value && 'active'">
+            <UploadIcon/>
+            <div class="dragndrop">
+              <p class="grey-text">Drag and drop files</p>
+            </div>
+          </div>
+          <div v-else class="ready">
+            <div class="queue-list">
+              <div v-for="(name, index) in queueList" :key="index" class="file" >
+                <span>{{ truncate(name) }}</span>
+                <button @click="stripFromQueue" :id="name">
+                  <component :is="miscSvgList['cancel']" :key="index" />
+                </button>
+              </div>
+            </div>
+            <button :disabled="data.uploadingInProgress.value" @click="processUploads" class="primary-btn">{{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}</button>
+          </div>
+        </div>
+        <p class="grey-text">or</p>
+        <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
+        <button @click="triggerPicker" class="primary-btn">Browse Files</button>
+      </div>
+    </div>
+  </aside>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { FileUploadHandler } from 'jackal.js'
+
+import type { Ref } from 'vue'
+import type { IFileUploadHandler, TFileOrFFile, IFileMeta, IFolderHandler } from 'jackal.js'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+
+import { miscSvgList } from '@/helpers/globals'
+import { truncate } from '@/helpers/util'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
+import type { IStaggeredTracker, IUploadList } from 'jackal.js/dist/interfaces'
+
+const props = defineProps<{ activeStore: IPseudovuex }>()
+
+interface IProcessable {
+  items: DataTransferItemList,
+  files: FileList
+}
+interface IDataStore {
+  uploadingInProgress: Ref<boolean>,
+  dragging: Ref<boolean>,
+  jklBalance: Ref<string>
+  tracker: Ref<IStaggeredTracker>
+}
+
+const data: IDataStore = {
+  uploadingInProgress: ref(false),
+  dragging: ref(false),
+  jklBalance: ref(await props.activeStore.getJackalBalance()),
+  tracker: ref({
+    complete: 0,
+    timer: 120
+  })
+}
+const singleFile: Ref<HTMLElement | null> = ref(null)
+const component: Ref<HTMLElement | null> = ref(null)
+
+const queueList = computed(() => Object.keys(props.activeStore.uploadQueue))
+
+function dragover (e: any) {
+  e.preventDefault()
+  data.dragging.value = true
+}
+function dragleave (e: any) {
+  e.preventDefault()
+  data.dragging.value = false
+}
+async function doDrop (e: DragEvent) {
+  e.preventDefault()
+  // for .dropzone styling
+  data.dragging.value = false
+  await processQueuePrep(e.dataTransfer as DataTransfer)
+}
+
+async function processQueuePrep (toQueue: IProcessable) {
+  const preQueue: File[] = []
+
+  if (toQueue.items?.length && toQueue.items[0].kind === 'file') {
+    const { items } = toQueue
+    preQueue.push(
+      ...[...items].filter(file => file.kind === 'file' && !queueList.value.includes(file.getAsFile()?.name || ''))
+        .map(item => item.getAsFile() as File)
+    )
+  } else if (toQueue.files?.length) {
+    const { files } = toQueue
+    preQueue.push(
+      ...[...files].filter(file => !queueList.value.includes(file.name))
+    )
+  } else {
+    console.warn('is something wrong in processQueuePrep ???')
+  }
+
+  const preppedQueue: IUploadQueue = {}
+  for (let file of preQueue) {
+    preppedQueue[file.name] = await FileUploadHandler.trackFile(file, props.activeStore.getFileParent())
+  }
+
+  console.dir(preppedQueue)
+  props.activeStore.addToQueue(preppedQueue)
+}
+function triggerPicker () {
+    singleFile.value?.click()
+}
+async function addSingles (e: any) {
+  const { files } = e.target
+  const dataTransfer = {
+    items: files,
+    files: files
+  }
+  await processQueuePrep(dataTransfer as DataTransfer)
+}
+function stripFromQueue (e: any) {
+  props.activeStore.removeFromQueue(e.currentTarget.id)
+}
+async function processUploads () {
+  if (!queueList.value.length) {
+    return false
+  }
+  triggerLoadingEvent('Uploading Files To Network')
+  data.uploadingInProgress.value = true
+
+  const existingChildren = props.activeStore.currDir?.getChildFiles() || {}
+  const uploadList: IUploadList = {}
+  await Promise.all(
+    queueList.value.map(async (fileName) => {
+      uploadList[fileName] = {
+        data: null,
+        exists: !!existingChildren[fileName],
+        handler: props.activeStore.uploadQueue[fileName],
+        key: fileName,
+        uploadable: await props.activeStore.uploadQueue[fileName].getForUpload()
+      }
+    })
+  )
+  props.activeStore.addQueueToExistingChildren()
+  uploadList['..'] = {
+    data: null,
+    exists: true,
+    handler: props.activeStore.currDir as IFolderHandler,
+    key: '..',
+    uploadable: await props.activeStore.currDir?.getForUpload() as File
+  }
+  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList, data.tracker.value)
+    .catch(err => {
+      console.error(err)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Upload Failed', true)
+    })
+
+  props.activeStore.resetQueue()
+  data.jklBalance.value = await props.activeStore.getJackalBalance()
+  data.uploadingInProgress.value = false
+  triggerLoadingEvent()
+  triggerAlertsEvent('Upload Completed', false)
+}
+</script>
+
+<style lang="scss">
+aside.storage-menu {
+    background: none;
+}
+aside.storage-menu .box {
+    padding: 2rem .5rem 1rem;
+}
+aside.storage-menu .box .uploads h2 {
+    margin: .75rem .5rem 1.5rem;
+}
+
+aside.storage-menu .box .uploads h2 + .dropzone {
+    text-align:center;
+    padding: 2rem .5rem 0;
+    border-radius: .5em;
+    border: 1px solid transparent;
+    position: relative;
+    margin:0 0 1rem 0;
+}
+.dropzone::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--clr-independence);
+    opacity: .5;
+    border-radius: .5rem;
+}
+.dropzone.active {
+    border: 1px dashed #078286;
+}
+[curr-mode="light"] .dropzone::after {
+    background: var(--clr-gray-lavendar);
+}
+
+/* before soemthing is dropped */
+
+.waiting {
+    height: 100%;
+    width: 100%;
+    filter: blur(0px);
+    transition: ease-in-out 0.1s;
+    position: relative;
+    z-index: 1;
+}
+.waiting p {
+    margin:0;
+}
+.waiting.active {
+    filter: blur(5px);
+}
+
+aside.storage-menu .box .uploads h2 + .dropzone .waiting svg + .dragndrop {
+    line-height: 0px;
+     padding: 1rem 0;
+}
+
+aside.storage-menu .box .uploads .grey-text {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-weight: bolder;
+    padding: 1rem 0;
+    margin: 0;
+}
+
+
+/* after an item has been added */
+.dropzone .ready {
+    position:relative;
+    z-index:1;
+}
+.dropzone .ready .queue-list {
+    width:100%;
+    padding-bottom:1rem;
+}
+
+
+.dropzone .ready .queue-list .file {
+    position: relative; /* to position remove control */
+    display: block;
+    width: 100%;
+    line-height: 1;
+    background: var(--clr-box-bg);
+    margin-bottom: 1rem;
+    padding: 1.5em .5rem .5em;
+    border-radius: .25rem;
+}
+[curr-mode="light"] .dropzone .ready .queue-list .file {
+    background:#fafafa;
+}
+
+.dropzone .ready .queue-list .file span {
+    font-size: .85em;
+    display: block;
+    width: 100%;
+    line-height:1.5;
+}
+
+/* remove control */
+.dropzone .ready .queue-list .file button {
+    background: #880808;
+    position: absolute;
+    height:1rem;
+    width:1rem;
+    top: .25em;
+    right:.25em;
+    border-radius: .15rem;
+}
+[curr-mode="light"] .dropzone .ready .queue-list .file button {
+    background: #FAA0A0;
+    opacity:.8;
+}
+
+.dropzone .ready .queue-list .file button svg {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translateX(-50%) translateY(-50%);
+}
+
+
+
+.primary-btn {
+    padding: .5rem 2rem;
+    margin:1rem 0;
+    width: 100%;
+    border-radius: .5rem;
+    background-color: #258181;
+    color: #FFFFFF;
+    font-weight: bold;
+    border: 1px solid transparent;
+}
+
+.primary-btn:hover {
+    cursor: pointer;
+    border: 1px solid #078286;
+}
+
+
+.integrations {
+    display: flex;
+    flex-direction: column;
+    padding: 0 2rem;
+}
+.integration-list {
+    display: flex;
+    align-items: center;
+}
+.integration-icon {
+    max-width: 50px;
+    max-height: 50px;
+    margin-right: 1rem;
+}
+.integration-info {
+    line-height: 20px;
+}
+
+.loading-animation {
+    margin-left: 17%;
+    margin-bottom: 10%;
+    opacity: 85%;
+    max-width: 70%;
+}
+</style>

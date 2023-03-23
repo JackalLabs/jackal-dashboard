@@ -4,8 +4,24 @@
 export function truncate (str: string, chars = 20): string {
   return (str.length > chars) ? `${str.substring(0, chars)} ...` : str
 }
-
-export function formatFileSize (size: number) {
+export function standardizeName (name: string): string {
+  return (name.length > 25) ? `${name.substring(0, 12)}...${name.substring(name.length, name.length - 12)}` : name
+}
+export function sortStandard(a: string, b: string): -1 | 0 | 1 {
+  const A = a.toLowerCase()
+  const B = b.toLowerCase()
+  if (A < B) {
+    return -1
+  } else if (A > B) {
+    return 1
+  } else {
+    return 0
+  }
+}
+export function sortReversed(a: string, b: string): -1 | 0 | 1 {
+  return sortStandard(b, a)
+}
+export function formatFileSize (size: number): string {
   // raw size is in Bytes
   let fileSize
   let fileUnit
@@ -23,4 +39,41 @@ export function formatFileSize (size: number) {
     fileUnit = 'B'
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
+}
+export function parseExpiration (blockCount: number, ): string {
+  // TODO
+  return ''
+}
+export async function setDelay (amt: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, Number(amt)))
+}
+
+export function toggleAriaExpanded (dataElement: Element, target: Element): boolean {
+  if (target.getAttribute('aria-expanded') === 'true') {
+    target.setAttribute('aria-expanded', 'false')
+    dataElement.setAttribute('data-options','')
+    return false
+  } else {
+    target.setAttribute('aria-expanded', 'true')
+    dataElement.setAttribute('data-options','active')
+    return true
+  }
+}
+export function toggleAriaSelected (target: HTMLElement): boolean {
+  if (target.getAttribute('aria-selected') === 'true') {
+    target.setAttribute('aria-selected', 'false')
+    return false
+  } else {
+    target.setAttribute('aria-selected', 'true')
+    return true
+  }
+}
+export function readLocalStorage (tag: string): string | null {
+  return localStorage.getItem(tag)
+}
+export function writeLocalStorage (tag: string, value: string): void {
+  localStorage.setItem(tag, value)
+}
+export function resetLocalStorage (): void {
+  localStorage.clear()
 }
