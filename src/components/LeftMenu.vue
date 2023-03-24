@@ -24,7 +24,6 @@
 <!--          TODO - remove after testnet-->
               <br>
               <br>
-              <span>{{ version }}</span>
 <!--          TODO - END-->
             </button>
           </li>
@@ -45,7 +44,7 @@
 import { onMounted } from "vue";
 import { navOptions } from '@/helpers/listOptions'
 import type { INavOption } from '@/helpers/listOptions'
-import { navSvgList, version } from "@/helpers/globals";
+import { navSvgList } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
