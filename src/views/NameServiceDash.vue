@@ -254,6 +254,10 @@ function changeActiveTab (target: any): void {
 }
 
 async function registerRns (regBundle: IRnsRegistrationItem) {
+  if (await props.activeStore.globalRns.findMatchingAddress(regBundle.nameToRegister)) {
+    alert('Name Already Registered!')
+    return
+  }
   data.purchasing.value = false
   if (!regBundle) {
     triggerAlertsEvent('RNS Registration Cancelled', true)
