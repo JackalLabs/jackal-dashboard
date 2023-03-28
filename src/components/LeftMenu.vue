@@ -17,14 +17,18 @@
             </router-link>
           </li>
           <li>
+            <a href="https://frontier.osmosis.zone/?from=OSMO&to=JKL" target="_blank">
+              <span class="icon" aria-hidden="true">
+<!--                <component :is="navSvgList[item.icon]" />-->
+              </span>
+              <span class="text">Buy Tokens</span>
+            </a>
+          </li>
+          <li>
             <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
               <span class="icon">
                 <LightModeIcon />
               </span>
-<!--          TODO - remove after testnet-->
-              <br>
-              <br>
-<!--          TODO - END-->
             </button>
           </li>
           <li>
