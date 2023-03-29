@@ -19,7 +19,7 @@
     <template v-if="props.activeStore.globalWallet.getRnsInitStatus() && data.bootDone.value">
       <div class="main-container tabs">
         <main>
-          <h1 id="tablabel">Retriever Name Service</h1>
+          <h1 id="tablabel">Retriever Name Service HEHE</h1>
           <div role="tablist" aria-labelledby="tablabel" class="automatic">
             <button
               id="owned-tab"
@@ -176,6 +176,7 @@ import type {
 } from 'jackal.js/dist/interfaces'
 import { sortReversed, sortStandard, toggleAriaSelected } from '@/helpers/util'
 import { miscSvgList } from '@/helpers/globals'
+import { hateDatabase } from '@/helpers/hateDatabase'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import RnsOwnedLineItem from '@/components/rnsOwnedLineItem.vue'
 import RnsMarketLineItem from '@/components/rnsMarketLineItem.vue'
@@ -210,13 +211,64 @@ const data: IDataStore = {
   purchasing: ref(false)
 }
 
+function normalizer (word : string) : string {
+  const charVariationMap: { [key: string]: string } = {
+    "4": "A",
+    "@": "A",
+    "8": "B",
+    "3": "E",
+    "6": "G",
+    "9": "G",
+    "1": "I",
+    "0": "O",
+    "5": "S",
+    "2": "Z",
+  };
+
+  let normalizedWord = ""
+
+  for (const char of word) {
+    if (!!charVariationMap[char]) {
+        normalizedWord += charVariationMap[char]
+    }
+    else {
+        normalizedWord += char.toUpperCase()
+    }
+  }
+  return normalizedWord
+}
+
+// console.log('Sangjit')
+// console.log('A ', filterRNS('nigga'))
+// console.log('B ', filterRNS('i love niggas'))
+// console.log('C ', filterRNS('#niggaforlife'))
+// console.log('D ', filterRNS('Fuck N1ggas'))
+
+// CORS must be allowed
+function filterRNS (rns: string) {
+  const normalizedRNS = normalizer(rns)
+
+  for (const index in hateDatabase) {
+    if (normalizedRNS.includes(hateDatabase[index].toUpperCase())) {
+      console.log(`The following RNS contains hate elements: ${rns}`)
+      console.log(`Trigger of ${rns}: ${hateDatabase[index]}`) // too be deleted
+      return null
+    }
+  }
+
+  return rns
+}
+
 const boughtRnsNames = computed(() => {
   const { free, ...bought } = rns.boughtRns.value
   const boughtKeys = Object.keys(bought)
   return (data.sortByAlpha.value) ? boughtKeys.sort(sortStandard) : boughtKeys.sort(sortReversed)
 })
 const forSaleRnsNames = computed(() => {
-  const forSaleKeys = Object.keys(rns.forSaleRns.value)
+  const forSaleKeys = Object.keys(rns.forSaleRns.value).filter(
+    key => filterRNS(key) != null
+  )
+  
   return (data.sortByAlpha.value) ? forSaleKeys.sort(sortStandard) : forSaleKeys.sort(sortReversed)
 })
 
