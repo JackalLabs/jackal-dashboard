@@ -1,6 +1,6 @@
 {
   "name": "jackal-dashboard",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -51,7 +51,7 @@
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
     "@cosmjs/proto-signing": "^0.28.13",
-    "jackal.js": "^1.1.29",
+    "jackal.js": "^1.1.30",
     "make-random": "^3.0.0",
     "node-stdlib-browser": "^1.2.0",
     "vue": "^3.2.45",
