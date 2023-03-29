@@ -53,9 +53,9 @@ const keplrConfig: ITestnetConfig = {
       coinMinimalDenom: 'ujkl',
       coinDecimals: 6,
       gasPriceStep: {
-        low: 0.1,
-        average: 0.25,
-        high: 0.4
+        low: 0.002,
+        average: 0.002,
+        high: 0.02
       }
     }
   ],
