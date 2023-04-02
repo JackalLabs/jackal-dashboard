@@ -254,6 +254,10 @@ function changeActiveTab (target: any): void {
 }
 
 async function registerRns (regBundle: IRnsRegistrationItem) {
+  // if (await props.activeStore.globalRns.findMatchingAddress(regBundle?.nameToRegister || 'jackal')) {
+  //   alert('Name Already Registered!')
+  //   return
+  // }
   data.purchasing.value = false
   if (!regBundle) {
     triggerAlertsEvent('RNS Registration Cancelled', true)
@@ -262,6 +266,10 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
     triggerAlertsEvent('RNS Registration Incomplete, Aborting...', true)
     return
   } else {
+    if (await props.activeStore.globalRns.findMatchingAddress(regBundle.nameToRegister)) {
+      alert('Name Already Registered!')
+      return
+    }
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
     await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})

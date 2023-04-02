@@ -26,7 +26,6 @@
         aria-controls=""
         aria-expanded="false"
         @click="openOptions($event.currentTarget)"
-        @focusout="closeOptions"
       >
         <component class="optionIcon" :is="miscSvgList['options']" />
       </button>
@@ -34,6 +33,7 @@
         v-if="data.dropdownOpen.value"
         class="disclosure-container"
         tabindex="-1"
+        @focusout="closeOptions"
       >
         <transition name="fade" appear>
           <ul class="dropdown">
@@ -100,6 +100,11 @@ const data: IDataStore = {
       label: 'Delete',
       func: 'deleteFile'
     },
+    {
+      svg: 'cancel',
+      label: 'Cancel',
+      func: 'cancel'
+    },
   ],
   previewImg: ref(''),
   previewFileSrc: ref(''),
@@ -109,13 +114,15 @@ const data: IDataStore = {
 const dataUrl = computed(() => data.previewImg.value || data.previewFileSrc.value)
 
 async function callMenuFunc (funcName: string) {
-  console.log('hit')
   switch (funcName) {
     case 'downloadFile':
       await downloadFile()
       break
     case 'deleteFile':
       await deleteFile()
+      break
+    case 'cancel':
+      await closeOptions()
       break
     default:
       console.error('Function Selection Error')

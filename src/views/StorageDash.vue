@@ -2,42 +2,48 @@
     <div v-if="data.hasActiveStorage.value" class="template-container">
       <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
 
-      <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">
-        <div class="main-container">
-          <main>
-            <h1>Storage</h1>
-            <p>Initialize Service?</p>
-            <button
-              class="primary-btn"
-              @click="initStorage"
-            >
-              Run
-            </button>
-          </main>
-        </div>
+      <template v-if="data.isLedger.value">
+        We apologize, Ledger is not supported for storage at this time.
       </template>
 
-      <template v-if="props.activeStore.globalWallet.getStorageInitStatus() && data.bootDone.value">
-        <div class="main-container">
-          <main>
-            <h1>Storage</h1>
-            <div v-if="data.initComplete.value" class="popup-content">
-              <div class="inline-content">
-                <h2>Available Folders</h2>
-                <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder(false)">
-                  + New Folder
-                </button>
-              </div>
-              <FoldersArea :activeStore="props.activeStore" />
-              <h2>Files</h2>
-              <FilesArea :activeStore="props.activeStore" />
-            </div><!-- /.content -->
-          </main>
-          <aside>
-            <StorageMenu :activeStore="props.activeStore" />
-            <DownloadMenu v-if="downloadCount > 0"/>
-          </aside>
-        </div><!-- main-container -->
+      <template v-else>
+        <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">
+          <div class="main-container">
+            <main>
+              <h1>Storage</h1>
+              <p>Initialize Service?</p>
+              <button
+                class="primary-btn"
+                @click="initStorage"
+              >
+                Run
+              </button>
+            </main>
+          </div>
+        </template>
+
+        <template v-if="props.activeStore.globalWallet.getStorageInitStatus() && data.bootDone.value">
+          <div class="main-container">
+            <main>
+              <h1>Storage</h1>
+              <div v-if="data.initComplete.value" class="popup-content">
+                <div class="inline-content">
+                  <h2>Available Folders</h2>
+                  <button class="new-folder-btn" @click="props.activeStore.addAndOpenFolder(false)">
+                    + New Folder
+                  </button>
+                </div>
+                <FoldersArea :activeStore="props.activeStore" />
+                <h2>Files</h2>
+                <FilesArea :activeStore="props.activeStore" />
+              </div><!-- /.content -->
+            </main>
+            <aside>
+              <StorageMenu :activeStore="props.activeStore" />
+              <DownloadMenu v-if="downloadCount > 0"/>
+            </aside>
+          </div><!-- main-container -->
+        </template>
       </template>
     </div>
 </template>
@@ -55,6 +61,7 @@ import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import router from '@/router'
 import { downloadProgress } from '@/pseudovuex/siblingLinks'
 import DownloadMenu from '@/components/Storage/DownloadMenu.vue'
+import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -63,7 +70,8 @@ interface IDataStore {
   initComplete: Ref<boolean>,
   firstToLast: Ref<boolean>,
   hasActiveStorage: Ref<boolean>,
-  bootDone: Ref<boolean>
+  bootDone: Ref<boolean>,
+  isLedger: Ref<boolean>
 }
 
 const data: IDataStore = {
@@ -73,7 +81,8 @@ const data: IDataStore = {
   initComplete: ref(false),
   firstToLast: ref(true),
   hasActiveStorage: ref(false),
-  bootDone: ref(false)
+  bootDone: ref(false),
+  isLedger: ref(false)
 }
 
 const downloadCount = computed(() => Object.keys(downloadProgress.value).length)
@@ -84,7 +93,7 @@ async function initStorage () {
   const msg = props.activeStore.globalStorage.makeStorageInitMsg()
   const readyToBroadcast = await props.activeStore.globalFileIo.rawGenerateInitialDirs(msg, ['Home'])
   triggerLoadingEvent('Rounding Up The Pups', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, { memo: 'test memo', step: true })
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, { memo: '', step: false })
     .catch(err => {
       console.warn(err)
       triggerLoadingEvent()
@@ -131,7 +140,9 @@ onMounted(async () => {
   }
   data.hasActiveStorage.value = true
 
-  if (props.activeStore.globalWallet.getStorageInitStatus()) {
+  if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
+    data.isLedger.value = true
+  } else if (props.activeStore.globalWallet.getStorageInitStatus()) {
     /** I blame Marston for this */
     if (!(await hasStorage())) return false
     triggerLoadingEvent('Joining The Pack')

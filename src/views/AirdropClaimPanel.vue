@@ -6,9 +6,6 @@
         <div class="claim box">
           <ul>
             <li class="address">
-              <span>Help Test The Airdrop! Only Testnet Jackal Is Dropped At This Time!</span>
-            </li>
-            <li class="address">
               <span>Your Jackal Address:</span>
               {{ data.jklAddr.value }}
             </li>
