@@ -19,7 +19,7 @@
           <li>
             <a href="https://frontier.osmosis.zone/?from=OSMO&to=JKL" target="_blank">
               <span class="icon" aria-hidden="true">
-<!--                <component :is="navSvgList[item.icon]" />-->
+                <component :is="miscSvgList.tokens" />
               </span>
               <span class="text">Buy Tokens</span>
             </a>
@@ -48,7 +48,7 @@
 import { onMounted } from "vue";
 import { navOptions } from '@/helpers/listOptions'
 import type { INavOption } from '@/helpers/listOptions'
-import { navSvgList } from "@/helpers/globals";
+import { navSvgList, miscSvgList } from "@/helpers/globals";
 
 import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
@@ -136,7 +136,7 @@ onMounted(() => {
   padding: 1rem 0 2rem 0;
   margin: 0;
   height: 100%;
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 
 .app-nav ul li:first-child {
