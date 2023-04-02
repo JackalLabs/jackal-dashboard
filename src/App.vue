@@ -58,7 +58,7 @@ import useEventsBus from '@/helpers/eventBus'
 import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
 import { setDelay } from '@/helpers/util'
-import { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } from '@/config'
+import config from '@/config'
 
 const { bus } = useEventsBus()
 
@@ -130,6 +130,9 @@ async function initPackage () {
     })
     throw new Error('Keplr must be installed!')
   }
+  const deployMode: string = import.meta.env.MODE
+  console.log(deployMode)
+  const { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } = config[deployMode]
 
   await window.keplr.experimentalSuggestChain(keplrConfig)
     .catch(err => {
@@ -178,6 +181,7 @@ onMounted(async () => {
     .catch(err => {
       console.warn('App initPackage() critical error')
       console.error(err)
+      alert(err)
     })
   data.value.loadComplete = true
 })

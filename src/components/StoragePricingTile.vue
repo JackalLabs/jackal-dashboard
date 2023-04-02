@@ -26,7 +26,8 @@
 				<!--      </li>-->
 			</ul>
 			<template v-if="option.price === 0">
-				<button class="cta" @click="register">Register</button>
+<!--        <button class="cta" @click="register">Register</button>-->
+        <button disabled class="cta" @click="register">Coming Soon</button>
 			</template>
 
 			<template v-else>

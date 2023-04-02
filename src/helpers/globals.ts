@@ -46,9 +46,10 @@ import GetLinkIcon from '@/assets/svg/GetLinkIcon.vue'
 import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
 import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
+import TokensIcon from '@/assets/svg/TokensIcon.vue'
 
 export const providerVersions: string[] = [
-  '1.0.1'
+  '1.0.3', '1.0.4'
 ]
 
 export const version: string = 'RC-2.2'
@@ -98,7 +99,8 @@ export const miscSvgList: { [name: string]: any } = {
   options: OptionsIcon,
   scrt: ScrtLogo,
   starHollow: StarHollowIcon,
-  starSolid: StarSolidIcon
+  starSolid: StarSolidIcon,
+  tokens: TokensIcon
 }
 
 export const allSvgList: { [name: string]: any } = {
