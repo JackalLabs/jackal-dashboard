@@ -127,7 +127,7 @@ onMounted(() => {
   width:170px;
 }
 .logo svg {
- 
+
   margin-right:.5rem;
   width:auto;
   height:auto;
@@ -142,7 +142,7 @@ onMounted(() => {
   padding: 1rem 0 2rem 0;
   margin:0;
   height:100%;
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 .app-nav ul li:first-child {
   margin-top:1rem;
