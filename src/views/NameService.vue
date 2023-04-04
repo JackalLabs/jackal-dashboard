@@ -192,7 +192,7 @@ function openRegistration () {
 
 async function initRNS () {
   const msg = props.activeStore.globalRns.makeRnsInitMsg()
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
   await bootRNS()
   props.activeStore.globalWallet.setRnsInitStatus(true)
 }
@@ -223,7 +223,7 @@ onMounted(() => {
 async function acceptBid(rns: string, from: string) {
   triggerLoadingEvent('Accepting Offer', true)
   const msg = props.activeStore.globalRns.makeAcceptBidMsg(rns, from)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -234,7 +234,7 @@ async function acceptBid(rns: string, from: string) {
 async function addRecord(recordValues: IRnsRecordItem) {
   triggerLoadingEvent('TBD')
   const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -245,7 +245,7 @@ async function addRecord(recordValues: IRnsRecordItem) {
 async function bidRns(rns: string, bid: string) {
   triggerLoadingEvent('Submitting Offer')
   const msg = props.activeStore.globalRns.makeBidMsg(rns, `${bid}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -259,7 +259,7 @@ async function buyRns (rns: string) {
   console.dir(rns)
   // const msg = props.activeStore.globalRns.makeBuyMsg(`${rns}.jkl`)
   const msg = props.activeStore.globalRns.makeBuyMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -271,7 +271,7 @@ async function buyRns (rns: string) {
 async function cancelBidRns(rns: string) {
   triggerLoadingEvent('Cancelling Offer')
   const msg = props.activeStore.globalRns.makeCancelBidMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -282,7 +282,7 @@ async function cancelBidRns(rns: string) {
 async function delistRns (rns: string) {
   triggerLoadingEvent('Removing From Marketplace')
   const msg = props.activeStore.globalRns.makeDelistMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -296,7 +296,7 @@ async function delistRns (rns: string) {
 async function deleteRecord(rns: string) {
   triggerLoadingEvent('Deleting RNS Address')
   const msg = props.activeStore.globalRns.makeDelRecordMsg(rns)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -314,7 +314,7 @@ async function listRns (rns: string) {
   triggerLoadingEvent('Listing RNS Address On Marketplace')
   // TODO - Make this jkl not ujkl
   const msg = props.activeStore.globalRns.makeListMsg(rns, `${price}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -336,7 +336,7 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
   } else {
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
-    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
       .catch(err => {
         console.error(err)
         triggerLoadingEvent()
@@ -349,7 +349,7 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
 async function transferRns(rns: string, receiver: string) {
   triggerLoadingEvent(`Sending ${rns} to ${receiver}`)
   const msg = props.activeStore.globalRns.makeTransferMsg(rns, receiver)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()

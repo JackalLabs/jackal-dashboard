@@ -80,7 +80,7 @@ import { miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
-import { toggleAria } from '@/helpers/util'
+import { toggleAriaExpanded } from '@/helpers/util'
 import type { IRnsRecordItem } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{
@@ -141,7 +141,7 @@ async function listRns () {
   triggerLoadingEvent('Listing RNS Address On Marketplace')
   const jklPrice = ujklPrice * 1000000
   const msg = props.activeStore.globalRns.makeListMsg(props.meta.name, `${jklPrice}ujkl`)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -153,7 +153,7 @@ async function listRns () {
 async function delistRns () {
   triggerLoadingEvent('Removing From Marketplace')
   const msg = props.activeStore.globalRns.makeDelistMsg(props.meta.name)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -172,7 +172,7 @@ async function transferRns () {
   }
   triggerLoadingEvent(`Sending ${props.meta.name} to ${receiver}`)
   const msg = props.activeStore.globalRns.makeTransferMsg(props.meta.name, receiver)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -183,7 +183,7 @@ async function transferRns () {
 async function deleteRecord () {
   triggerLoadingEvent('Deleting RNS Address')
   const msg = props.activeStore.globalRns.makeDelRecordMsg(props.meta.name)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -194,7 +194,7 @@ async function deleteRecord () {
 async function acceptBid (rns: string, from: string) {
   triggerLoadingEvent('Accepting Offer', true)
   const msg = props.activeStore.globalRns.makeAcceptBidMsg(rns, from)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -205,7 +205,7 @@ async function acceptBid (rns: string, from: string) {
 async function addRecord (recordValues: IRnsRecordItem) {
   triggerLoadingEvent('TBD')
   const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
@@ -234,7 +234,7 @@ async function callMenuFunc (funcName: string) {
 }
 function toggleOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAria(table, target as Element)
+  data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
 }
 </script>
 

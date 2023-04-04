@@ -1,15 +1,21 @@
 {
   "name": "jackal-dashboard",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "run-p type-check build-only",
+    "live:dev": "vite",
+    "live:custom": "vite --mode customnet",
+    "build:custom": "run-p type-check build-only-custom",
+    "build-only-custom": "vite build --mode customnet",
+    "live:testnet": "vite --mode testnet",
+    "build:testnet": "run-p type-check build-only-testnet",
+    "build-only-testnet": "vite build --mode testnet",
+    "build:prod": "run-p type-check build-only",
+    "build-only": "vite build",
     "preview": "vite preview",
     "test:unit": "vitest --environment jsdom --root src/",
     "test:e2e": "start-server-and-test preview :4173 'cypress run --e2e'",
     "test:e2e:dev": "start-server-and-test 'vite dev --port 4173' :4173 'cypress open --e2e'",
-    "build-only": "vite build",
     "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore"
   },
@@ -32,6 +38,10 @@
       "email": "justin@jackallabs.io"
     },
     {
+      "name": "Eddy Guo",
+      "email": "eddy@jackallabs.io"
+    },
+    {
       "name": "Christopher Simanjuntak",
       "email": "chris@jackallabs.io"
     }
@@ -46,8 +56,8 @@
   },
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
-    "@cosmjs/stargate": "^0.28.11",
-    "jackal.js": "1.1.23-c",
+    "@cosmjs/proto-signing": "^0.28.13",
+    "jackal.js": "^1.1.30",
     "make-random": "^3.0.0",
     "node-stdlib-browser": "^1.2.0",
     "vue": "^3.2.45",

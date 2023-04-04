@@ -28,7 +28,7 @@
               role="tab"
               aria-selected="true"
               aria-controls="ownedtabpanel"
-              @click="changeActiveTab('ownedtabpanel')"
+              @click="changeActiveTab($event.currentTarget)"
             >
               <h2>Owned RNS Addresses</h2>
             </button>
@@ -40,7 +40,7 @@
               aria-selected="false"
               aria-controls="markettabpanel"
               tabindex="-1"
-              @click="changeActiveTab('markettabpanel')"
+              @click="changeActiveTab($event.currentTarget)"
             >
               <span class="icon" aria-hidden="true">
                 <component :is="miscSvgList.market" />
@@ -174,7 +174,7 @@ import type {
   IRnsOwnedItem,
   IRnsRegistrationItem
 } from 'jackal.js/dist/interfaces'
-import { sortReversed, sortStandard } from '@/helpers/util'
+import { sortReversed, sortStandard, toggleAriaSelected } from '@/helpers/util'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import RnsOwnedLineItem from '@/components/rnsOwnedLineItem.vue'
@@ -191,6 +191,7 @@ interface IDataStore {
   sortByAlpha: Ref<boolean>,
   placeholder: string[],
   currentTab: Ref<string>,
+  currentTabParentId: Ref<string>,
   bootDone: Ref<boolean>,
   purchasing: Ref<boolean>
 }
@@ -204,6 +205,7 @@ const data: IDataStore = {
   sortByAlpha: ref(true),
   placeholder: ['a', 'b', 'c'],
   currentTab: ref('ownedtabpanel'),
+  currentTabParentId: ref('owned-tab'),
   bootDone: ref(false),
   purchasing: ref(false)
 }
@@ -224,7 +226,7 @@ function openRegistration () {
 
 async function initRNS () {
   const msg = props.activeStore.globalRns.makeRnsInitMsg()
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg],{})
   await bootRNS()
   props.activeStore.globalWallet.setRnsInitStatus(true)
 }
@@ -240,11 +242,22 @@ async function buildNames () {
   rns.forSaleRns.value = await props.activeStore.getAllForSaleRnsNames()
 }
 
-function changeActiveTab (tab: string): void {
-  data.currentTab.value = tab
+function changeActiveTab (target: any): void {
+  if (data.currentTabParentId.value === target.id) {
+    // do nothing
+  } else {
+    toggleAriaSelected(document.getElementById(data.currentTabParentId.value) as HTMLElement)
+    toggleAriaSelected(target as HTMLElement)
+    data.currentTab.value = target.getAttribute('aria-controls')
+    data.currentTabParentId.value = target.id
+  }
 }
 
 async function registerRns (regBundle: IRnsRegistrationItem) {
+  // if (await props.activeStore.globalRns.findMatchingAddress(regBundle?.nameToRegister || 'jackal')) {
+  //   alert('Name Already Registered!')
+  //   return
+  // }
   data.purchasing.value = false
   if (!regBundle) {
     triggerAlertsEvent('RNS Registration Cancelled', true)
@@ -253,9 +266,13 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
     triggerAlertsEvent('RNS Registration Incomplete, Aborting...', true)
     return
   } else {
+    if (await props.activeStore.globalRns.findMatchingAddress(regBundle.nameToRegister)) {
+      alert('Name Already Registered!')
+      return
+    }
     triggerLoadingEvent('Registering New RNS')
     const msg = props.activeStore.globalRns.makeNewRegistrationMsg(regBundle)
-    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg])
+    await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
       .catch(err => {
         console.error(err)
         triggerLoadingEvent()
