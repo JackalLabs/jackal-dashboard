@@ -47,6 +47,14 @@ export function parseExpiration (blockCount: number, ): string {
 export async function setDelay (amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
+export function downloadAsFile (file: File) {
+  const aTag: any = document.createElement('a')
+  aTag.href = URL.createObjectURL(file)
+  aTag.download = file.name
+  aTag.target = 'download-shell'
+  aTag.click()
+  URL.revokeObjectURL(aTag.href)
+}
 
 export function toggleAriaExpanded (dataElement: Element, target: Element): boolean {
   if (target.getAttribute('aria-expanded') === 'true') {

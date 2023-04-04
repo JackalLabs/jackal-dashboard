@@ -13,7 +13,12 @@
 
           <div class="ready">
             <div class="queue-list">
-              <div v-for="(name, index) in Object.keys(downloadProgress)" :key="index" class="file" >
+              <div
+                v-for="(name, index) in Object.keys(downloadProgress)"
+                :key="index"
+                class="file"
+                @click="makeMagic(name)"
+              >
                 <span>{{ truncate(name) }} | {{ downloadProgress[name].track }}%</span>
               </div>
             </div>
@@ -25,12 +30,23 @@
 </template>
 
 <script setup lang="ts">
-import { truncate } from '@/helpers/util'
+import { downloadAsFile, truncate } from '@/helpers/util'
 import { downloadProgress } from '@/pseudovuex/siblingLinks'
 import { miscSvgList } from '@/helpers/globals'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+
+const props = defineProps<{ activeStore: IPseudovuex }>()
 
 function closeDownloads () {
   downloadProgress.value = {}
+}
+function makeMagic (name: string) {
+  const file = props.activeStore.getCompletedDownload(name)
+  if (file && downloadProgress.value[name].track === 100) {
+    downloadAsFile(file)
+  } else {
+    alert('Please wait for download to complete!')
+  }
 }
 </script>
 
@@ -124,6 +140,7 @@ aside.storage-menu .box .uploads .grey-text {
     margin-bottom: 1rem;
     padding: 1.5em .5rem .5em;
     border-radius: .25rem;
+    cursor: pointer;
 }
 [curr-mode="light"] .dropzone .ready .queue-list .file {
     background:#fafafa;

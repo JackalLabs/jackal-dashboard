@@ -71,7 +71,7 @@ export default class PStore implements IPseudovuex {
 	currDir?: IFolderHandler
 	private primaryRns: string
 	uploadQueue: IUploadQueue
-	downloads: { [key: string]: HTMLAnchorElement }
+	private downloads: { [key: string]: File }
 	usage: IStoragePaymentInfo
 	darkMode: boolean
 	storageBillsAnnually: boolean
@@ -209,6 +209,10 @@ export default class PStore implements IPseudovuex {
 		}
 	}
 
+	cacheCompletedDownload(file: File): void {
+		this.downloads[file.name] = file
+	}
+
 	setPrimaryRns(newPrimary?: string): void {
 		this.primaryRns = newPrimary || this.globalWallet.getJackalAddress()
 	}
@@ -287,6 +291,10 @@ export default class PStore implements IPseudovuex {
 
 	getChildDirs(): string[] {
 		return this.currDir?.getChildDirs() || []
+	}
+
+	getCompletedDownload(name: string): File | null {
+		return this.downloads[name] || null
 	}
 
 	async getJackalBalance(): Promise<string> {

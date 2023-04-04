@@ -40,7 +40,7 @@
             </main>
             <aside>
               <StorageMenu :activeStore="props.activeStore" />
-              <DownloadMenu v-if="downloadCount > 0"/>
+              <DownloadMenu v-if="downloadCount > 0" :activeStore="props.activeStore" />
             </aside>
           </div><!-- main-container -->
         </template>
