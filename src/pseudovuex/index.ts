@@ -71,7 +71,7 @@ export default class PStore implements IPseudovuex {
 	currDir?: IFolderHandler
 	private primaryRns: string
 	uploadQueue: IUploadQueue
-	downloads: { [key: string]: HTMLAnchorElement }
+	private downloads: { [key: string]: File }
 	usage: IStoragePaymentInfo
 	darkMode: boolean
 	storageBillsAnnually: boolean
@@ -140,22 +140,11 @@ export default class PStore implements IPseudovuex {
 		const result = await this.globalStorage.getStoragePaymentInfo(
 			this.globalWallet.getJackalAddress()
 		)
-		this.usage = result
-			? result
-			: { spaceAvailable: 0, spaceUsed: 0, address: "" }
+		this.usage = result || { spaceAvailable: 0, spaceUsed: 0, address: "" }
 	}
 
 	setStorageBilling(annual: boolean): void {
 		this.storageBillsAnnually = annual
-	}
-
-	async getStoragePrice(space: number, duration: number): Promise<number> {
-		const jklPrice = await this.globalStorage
-			.getStorageJklPrice(space, duration)
-			.catch((err) => {
-				throw err
-			})
-		return jklPrice
 	}
 
 	async purchaseStorage(duration: number, tBytes: number): Promise<boolean> {
@@ -201,12 +190,13 @@ export default class PStore implements IPseudovuex {
 				triggerAlertsEvent("Insufficient Funds", true)
 				return false
 			default:
-				triggerAlertsEvent(
-					`Unexpected Error\nCode - ${respCode}\n${respErr}`,
-					true
-				)
+				triggerAlertsEvent(`Unexpected Error\nCode - ${respCode}\n${respErr}`, true)
 				return false
 		}
+	}
+
+	cacheCompletedDownload(file: File): void {
+		this.downloads[file.name] = file
 	}
 
 	setPrimaryRns(newPrimary?: string): void {
@@ -287,6 +277,18 @@ export default class PStore implements IPseudovuex {
 
 	getChildDirs(): string[] {
 		return this.currDir?.getChildDirs() || []
+	}
+
+	getCompletedDownload(name: string): File | null {
+		return this.downloads[name] || null
+	}
+
+	async getStoragePrice(space: number, duration: number): Promise<number> {
+		return await this.globalStorage
+			.getStorageJklPrice(space, duration)
+			.catch((err) => {
+				throw err
+			})
 	}
 
 	async getJackalBalance(): Promise<string> {
