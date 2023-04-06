@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import StoragePricingTile from '@/components/StoragePricingTile.vue'
+import StoragePricingTile from '@/components/Tiles/StoragePricingTile.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import { storagePricingOptions } from '@/helpers/listOptions'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
