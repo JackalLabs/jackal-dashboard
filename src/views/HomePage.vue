@@ -10,7 +10,6 @@
             :key="index"
             :icon="item.icon"
             :label="item.label"
-            :desc="item.desc"
             :path="item.path"
             class="custom-states"
           />

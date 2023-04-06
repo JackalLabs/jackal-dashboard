@@ -17,12 +17,11 @@
 <script setup lang="ts">
 import { allSvgList } from '@/helpers/globals'
 
-defineProps({
-  icon: { type: String, required: true },
-  label: { type: String, required: true },
-  desc: { type: String, required: true },
-  path: { type: String, required: true }
-})
+const props = defineProps<{
+  icon: string,
+  label: string,
+  path: string
+}>()
 </script>
 
 <style lang="scss">
