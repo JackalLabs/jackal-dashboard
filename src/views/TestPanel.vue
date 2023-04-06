@@ -213,7 +213,10 @@
 
       </main>
       <aside>
-        <StorageMenu :activeStore="props.activeStore" />
+        <StorageMenu
+          :activeStore="props.activeStore"
+          :queueList="queueList"
+        />
         <div class="box">
           <h2>Colors</h2>
           <ul class="colors">
@@ -259,6 +262,7 @@ import DocFileIcon from '@/assets/svg/icons/DocFileIcon.vue'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const error = false
 const message = 'this is a message'
+const queueList = []
 
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'
