@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import HomePageTile from "@/components/HomePageTile.vue";
+import HomePageTile from "@/components/Tiles/HomePageTile.vue";
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import { utilsNavOptions } from "@/helpers/listOptions";
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'

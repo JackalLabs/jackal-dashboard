@@ -11,9 +11,9 @@ export interface IStoragePricingOption {
 export const storagePricingOptions: IStoragePricingOption[] = [
   {
     label: 'BASIC',
-    storageAmount: 2,
+    storageAmount: .002,
     storageDenom: 'GB',
-    price: 0,
+    price: 8,
     priceDenom: 'JKL',
     description: '2GB of storage to help you store or share a few files for a quick project.',
     features: ['Feature 1', 'Feature 2']

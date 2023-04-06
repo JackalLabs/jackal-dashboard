@@ -1,21 +1,24 @@
 <template>
 	<div class="box">
 		<h2 class="option-name">{{ option.label }}</h2>
-		<p class="description">{{ option.description }}</p>
+    <div class="gap"></div>
+<!--		<p class="description">{{ option.description }}</p>-->
 		<div class="group">
 			<ul>
 				<li>
-					<span class="storage"
-						>{{ option.storageAmount }} {{ option.storageDenom }}</span
-					>
+					<span class="storage">
+            {{ (option.storageAmount < 1) ? option.storageAmount * 1000 : option.storageAmount }} {{ option.storageDenom }}
+          </span>
 				</li>
 				<li>
 					<span class="usd-price-tag">
-						{{ props.option.price ? `\$${usdCost} USD` : "FREE" }}
+						${{ usdCost.toLocaleString(undefined, { maximumFractionDigits: 2 }) }} USD
 					</span>
 				</li>
 				<li v-if="props.option.price">
-					<span class="price-tag"> ~{{ data.jklCost }} JKL </span>
+					<span class="price-tag">
+            ~{{ data.jklCost.value.toLocaleString(undefined, { maximumFractionDigits: 2 }) }} JKL
+          </span>
 				</li>
 				<!--      <li>-->
 				<!--        <ul>-->
@@ -25,14 +28,7 @@
 				<!--        </ul>-->
 				<!--      </li>-->
 			</ul>
-			<template v-if="option.price === 0">
-<!--        <button class="cta" @click="register">Register</button>-->
-        <button disabled class="cta" @click="register">Coming Soon</button>
-			</template>
-
-			<template v-else>
-				<button class="cta" @click="purchase">Select</button>
-			</template>
+      <button class="cta" @click="purchase">Select</button>
 		</div>
 	</div>
 </template>
@@ -62,13 +58,9 @@ const data: IDataStore = {
 	jklCost: ref(0)
 }
 
-const usdCost = computed(() => {
-	return Math.round(
-		props.option.storageAmount * props.option.price * (props.annual ? 12 : 1)
-	)
-})
+const usdCost = computed(() => props.option.storageAmount * props.option.price * (props.annual ? 12 : 1))
 
-const queryStoragePrice = async () => {
+async function queryStoragePrice () {
 	let duration = props.annual ? 12 : 1
 	const ujkl = await props.activeStore.getStoragePrice(
 		props.option.storageAmount,
@@ -85,25 +77,6 @@ watch(
 	}
 )
 
-onMounted(async () => {
-	queryStoragePrice()
-})
-
-// const jklCost = computed(() => {
-// 	return Math.round(usdCost.value / feedPrice.value)
-// })
-// const feedPrice = computed(() => {
-// 	try {
-// 		return JSON.parse(data.feed?.data)[0]?.price || 0.2
-// 	} catch {
-// 		return 0.2
-// 	}
-// })
-
-function register() {
-	alert("Coming Soon")
-}
-
 async function purchase() {
 	triggerLoadingEvent("Purchasing Space")
 	await props.activeStore
@@ -115,6 +88,14 @@ async function purchase() {
 		})
 	triggerLoadingEvent()
 }
+
+onMounted(async () => {
+  await queryStoragePrice()
+})
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+.gap {
+  height: 25px
+}
+</style>

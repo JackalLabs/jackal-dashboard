@@ -1,16 +1,59 @@
 <template>
+  <template v-if="props.isLine">
+    <td
+      class="svg"
+      tabindex="0"
+    >
+      <button
+        type="button"
+        class="tooltip-toggle"
+        aria-pressed="false"
+        @click="previewFile"
+      >
+        <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
+        <span class="tooltip-container">
+          <span class="tool-tip">
+            <span aria-hidden="true">Click to </span>
+            Preview
+          </span>
+        </span>
+      </button>
+      <FileModal
+        v-if="data.previewFileSrc.value"
+        :dataUrl="data.previewFileSrc.value"
+        @dismiss="closePreview"
+      />
+    </td>
+    <td>{{ props.meta.name }}</td>
+    <td>{{ formatFileSize(props.meta.size) }}</td>
+    <td
+      v-outside="closeOptions"
+    >
+      <!-- Dropdown -->
+      <button
+        type="button"
+        class="disclosure-toggle menu"
+        aria-controls=""
+        aria-expanded="false"
+        @click="openOptions($event.currentTarget)"
+      >
+        <component class="optionIcon" :is="miscSvgList['options']" />
+      </button>
+      <OptionsMenu
+        v-if="data.dropdownOpen.value"
+        :menuItems="data.menuItems"
+        @selectFunc="callMenuFunc($event)"
+      />
+      <!-- Dropdown -->
+    </td>
+  </template>
 
-
-
-
-
-
-
-  <li class="box">
+  <template v-else>
+    <li class="box">
     <span class="icon">
       <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
     </span>
-    <span class="text">
+      <span class="text">
       <ul class="tiles">
         <li class="bold">{{ props.meta.name }}</li>
         <li>{{ formatFileSize(props.meta.size) }}</li>
@@ -18,67 +61,63 @@
           <button
             type="button"
             tabindex="0"
-            @click="previewFile(true)"
-            @focusout="previewFile(false)"
-            @keydown.esc="previewFile(false)"
+            @click="previewFile"
           >
             <span aria-hidden="true">Click to </span>Preview
           </button>
         </li>
       </ul>
     </span>
-    <button
-      type="button"
-      class="disclosure-toggle menu"
-      aria-controls=""
-      aria-expanded="false"
-      @click="toggleOptions($event.currentTarget)"
-    >
-      <component class="optionIcon" :is="miscSvgList['options']" />
-    </button>
-    <div v-if="data.dropdownOpen.value" class="disclosure-container">
-      <transition name="fade" appear>
-        <ul class="dropdown">
-          <li
-            v-for="(item, index) in data.menuItems"
-            :key="index"
-            class="dropdown-item"
-            @click="callMenuFunc(item.func)"
-          >
-            <button type="button">
-              <component :is="miscSvgList[item.svg]"/>
-              <span> {{ item.label }} </span>
-            </button>
-          </li>
-        </ul>
-      </transition>
-    </div>
-    <!-- Dropdown -->
-    <FileModal v-if="data.previewImg.value || data.previewFileSrc.value" :dataUrl="dataUrl" />
-  </li>
+      <!-- Dropdown -->
+      <div v-outside="closeOptions">
+        <button
+          type="button"
+          class="disclosure-toggle menu"
+          aria-controls=""
+          aria-expanded="false"
+          @click="openOptions($event.currentTarget)"
+        >
+          <component class="optionIcon" :is="miscSvgList['options']" />
+        </button>
+        <OptionsMenu
+          v-if="data.dropdownOpen.value"
+          :menuItems="data.menuItems"
+          @selectFunc="callMenuFunc($event)"
+        />
+      </div>
+      <!-- Dropdown -->
+      <FileModal
+        v-if="data.previewFileSrc.value"
+        :dataUrl="data.previewFileSrc.value"
+        @dismiss="closePreview"
+      />
+    </li>
+  </template>
 </template>
 
 <script setup lang="ts">
 import FileModal from '@/components/Modals/FileModal.vue'
+import OptionsMenu from '@/components/OptionsMenu.vue'
 
-import { computed, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
 import { fileSvgList, miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { downloadAsFile, toggleAriaExpanded } from '@/helpers/util'
+import { downloadProgress } from '@/pseudovuex/siblingLinks'
+import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 
-const props = defineProps<{ activeStore: IPseudovuex, meta: IFileMeta }>()
+const props = defineProps<{
+  activeStore: IPseudovuex,
+  meta: IFileMeta,
+  isLine: boolean
+}>()
 
-interface menuItem {
-  svg: string,
-  label: string,
-  func: string
-}
 interface IDataStore {
   fileShortType: string,
-  menuItems: menuItem[],
-  previewImg: Ref<string>,
+  menuItems: IOptionsMenuItem[],
   previewFileSrc: Ref<string>,
   dropdownOpen: Ref<boolean>
 }
@@ -96,17 +135,16 @@ const data: IDataStore = {
       svg: 'delete',
       label: 'Delete',
       func: 'deleteFile'
-    },
+    }
   ],
-  previewImg: ref(''),
   previewFileSrc: ref(''),
   dropdownOpen: ref(false)
 }
 
-const dataUrl = computed(() => data.previewImg.value || data.previewFileSrc.value)
+let filesTable: Element
 
 async function callMenuFunc (funcName: string) {
-  console.log('hit')
+  console.log('funcName', funcName)
   switch (funcName) {
     case 'downloadFile':
       await downloadFile()
@@ -120,68 +158,66 @@ async function callMenuFunc (funcName: string) {
 }
 async function downloadFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
+  const { name } = props.meta
+  downloadProgress.value[name] = { track: 0 }
   const handler = await props.activeStore.globalFileIo.downloadFile(
     {
-      hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
+      hexAddress: await props.activeStore.currDir.getChildMerkle(name),
       owner: props.activeStore.globalWallet.getJackalAddress(),
       isFolder: false
     },
-    { track: 0 }
+    downloadProgress.value[name]
   ) as IFileDownloadHandler
   const file = await handler.receiveBacon()
-  const aTag: any = document.createElement('a')
-  aTag.href = URL.createObjectURL(file)
-  aTag.download = file.name
-  aTag.target = 'download-shell'
-  aTag.click()
+  props.activeStore.cacheCompletedDownload(file)
+  downloadAsFile(file)
 }
-async function previewFile (status: boolean) {
-  if (!status) {
-    data.previewImg.value = ''
-    data.previewFileSrc.value = ''
-  } else {
-    if (!props.activeStore.currDir) throw new Error('No CurrDir')
-    const handler = await props.activeStore.globalFileIo.downloadFile(
-      {
-        hexAddress: await props.activeStore.currDir.getChildMerkle(props.meta.name),
-        owner: props.activeStore.globalWallet.getJackalAddress(),
-        isFolder: false
-      },
-      { track: 0 }
-    ) as IFileDownloadHandler
-    const file = await handler.receiveBacon()
-    const fileType = file.type.split('/')[0]
-    // const newBlob = new Blob([new Uint8Array(await file.arrayBuffer())], {
-    //   type: file.type
-    // })
-    if (fileType === 'image') {
-      data.previewImg.value = URL.createObjectURL(file)
-    } else {
-      data.previewFileSrc.value = URL.createObjectURL(file)
-    }
-  }
+async function previewFile () {
+  if (!props.activeStore.currDir) throw new Error('No CurrDir')
+  const {name} = props.meta
+  downloadProgress.value[name] = {track: 0}
+  const handler = await props.activeStore.globalFileIo.downloadFile(
+    {
+      hexAddress: await props.activeStore.currDir.getChildMerkle(name),
+      owner: props.activeStore.globalWallet.getJackalAddress(),
+      isFolder: false
+    },
+    downloadProgress.value[name]
+  ) as IFileDownloadHandler
+  const file = await handler.receiveBacon()
+  props.activeStore.cacheCompletedDownload(file)
+  data.previewFileSrc.value = URL.createObjectURL(file)
+}
+function closePreview () {
+  URL.revokeObjectURL(data.previewFileSrc.value)
+  data.previewFileSrc.value = ''
 }
 function formatFileSize (size: number) {
+  const kb = 1000
+  const mb = kb * 1000
+  const gb = mb * 1000
   // raw size is in Bytes
   let fileSize
   let fileUnit
-  if (size > 1073741824) {
-    fileSize = size / 1073741824
-    fileUnit = 'GB'
-  } else if (size > 1048576) {
-    fileSize = size / 1048576
-    fileUnit = 'MB'
-  } else if (size > 1024) {
-    fileSize = size / 1024
-    fileUnit = 'KB'
-  } else {
-    fileSize = size
-    fileUnit = 'B'
+  switch (true) {
+    case (size >= gb):
+      fileSize = size / gb
+      fileUnit = 'GB'
+      break
+    case (size >= mb):
+      fileSize = size / mb
+      fileUnit = 'MB'
+      break
+    case (size >= kb):
+      fileSize = size / kb
+      fileUnit = 'KB'
+      break
+    default:
+      fileSize = size
+      fileUnit = 'B'
+      break
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
-}
-function toggleDropDown (status: boolean) {
-  data.dropdownOpen.value = status
 }
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
@@ -203,30 +239,17 @@ async function deleteFile () {
     })
   triggerLoadingEvent()
 }
-//roy
-function toggleOptions(target: any /** actually an Element */) {
-  const ourtable = document.getElementsByClassName("files-table");
-  const optionstatus = ourtable[0].getAttribute("data-options");
-
-  if(optionstatus == null || optionstatus == "undefined" || optionstatus == ""){
-    ourtable[0].setAttribute("data-options","active");
-  }
-
-  if (target.getAttribute('aria-expanded') === 'true'){
-    target.setAttribute('aria-expanded', 'false');
-    toggleDropDown(false);
-    clearOptions();
-  } else {
-    target.setAttribute('aria-expanded', 'true');
-    toggleDropDown(true);
-    ourtable[0].setAttribute("data-options","active");
-  }
+function openOptions (target: any) {
+  toggleAriaExpanded(filesTable, target as Element)
+  data.dropdownOpen.value = true
+}
+function closeOptions () {
+  data.dropdownOpen.value = false
 }
 
-function clearOptions(){
-  const ourtable = document.getElementsByClassName("files-table");
-  ourtable[0].setAttribute("data-options","");
-}
+onMounted(() => {
+  filesTable = document.getElementsByClassName('files-table')[0]
+})
 </script>
 
 <style lang="scss"></style>

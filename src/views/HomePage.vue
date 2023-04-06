@@ -10,7 +10,6 @@
             :key="index"
             :icon="item.icon"
             :label="item.label"
-            :desc="item.desc"
             :path="item.path"
             class="custom-states"
           />
@@ -21,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import HomePageTile from "@/components/HomePageTile.vue";
+import HomePageTile from "@/components/Tiles/HomePageTile.vue";
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import { navOptions } from '@/helpers/listOptions'
 import type { INavOption } from '@/helpers/listOptions'

@@ -23,20 +23,28 @@ export function sortReversed(a: string, b: string): -1 | 0 | 1 {
 }
 export function formatFileSize (size: number): string {
   // raw size is in Bytes
-  let fileSize
-  let fileUnit
-  if (size > 1073741824) {
-    fileSize = size / 1073741824
-    fileUnit = 'GB'
-  } else if (size > 1048576) {
-    fileSize = size / 1048576
-    fileUnit = 'MB'
-  } else if (size > 1024) {
-    fileSize = size / 1024
-    fileUnit = 'KB'
-  } else {
-    fileSize = size
-    fileUnit = 'B'
+  let fileSize: number
+  let fileUnit: string
+  switch (true) {
+    case size >= 1000000000000:
+      fileSize = size / 1000000000000
+      fileUnit = 'TB'
+      break
+    case size >= 1000000000:
+      fileSize = size / 1000000000
+      fileUnit = 'GB'
+      break
+    case size >= 1000000:
+      fileSize = size / 1000000
+      fileUnit = 'MB'
+      break
+    case size >= 1000:
+      fileSize = size / 1000
+      fileUnit = 'KB'
+      break
+    default:
+      fileSize = size
+      fileUnit = 'B'
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
@@ -46,6 +54,14 @@ export function parseExpiration (blockCount: number, ): string {
 }
 export async function setDelay (amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
+}
+export function downloadAsFile (file: File) {
+  const aTag: any = document.createElement('a')
+  aTag.href = URL.createObjectURL(file)
+  aTag.download = file.name
+  aTag.target = 'download-shell'
+  aTag.click()
+  URL.revokeObjectURL(aTag.href)
 }
 
 export function toggleAriaExpanded (dataElement: Element, target: Element): boolean {

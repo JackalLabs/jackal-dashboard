@@ -36,9 +36,10 @@
             v-for="(fileMeta, index) in files"
             :key="index"
           >
-            <SingleFileLineItem
+            <SingleFileUnified
               :activeStore="props.activeStore"
               :meta="fileMeta"
+              :isLine="true"
             />
           </tr>
           </tbody>
@@ -62,11 +63,12 @@
       </button>
       <ul class="tiles files">
         <template v-if="files.length > 0">
-          <SingleFileTileItem
+          <SingleFileUnified
             v-for="(fileMeta, index) in files"
             :key="index"
             :activeStore="props.activeStore"
             :meta="fileMeta"
+            :isLine="false"
           />
         </template>
 
@@ -81,12 +83,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
-import type { IFileMeta } from 'jackal.js'
-import SingleFileLineItem from '@/components/Storage/SingleFileLineItem.vue'
-import SingleFileTileItem from '@/components/Storage/SingleFileTileItem.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus from '@/helpers/eventBus'
 import { miscSvgList } from '@/helpers/globals'
+import SingleFileUnified from '@/components/Storage/SingleFileUnified.vue'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
