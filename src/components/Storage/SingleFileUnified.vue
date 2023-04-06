@@ -135,12 +135,7 @@ const data: IDataStore = {
       svg: 'delete',
       label: 'Delete',
       func: 'deleteFile'
-    },
-    {
-      svg: 'cancel',
-      label: 'Cancel',
-      func: 'cancel'
-    },
+    }
   ],
   previewFileSrc: ref(''),
   dropdownOpen: ref(false)
@@ -156,9 +151,6 @@ async function callMenuFunc (funcName: string) {
       break
     case 'deleteFile':
       await deleteFile()
-      break
-    case 'cancel':
-      await closeOptions()
       break
     default:
       console.error('Function Selection Error')
