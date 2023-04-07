@@ -29,7 +29,7 @@
       <!--      End Top Line-->
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
       <span>{{ data.cleanName }}</span>
-      <p>Expires: {{ data.expiration }}</p>
+      <p>Expires: {{ formatExpiration() }}</p>
       <hr />
       <p>Price: {{ displayPrice() }}</p>
       <template
@@ -61,7 +61,7 @@ import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
-import { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
+import type { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
 import { parseExpiration } from '@/helpers/util'
 
 const props = defineProps<{

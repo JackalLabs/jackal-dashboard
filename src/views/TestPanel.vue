@@ -215,6 +215,7 @@
       <aside>
         <StorageMenu
           :activeStore="props.activeStore"
+          :processQueuePrep="() => {}"
           :queueList="queueList"
         />
         <div class="box">
@@ -247,8 +248,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { Ref } from 'vue'
 import StorageMenu from '@/components/Storage/StorageMenu.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -262,7 +261,7 @@ import DocFileIcon from '@/assets/svg/icons/DocFileIcon.vue'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 const error = false
 const message = 'this is a message'
-const queueList = []
+const queueList: string[] = []
 
 const failureMessage = 'This is a Failure'
 const successMessage = 'This is a Success'

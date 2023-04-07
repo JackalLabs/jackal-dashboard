@@ -37,7 +37,7 @@
 <!--      End Top Line-->
 <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
       <span>{{ props.meta.name }}</span>
-      <p>Expires: {{ data.expiration }}</p>
+      <p>Expires: {{ formatExpiration() }}</p>
     </div>
   </li>
 </template>
