@@ -30,7 +30,10 @@
               aria-controls="ownedtabpanel"
               @click="changeActiveTab($event.currentTarget)"
             >
-              <h2>Owned RNS Addresses</h2>
+              <span class="icon" aria-hidden="true">
+                <component :is="miscSvgList.vault" />
+              </span>
+              <h2>My RNS Vault</h2>
             </button>
             <button
               id="market-tab"
@@ -60,54 +63,26 @@
               @click="openRegistration">
               Register
             </button>
-            <table class="files-table">
-              <thead>
-                <tr>
-                  <th scop="col" aria-sort="ascending">
-  <!--                  Blank space for offers icon-->
-                  </th>
-                  <th scop="col">
-                    <button type="button">
-                      RNS Address
-                    </button>
-                  </th>
-                  <th scop="col">
-                    <button type="button">
-                      Estimated Expiration
-                    </button>
-                  </th>
-                  <th scop="col">
-<!--                  Blank space for... something-->
-                  </th>
-                  <th scop="col">
-                    Options
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-if="data.freeRns.value"
-                >
-                  <RnsOwnedLineItem
-                    :activeStore="props.activeStore"
-                    :listed="false"
-                    :meta="data.freeRns.value"
-                    :build="buildNames"
-                  />
-                </tr>
-                <tr
-                  v-for="(name, index) in boughtRnsNames"
-                  :key="index"
-                >
-                  <RnsOwnedLineItem
-                    :activeStore="props.activeStore"
-                    :listed="!!rns.forSaleRns.value[`${name}.jkl`]"
-                    :meta="rns.boughtRns.value[name]"
-                    :build="buildNames"
-                  />
-                </tr>
-              </tbody>
-            </table>
+            <ul class="tiles rns-owned">
+              <template
+                v-if="data.freeRns.value"
+              >
+                <RnsOwnedTile
+                  :activeStore="props.activeStore"
+                  :listed="false"
+                  :meta="data.freeRns.value"
+                  :build="buildNames"
+                />
+              </template>
+              <RnsOwnedTile
+                v-for="(name, index) in boughtRnsNames"
+                :key="index"
+                :activeStore="props.activeStore"
+                :listed="!!rns.forSaleRns.value[`${name}.jkl`]"
+                :meta="rns.boughtRns.value[name]"
+                :build="buildNames"
+              />
+            </ul>
           </div>
 
           <div
@@ -117,43 +92,15 @@
             aria-labelledby="market-tab"
             v-if="data.currentTab.value === 'markettabpanel'"
           >
-            <table class="files-table">
-              <thead>
-              <tr>
-                <th scop="col" aria-sort="ascending">
-<!--                  Blank space for owned icon-->
-                </th>
-                <th scop="col">
-                  <button type="button">
-                    RNS Address
-                  </button>
-                </th>
-                <th scop="col">
-                  <button type="button">
-                    List Price
-                  </button>
-                </th>
-                <th scop="col">
-<!--                  Purchase Button-->
-                </th>
-                <th scop="col">
-                  Actions
-                </th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr
+            <ul class="tiles rns-market">
+              <RnsMarketTile
                 v-for="(name, index) in forSaleRnsNames"
                 :key="index"
-              >
-                <RnsMarketLineItem
-                  :activeStore="props.activeStore"
-                  :meta="rns.forSaleRns.value[name]"
-                  :build="buildNames"
-                />
-              </tr>
-              </tbody>
-            </table>
+                :activeStore="props.activeStore"
+                :meta="rns.forSaleRns.value[name]"
+                :build="buildNames"
+              />
+            </ul>
           </div>
         </main>
       </div>
@@ -177,9 +124,8 @@ import type {
 import { sortReversed, sortStandard, toggleAriaSelected } from '@/helpers/util'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
-import RnsOwnedLineItem from '@/components/rnsOwnedLineItem.vue'
-import RnsMarketLineItem from '@/components/rnsMarketLineItem.vue'
-
+import RnsOwnedTile from '@/components/Tiles/RnsOwnedTile.vue'
+import RnsMarketTile from '@/components/Tiles/RnsMarketTile.vue'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IRnsStore {
@@ -297,7 +243,10 @@ td {position:relative;}
 [role="tablist"] > button,
 [role="tablist"] > button > *  {display:inline-block; width:auto; vertical-align: middle;}
 
-
+.rns-owned {
+  display: flex;
+  flex-flow: row;
+}
 
 .primary-btn{
   padding: .5rem 2rem;
