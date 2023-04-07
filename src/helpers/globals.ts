@@ -47,6 +47,7 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
 import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 import TokensIcon from '@/assets/svg/TokensIcon.vue'
+import VaultIcon from '@/assets/svg/VaultIcon.vue'
 
 export const providerVersions: string[] = [
   '1.0.3', '1.0.4'
@@ -100,7 +101,8 @@ export const miscSvgList: { [name: string]: any } = {
   scrt: ScrtLogo,
   starHollow: StarHollowIcon,
   starSolid: StarSolidIcon,
-  tokens: TokensIcon
+  tokens: TokensIcon,
+  vault: VaultIcon
 }
 
 export const allSvgList: { [name: string]: any } = {

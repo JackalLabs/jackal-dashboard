@@ -77,7 +77,7 @@ import router from '@/router'
 import { downloadProgress } from '@/pseudovuex/siblingLinks'
 import DownloadMenu from '@/components/Storage/DownloadMenu.vue'
 import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
-import IUploadQueue from '@/interfaces/IUploadQueue'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
 import { FileUploadHandler } from 'jackal.js'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
