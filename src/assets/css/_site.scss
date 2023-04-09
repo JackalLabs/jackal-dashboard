@@ -121,3 +121,42 @@ body * {
 .cta[disabled]{
   opacity:.3;
 }
+
+
+[role="tablist"] {
+  display:block;
+  width:100%;
+}
+
+[role="tablist"] .primary-btn {
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+  padding: .5rem 2rem;
+  margin: 0.2rem;
+  border-radius: .5rem;  background-color: #258181;
+  color: #FFFFFF;
+  font-weight: bold;
+  border:1px solid transparent;
+}
+
+[role="tablist"] .primary-btn .icon{
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+}
+
+[role="tablist"] .primary-btn h2 {
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+  margin:0; 
+  padding:0 0 0 .5em;
+}
+
+
+[role="tablist"] .primary-btn:hover {
+  cursor: pointer;
+  // background-color: #0B152C; in appvue
+  border: 1px solid #078286;
+}

@@ -239,30 +239,19 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
+
 td {position:relative;}
-[role="tablist"] > button,
-[role="tablist"] > button > *  {display:inline-block; width:auto; vertical-align: middle;}
 
 .rns-owned {
   display: flex;
   flex-flow: row;
 }
 
-.primary-btn{
-  padding: .5rem 2rem;
-  margin: 0.2rem;
-  border-radius: .5rem;
-  // border: 1px solid #040D21; in app.vue
-  background-color: #258181;
-  color: #FFFFFF;
-  font-weight: bold;
-  border:1px solid transparent;
+[role="tabpanel"] .primary-btn {
+  width:auto;
 }
 
-.primary-btn:hover {
-  cursor: pointer;
-  // background-color: #0B152C; in appvue
-  border: 1px solid #078286;
-}
+
+
 
 </style>
