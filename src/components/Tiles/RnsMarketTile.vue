@@ -1,8 +1,7 @@
 <template>
   <li class="tile">
-    <div
-      class="home-page-tile custom-states"
-    >
+    <h3>{{ data.cleanName }}</h3>
+    <div>
       <!--      Top Line-->
       <div class="flags">
         <component
@@ -10,7 +9,7 @@
           :is="miscSvgList.starSolid"
         />
       </div>
-      <div v-outside="closeOptions">
+      <div class="disclosure-container" v-outside="closeOptions">
         <button
           type="button"
           class="disclosure-toggle menu"
@@ -21,6 +20,7 @@
           <component class="optionIcon" :is="miscSvgList['options']" />
         </button>
         <OptionsMenu
+
           v-if="data.dropdownOpen.value"
           :menuItems="activeMenuItems()"
           @selectFunc="callMenuFunc($event)"
@@ -28,7 +28,7 @@
       </div>
       <!--      End Top Line-->
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
-      <span>{{ data.cleanName }}</span>
+      
       <p>Expires: {{ formatExpiration() }}</p>
       <hr />
       <p>Price: {{ displayPrice() }}</p>
@@ -188,7 +188,38 @@ function showDetails () {}
 </script>
 
 <style lang="scss">
-.tile {
-  border: solid #3b4e6f;
+.rns-market li.tile {
+    position: relative;
+    padding: 0;
+    border: solid #3b4e6f;
 }
+
+.rns-market h3 {
+    text-transform: none;
+    line-height: 1;
+    margin: 0;
+    padding: .5rem 2rem .25rem .75rem;
+    text-align: left;
+    hyphens: auto;
+    background: #3b4e6f;
+    border-top-left-radius: .25em;
+    border-top-right-radius: .25em .5em;
+    overflow: hidden;
+    line-height: 1;
+    color: var(--clr-white);
+    min-height: 2.35em;
+}
+
+.rns-market .disclosure-toggle {
+    position: absolute;
+    top: 2px;
+    right: -6px;
+    transform: rotate(90deg);
+    color:var(--clr-white);
+}
+.rns-market .primary-btn {margin-bottom:.5em;}
+.rns-market .primary-btn+.primary-btn {
+    margin-left: 2px
+}
+
 </style>

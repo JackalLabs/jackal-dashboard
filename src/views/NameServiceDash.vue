@@ -250,6 +250,8 @@ td {position:relative;}
 [role="tabpanel"]#ownedtabpanel .primary-btn.register {
   background:var(--clr-blue-cadet); border-radius:2px;
   color: var(--clr-app-bg);
+  margin:2rem 0 1rem 1rem;
+  padding:.5rem;
 }
 
 

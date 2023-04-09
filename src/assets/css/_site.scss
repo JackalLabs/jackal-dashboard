@@ -192,3 +192,41 @@ body * {
 }
 
 [role="tabpanel"] .primary-btn {width:auto}
+
+
+
+.disclosure-container {}
+.disclosure-toggle {}
+
+.disclosure-content,
+.disclosure-container .disclosure-container {
+  position:absolute;
+  top:3em;
+  right:0;
+  background:var(--clr-nav-bg);
+  border:1px solid #3b4e6f;
+  padding:1em;
+
+}
+.disclosure-content ul,
+.disclosure-container .disclosure-container ul {
+  padding:0;
+  margin:0;
+}
+
+.disclosure-content ul li ,
+.disclosure-container .disclosure-container ul li {
+  text-align:left;
+  list-style-type:none;
+}
+
+.disclosure-content ul li button,
+.disclosure-container .disclosure-container ul li button {
+ padding:.5em;
+}
+
+.primary-btn {
+  padding:.5em 1em;
+  background:var(--clr-teal);
+  border-radius:.25em;
+}
