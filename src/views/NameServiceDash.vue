@@ -20,8 +20,8 @@
       <div class="main-container tabs">
         <main>
           <h1 id="tablabel">Retriever Name Service</h1>
-          <div role="tablist" aria-labelledby="tablabel" class="automatic">
-            <button
+          <ul role="tablist" aria-labelledby="tablabel" class="automatic">
+            <li><button
               id="owned-tab"
               class="primary-btn"
               type="button"
@@ -34,8 +34,8 @@
                 <component :is="miscSvgList.vault" />
               </span>
               <h2>My RNS Vault</h2>
-            </button>
-            <button
+            </button></li>
+          <li><button
               id="market-tab"
               class="primary-btn"
               type="button"
@@ -49,8 +49,9 @@
                 <component :is="miscSvgList.market" />
               </span>
               <h2>RNS Marketplace</h2>
-            </button>
-          </div>
+            </button></li>
+            <li class="spacer" role="presentation" aria-hidden="true"><!-- leave empty as last item--></li>
+          </ul>
           <div
             id="ownedtabpanel"
             role="tabpanel"
@@ -59,7 +60,7 @@
             v-if="data.currentTab.value === 'ownedtabpanel'"
           >
             <button
-              class="primary-btn"
+              class="primary-btn register"
               @click="openRegistration">
               Register
             </button>
@@ -239,7 +240,6 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-
 td {position:relative;}
 
 .rns-owned {
@@ -247,11 +247,10 @@ td {position:relative;}
   flex-flow: row;
 }
 
-[role="tabpanel"] .primary-btn {
-  width:auto;
+[role="tabpanel"]#ownedtabpanel .primary-btn.register {
+  background:var(--clr-blue-cadet); border-radius:2px;
+  color: var(--clr-app-bg);
 }
-
-
 
 
 </style>

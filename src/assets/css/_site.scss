@@ -122,10 +122,25 @@ body * {
   opacity:.3;
 }
 
+/*  TABS */
 
 [role="tablist"] {
-  display:block;
+  display:flex;
   width:100%;
+  padding:0;
+  margin:0;
+}
+
+[role="tablist"] > li {
+  list-style-type:none;
+  display:inline-block;
+  flex:0 0 auto;
+  margin-right:1px;
+}
+
+[role="tablist"] > li.spacer {
+  flex:1 1 1px; 
+  background-color:#258181;
 }
 
 [role="tablist"] .primary-btn {
@@ -133,11 +148,13 @@ body * {
   width:auto;
   vertical-align:middle;
   padding: .5rem 2rem;
-  margin: 0.2rem;
-  border-radius: .5rem;  background-color: #258181;
+  margin: 0;
+  border-radius: 0;  
+  background-color: #258181;
   color: #FFFFFF;
   font-weight: bold;
   border:1px solid transparent;
+  background-color:#258181;
 }
 
 [role="tablist"] .primary-btn .icon{
@@ -154,9 +171,24 @@ body * {
   padding:0 0 0 .5em;
 }
 
+[role="tablist"] .primary-btn:focus {
+  position:relative;
+}
 
 [role="tablist"] .primary-btn:hover {
   cursor: pointer;
   // background-color: #0B152C; in appvue
   border: 1px solid #078286;
 }
+
+[role="tablist"] .primary-btn[aria-selected="true"]{
+  background:none;
+  border-top:1px solid #258181;
+  border-left:1px solid #258181;
+}
+
+[curr-mode="light"] [role="tablist"] .primary-btn[aria-selected="true"]{
+  color:var(--clr-app-bg);
+}
+
+[role="tabpanel"] .primary-btn {width:auto}
