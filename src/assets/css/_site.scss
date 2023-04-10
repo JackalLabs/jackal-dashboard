@@ -121,3 +121,112 @@ body * {
 .cta[disabled]{
   opacity:.3;
 }
+
+/*  TABS */
+
+[role="tablist"] {
+  display:flex;
+  width:100%;
+  padding:0;
+  margin:0;
+}
+
+[role="tablist"] > li {
+  list-style-type:none;
+  display:inline-block;
+  flex:0 0 auto;
+  margin-right:1px;
+}
+
+[role="tablist"] > li.spacer {
+  flex:1 1 1px; 
+  background-color:#258181;
+}
+
+[role="tablist"] .primary-btn {
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+  padding: .5rem 2rem;
+  margin: 0;
+  border-radius: 0;  
+  background-color: #258181;
+  color: #FFFFFF;
+  font-weight: bold;
+  border:1px solid transparent;
+  background-color:#258181;
+}
+
+[role="tablist"] .primary-btn .icon{
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+}
+
+[role="tablist"] .primary-btn h2 {
+  display:inline-block;
+  width:auto;
+  vertical-align:middle;
+  margin:0; 
+  padding:0 0 0 .5em;
+}
+
+[role="tablist"] .primary-btn:focus {
+  position:relative;
+}
+
+[role="tablist"] .primary-btn:hover {
+  cursor: pointer;
+  // background-color: #0B152C; in appvue
+  border: 1px solid #078286;
+}
+
+[role="tablist"] .primary-btn[aria-selected="true"]{
+  background:none;
+  border-top:1px solid #258181;
+  border-left:1px solid #258181;
+}
+
+[curr-mode="light"] [role="tablist"] .primary-btn[aria-selected="true"]{
+  color:var(--clr-app-bg);
+}
+
+[role="tabpanel"] .primary-btn {width:auto}
+
+
+
+.disclosure-container {}
+.disclosure-toggle {}
+
+.disclosure-content,
+.disclosure-container .disclosure-container {
+  position:absolute;
+  top:3em;
+  right:0;
+  background:var(--clr-nav-bg);
+  border:1px solid #3b4e6f;
+  padding:1em;
+
+}
+.disclosure-content ul,
+.disclosure-container .disclosure-container ul {
+  padding:0;
+  margin:0;
+}
+
+.disclosure-content ul li ,
+.disclosure-container .disclosure-container ul li {
+  text-align:left;
+  list-style-type:none;
+}
+
+.disclosure-content ul li button,
+.disclosure-container .disclosure-container ul li button {
+ padding:.5em;
+}
+
+.primary-btn {
+  padding:.5em 1em;
+  background:var(--clr-teal);
+  border-radius:.25em;
+}

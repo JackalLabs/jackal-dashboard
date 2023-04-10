@@ -3,6 +3,10 @@
     <template v-slot:contents>
       <div class="registration-modal">
         <form>
+          <p>
+            Notice: Only alphanumeric characters, and the - or _ charaters are permitted in RNS addresses.
+            Any noncompliant characters will be automatically removed upon submission.
+          </p>
           <label for="registration-name">What Name?</label>
           <br />
           <input id="registration-name" v-model="rnsValues.name">
@@ -36,11 +40,17 @@ const rnsValues: IRnsValuesData = {
 
 function submitRegistration () {
   const final: IRnsRegistrationItem = {
-    nameToRegister: rnsValues.name,
+    nameToRegister: sanitizeRnsPurchase(rnsValues.name),
     yearsToRegister: Number(rnsValues.years) || 1,
     data: "{}"
   }
   props.func(final)
+}
+function sanitizeRnsPurchase (rns: string) {
+  const cleanRns = rns
+    .replace(/ /g, '_')
+    .replace(/[^\w-]/g, '')
+  return cleanRns
 }
 </script>
 
