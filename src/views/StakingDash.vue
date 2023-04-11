@@ -49,38 +49,14 @@
           aria-labelledby="staked-tab"
           v-if="data.currentTab.value === 'stakedtabpanel'"
         >
-          <table class="files-table">
-            <thead>
-            <tr>
-              <th scop="col">
-                <!--                  Blank space for validator icon-->
-              </th>
-              <th scop="col">
-                <span>Validator</span>
-              </th>
-              <th scop="col" aria-sort="descending">
-                <span>Voting Power</span>
-              </th>
-              <th scop="col">
-                <span>My Delegation (Rewards)</span>
-              </th>
-              <th scop="col">
-                Options
-              </th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr
-              v-for="(val, index) of data.allValidators"
+          <ul class="tiles staked-vals">
+            <ValidatorSummary
+              v-for="(val, index) of data.allDelegatorValidators"
               :key="index"
-            >
-              <ValidatorSummary
-                :govStuffs="props.activeStore.globalGov"
-                :validator="val"
-              />
-            </tr>
-            </tbody>
-          </table>
+              :activeStore="props.activeStore"
+              :validator="val"
+            />
+          </ul>
         </div>
 
         <div
@@ -90,6 +66,14 @@
           aria-labelledby="all-active-tab"
           v-if="data.currentTab.value === 'allactivetabpanel'"
         >
+          <ul class="tiles all-active-vals">
+            <ValidatorSummary
+              v-for="(val, index) of data.allValidators"
+              :key="index"
+              :activeStore="props.activeStore"
+              :validator="val"
+            />
+          </ul>
         </div>
 
         <div
@@ -176,5 +160,9 @@ const totalClaimable = await calculateClaimableTotal()
 <style lang="scss">
 ul {
   list-style-type: none;
+}
+div[role=tabpanel] {
+  overflow: auto;
+  height: calc(100vh - 150px);
 }
 </style>

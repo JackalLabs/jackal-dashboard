@@ -1,90 +1,162 @@
 <template>
-  <td>
-<!--    validator icon here-->
-  </td>
-  <td>
-    {{ props.validator.description.moniker }}
-  </td>
-  <td>
-    {{ props.validator.tokens }}
-  </td>
-  <td>
-    {{ props.validator.delegatorShares }}
-<!--my delegation/claimable goes here-->
-<!--    Claimable: {{ claimable }}-->
-  </td>
-  <td>
-    <button
-      type="button"
-      class="disclosure-toggle menu"
-      aria-controls=""
-      aria-expanded="false"
-      @click="toggleOptions($event.currentTarget)"
+  <li class="tile">
+    <h3>
+      <component :is="allSvgList.defaultValidator" />
+      {{ props.validator.description.moniker }}
+    </h3>
+    <table
+      class="files-table"
+      v-if="validator.tokens"
     >
-      <component class="optionIcon" :is="miscSvgList.options" />
-    </button>
-    <div v-if="data.dropdownOpen.value" class="disclosure-container">
-      <transition name="fade" appear>
-        <ul class="dropdown">
-          <li>
-            <button
-              type="button"
-              @click="xxx"
-            >
-              <span>Delegate</span>
-            </button>
-          </li>
-          <template v-if="true">
-            <li>
-              <button
-                type="button"
-                @click="xxx"
-              >
-                <span>Redelegate</span>
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                @click="xxx"
-              >
-                <span>Undelegate</span>
-              </button>
-            </li>
-          </template>
-        </ul>
-      </transition>
+      <thead>
+        <tr>
+          <th scop="col">
+            <span>Total Staked</span>
+          </th>
+          <th scop="col">
+            <span>Available Rewards</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span>{{ condenseLargeNumbers(props.validator.tokens) }}</span> $JKL
+          </td>
+          <td>
+            <span>{{ condenseLargeNumbers(props.validator.tokens) }}</span> $JKL
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tbd">
+      <p>
+        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }} (1 of 100)</span>
+      </p>
+      <p>
+        <span>Commission:
+          {{
+            (Number(props.validator.commission.commissionRates.rate) / 10000000000000000)
+              .toLocaleString(undefined, { maximumFractionDigits: 2 })
+          }}%
+        </span>
+      </p>
+      <p>
+        <span>Voting Rate?: tbd</span>
+      </p>
     </div>
-  </td>
+    <div v-outside="closeOptions" class="disclosure-container">
+      <button
+        type="button"
+        class="disclosure-toggle menu"
+        aria-controls=""
+        aria-expanded="false"
+        @click="openOptions($event.currentTarget)"
+      >
+        <component class="optionIcon" :is="miscSvgList['options']" />
+      </button>
+      <OptionsMenu
+        v-if="data.dropdownOpen.value"
+        :menuItems="activeMenuItems()"
+        @selectFunc="callMenuFunc($event)"
+      />
+    </div>
+  </li>
 </template>
 
 <script setup lang="ts">
-import { miscSvgList } from '@/helpers/globals'
-import type { IGovHandler, IStakingValidator } from 'jackal.js'
-import { toggleAriaExpanded } from '@/helpers/util'
+import { allSvgList, miscSvgList } from '@/helpers/globals'
+import type { IStakingValidator } from 'jackal.js'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
+import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import OptionsMenu from '@/components/OptionsMenu.vue'
 
 const props = defineProps<{
-  govStuffs: IGovHandler,
+  activeStore: IPseudovuex,
   validator: IStakingValidator
 }>()
 
 interface IDataStore {
+  menuItems: IOptionsMenuItem[],
   dropdownOpen: Ref<boolean>
 }
 
 const data: IDataStore = {
+  menuItems: [
+    {
+      label: 'Transfer',
+      func: 'transferRns'
+    },
+    {
+      label: 'Delete',
+      func: 'deleteRns'
+    }
+  ],
   dropdownOpen: ref(false)
 }
 
-function toggleOptions (target: any) {
-  const table = document.getElementsByClassName('files-table')[0]
-  data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
+function activeMenuItems () {
+  // if (props.meta.locked) {
+  //   return data.sharedMenuItems
+  // } else {
+  //   const items: IOptionsMenuItem[] = [];
+  //   (props.listed)
+  //     ? items.push({ label: 'Unlist', func: 'delistRns' })
+  //     : items.push({ label: 'List', func: 'listRns' })
+  //   items.push(...data.sharedMenuItems, ...data.menuItems)
+  //   return items
+  // }
+  return data.menuItems
 }
 
-function xxx () {
+async function callMenuFunc (funcName: string) {
+  console.log('hit')
+  switch (funcName) {
+    case 'listRns':
+      await listRns()
+      break
+    case 'delistRns':
+      await delistRns()
+      break
+    case 'renewRns':
+      await renewRns()
+      break
+    case 'manageRnsMeta':
+      await manageRnsMeta()
+      break
+    case 'transferRns':
+      await transferRns()
+      break
+    case 'deleteRns':
+      await deleteRecord()
+      break
+    default:
+      console.error('Function Selection Error')
+  }
+}
 
+function condenseLargeNumbers (rawNumber: string | number) {
+  const ujkl = 1000000
+  const workingNumber = (Number(rawNumber) / ujkl)
+  let final: number
+  let denom: string
+  switch (true) {
+    case workingNumber >= 1000000:
+      final = (workingNumber / 1000000)
+      denom = 'm'
+      break
+    case workingNumber >= 1000:
+      final = (workingNumber / 1000)
+      denom = 'k'
+      break
+    default:
+      final = workingNumber
+      denom = ''
+      break
+  }
+  return `${final.toLocaleString(undefined, { maximumFractionDigits: 2 })}${denom}`
 }
 
 async function calculateClaimable (validatorAddress: string) {
@@ -101,6 +173,14 @@ async function accessDelegatorValidatorDetails (validatorAddress: string) {
 async function delegatingTokens (validatorAddress: string, amount: number) {
   const token = await props.govStuffs.delegateTokens(validatorAddress, amount)
   return token
+}
+
+function openOptions (target: any) {
+  // toggleAriaExpanded(filesTable, target as Element)
+  data.dropdownOpen.value = true
+}
+function closeOptions () {
+  data.dropdownOpen.value = false
 }
 </script>
 
