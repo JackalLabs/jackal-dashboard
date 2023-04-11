@@ -68,7 +68,7 @@
         >
           <ul class="tiles all-active-vals">
             <ValidatorSummary
-              v-for="(val, index) of Object.values(data.allActiveValidators)"
+              v-for="(val, index) of Object.values(props.activeStore.getActiveValidators())"
               :key="index"
               :row="index + 1"
               :activeStore="props.activeStore"
@@ -99,10 +99,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 
-import ValidatorPanel from '@/components/Governance/ValidatorPanel.vue'
+// import ValidatorPanel from '@/components/Modals/ValidatorPanel.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -159,6 +159,12 @@ async function calculateClaimableTotal () {
   return (totalRewards / 1000000).toLocaleString()
 }
 const totalClaimable = await calculateClaimableTotal()
+
+onMounted(() => {
+  props.activeStore.refreshDelegatorValidators()
+  props.activeStore.refreshActiveValidators()
+  props.activeStore.refreshInactiveValidators()
+})
 
 // async function claimingDelegatorRewards (validatorAddresses: string[]) {
 //   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)

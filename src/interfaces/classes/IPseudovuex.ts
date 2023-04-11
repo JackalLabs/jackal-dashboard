@@ -1,7 +1,6 @@
 import type {
 	IAbciHandler,
 	IFileIo,
-	IFileMeta,
 	IFolderHandler,
 	IGovHandler,
 	IOracleHandler,
@@ -15,7 +14,8 @@ import type {
 import type {
 	IRnsBidHashMap,
 	IRnsExpandedForSaleHashMap,
-	IRnsOwnedHashMap
+	IRnsOwnedHashMap,
+	IStakingValidatorStakedMap
 } from "jackal.js/dist/interfaces"
 import type IRnsBidItem from "@/interfaces/IRnsBidItem"
 import type IRnsForSaleItem from "@/interfaces/IRnsForSaleItem"
@@ -51,6 +51,9 @@ export default interface IPseudovuex {
 	addQueueToExistingChildren(): void
 	addAndOpenFolder(follow: boolean): Promise<void>
 	setDarkMode(toggle: boolean): void
+	refreshDelegatorValidators(): Promise<void>
+	refreshActiveValidators(): Promise<void>
+	refreshInactiveValidators(): Promise<void>
 
 	/**
 	 * Getters
@@ -70,4 +73,8 @@ export default interface IPseudovuex {
 	getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
 	getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
 	getStoragePrice(space: number, duration: number): Promise<number>
+	getDelegatorValidators(): IStakingValidatorStakedMap
+	getActiveValidators(): IStakingValidatorStakedMap
+	getInactiveValidators(): IStakingValidatorStakedMap
+	getAllValidators(): IStakingValidatorStakedMap
 }

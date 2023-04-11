@@ -94,9 +94,9 @@ export function resetLocalStorage (): void {
   localStorage.clear()
 }
 
-export function condenseLargeNumbers (rawNumber: string | number) {
+export function condenseLargeNumbers (rawNumber?: string | number) {
   const ujkl = 1000000
-  const workingNumber = (Number(rawNumber) / ujkl)
+  const workingNumber = ((Number(rawNumber) || 0) / ujkl)
   let final: number
   let denom: string
   switch (true) {
