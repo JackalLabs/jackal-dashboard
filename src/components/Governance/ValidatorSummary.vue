@@ -1,12 +1,13 @@
 <template>
   <li class="tile">
     <h3>
+      {{ props.row }}
       <component :is="allSvgList.defaultValidator" />
       {{ props.validator.description.moniker }}
     </h3>
     <table
       class="files-table"
-      v-if="validator.tokens"
+      v-if="props.validator.stakedWith"
     >
       <thead>
         <tr>
@@ -21,29 +22,35 @@
       <tbody>
         <tr>
           <td>
-            <span>{{ condenseLargeNumbers(props.validator.tokens) }}</span> $JKL
+            <span>
+              {{
+                condenseLargeNumbers(props.validator.stakedDetails.balance.amount)
+              }}
+            </span> $JKL
           </td>
           <td>
-            <span>{{ condenseLargeNumbers(props.validator.tokens) }}</span> $JKL
+            <span>{{ condenseLargeNumbers(data.pendingRewards) }}</span> $JKL
           </td>
         </tr>
       </tbody>
     </table>
     <div class="tbd">
       <p>
-        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }} (1 of 100)</span>
+        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }}</span>
       </p>
       <p>
-        <span>Commission:
+        <span>
+          Commission:
           {{
             (Number(props.validator.commission.commissionRates.rate) / 10000000000000000)
               .toLocaleString(undefined, { maximumFractionDigits: 2 })
-          }}%
+          }}
+          %
         </span>
       </p>
-      <p>
-        <span>Voting Rate?: tbd</span>
-      </p>
+<!--      <p>-->
+<!--        <span>Voting Rate?: tbd</span>-->
+<!--      </p>-->
     </div>
     <div v-outside="closeOptions" class="disclosure-container">
       <button
@@ -53,7 +60,7 @@
         aria-expanded="false"
         @click="openOptions($event.currentTarget)"
       >
-        <component class="optionIcon" :is="miscSvgList['options']" />
+        <component class="optionIcon" :is="allSvgList.options" />
       </button>
       <OptionsMenu
         v-if="data.dropdownOpen.value"
@@ -61,118 +68,156 @@
         @selectFunc="callMenuFunc($event)"
       />
     </div>
+<!--    <DelegateModal v-if="data.viewDetails.value" :func="stakeToVal" />-->
+    <DelegateModal v-if="data.viewStake.value" :func="stakeToVal" />
+<!--    <DelegateModal v-if="data.viewUnstake.value" :func="stakeToVal" />-->
+<!--    <DelegateModal v-if="data.viewRedelegate.value" :func="stakeToVal" />-->
   </li>
 </template>
 
 <script setup lang="ts">
-import { allSvgList, miscSvgList } from '@/helpers/globals'
-import type { IStakingValidator } from 'jackal.js'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
+import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
 import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { allSvgList } from '@/helpers/globals'
+import { condenseLargeNumbers } from '@/helpers/util'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
+import DelegateModal from '@/components/Modals/DelegateModal.vue'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
-  validator: IStakingValidator
+  validator: IStakingValidatorStaked,
+  row: number
 }>()
 
 interface IDataStore {
   menuItems: IOptionsMenuItem[],
-  dropdownOpen: Ref<boolean>
+  stakedMenuItems: IOptionsMenuItem[],
+  dropdownOpen: Ref<boolean>,
+  pendingRewards: number,
+  viewDetails: Ref<boolean>,
+  viewStake: Ref<boolean>,
+  viewUnstake: Ref<boolean>,
+  viewRedelegate: Ref<boolean>
 }
 
 const data: IDataStore = {
   menuItems: [
     {
-      label: 'Transfer',
-      func: 'transferRns'
+      label: 'Details',
+      func: 'openDetails'
     },
     {
-      label: 'Delete',
-      func: 'deleteRns'
+      label: 'Stake',
+      func: 'openStake'
     }
   ],
-  dropdownOpen: ref(false)
+  stakedMenuItems: [
+    {
+      label: 'Unstake',
+      func: 'openUnstake'
+    },
+    {
+      label: 'Redelegate',
+      func: 'openRedelegate'
+    },
+    {
+      label: 'Claim',
+      func: 'claimRewards'
+    }
+  ],
+  dropdownOpen: ref(false),
+  pendingRewards: await props.activeStore.globalGov.getCondensedRewards(props.validator.operatorAddress),
+  viewDetails: ref(false),
+  viewStake: ref(false),
+  viewUnstake: ref(false),
+  viewRedelegate: ref(false)
 }
 
 function activeMenuItems () {
-  // if (props.meta.locked) {
-  //   return data.sharedMenuItems
-  // } else {
-  //   const items: IOptionsMenuItem[] = [];
-  //   (props.listed)
-  //     ? items.push({ label: 'Unlist', func: 'delistRns' })
-  //     : items.push({ label: 'List', func: 'listRns' })
-  //   items.push(...data.sharedMenuItems, ...data.menuItems)
-  //   return items
-  // }
-  return data.menuItems
+  if (props.validator.stakedWith) {
+    return [...data.menuItems, ...data.stakedMenuItems]
+  } else {
+    return data.menuItems
+  }
 }
 
 async function callMenuFunc (funcName: string) {
-  console.log('hit')
+  const { operatorAddress } = props.validator
   switch (funcName) {
-    case 'listRns':
-      await listRns()
+    case 'openDetails':
+      await openDetails()
       break
-    case 'delistRns':
-      await delistRns()
+    case 'openStake':
+      await openStake()
       break
-    case 'renewRns':
-      await renewRns()
+    case 'openUnstake':
+      await openUnstake()
       break
-    case 'manageRnsMeta':
-      await manageRnsMeta()
+    case 'openRedelegate':
+      await openRedelegate()
       break
-    case 'transferRns':
-      await transferRns()
-      break
-    case 'deleteRns':
-      await deleteRecord()
+    case 'claimRewards':
+      await claimRewards(operatorAddress)
       break
     default:
       console.error('Function Selection Error')
   }
 }
 
-function condenseLargeNumbers (rawNumber: string | number) {
-  const ujkl = 1000000
-  const workingNumber = (Number(rawNumber) / ujkl)
-  let final: number
-  let denom: string
-  switch (true) {
-    case workingNumber >= 1000000:
-      final = (workingNumber / 1000000)
-      denom = 'm'
-      break
-    case workingNumber >= 1000:
-      final = (workingNumber / 1000)
-      denom = 'k'
-      break
-    default:
-      final = workingNumber
-      denom = ''
-      break
+function openDetails () {
+  data.viewDetails.value = true
+}
+async function viewDetails (validatorAddress: string) {
+  // TODO - open details modal
+}
+function openStake () {
+  data.viewStake.value = true
+}
+async function stakeToVal (amount: number): Promise<void> {
+  data.viewStake.value = false
+  if (!amount) {
+    triggerAlertsEvent('Delegation Cancelled', true)
+    return
+  } else {
+    try {
+      triggerLoadingEvent('Submitting Delegation')
+      await props.activeStore.globalGov.delegateTokens(props.validator.operatorAddress, amount)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Delegation successful', false)
+    } catch (err) {
+      triggerLoadingEvent()
+      triggerAlertsEvent('Delegation failed', true)
+      alert(err)
+    }
   }
-  return `${final.toLocaleString(undefined, { maximumFractionDigits: 2 })}${denom}`
 }
-
-async function calculateClaimable (validatorAddress: string) {
-  const rewards = await props.govStuffs.getRewards(validatorAddress)
-  return (Number(rewards) / 1000000).toLocaleString()
+function openUnstake () {
+  data.viewUnstake.value = true
 }
-// const claimable = await calculateClaimable(props.operatorAddress)
-
-async function accessDelegatorValidatorDetails (validatorAddress: string) {
-  const result = await props.govStuffs.getDelegatorValidatorDetails(validatorAddress)
-  return result
+async function unstakeFromVal () {
+  // TODO - open unstaking modal
 }
-
-async function delegatingTokens (validatorAddress: string, amount: number) {
-  const token = await props.govStuffs.delegateTokens(validatorAddress, amount)
-  return token
+function openRedelegate () {
+  data.viewRedelegate.value = true
+}
+async function redelegateFromVal () {
+  // TODO - open redelegate modal
+}
+async function claimRewards (validatorAddress: string) {
+  try {
+    triggerLoadingEvent('Claiming Rewards')
+    await props.activeStore.globalGov.claimDelegatorRewards([validatorAddress])
+    triggerLoadingEvent()
+    triggerAlertsEvent('Rewards claimed', false)
+  } catch (err) {
+    triggerLoadingEvent()
+    triggerAlertsEvent('Rewards claiming failed', true)
+    alert(err)
+  }
 }
 
 function openOptions (target: any) {

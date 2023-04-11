@@ -93,3 +93,25 @@ export function writeLocalStorage (tag: string, value: string): void {
 export function resetLocalStorage (): void {
   localStorage.clear()
 }
+
+export function condenseLargeNumbers (rawNumber: string | number) {
+  const ujkl = 1000000
+  const workingNumber = (Number(rawNumber) / ujkl)
+  let final: number
+  let denom: string
+  switch (true) {
+    case workingNumber >= 1000000:
+      final = (workingNumber / 1000000)
+      denom = 'm'
+      break
+    case workingNumber >= 1000:
+      final = (workingNumber / 1000)
+      denom = 'k'
+      break
+    default:
+      final = workingNumber
+      denom = ''
+      break
+  }
+  return `${final.toLocaleString(undefined, {maximumFractionDigits: 2})}${denom}`
+}

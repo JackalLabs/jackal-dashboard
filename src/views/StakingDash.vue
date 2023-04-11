@@ -49,14 +49,14 @@
           aria-labelledby="staked-tab"
           v-if="data.currentTab.value === 'stakedtabpanel'"
         >
-          <ul class="tiles staked-vals">
-            <ValidatorSummary
-              v-for="(val, index) of data.allDelegatorValidators"
-              :key="index"
-              :activeStore="props.activeStore"
-              :validator="val"
-            />
-          </ul>
+<!--          <ul class="tiles staked-vals">-->
+<!--            <ValidatorSummary-->
+<!--              v-for="(val, index) of data.allDelegatorValidators"-->
+<!--              :key="index"-->
+<!--              :activeStore="props.activeStore"-->
+<!--              :validator="val"-->
+<!--            />-->
+<!--          </ul>-->
         </div>
 
         <div
@@ -68,8 +68,9 @@
         >
           <ul class="tiles all-active-vals">
             <ValidatorSummary
-              v-for="(val, index) of data.allValidators"
+              v-for="(val, index) of Object.values(data.allActiveValidators)"
               :key="index"
+              :row="index + 1"
               :activeStore="props.activeStore"
               :validator="val"
             />
@@ -84,13 +85,20 @@
           v-if="data.currentTab.value === 'allinactivetabpanel'"
         >
         </div>
+<!--        <ul class="tiles all-active-vals">-->
+<!--          <ValidatorSummary-->
+<!--            v-for="(val, index) of data.allInactiveValidators"-->
+<!--            :key="index"-->
+<!--            :activeStore="props.activeStore"-->
+<!--            :validator="val"-->
+<!--          />-->
+<!--        </ul>-->
       </main>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { IStakingValidator } from 'jackal.js'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 
@@ -98,7 +106,7 @@ import ValidatorPanel from '@/components/Governance/ValidatorPanel.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { ICoin } from 'jackal.js/dist/interfaces'
+import type { ICoin, IStakingValidatorStakedMap } from 'jackal.js/dist/interfaces'
 import { toggleAriaSelected } from '@/helpers/util'
 import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
 
@@ -111,9 +119,10 @@ interface IDataStore {
 
   jklBalance: Ref<string>,
   stakedTotal: Ref<string>,
-  claimableTotal: Ref<string>,
-  allDelegatorValidators: IStakingValidator[],
-  allValidators: IStakingValidator[]
+  claimableTotal: Ref<number>,
+  allDelegatorValidators: IStakingValidatorStakedMap,
+  allActiveValidators: IStakingValidatorStakedMap,
+  allInactiveValidators: IStakingValidatorStakedMap
 }
 
 const data: IDataStore = {
@@ -122,9 +131,10 @@ const data: IDataStore = {
   currentTabParentId: ref('staked-tab'),
   jklBalance: ref(await props.activeStore.getJackalBalance()),
   stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
-  claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
-  allDelegatorValidators: await props.activeStore.globalGov.getAllDelegatorValidatorDetails(),
-  allValidators: await props.activeStore.globalGov.getAllValidatorDetails('bonded')
+  claimableTotal: ref(await props.activeStore.globalGov.getCondensedTotalRewards()),
+  allDelegatorValidators: await props.activeStore.globalGov.getStakedValidatorDetailsMap(),
+  allActiveValidators: await props.activeStore.globalGov.getMergedValidatorDetailsStakedMap('BONDED'),
+  allInactiveValidators: await props.activeStore.globalGov.getInactiveMergedValidatorDetailsStakedMap()
 }
 
 function changeActiveTab (target: any): void {
@@ -154,7 +164,6 @@ const totalClaimable = await calculateClaimableTotal()
 //   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
 //   return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
 // }
-
 </script>
 
 <style lang="scss">
