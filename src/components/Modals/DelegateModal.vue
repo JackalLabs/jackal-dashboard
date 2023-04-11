@@ -1,13 +1,17 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="registration-modal">
+      <div class="delegation-modal">
+        <h4>Delegate</h4>
+        <p>
+          Current delegation: {{ props.currentDelegation }} $JKL
+        </p>
         <form>
           <label for="delegation-amount">How much $JKL?</label>
           <br />
           <input id="delegation-amount" v-model="amount">
           <br />
-          <button type="button" @click="submitRegistration">Submit</button>
+          <button type="button" @click="submitDelegation">Submit</button>
           <button type="button" @click="props.func(null)">Cancel</button>
         </form>
       </div>
@@ -17,11 +21,12 @@
 
 <script setup lang="ts">
 import PopupModal from '@/components/Modals/PopupModal.vue'
+import { ref } from 'vue'
 
-const props = defineProps<{ func: any }>()
-let amount: string
+const props = defineProps<{ currentDelegation: string, func: any }>()
+const amount = ref('')
 
-function submitRegistration () {
+function submitDelegation () {
   const final = Number(amount) * 1000000
   props.func(final)
 }
