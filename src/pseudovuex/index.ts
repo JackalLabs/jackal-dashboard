@@ -283,6 +283,17 @@ export default class PStore implements IPseudovuex {
 		return this.downloads[name] || null
 	}
 
+	async getJklPrice (): Promise<number> {
+		return await this.globalOracle
+			.getFeed('jklprice')
+			.then((resp) => {
+				return Number(JSON.parse(resp.data).price)
+			})
+			.catch((err) => {
+				throw err
+			})
+
+	}
 	async getStoragePrice(space: number, duration: number): Promise<number> {
 		return await this.globalStorage
 			.getStorageJklPrice(space, duration)

@@ -62,6 +62,7 @@ export default interface IPseudovuex {
 	getJackalBalance(): Promise<string>
 	getTotalClaimableRewards(): Promise<string>
 	rnsToBech32(rns: string): Promise<string>
+	getJklPrice (): Promise<number>
 	getStorageBilling(): boolean
 	getCurrentStorageLevel(): Promise<IPayData>
 	getSingleBid(index: string): Promise<IRnsBidItem>
