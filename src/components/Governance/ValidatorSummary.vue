@@ -5,9 +5,13 @@
       <component :is="allSvgList.defaultValidator" />
       {{ props.validator.description.moniker }}
     </h3>
+<!--    <table-->
+<!--      class="files-table"-->
+<!--      v-if="props.validator.stakedWith"-->
+<!--    >-->
     <table
       class="files-table"
-      v-if="props.validator.stakedWith"
+      v-if="true"
     >
       <thead>
         <tr>
@@ -22,11 +26,7 @@
       <tbody>
         <tr>
           <td>
-            <span>
-              {{
-                condenseLargeNumbers(props.validator.stakedDetails.balance.amount)
-              }}
-            </span> $JKL
+            <span>{{ data.delegation }}</span> $JKL
           </td>
           <td>
             <span>{{ condenseLargeNumbers(data.pendingRewards) }}</span> $JKL
@@ -69,9 +69,23 @@
       />
     </div>
 <!--    <DelegateModal v-if="data.viewDetails.value" :func="stakeToVal" />-->
-    <DelegateModal v-if="data.viewStake.value" :func="stakeToVal" />
-<!--    <DelegateModal v-if="data.viewUnstake.value" :func="stakeToVal" />-->
-<!--    <DelegateModal v-if="data.viewRedelegate.value" :func="stakeToVal" />-->
+    <DelegateModal
+      v-if="data.viewStake.value"
+      :currentDelegation="data.delegation"
+      :func="stakeToVal"
+    />
+    <UndelegateModal
+      v-if="data.viewUnstake.value"
+      :currentDelegation="data.delegation"
+      :func="unstakeFromVal"
+    />
+    <RedelegateModal
+      v-if="data.viewRedelegate.value"
+      :activeStore="props.activeStore"
+      :currentDelegation="data.delegation"
+      :selectedValidator="props.validator.operatorAddress"
+      :func="redelegateFromVal"
+    />
   </li>
 </template>
 
@@ -86,6 +100,8 @@ import { condenseLargeNumbers } from '@/helpers/util'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
 import DelegateModal from '@/components/Modals/DelegateModal.vue'
+import UndelegateModal from '@/components/Modals/UndelegateModal.vue'
+import RedelegateModal from '@/components/Modals/RedelegateModal.vue'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -98,6 +114,7 @@ interface IDataStore {
   stakedMenuItems: IOptionsMenuItem[],
   dropdownOpen: Ref<boolean>,
   pendingRewards: number,
+  delegation: string,
   viewDetails: Ref<boolean>,
   viewStake: Ref<boolean>,
   viewUnstake: Ref<boolean>,
@@ -131,6 +148,7 @@ const data: IDataStore = {
   ],
   dropdownOpen: ref(false),
   pendingRewards: await props.activeStore.globalGov.getCondensedRewards(props.validator.operatorAddress),
+  delegation: condenseLargeNumbers(props.validator.stakedDetails?.balance.amount),
   viewDetails: ref(false),
   viewStake: ref(false),
   viewUnstake: ref(false),
@@ -138,7 +156,8 @@ const data: IDataStore = {
 }
 
 function activeMenuItems () {
-  if (props.validator.stakedWith) {
+  // if (props.validator.stakedWith) {
+    if (true) {
     return [...data.menuItems, ...data.stakedMenuItems]
   } else {
     return data.menuItems
@@ -198,14 +217,44 @@ async function stakeToVal (amount: number): Promise<void> {
 function openUnstake () {
   data.viewUnstake.value = true
 }
-async function unstakeFromVal () {
-  // TODO - open unstaking modal
+async function unstakeFromVal (amount: number) {
+  data.viewUnstake.value = false
+  if (!amount) {
+    triggerAlertsEvent('Undelegation Cancelled', true)
+    return
+  } else {
+    try {
+      triggerLoadingEvent('Submitting Undelegation')
+      await props.activeStore.globalGov.undelegateTokens(props.validator.operatorAddress, amount)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Undelegation successful', false)
+    } catch (err) {
+      triggerLoadingEvent()
+      triggerAlertsEvent('Undelegation failed', true)
+      alert(err)
+    }
+  }
 }
 function openRedelegate () {
   data.viewRedelegate.value = true
 }
-async function redelegateFromVal () {
-  // TODO - open redelegate modal
+async function redelegateFromVal (val: string, amt: number) {
+  data.viewRedelegate.value = false
+  if (!val || !amt) {
+    triggerAlertsEvent('Redelegation Cancelled', true)
+    return
+  } else {
+    try {
+      triggerLoadingEvent('Submitting Redelegation')
+      await props.activeStore.globalGov.redelegateTokens(props.validator.operatorAddress, val, amt)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Redelegation successful', false)
+    } catch (err) {
+      triggerLoadingEvent()
+      triggerAlertsEvent('Redelegation failed', true)
+      alert(err)
+    }
+  }
 }
 async function claimRewards (validatorAddress: string) {
   try {

@@ -1,37 +1,39 @@
 <template>
-    <div class="card">
-        <div>operatorAddress: {{ props.operatorAddress }}</div><br />
-        <div v-if="validatorDetailsNotHidden">
-          <div>consensusPubkey: {{ validatorDetails.consensusPubkey }}</div><br />
-          <div>status: {{ validatorDetails.status }}</div><br />
-          <div>tokens: {{ validatorDetails.tokens }}</div><br />
-          <div>description: {{ validatorDetails.description }}</div><br />
-          <div>unbondingHeight: {{ validatorDetails.unbondingHeight }}</div><br />
-          <div>unbondingTime: {{ validatorDetails.unbondingTime }}</div><br />
-          <div>commissionRate: {{ validatorDetails.commissionRate }}</div><br />
-          <div>commissionMaxRate: {{ validatorDetails.commissionMaxRate }}</div><br />
-          <div>commissionMaxChangeRate: {{ validatorDetails.commissionMaxChangeRate }}</div><br />
-          <div>commissionUpdateTime: {{ validatorDetails.commissionUpdateTime }}</div><br />
-          <div>minSelfDelegation: {{ validatorDetails.minSelfDelegation }}</div><br />
-        </div>
-        <div v-else></div>
-        <button
-            class="primary-btn"
-            @click="delegatingTokens(props.operatorAddress, 1)">
-            Delegate
-        </button>
-        <button
-            class="primary-btn"
-            @click="accessDelegatorValidatorDetails(props.operatorAddress)">
-            Access Delegator Validator Details
-        </button>
-        <button
-            class="primary-btn"
-            @click="toggleValidatorDetails(validatorDetailsNotHidden)">
-            Access Validator Details
-        </button>
-        <div>Claimable: {{ claimable }}</div>
-    </div>
+  <PopupModal>
+    <template v-slot:contents>
+      <div>operatorAddress: {{ props.operatorAddress }}</div><br />
+      <div v-if="validatorDetailsNotHidden">
+        <div>consensusPubkey: {{ validatorDetails.consensusPubkey }}</div><br />
+        <div>status: {{ validatorDetails.status }}</div><br />
+        <div>tokens: {{ validatorDetails.tokens }}</div><br />
+        <div>description: {{ validatorDetails.description }}</div><br />
+        <div>unbondingHeight: {{ validatorDetails.unbondingHeight }}</div><br />
+        <div>unbondingTime: {{ validatorDetails.unbondingTime }}</div><br />
+        <div>commissionRate: {{ validatorDetails.commissionRate }}</div><br />
+        <div>commissionMaxRate: {{ validatorDetails.commissionMaxRate }}</div><br />
+        <div>commissionMaxChangeRate: {{ validatorDetails.commissionMaxChangeRate }}</div><br />
+        <div>commissionUpdateTime: {{ validatorDetails.commissionUpdateTime }}</div><br />
+        <div>minSelfDelegation: {{ validatorDetails.minSelfDelegation }}</div><br />
+      </div>
+      <div v-else></div>
+      <button
+        class="primary-btn"
+        @click="delegatingTokens(props.operatorAddress, 1)">
+        Delegate
+      </button>
+      <button
+        class="primary-btn"
+        @click="accessDelegatorValidatorDetails(props.operatorAddress)">
+        Access Delegator Validator Details
+      </button>
+      <button
+        class="primary-btn"
+        @click="toggleValidatorDetails(validatorDetailsNotHidden)">
+        Access Validator Details
+      </button>
+      <div>Claimable: {{ claimable }}</div>
+    </template>
+  </PopupModal>
 </template>
 
 <script setup lang="ts">
@@ -39,7 +41,7 @@ import type IValidatorDescription from 'jackal.js/dist/interfaces/IValidatorDesc
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type { IGovHandler } from 'jackal.js';
 
-const props = defineProps<{ 
+const props = defineProps<{
     operatorAddress: string,
     govStuffs: IGovHandler
 }>()
