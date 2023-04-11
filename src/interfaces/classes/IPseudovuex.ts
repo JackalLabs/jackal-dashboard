@@ -60,7 +60,6 @@ export default interface IPseudovuex {
 	getChildDirs(): string[]
 	getCompletedDownload(name: string): File | null
 	getJackalBalance(): Promise<string>
-	getTotalClaimableRewards(): Promise<string>
 	rnsToBech32(rns: string): Promise<string>
 	getJklPrice (): Promise<number>
 	getStorageBilling(): boolean

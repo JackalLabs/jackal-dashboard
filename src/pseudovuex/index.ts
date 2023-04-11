@@ -309,15 +309,6 @@ export default class PStore implements IPseudovuex {
 		})
 	}
 
-	async getTotalClaimableRewards(): Promise<string> {
-		const rewards = await this.globalGov.getTotalRewards()
-		const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
-			acc += Number(coin.amount)
-			return acc
-		}, 0)
-		return (totalRewards / 1000000).toLocaleString()
-	}
-
 	async rnsToBech32(rns: string): Promise<string> {
 		return (await this.globalRns.findMatchingAddress(rns)) || ""
 	}
