@@ -1,116 +1,45 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div>operatorAddress: {{ props.operatorAddress }}</div><br />
-      <div v-if="validatorDetailsNotHidden">
-        <div>consensusPubkey: {{ validatorDetails.consensusPubkey }}</div><br />
-        <div>status: {{ validatorDetails.status }}</div><br />
-        <div>tokens: {{ validatorDetails.tokens }}</div><br />
-        <div>description: {{ validatorDetails.description }}</div><br />
-        <div>unbondingHeight: {{ validatorDetails.unbondingHeight }}</div><br />
-        <div>unbondingTime: {{ validatorDetails.unbondingTime }}</div><br />
-        <div>commissionRate: {{ validatorDetails.commissionRate }}</div><br />
-        <div>commissionMaxRate: {{ validatorDetails.commissionMaxRate }}</div><br />
-        <div>commissionMaxChangeRate: {{ validatorDetails.commissionMaxChangeRate }}</div><br />
-        <div>commissionUpdateTime: {{ validatorDetails.commissionUpdateTime }}</div><br />
-        <div>minSelfDelegation: {{ validatorDetails.minSelfDelegation }}</div><br />
+      <div class="validator-details-modal">
+<!--        TODO - add validator logo-->
+        <h4>{{ props.validator.description.moniker }}</h4>
+        <p>
+          Website: {{ props.validator.description.website }}
+          Contact: {{ props.validator.description.securityContact }}
+<!--          TODO - Uptime: {{  }}-->
+          Bonded Tokens: {{ condenseLargeNumbers(props.validator.tokens) }} $JKL
+          Commission Rate: {{ parseCommission() }}%
+<!--          TODO - Voting Rate: {{  }}-->
+        </p>
+        <p>
+          About: {{ props.validator.description.details }}
+        </p>
+        <p>
+          Status: {{ props.validator.status }}<span v-if="props.validator.jailed"> (JAILED)</span>
+          <template v-if="props.validator.unbondingHeight > 0">
+            Unbond Height: {{ props.validator.unbondingHeight }}
+            Unbond Time: {{ props.validator.unbondingTime.toLocaleString() }}
+          </template>
+        </p>
+        <button class="primary-btn" @click="props.func()">Close</button>
       </div>
-      <div v-else></div>
-      <button
-        class="primary-btn"
-        @click="delegatingTokens(props.operatorAddress, 1)">
-        Delegate
-      </button>
-      <button
-        class="primary-btn"
-        @click="accessDelegatorValidatorDetails(props.operatorAddress)">
-        Access Delegator Validator Details
-      </button>
-      <button
-        class="primary-btn"
-        @click="toggleValidatorDetails(validatorDetailsNotHidden)">
-        Access Validator Details
-      </button>
-      <div>Claimable: {{ claimable }}</div>
     </template>
   </PopupModal>
 </template>
 
 <script setup lang="ts">
-import type IValidatorDescription from 'jackal.js/dist/interfaces/IValidatorDescription';
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { IGovHandler } from 'jackal.js';
+import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
+import { condenseLargeNumbers } from 'src/helpers/util'
 
 const props = defineProps<{
-    operatorAddress: string,
-    govStuffs: IGovHandler
+  validator: IStakingValidatorStaked,
+  func: any
 }>()
 
-interface ValidatorDetails {
-  operatorAddress: string,
-  consensusPubkey: any,
-  jailed: boolean,
-  status: number,
-  tokens: string,
-  delegatorShares: string,
-  description: IValidatorDescription,
-  unbondingHeight: number,
-  unbondingTime: Date,
-  commissionRate: string,
-  commissionMaxRate: string,
-  commissionMaxChangeRate: string,
-  commissionUpdateTime: Date,
-  minSelfDelegation: string,
-}
-
-let validatorDetails = <ValidatorDetails>{}
-
-let validatorDetailsNotHidden: boolean = false
-
-const toggleValidatorDetails = (validatorDetailsNotHidden: boolean) => {
-  if (Object.keys(validatorDetails).length === 0) {
-    console.log('Hi')
-    accessValidatorDetails(props.operatorAddress)
-  }
-  console.log('Ho')
-
-  console.log('rrtrtr', validatorDetails)
-
-  validatorDetailsNotHidden = !validatorDetailsNotHidden
-}
-
-async function accessValidatorDetails (validatorAddress: string) {
-  const result = await props.govStuffs.getValidatorDetails(validatorAddress)
-  validatorDetails.operatorAddress = result.operatorAddress
-  validatorDetails.consensusPubkey = result.consensusPubkey
-  validatorDetails.jailed = result.jailed
-  validatorDetails.status = result.status
-  validatorDetails.tokens = result.tokens
-  validatorDetails.delegatorShares = result.delegatorShares
-  validatorDetails.description = result.description
-  validatorDetails.unbondingHeight = result.unbondingHeight
-  validatorDetails.unbondingTime = result.unbondingTime
-  validatorDetails.commissionRate = result.commission.commissionRates.rate
-  validatorDetails.commissionMaxRate = result.commission.commissionRates.maxRate
-  validatorDetails.commissionMaxChangeRate = result.commission.commissionRates.maxChangeRate
-  validatorDetails.commissionUpdateTime = result.commission.updateTime
-  validatorDetails.minSelfDelegation = result.minSelfDelegation
-}
-
-async function calculateClaimable (validatorAddress: string) {
-  const rewards = await props.govStuffs.getRewards(validatorAddress)
-  return (Number(rewards) / 1000000).toLocaleString()
-}
-const claimable = await calculateClaimable(props.operatorAddress)
-
-async function accessDelegatorValidatorDetails (validatorAddress: string) {
-  const result = await props.govStuffs.getDelegatorValidatorDetails(validatorAddress)
-  return result
-}
-
-async function delegatingTokens (validatorAddress: string, amount: number) {
-  const token = await props.govStuffs.delegateTokens(validatorAddress, amount)
-  return token
+function parseCommission () {
+  const rate = Number(props.validator.commission.commissionRates.rate)
+  return (rate / 10000000000000000).toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
 </script>
 

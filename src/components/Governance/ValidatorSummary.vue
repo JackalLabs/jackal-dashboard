@@ -36,20 +36,15 @@
     </table>
     <div class="tbd">
       <p>
-        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }}</span>
+        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }} $JKL</span>
       </p>
       <p>
         <span>
-          Commission:
-          {{
-            (Number(props.validator.commission.commissionRates.rate) / 10000000000000000)
-              .toLocaleString(undefined, { maximumFractionDigits: 2 })
-          }}
-          %
+          Commission: {{ parseCommission() }}%
         </span>
       </p>
 <!--      <p>-->
-<!--        <span>Voting Rate?: tbd</span>-->
+<!--        TODO - <span>Voting Rate?: tbd</span>-->
 <!--      </p>-->
     </div>
     <div v-outside="closeOptions" class="disclosure-container">
@@ -68,7 +63,11 @@
         @selectFunc="callMenuFunc($event)"
       />
     </div>
-<!--    <DelegateModal v-if="data.viewDetails.value" :func="stakeToVal" />-->
+    <ValidatorDetailsModal
+      v-if="data.viewDetails.value"
+      :validator="props.validator"
+      :func="closeDetails"
+    />
     <DelegateModal
       v-if="data.viewStake.value"
       :currentDelegation="data.delegation"
@@ -102,6 +101,7 @@ import OptionsMenu from '@/components/OptionsMenu.vue'
 import DelegateModal from '@/components/Modals/DelegateModal.vue'
 import UndelegateModal from '@/components/Modals/UndelegateModal.vue'
 import RedelegateModal from '@/components/Modals/RedelegateModal.vue'
+import ValidatorDetailsModal from '@/components/Modals/ValidatorDetailsModal.vue'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -156,8 +156,7 @@ const data: IDataStore = {
 }
 
 function activeMenuItems () {
-  // if (props.validator.stakedWith) {
-    if (true) {
+  if (props.validator.stakedWith) {
     return [...data.menuItems, ...data.stakedMenuItems]
   } else {
     return data.menuItems
@@ -165,7 +164,6 @@ function activeMenuItems () {
 }
 
 async function callMenuFunc (funcName: string) {
-  const { operatorAddress } = props.validator
   switch (funcName) {
     case 'openDetails':
       await openDetails()
@@ -180,18 +178,23 @@ async function callMenuFunc (funcName: string) {
       await openRedelegate()
       break
     case 'claimRewards':
-      await claimRewards(operatorAddress)
+      await claimRewards()
       break
     default:
       console.error('Function Selection Error')
   }
 }
 
+function parseCommission () {
+  const rate = Number(props.validator.commission.commissionRates.rate)
+  return (rate / 10000000000000000).toLocaleString(undefined, { maximumFractionDigits: 2 })
+}
+
 function openDetails () {
   data.viewDetails.value = true
 }
-async function viewDetails (validatorAddress: string) {
-  // TODO - open details modal
+async function closeDetails () {
+  data.viewDetails.value = false
 }
 function openStake () {
   data.viewStake.value = true
@@ -256,10 +259,12 @@ async function redelegateFromVal (val: string, amt: number) {
     }
   }
 }
-async function claimRewards (validatorAddress: string) {
+async function claimRewards () {
   try {
     triggerLoadingEvent('Claiming Rewards')
-    await props.activeStore.globalGov.claimDelegatorRewards([validatorAddress])
+    await props.activeStore.globalGov.claimDelegatorRewards([
+      props.validator.operatorAddress
+    ])
     triggerLoadingEvent()
     triggerAlertsEvent('Rewards claimed', false)
   } catch (err) {
