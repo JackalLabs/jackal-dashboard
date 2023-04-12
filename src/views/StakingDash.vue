@@ -1,10 +1,24 @@
 <template>
   <div class="template-container">
-    <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
 
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Staking</h1>
+        <div>
+          <StakingPanel
+            :panelLabel="'Total Staked'"
+            :jklAmount="data.stakedTotal.value"
+            :jklPrice="data.jklPrice"
+          />
+          <StakingPanel
+            :panelLabel="'Claimable Rewards'"
+            :jklAmount="data.claimableTotal.value"
+            :jklPrice="data.jklPrice"
+            :buttonLabel="'Claim'"
+            :func="claimAllRewards"
+          />
+        </div>
         <div role="tablist" aria-labelledby="tablabel" class="automatic">
           <button
             id="staked-tab"
@@ -49,14 +63,15 @@
           aria-labelledby="staked-tab"
           v-if="data.currentTab.value === 'stakedtabpanel'"
         >
-<!--          <ul class="tiles staked-vals">-->
-<!--            <ValidatorSummary-->
-<!--              v-for="(val, index) of data.allDelegatorValidators"-->
-<!--              :key="index"-->
-<!--              :activeStore="props.activeStore"-->
-<!--              :validator="val"-->
-<!--            />-->
-<!--          </ul>-->
+          <ul class="tiles staked-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(props.activeStore.getDelegatorValidators())"
+              :key="index"
+              :row="index + 1"
+              :activeStore="props.activeStore"
+              :validator="val"
+            />
+          </ul>
         </div>
 
         <div
@@ -85,14 +100,15 @@
           v-if="data.currentTab.value === 'allinactivetabpanel'"
         >
         </div>
-<!--        <ul class="tiles all-active-vals">-->
-<!--          <ValidatorSummary-->
-<!--            v-for="(val, index) of data.allInactiveValidators"-->
-<!--            :key="index"-->
-<!--            :activeStore="props.activeStore"-->
-<!--            :validator="val"-->
-<!--          />-->
-<!--        </ul>-->
+        <ul class="tiles all-inactive-vals">
+          <ValidatorSummary
+            v-for="(val, index) of Object.values(props.activeStore.getInactiveValidators())"
+            :key="index"
+            :row="index + 1"
+            :activeStore="props.activeStore"
+            :validator="val"
+          />
+        </ul>
       </main>
     </div>
   </div>
@@ -101,40 +117,29 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
-
-// import ValidatorPanel from '@/components/Modals/ValidatorPanel.vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { ICoin, IStakingValidatorStakedMap } from 'jackal.js/dist/interfaces'
 import { toggleAriaSelected } from '@/helpers/util'
 import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
-  topBarElements: string[],
   currentTab: Ref<string>,
   currentTabParentId: Ref<string>,
-
-  jklBalance: Ref<string>,
-  stakedTotal: Ref<string>,
+  jklPrice: number
+  stakedTotal: Ref<number>,
   claimableTotal: Ref<number>,
-  allDelegatorValidators: IStakingValidatorStakedMap,
-  allActiveValidators: IStakingValidatorStakedMap,
-  allInactiveValidators: IStakingValidatorStakedMap
 }
 
 const data: IDataStore = {
-  topBarElements: [],
   currentTab: ref('stakedtabpanel'),
   currentTabParentId: ref('staked-tab'),
-  jklBalance: ref(await props.activeStore.getJackalBalance()),
-  stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
+  jklPrice: await props.activeStore.getJklPrice(),
+  stakedTotal: ref(await props.activeStore.globalGov.getTotalStaked()),
   claimableTotal: ref(await props.activeStore.globalGov.getCondensedTotalRewards()),
-  allDelegatorValidators: await props.activeStore.globalGov.getStakedValidatorDetailsMap(),
-  allActiveValidators: await props.activeStore.globalGov.getMergedValidatorDetailsStakedMap('BONDED'),
-  allInactiveValidators: await props.activeStore.globalGov.getInactiveMergedValidatorDetailsStakedMap()
 }
 
 function changeActiveTab (target: any): void {
@@ -148,28 +153,26 @@ function changeActiveTab (target: any): void {
   }
 }
 
-// Async functions (without parameters) relating to govHandler
-
-async function calculateClaimableTotal () {
-  const rewards = await props.activeStore.globalGov.getTotalRewards()
-  const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
-    acc += Number(coin.amount)
-    return acc
-  }, 0)
-  return (totalRewards / 1000000).toLocaleString()
+async function claimAllRewards () {
+  try {
+    triggerLoadingEvent('Claiming All Rewards')
+    await props.activeStore.globalGov.claimDelegatorRewards(
+      Object.keys(props.activeStore.getDelegatorValidators())
+    )
+    triggerLoadingEvent()
+    triggerAlertsEvent('Claiming successful', false)
+  } catch (err) {
+    triggerLoadingEvent()
+    triggerAlertsEvent('Claiming failed', true)
+    alert(err)
+  }
 }
-const totalClaimable = await calculateClaimableTotal()
 
 onMounted(() => {
   props.activeStore.refreshDelegatorValidators()
   props.activeStore.refreshActiveValidators()
   props.activeStore.refreshInactiveValidators()
 })
-
-// async function claimingDelegatorRewards (validatorAddresses: string[]) {
-//   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
-//   return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
-// }
 </script>
 
 <style lang="scss">
