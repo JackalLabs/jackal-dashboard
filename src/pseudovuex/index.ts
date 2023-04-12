@@ -30,7 +30,8 @@ import type {
 	IFileMetaHashMap,
 	IRnsBidHashMap,
 	IRnsExpandedForSaleHashMap,
-	IRnsOwnedHashMap
+	IRnsOwnedHashMap,
+	IStakingValidatorStakedMap
 } from "jackal.js/dist/interfaces"
 import type IPseudovuex from "@/interfaces/classes/IPseudovuex"
 import type ICoin from "@/interfaces/ICoin"
@@ -75,6 +76,11 @@ export default class PStore implements IPseudovuex {
 	usage: IStoragePaymentInfo
 	darkMode: boolean
 	storageBillsAnnually: boolean
+	validators: {
+		allDelegator: IStakingValidatorStakedMap,
+		allActive: IStakingValidatorStakedMap,
+		allInactive: IStakingValidatorStakedMap
+	}
 
 	private constructor(
 		w: IWalletHandler,
@@ -98,6 +104,11 @@ export default class PStore implements IPseudovuex {
 		this.usage = { spaceAvailable: 0, spaceUsed: 0, address: "" }
 		this.darkMode = true
 		this.storageBillsAnnually = true
+		this.validators = {
+			allDelegator: {},
+			allActive: {},
+			allInactive: {}
+		}
 	}
 
 	static async initStore(walletConfig: IWalletConfig) {
@@ -263,6 +274,16 @@ export default class PStore implements IPseudovuex {
 		this.darkMode = toggle
 	}
 
+	async refreshDelegatorValidators(): Promise<void> {
+		this.validators.allDelegator = await this.globalGov.getStakedValidatorDetailsMap()
+	}
+	async refreshActiveValidators(): Promise<void> {
+		this.validators.allActive = await this.globalGov.getMergedValidatorDetailsStakedMap('BONDED')
+	}
+	async refreshInactiveValidators(): Promise<void> {
+		this.validators.allInactive = await this.globalGov.getInactiveMergedValidatorDetailsStakedMap()
+	}
+
 	/**
 	 * Getters
 	 */
@@ -283,6 +304,17 @@ export default class PStore implements IPseudovuex {
 		return this.downloads[name] || null
 	}
 
+	async getJklPrice (): Promise<number> {
+		return await this.globalOracle
+			.getFeed('jklprice')
+			.then((resp) => {
+				return Number(JSON.parse(resp.data).price)
+			})
+			.catch((err) => {
+				throw err
+			})
+
+	}
 	async getStoragePrice(space: number, duration: number): Promise<number> {
 		return await this.globalStorage
 			.getStorageJklPrice(space, duration)
@@ -296,15 +328,6 @@ export default class PStore implements IPseudovuex {
 		return (Number(res.amount) / 1000000).toLocaleString(undefined, {
 			maximumFractionDigits: 3
 		})
-	}
-
-	async getTotalClaimableRewards(): Promise<string> {
-		const rewards = await this.globalGov.getTotalRewards()
-		const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
-			acc += Number(coin.amount)
-			return acc
-		}, 0)
-		return (totalRewards / 1000000).toLocaleString()
 	}
 
 	async rnsToBech32(rns: string): Promise<string> {
@@ -338,5 +361,21 @@ export default class PStore implements IPseudovuex {
 
 	async getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap> {
 		return await this.globalRns.findExistingNames()
+	}
+
+	getDelegatorValidators(): IStakingValidatorStakedMap {
+		return this.validators.allDelegator
+	}
+	getActiveValidators(): IStakingValidatorStakedMap {
+		return this.validators.allActive
+	}
+	getInactiveValidators(): IStakingValidatorStakedMap {
+		return this.validators.allInactive
+	}
+	getAllValidators(): IStakingValidatorStakedMap {
+		return {
+			...this.validators.allActive,
+			...this.validators.allInactive
+		}
 	}
 }

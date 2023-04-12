@@ -28,7 +28,7 @@
       </div>
       <!--      End Top Line-->
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
-      
+
       <p>Expires: {{ formatExpiration() }}</p>
       <hr />
       <p>Price: {{ displayPrice() }}</p>
@@ -54,26 +54,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
-import type { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
+import type { IOracleFeed, IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
 import { parseExpiration } from '@/helpers/util'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
   meta: IRnsExpandedForSaleItem,
-  build: any
+  build: any,
+  jklPrice: number
 }>()
 
 interface IDataStore {
   menuItems: IOptionsMenuItem[],
   dropdownOpen: Ref<boolean>,
-  cleanName: string
+  cleanName: string,
 }
 
 const data: IDataStore = {
@@ -84,7 +85,7 @@ const data: IDataStore = {
     }
   ],
   dropdownOpen: ref(false),
-  cleanName: props.meta.name.replace('.jkl', '')
+  cleanName: props.meta.name.replace('.jkl', ''),
 }
 
 function activeMenuItems () {
@@ -111,12 +112,13 @@ async function callMenuFunc (funcName: string) {
 
 function displayPrice () {
   const nPrice = Number(props.meta.price.replace('ujkl', '')) / 1000000
-  // TODO - make real numbers
-  const usd = nPrice * .2
-  return `${nPrice} | $${usd}`
+  const usd = nPrice * props.jklPrice
+  const displayNPrice = nPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })
+  const displayUsd = usd.toLocaleString(undefined, { maximumFractionDigits: 2 })
+  return `${displayNPrice} $JKL | ~${displayUsd} $USD`
 }
 
-async function formatExpiration () {
+function formatExpiration () {
   return parseExpiration(0)
 }
 
@@ -184,7 +186,6 @@ function manageRnsMeta () {}
 function viewMarketDetails () {}
 function reviewOffers () {}
 function showDetails () {}
-
 </script>
 
 <style lang="scss">

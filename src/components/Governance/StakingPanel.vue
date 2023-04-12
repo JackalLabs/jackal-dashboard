@@ -1,16 +1,15 @@
 <template>
   <div class="card">
     <h2>{{ props.panelLabel }}</h2>
-    <p><span class="big">{{ props.jklAmount }}</span> JKL</p>
+    <p><span class="big">{{ condenseLargeNumbers(props.jklAmount) }}</span> $JKL</p>
     <p>
-      <span v-if="props.usd" class="dollar-value">${{ props.usd }}</span>
-      <span class="dollar-value">$ 25 for test</span>
+      <span class="dollar-value">${{ jklToUsd() }}</span>
     </p>
     <div class="button-bar">
         <button
-          v-if="props.buttonFunc"
-          :style="{}"
-          @click="props.buttonFunc">
+          v-if="props.func"
+          @click="props.func()"
+        >
           {{ props.buttonLabel }}
         </button>
     </div>
@@ -18,14 +17,21 @@
 </template>
 
 <script setup lang="ts">
+import { condenseLargeNumbers } from 'src/helpers/util'
+
 const props = defineProps<{
   panelLabel: string,
-  jklAmount: string,
-  usd: number,
-  panelColor: string,
-  buttonLabel: string,
-  buttonFunc: any
+  jklAmount: number,
+  jklPrice: number,
+  panelColor?: string,
+  buttonLabel?: string,
+  func?: any
 }>()
+
+function jklToUsd () {
+  return ((props.jklAmount / 1000000) * props.jklPrice)
+    .toLocaleString(undefined, { maximumFractionDigits: 2 })
+}
 </script>
 
 <style lang="scss" >

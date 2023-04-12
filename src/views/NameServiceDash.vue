@@ -100,6 +100,7 @@
                 :activeStore="props.activeStore"
                 :meta="rns.forSaleRns.value[name]"
                 :build="buildNames"
+                :jklPrice="data.jklPrice"
               />
             </ul>
           </div>
@@ -140,7 +141,8 @@ interface IDataStore {
   currentTab: Ref<string>,
   currentTabParentId: Ref<string>,
   bootDone: Ref<boolean>,
-  purchasing: Ref<boolean>
+  purchasing: Ref<boolean>,
+  jklPrice: number
 }
 
 const rns: IRnsStore = {
@@ -154,7 +156,8 @@ const data: IDataStore = {
   currentTab: ref('ownedtabpanel'),
   currentTabParentId: ref('owned-tab'),
   bootDone: ref(false),
-  purchasing: ref(false)
+  purchasing: ref(false),
+  jklPrice: await props.activeStore.getJklPrice()
 }
 
 const boughtRnsNames = computed(() => {
@@ -229,13 +232,14 @@ async function registerRns (regBundle: IRnsRegistrationItem) {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   while (!props.activeStore) {
     continue
   }
   if (props.activeStore.globalWallet.getRnsInitStatus()) {
     bootRNS()
   }
+  console.log(await props.activeStore.getJklPrice())
 })
 </script>
 
