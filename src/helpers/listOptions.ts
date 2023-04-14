@@ -66,18 +66,18 @@ export const navOptions: INavOption[] = [
     label: 'Name Service',
     desc: '',
     path: '/rns'
-  // },
-  // {
-  //   icon: 'staking',
-  //   label: 'Staking',
-  //   desc: '',
-  //   path: '/staking'
-  // },
-  // {
-  //   icon: 'gov',
-  //   label: 'Governance',
-  //   desc: '',
-  //   path: '/governance'
+  },
+  {
+    icon: 'staking',
+    label: 'Staking',
+    desc: '',
+    path: '/staking'
+  },
+  {
+    icon: 'gov',
+    label: 'Governance',
+    desc: '',
+    path: '/governance'
   }
 ]
 export const utilsNavOptions: INavOption[] = [
