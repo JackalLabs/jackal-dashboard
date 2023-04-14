@@ -79,7 +79,8 @@ export default class PStore implements IPseudovuex {
 	validators: {
 		allDelegator: IStakingValidatorStakedMap,
 		allActive: IStakingValidatorStakedMap,
-		allInactive: IStakingValidatorStakedMap
+		allInactive: IStakingValidatorStakedMap,
+		rewards: { [key: string]: number }
 	}
 
 	private constructor(
@@ -107,7 +108,8 @@ export default class PStore implements IPseudovuex {
 		this.validators = {
 			allDelegator: {},
 			allActive: {},
-			allInactive: {}
+			allInactive: {},
+			rewards: {}
 		}
 	}
 
@@ -274,8 +276,28 @@ export default class PStore implements IPseudovuex {
 		this.darkMode = toggle
 	}
 
+	async refreshMyStakingRewards(): Promise<void> {
+		const myValidators = {...this.validators.allDelegator}
+		console.log(myValidators)
+
+		const data = await Promise.all(
+			Object.keys(myValidators)
+				.map(async (addr) => await this.globalGov.getCondensedRewards(addr))
+		)
+		const acc: { [key: string]: number } = {}
+		const names: string[] = Object.keys(myValidators)
+		console.log(data)
+		console.log(names)
+		for (let i = 0; i < names.length; i++) {
+			acc[names[i]] = data[i]
+		}
+		this.validators.rewards = {...acc}
+	}
+
 	async refreshDelegatorValidators(): Promise<void> {
-		this.validators.allDelegator = await this.globalGov.getStakedValidatorDetailsMap()
+		const myValidators = await this.globalGov.getStakedValidatorDetailsMap()
+		this.validators.allDelegator = myValidators
+		await this.refreshMyStakingRewards()
 	}
 	async refreshActiveValidators(): Promise<void> {
 		this.validators.allActive = await this.globalGov.getMergedValidatorDetailsStakedMap('BONDED')
@@ -361,6 +383,13 @@ export default class PStore implements IPseudovuex {
 
 	async getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap> {
 		return await this.globalRns.findExistingNames()
+	}
+
+	getOneValidatorReward(address: string): number {
+		return this.validators.rewards[address]
+	}
+	getAllMyRewards(): { [key: string]: number } {
+		return this.validators.rewards
 	}
 
 	getDelegatorValidators(): IStakingValidatorStakedMap {

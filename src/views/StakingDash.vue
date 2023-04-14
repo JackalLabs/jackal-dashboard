@@ -5,7 +5,7 @@
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Staking</h1>
-        <div>
+        <div class="staking-panels">
           <StakingPanel
             :panelLabel="'Total Staked'"
             :jklAmount="data.stakedTotal.value"
@@ -13,7 +13,7 @@
           />
           <StakingPanel
             :panelLabel="'Claimable Rewards'"
-            :jklAmount="data.claimableTotal.value"
+            :jklAmount="rewardsTotal()"
             :jklPrice="data.jklPrice"
             :buttonLabel="'Claim'"
             :func="claimAllRewards"
@@ -63,7 +63,7 @@
           aria-labelledby="staked-tab"
           v-if="data.currentTab.value === 'stakedtabpanel'"
         >
-          <ul class="tiles staked-vals">
+          <ul v-if="data.loadDone.value" class="tiles staked-vals">
             <ValidatorSummary
               v-for="(val, index) of Object.values(props.activeStore.getDelegatorValidators())"
               :key="index"
@@ -81,7 +81,7 @@
           aria-labelledby="all-active-tab"
           v-if="data.currentTab.value === 'allactivetabpanel'"
         >
-          <ul class="tiles all-active-vals">
+          <ul v-if="data.loadDone.value" class="tiles all-active-vals">
             <ValidatorSummary
               v-for="(val, index) of Object.values(props.activeStore.getActiveValidators())"
               :key="index"
@@ -99,23 +99,23 @@
           aria-labelledby="all-inactive-tab"
           v-if="data.currentTab.value === 'allinactivetabpanel'"
         >
+          <ul v-if="data.loadDone.value" class="tiles all-inactive-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(props.activeStore.getInactiveValidators())"
+              :key="index"
+              :row="index + 1"
+              :activeStore="props.activeStore"
+              :validator="val"
+            />
+          </ul>
         </div>
-        <ul class="tiles all-inactive-vals">
-          <ValidatorSummary
-            v-for="(val, index) of Object.values(props.activeStore.getInactiveValidators())"
-            :key="index"
-            :row="index + 1"
-            :activeStore="props.activeStore"
-            :validator="val"
-          />
-        </ul>
       </main>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeMount, onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import StakingPanel from '@/components/Governance/StakingPanel.vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
@@ -127,19 +127,29 @@ import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
+  loadDone: Ref<boolean>,
   currentTab: Ref<string>,
   currentTabParentId: Ref<string>,
   jklPrice: number
   stakedTotal: Ref<number>,
-  claimableTotal: Ref<number>,
+  claimableTotals: Ref<{ [key: string]: number }>,
 }
 
 const data: IDataStore = {
+  loadDone: ref(false),
   currentTab: ref('stakedtabpanel'),
   currentTabParentId: ref('staked-tab'),
   jklPrice: await props.activeStore.getJklPrice(),
   stakedTotal: ref(await props.activeStore.globalGov.getTotalStaked()),
-  claimableTotal: ref(await props.activeStore.globalGov.getCondensedTotalRewards()),
+  claimableTotals: ref({})
+}
+
+function rewardsTotal (): number {
+  console.log(data.claimableTotals.value)
+  console.log({...data.claimableTotals.value})
+  const total = Object.values({...data.claimableTotals.value}).reduce((acc, curr) => acc += curr, 0)
+  console.log(total)
+  return total
 }
 
 function changeActiveTab (target: any): void {
@@ -168,14 +178,27 @@ async function claimAllRewards () {
   }
 }
 
-onMounted(() => {
-  props.activeStore.refreshDelegatorValidators()
-  props.activeStore.refreshActiveValidators()
-  props.activeStore.refreshInactiveValidators()
+// onBeforeMount(() => {
+//   props.activeStore.refreshDelegatorValidators()
+//   props.activeStore.refreshActiveValidators()
+//   props.activeStore.refreshInactiveValidators()
+//   // props.activeStore.refreshMyStakingRewards()
+//   data.claimableTotals.value = props.activeStore.getAllMyRewards()
+// })
+onBeforeMount(async () => {
+  await props.activeStore.refreshDelegatorValidators()
+  await props.activeStore.refreshActiveValidators()
+  await props.activeStore.refreshInactiveValidators()
+  data.claimableTotals.value = props.activeStore.getAllMyRewards()
+  data.loadDone.value = true
 })
 </script>
 
 <style lang="scss">
+.staking-panels {
+  display: flex;
+  flex-flow: row;
+}
 ul {
   list-style-type: none;
 }
