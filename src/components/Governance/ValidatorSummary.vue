@@ -147,7 +147,7 @@ const data: IDataStore = {
     }
   ],
   dropdownOpen: ref(false),
-  pendingRewards: await props.activeStore.globalGov.getCondensedRewards(props.validator.operatorAddress),
+  pendingRewards: props.activeStore.getOneValidatorReward(props.validator.operatorAddress),
   delegation: condenseLargeNumbers(props.validator.stakedDetails?.balance.amount),
   viewDetails: ref(false),
   viewStake: ref(false),

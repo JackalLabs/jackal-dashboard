@@ -51,6 +51,7 @@ export default interface IPseudovuex {
 	addQueueToExistingChildren(): void
 	addAndOpenFolder(follow: boolean): Promise<void>
 	setDarkMode(toggle: boolean): void
+	refreshMyStakingRewards(): Promise<void>
 	refreshDelegatorValidators(): Promise<void>
 	refreshActiveValidators(): Promise<void>
 	refreshInactiveValidators(): Promise<void>
@@ -73,6 +74,8 @@ export default interface IPseudovuex {
 	getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
 	getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
 	getStoragePrice(space: number, duration: number): Promise<number>
+	getOneValidatorReward(address: string): number
+	getAllMyRewards(): { [key: string]: number }
 	getDelegatorValidators(): IStakingValidatorStakedMap
 	getActiveValidators(): IStakingValidatorStakedMap
 	getInactiveValidators(): IStakingValidatorStakedMap

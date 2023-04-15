@@ -27,7 +27,7 @@ const props = defineProps<{ currentDelegation: string, func: any }>()
 const amount = ref('')
 
 function submitDelegation () {
-  const final = Number(amount) * 1000000
+  const final = Number(amount.value) * 1000000
   props.func(final)
 }
 </script>

@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
-import { condenseLargeNumbers } from 'src/helpers/util'
+import { condenseLargeNumbers } from '@/helpers/util'
 
 const props = defineProps<{
   validator: IStakingValidatorStaked,

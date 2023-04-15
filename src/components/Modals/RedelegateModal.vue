@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import PopupModal from '@/components/Modals/PopupModal.vue'
-import IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import { miscSvgList } from '@/helpers/globals'
 
 const props = defineProps<{
@@ -48,8 +48,8 @@ const amount = ref('')
 const selectedValidator = ref(props.selectedValidator)
 
 function submitRedelegation () {
-  const finalAmt = Number(amount) * 1000000
-  props.func(selectedValidator, finalAmt)
+  const finalAmt = Number(amount.value) * 1000000
+  props.func(selectedValidator.value, finalAmt)
 }
 </script>
 

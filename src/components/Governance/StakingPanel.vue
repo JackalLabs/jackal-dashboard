@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { condenseLargeNumbers } from 'src/helpers/util'
+import { condenseLargeNumbers } from '@/helpers/util'
 
 const props = defineProps<{
   panelLabel: string,
@@ -29,7 +29,7 @@ const props = defineProps<{
 }>()
 
 function jklToUsd () {
-  return ((props.jklAmount / 1000000) * props.jklPrice)
+  return (((props.jklAmount || 0) / 1000000) * props.jklPrice)
     .toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
 </script>
