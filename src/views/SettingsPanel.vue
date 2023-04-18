@@ -1,7 +1,7 @@
 <template>
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-    <div class="main-container">
+    <div v-if="data.loadDone.value" class="main-container">
       <main>
         <h1>Settings</h1>
         <h2>Work In Progress</h2>
@@ -10,28 +10,39 @@
             <label for="rns">
               Display Address:
             </label>
-            <input id="rns" v-model="data.rns">
+
+            <select
+              id="rns"
+              v-model="data.rns"
+            >
+              <option value="">None</option>
+              <option
+                v-for="(rns, y) in Object.values(data.ownedRns.value)"
+                :key="y"
+                :value="rns.name"
+              >
+                {{ rns.name }}
+              </option>
+            </select>
+
           </li>
           <li>
             <label for="provider">
               Default Provider:
             </label>
-
-<!--            TODO - update jackal.js to expose providers-->
-<!--            <select-->
-<!--              id="provider"-->
-<!--              v-model="data.provider"-->
-<!--            >-->
-<!--              <option -->
-<!--                v-for="(year, y) in props.activeStore.globalFileIo"-->
-<!--                :key="y"-->
-<!--                :value="year"-->
-<!--              >-->
-<!--                {{  }}-->
-<!--              </option>-->
-<!--            </select>-->
-
-            <input id="provider" v-model="data.provider">
+            <select
+              id="provider"
+              v-model="data.provider"
+            >
+              <option value="">None</option>
+              <option
+                v-for="(miner, y) in data.verifiedProviders.value"
+                :key="y"
+                :value="miner.ip"
+              >
+                {{ miner.ip.substring(8) }}
+              </option>
+            </select>
           </li>
         </ul>
         <button @click="save">
@@ -43,24 +54,40 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import type { Ref } from 'vue'
 import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import { FileIo } from 'jackal.js'
+import { providerVersions } from '@/helpers/globals'
+import { readLocalStorage, resetLocalStorage, writeLocalStorage } from '@/helpers/util'
+import type { IMiner } from 'jackal.js/dist/interfaces'
+import type { IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
+  loadDone: Ref<boolean>
   rns: string
   provider: string
+  verifiedProviders: Ref<IMiner[]>
+  ownedRns: Ref<IRnsOwnedHashMap>
 }
 
 const data: IDataStore = {
-  rns: '',
-  provider: ''
+  loadDone: ref(false),
+  rns: readLocalStorage('defaultRns') || '',
+  provider: readLocalStorage('defaultProvider') || '',
+  verifiedProviders: ref([]),
+  ownedRns: ref({})
 }
 
-function save () {
+function save (): void {
+  resetLocalStorage()
   if (data.rns.length) {
     props.activeStore.setPrimaryRns(data.rns)
+    writeLocalStorage('defaultRns', data.rns)
   }
   if (data.provider.length) {
     props.activeStore.globalFileIo.forceProvider({
@@ -72,9 +99,33 @@ function save () {
       keybaseIdentity: '',
       authClaimers: []
     })
+    writeLocalStorage('defaultProvider', data.provider)
   }
+  triggerAlertsEvent('Changes Saved!', false)
+}
+async function buildProviderList (): Promise<IMiner[]> {
+  const { verified } = await FileIo.checkProviders(
+    props.activeStore.globalWallet,
+    providerVersions
+  )
+  return verified
+}
+async function buildSortedProviders () {
+  const base = await buildProviderList()
+  return base.sort((a: IMiner, b: IMiner) => {
+    return a.ip.toLowerCase().localeCompare(b.ip.toLowerCase())
+  })
 }
 
+onMounted(async () => {
+  triggerLoadingEvent('Loading Settings Management')
+  const names = props.activeStore.getAllOwnedRnsNames()
+  const providers = buildSortedProviders()
+  data.verifiedProviders.value = await providers
+  data.ownedRns.value = await names
+  data.loadDone.value = true
+  triggerLoadingEvent()
+})
 </script>
 
 <style scoped lang="scss">

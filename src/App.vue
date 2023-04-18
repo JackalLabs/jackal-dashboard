@@ -57,7 +57,7 @@ import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import useEventsBus from '@/helpers/eventBus'
 import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
 import type ILoadingEvent from '@/interfaces/ILoadingEvent'
-import { setDelay } from '@/helpers/util'
+import { readLocalStorage, setDelay } from '@/helpers/util'
 import config from '@/config'
 
 const { bus } = useEventsBus()
@@ -172,6 +172,26 @@ async function loadingEventListener (loadingData: ILoadingEvent | null) {
     data.value.loading = { message: '', runRight: false }
   }
 }
+function loadLocalStores () {
+  if (!data.value.activeStore) {
+    return
+  } else {
+    if (readLocalStorage('defaultRns')) {
+      data.value.activeStore.setPrimaryRns(readLocalStorage('defaultRns') || '')
+    }
+    if (readLocalStorage('defaultProvider')) {
+      data.value.activeStore.globalFileIo.forceProvider({
+        address: '',
+        ip: readLocalStorage('defaultProvider') || '',
+        totalspace: '',
+        burnedContracts: '',
+        creator: '',
+        keybaseIdentity: '',
+        authClaimers: []
+      })
+    }
+  }
+}
 
 onMounted(async () => {
   while (!window) {
@@ -183,6 +203,7 @@ onMounted(async () => {
       console.error(err)
       alert(err)
     })
+  loadLocalStores()
   data.value.loadComplete = true
 })
 </script>

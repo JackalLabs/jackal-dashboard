@@ -41,6 +41,7 @@ import type IUploadQueue from "@/interfaces/IUploadQueue"
 
 import { triggerAlertsEvent, triggerLoadingEvent } from "@/helpers/eventBus"
 import { providerVersions } from "@/helpers/globals"
+import { readLocalStorage } from '@/helpers/util'
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
@@ -103,7 +104,7 @@ export default class PStore implements IPseudovuex {
 		this.uploadQueue = {}
 		this.downloads = {}
 		this.usage = { spaceAvailable: 0, spaceUsed: 0, address: "" }
-		this.darkMode = true
+		this.darkMode = !(readLocalStorage('lightMode') === 'true')
 		this.storageBillsAnnually = true
 		this.validators = {
 			allDelegator: {},
