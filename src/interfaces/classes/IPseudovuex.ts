@@ -50,6 +50,7 @@ export default interface IPseudovuex {
 	resetQueue(): void
 	addQueueToExistingChildren(): void
 	addAndOpenFolder(follow: boolean): Promise<void>
+	removeFolder(dirName: string, parentPath: string): Promise<void>
 	setDarkMode(toggle: boolean): void
 	refreshMyStakingRewards(): Promise<void>
 	refreshDelegatorValidators(): Promise<void>

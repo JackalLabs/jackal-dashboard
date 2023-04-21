@@ -6,7 +6,7 @@
         :key="index"
         :name="dirName"
         @click="openSubfolder(dirName)"
-        @contextmenu="showDelete($event, dirName)"
+        @contextmenu.prevent="showDelete(dirName, $event)"
         @focusout="hideDelete"
       />
     </template>
@@ -23,14 +23,13 @@
     <div
       class="folder-delete-container"
       tabindex="-1"
-      :style="{ top: data.clickX.value + 'px', left: data.clickX.value + 'px' }"
+      :style="{ top: data.clickY.value + 'px', left: data.clickX.value + 'px' }"
+      @focusout="hideDelete"
     >
       <transition name="fade" appear>
         <ul class="dropdown">
-          <li
-            @click="processDelete"
-          >
-            <button type="button">
+          <li>
+            <button type="button" @mousedown.prevent.stop="processDelete(data.pendDeleteDirName.value, data.pendDeleteParentPath.value)">
               <span>Delete Folder</span>
             </button>
           </li>
@@ -51,14 +50,16 @@ const props = defineProps<{ activeStore: IPseudovuex }>()
 
 interface IDataStore {
   showDelete: Ref<boolean>,
-  pendDelete: Ref<string>,
+  pendDeleteDirName: Ref<string>,
+  pendDeleteParentPath: Ref<string>,
   clickX: Ref<number>,
   clickY: Ref<number>
 }
 
 const data: IDataStore = {
   showDelete: ref(false),
-  pendDelete: ref(''),
+  pendDeleteDirName: ref(''),
+  pendDeleteParentPath: ref(''),
   clickX: ref(0),
   clickY: ref(0)
 }
@@ -71,23 +72,39 @@ const dirs = computed(() => {
 function openSubfolder (name: string) {
   const path = props.activeStore.getFileParent()
   props.activeStore.setCurrentFolder(path, name)
+
+  console.log('mantap')
+  console.log('Ortu', path)
+  console.log('Jeneng', name)
 }
-function showDelete (e: PointerEvent, name: string) {
-  // console.log(e)
-  e.preventDefault()
-  data.pendDelete.value = name
-  data.clickX.value = e.x
-  data.clickY.value = e.y
+
+function showDelete (dirName: string, event: MouseEvent) {
+  data.pendDeleteDirName.value = dirName
+  data.pendDeleteParentPath.value = props.activeStore.getFileParent()
+  data.clickX.value = event.clientX
+  data.clickY.value = event.clientY
   data.showDelete.value = true
 }
-function hideDelete () {
-  data.pendDelete.value = ''
-  data.showDelete.value = !data.showDelete.value
+
+function hideDelete() {
+  data.pendDeleteDirName.value = ""
+  data.pendDeleteParentPath.value = ""
+  data.showDelete.value = false
 }
-async function processDelete () {
+
+function processDelete (dirName: string, parentPath: string) {
   // const msgs = await props.activeStore.globalFileIo.rawDeleteTargets()
   // TODO - build out currdir update
+
+  console.log('Wikwik')
+  console.log("Path:", parentPath);
+  console.log("Name:", dirName);
+
+  props.activeStore.removeFolder(dirName, parentPath)
+
+  hideDelete()
 }
+
 function wrappedCreateFolder () {
   props.activeStore.addAndOpenFolder(false)
 }
@@ -97,6 +114,8 @@ function wrappedCreateFolder () {
 <style lang="scss">
 .folder-delete-container {
   position: absolute;
+  background-color: red;
+  padding: 10px;
 }
 
 </style>

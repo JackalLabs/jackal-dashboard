@@ -1,22 +1,12 @@
 <template>
-<!--  <li class="box">-->
-<!--    <a href="#">-->
-<!--      <span class="icon" aria-hidden="true">-->
-<!--        <component :is="fileSvgList['folder']" />-->
-<!--      </span>-->
-<!--      <span class="label">-->
-<!--      {{ props.name }}-->
-<!--      </span>-->
-<!--    </a>-->
-<!--  </li>-->
-  <li class="box">
+  <li class="box" ref="folderTile">
     <button type="button">
-        <span class="icon" aria-hidden="true">
-          <component :is="miscSvgList['folder']" />
-        </span>
+      <span class="icon" aria-hidden="true">
+        <component :is="miscSvgList['folder']" />
+      </span>
       <span class="text">
-          {{ props.name }}
-        </span>
+        {{ props.name }}
+      </span>
     </button>
   </li>
 </template>

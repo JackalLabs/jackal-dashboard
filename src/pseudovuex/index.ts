@@ -273,6 +273,21 @@ export default class PStore implements IPseudovuex {
 		triggerLoadingEvent()
 	}
 
+	async removeFolder(dirName: string, parentPath: string): Promise<void> {
+		if (!this.currDir) throw new Error("No currDir")
+	
+		triggerLoadingEvent("Deleting Folder")
+		await this.globalFileIo.deleteFolder(dirName, parentPath).catch((err) => {
+			console.warn(err);
+			triggerLoadingEvent()
+		})
+
+		// Remove the folder from the current directory's child directories
+		this.currDir.removeChildDirs([dirName])
+		
+		triggerLoadingEvent();
+	}
+
 	setDarkMode(toggle: boolean): void {
 		this.darkMode = toggle
 	}
