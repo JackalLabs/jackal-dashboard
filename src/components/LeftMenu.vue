@@ -54,6 +54,7 @@ import JackalLogo from "@/assets/svg/JackalLogo.vue";
 import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
 import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -67,35 +68,54 @@ const navItems: INavOption[] = [
   ...navOptions
 ]
 
-function toggleMenu() {
-  const ourToggle = document.getElementById("navtoggle") as HTMLElement;
-  const ourToggleState = ourToggle.getAttribute("aria-pressed");
-  const ourNav = document.getElementsByClassName("app-nav");
+function setMenu () {
+  const ourToggle = document.getElementById("navtoggle") as HTMLElement
+  const ourNav = document.getElementsByClassName("app-nav")
+  if (readLocalStorage('navCollapsed') === 'true') {
+    ourToggle.setAttribute('aria-pressed',"true")
+    ourNav[0].classList.add('collapse')
+  } else {
+    // do nothing
+  }
+}
+function toggleMenu () {
+  const ourToggle = document.getElementById("navtoggle") as HTMLElement
+  const ourToggleState = ourToggle.getAttribute("aria-pressed")
+  const ourNav = document.getElementsByClassName("app-nav")
   if(ourToggleState == "false"){
-    ourToggle.setAttribute('aria-pressed',"true");
-    ourNav[0].classList.add('collapse');
-  }else{
-    ourToggle.setAttribute('aria-pressed',"false");
-    ourNav[0].classList.remove('collapse');
+    ourToggle.setAttribute('aria-pressed',"true")
+    ourNav[0].classList.add('collapse')
+    writeLocalStorage('navCollapsed', 'true')
+  } else {
+    ourToggle.setAttribute('aria-pressed',"false")
+    ourNav[0].classList.remove('collapse')
+    writeLocalStorage('navCollapsed', 'false')
   }
 }
 
-function toggleLight() {
+function toggleLight () {
   const ourToggle = document.getElementById("lighttoggle") as HTMLElement;
   if (document.documentElement.getAttribute("curr-mode") === "light") {
     document.documentElement.setAttribute("curr-mode", "dark");
     ourToggle.setAttribute('aria-pressed',"false");
     props.activeStore.setDarkMode(true)
+    writeLocalStorage('lightMode', 'false')
   } else {
     document.documentElement.setAttribute("curr-mode", "light");
     ourToggle.setAttribute('aria-pressed',"true");
     props.activeStore.setDarkMode(false)
+    writeLocalStorage('lightMode', 'true')
   }
 }
 
 onMounted(() => {
-  document.documentElement.setAttribute("curr-mode", "dark");
-});
+  if (!(readLocalStorage('lightMode') === 'true')) {
+    document.documentElement.setAttribute("curr-mode", "dark")
+  } else {
+    document.documentElement.setAttribute("curr-mode", "light")
+  }
+  setMenu()
+})
 </script>
 
 
