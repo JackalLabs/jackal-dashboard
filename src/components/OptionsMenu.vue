@@ -1,6 +1,6 @@
 <template>
   <div
-    class="disclosure-container"
+    class="disclosure-content"
     tabindex="-1"
   >
     <transition name="fade" appear>
