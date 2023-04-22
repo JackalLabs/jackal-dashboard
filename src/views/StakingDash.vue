@@ -23,8 +23,8 @@
           />
         </li>
       </ul>
-        <div role="tablist" aria-labelledby="tablabel" class="automatic">
-          <button
+        <ul role="tablist" aria-labelledby="tablabel" class="automatic">
+          <li><button
             id="staked-tab"
             class="primary-btn"
             type="button"
@@ -34,8 +34,8 @@
             @click="changeActiveTab($event.currentTarget)"
           >
             <h2>My Staked Validators</h2>
-          </button>
-          <button
+          </button></li>
+          <li><button
             id="all-active-tab"
             class="primary-btn"
             type="button"
@@ -46,8 +46,8 @@
             @click="changeActiveTab($event.currentTarget)"
           >
             <h2>All Active Validators</h2>
-          </button>
-          <button
+          </button></li>
+          <li><button
             id="all-inactive-tab"
             class="primary-btn"
             type="button"
@@ -58,10 +58,12 @@
             @click="changeActiveTab($event.currentTarget)"
           >
             <h2>All Inactive Validators</h2>
-          </button>
-        </div>
+          </button></li>
+          <li class="spacer" role="presentation" aria-hidden="true"><!-- leave empty as last item--></li>
+        </ul>
         <div
           id="stakedtabpanel"
+          class="validators" 
           role="tabpanel"
           tabindex="0"
           aria-labelledby="staked-tab"
@@ -99,6 +101,7 @@
 
         <div
           id="allinactivetabpanel"
+          class="validators"
           role="tabpanel"
           tabindex="0"
           aria-labelledby="all-inactive-tab"
@@ -200,129 +203,160 @@ onBeforeMount(async () => {
 </script>
 
 <style lang="scss">
-.tiles.staking {padding:2em 0;}
-.tiles.staking > *{padding:0;margin:0;flex:0 0 auto;}
+
+.tiles.staking {
+  padding: 2em 0;
+}
+
+.tiles.staking>* {
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
 :root {
-				--clr-text: #C0C5CE;
-				--clr-text-bright: #E7E8EA;
-				--clr-text-dark: #696F7C;
-				--clr-app-bg: #04091C;
-				--clr-box-bg: #0A0F26;
-				--clr-box-border: #242A40;
-			}
+  --clr-text: #C0C5CE;
+  --clr-text-bright: #E7E8EA;
+  --clr-text-dark: #696F7C;
+  --clr-app-bg: #04091C;
+  --clr-box-bg: #0A0F26;
+  --clr-box-border: #242A40;
+}
 
 
-			.validators {
-				color: var(--clr-text);
-				margin: 1em 0 5em;
-			}
+.validators {
+  color: var(--clr-text);
+  margin: 1em 0 5em;
+}
 
-			.validators .box {
-				background: var(--clr-box-bg);
-				border: 1px solid var(--clr-box-border);
-				padding: 1em;
-                text-align:left;
-			}
+.validators .box {
+  background: var(--clr-box-bg);
+  border: 1px solid var(--clr-box-border);
+  padding: 1em;
+  text-align: left;
+  position: relative;
+}
 
-			.validators h3 {
-				margin: 1em 0;
-				padding: 0;
-				text-transform: none;
-                text-align:left;
-			}
-           
-            .validators h3 .rank {font-size:4rem;margin-right:2px;}
-            .validators h3 .header-icon {padding-right:8px}
-			.validators h3 .header-icon svg {
-				width: 3em;
-				height: 3em;
-			}
+.validators h3 {
+  margin: 1em 0;
+  padding: 0;
+  text-transform: none !important;
+  text-align: left;
+}
 
-			.validators svg {
-				height: 1.5em;
-				width: 1.5em;
-                margin-right:.25em;
-			}
+.validators h3 .rank {
+  font-size: 4rem;
+  margin-right: 2px;
+}
 
-			.validators ul {
-				list-style-type: none;
-				margin: 1em 0;
-				padding: 0;
-				display: flex;
-				justify-content: flex-start;
-                text-align:left;
-			}
+.validators h3 .header-icon {
+  padding-right: 8px
+}
 
-			.validators ul ul {
-				display: block;
-			}
+.validators h3 .header-icon svg {
+  width: 3em;
+  height: 3em;
+}
 
-			.validators ul li {
-				margin-bottom: .5em;
-				flex: 0 0 auto;
-                text-align:left;
-			}
+.validators svg {
+  height: 1.5em;
+  width: 1.5em;
+  margin-right: .25em;
+}
 
-			.validators span {
-				display: inline-block;
-				vertical-align: middle;
-			}
+.validators ul {
+  list-style-type: none;
+  margin: 1em 0;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
 
-			.validators .staked-available .key {
-				padding: .5em 0;
-			}
+.validators ul ul {
+  display: block;
+}
 
-			.validators .staked-available li {
-				display: inline-block;
-				margin-bottom: .5em;
-			}
+.validators ul li {
+  margin-bottom: .5em;
+  flex: 0 0 auto;
+  text-align: left;
+}
 
-			.validators .staked-available li + li {
-				margin-left: 1em;
-			}
+.validators span {
+  display: inline-block;
+  vertical-align: middle;
+}
 
-			.validators .staked-available .value {
-				display: block;
-			}
+.validators .staked-available .key {
+  padding: .5em 0;
+}
 
-			.validators .staked-available .value {
-				font-size: 1.5em;
-				color: var(--clr-text-bright);
-			}
+.validators .staked-available li {
+  display: inline-block;
+  margin-bottom: .5em;
+}
 
-			.validators .staked-available .value unit {
-				font-size: .75em;
-				color: var(--clr-text)
-			}
+.validators .staked-available li+li {
+  margin-left: 1em;
+}
 
-			.validators .current-status {
-			}
+.validators .staked-available .value {
+  display: block;
+}
 
-			.validators .current-status .key {
-				color: var(--clr-text-dark);
-                padding-right:.25em;
-			}
+.validators .staked-available .value {
+  font-size: 1.5em;
+  color: var(--clr-text-bright);
+}
 
-			
+.validators .staked-available .value unit {
+  font-size: .75em;
+  color: var(--clr-text)
+}
 
-			.validators .value.pink {
-				color: var(--clr-pink);
-			}
+.validators .current-status {}
 
-			.validators .value.pink .indicator {
-				transform: rotate(180deg) translateY(2px)
-			}
-
-			.validators .value.green {
-				color: var(--clr-green);
-			}
+.validators .current-status .key {
+  color: var(--clr-text-dark);
+  padding-right: .25em;
+}
 
 
+
+.validators .value.pink {
+  color: var(--clr-pink);
+}
+
+.validators .value.pink .indicator {
+  transform: rotate(180deg) translateY(2px)
+}
+
+.validators .value.green {
+  color: var(--clr-green);
+}
+
+
+.validators .disclosure-container {
+  position: absolute;
+  bottom: .5rem;
+  right: .5rem;
+}
 
 .validators .disclosure-toggle {
-    background: #1D243A;
-    padding: 0 .5em .75em;
-    border-radius: .5em;
-    float: right
+  background: #1D243A;
+  border-radius: .5em;
+  width:3rem;
+  text-align:center;
+  padding:.5rem 0;
+ 
 }
+.validators .disclosure-toggle svg {
+  transform: rotate(90deg);
+  display:inline;
+  margin:0;
+  padding:0;
+}
+
+
 </style>
