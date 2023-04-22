@@ -294,6 +294,10 @@ ul.rns > li h3 {
   hyphens: auto;
 }
 
+ul.rns li .disclosure-container {
+  position:absolute;
+  top:0;right:0;
+}
 ul.rns li .disclosure-toggle {
   /* marketplace "in" header */
     position: absolute;

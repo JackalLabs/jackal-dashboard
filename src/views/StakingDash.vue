@@ -5,12 +5,15 @@
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Staking</h1>
-        <div class="staking-panels">
+        <ul class="tiles staking">
+          <li class="tile">
           <StakingPanel
             :panelLabel="'Total Staked'"
             :jklAmount="data.stakedTotal.value"
             :jklPrice="data.jklPrice"
           />
+          </li>
+        <li class="tile">
           <StakingPanel
             :panelLabel="'Claimable Rewards'"
             :jklAmount="rewardsTotal()"
@@ -18,7 +21,8 @@
             :buttonLabel="'Claim'"
             :func="claimAllRewards"
           />
-        </div>
+        </li>
+      </ul>
         <div role="tablist" aria-labelledby="tablabel" class="automatic">
           <button
             id="staked-tab"
@@ -76,6 +80,7 @@
 
         <div
           id="allactivetabpanel"
+          class="validators" 
           role="tabpanel"
           tabindex="0"
           aria-labelledby="all-active-tab"
@@ -195,15 +200,129 @@ onBeforeMount(async () => {
 </script>
 
 <style lang="scss">
-.staking-panels {
-  display: flex;
-  flex-flow: row;
-}
-ul {
-  list-style-type: none;
-}
-div[role=tabpanel] {
-  overflow: auto;
-  height: calc(100vh - 150px);
+.tiles.staking {padding:2em 0;}
+.tiles.staking > *{padding:0;margin:0;flex:0 0 auto;}
+:root {
+				--clr-text: #C0C5CE;
+				--clr-text-bright: #E7E8EA;
+				--clr-text-dark: #696F7C;
+				--clr-app-bg: #04091C;
+				--clr-box-bg: #0A0F26;
+				--clr-box-border: #242A40;
+			}
+
+
+			.validators {
+				color: var(--clr-text);
+				margin: 1em 0 5em;
+			}
+
+			.validators .box {
+				background: var(--clr-box-bg);
+				border: 1px solid var(--clr-box-border);
+				padding: 1em;
+                text-align:left;
+			}
+
+			.validators h3 {
+				margin: 1em 0;
+				padding: 0;
+				text-transform: none;
+                text-align:left;
+			}
+           
+            .validators h3 .rank {font-size:4rem;margin-right:2px;}
+            .validators h3 .header-icon {padding-right:8px}
+			.validators h3 .header-icon svg {
+				width: 3em;
+				height: 3em;
+			}
+
+			.validators svg {
+				height: 1.5em;
+				width: 1.5em;
+                margin-right:.25em;
+			}
+
+			.validators ul {
+				list-style-type: none;
+				margin: 1em 0;
+				padding: 0;
+				display: flex;
+				justify-content: flex-start;
+                text-align:left;
+			}
+
+			.validators ul ul {
+				display: block;
+			}
+
+			.validators ul li {
+				margin-bottom: .5em;
+				flex: 0 0 auto;
+                text-align:left;
+			}
+
+			.validators span {
+				display: inline-block;
+				vertical-align: middle;
+			}
+
+			.validators .staked-available .key {
+				padding: .5em 0;
+			}
+
+			.validators .staked-available li {
+				display: inline-block;
+				margin-bottom: .5em;
+			}
+
+			.validators .staked-available li + li {
+				margin-left: 1em;
+			}
+
+			.validators .staked-available .value {
+				display: block;
+			}
+
+			.validators .staked-available .value {
+				font-size: 1.5em;
+				color: var(--clr-text-bright);
+			}
+
+			.validators .staked-available .value unit {
+				font-size: .75em;
+				color: var(--clr-text)
+			}
+
+			.validators .current-status {
+			}
+
+			.validators .current-status .key {
+				color: var(--clr-text-dark);
+                padding-right:.25em;
+			}
+
+			
+
+			.validators .value.pink {
+				color: var(--clr-pink);
+			}
+
+			.validators .value.pink .indicator {
+				transform: rotate(180deg) translateY(2px)
+			}
+
+			.validators .value.green {
+				color: var(--clr-green);
+			}
+
+
+
+.validators .disclosure-toggle {
+    background: #1D243A;
+    padding: 0 .5em .75em;
+    border-radius: .5em;
+    float: right
 }
 </style>

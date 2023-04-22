@@ -198,6 +198,8 @@ body * {
 .disclosure-container {}
 .disclosure-toggle {}
 
+.disclosure-container {position:relative;}
+
 .disclosure-content,
 .disclosure-container .disclosure-container {
   position:absolute;
@@ -206,6 +208,7 @@ body * {
   background:var(--clr-nav-bg);
   border:1px solid #3b4e6f;
   padding:1em;
+  z-index:9;
 
 }
 .disclosure-content ul,
