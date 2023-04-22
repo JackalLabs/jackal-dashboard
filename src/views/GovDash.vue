@@ -118,4 +118,64 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+
+.tiles.completed-props {
+  padding-top:2rem;
+}
+
+.tiles.completed-props .tile {	
+  background: var(--clr-box-bg);
+	border: 1px solid #242A40;
+	padding: 1em;
+  flex:0 0 auto; 
+  color:#C0C5CE;
+}
+
+.tiles.completed-props h4 {display:none;}
+
+.tiles.completed-props h3 {
+  padding:0 0 .5em; 
+  margin:0; 
+  text-align:left; 
+  color:var(--clr-white);
+}
+
+.tiles.completed-props .proposalSummary {
+  list-style-type:none; 
+  padding:0; 
+  margin:0;
+}
+
+.tiles.completed-props ul li {
+  margin-top:.5em; 
+  text-align:left;
+}
+
+.tiles.completed-props .proposalSummary .votingEnded span,
+.tiles.completed-props .proposalSummary .votingEnds span {
+  display:block; 
+  padding:1em 0 0; 
+  opacity:.8;
+  font-style: italic; 
+  text-align:right;
+}
+
+[curr-mode="light"] .tiles.completed-props .tile {
+  color:var(--clr-box-bg);
+  background:rgba(255,255,255,.4);
+}
+
+[curr-mode="light"] .tiles.completed-props .tile h3 {color:inherit; }
+
+
+
+
+
+
+
+
+
+
+
+</style>
