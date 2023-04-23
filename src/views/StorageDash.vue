@@ -46,14 +46,14 @@
               </div><!-- /.content -->
             </main>
             <aside>
-              <div>
+            
                 <StorageMenu
                   :activeStore="props.activeStore"
                   :processQueuePrep="processQueuePrep"
                   :queueList="queueList"
                 />
                 <DownloadMenu v-if="downloadCount > 0" :activeStore="props.activeStore" />
-              </div>
+            
               <StorageUsedBar :activeStore="props.activeStore" />
             </aside>
           </div><!-- main-container -->
@@ -221,6 +221,7 @@ onUnmounted(() => {
 
 <style lang="scss">
 //Dear Roy, save us from our transgressions
+// I lol'd
 .template-container {
   height: 100%;
 }
@@ -233,25 +234,30 @@ aside {
   flex-flow: column;
   justify-content: space-between;
   align-items: center;
+  padding-right:1rem;
 }
 
-aside.storage-menu {
-  background: none;
+aside .storage-menu.box {
+  padding: 2rem 1rem 1rem;
+  background:var(--clr-box-bg) ;
+  width:100%;
+  color:#C4C9D4;
+ 
 }
-aside.storage-menu .box {
-  padding: 2rem .5rem 1rem;
-}
-aside.storage-menu .box .uploads h2 {
+aside .storage-menu.box.uploads h2 {
   margin: .75rem .5rem 1.5rem;
+  text-align: center;
+  
 }
 
-aside.storage-menu .box .uploads h2 + .dropzone {
+aside .storage-menu.box.uploads .dragndrop {
   text-align:center;
-  padding: 2rem .5rem 0;
+  padding: 2rem .5rem;
   border-radius: .5em;
   border: 1px solid transparent;
   position: relative;
   margin:0 0 1rem 0;
+  background: var(--clr-app-bg);
 }
 .dropzone::after {
   content: "";
@@ -289,12 +295,12 @@ aside.storage-menu .box .uploads h2 + .dropzone {
   filter: blur(5px);
 }
 
-aside.storage-menu .box .uploads h2 + .dropzone .waiting svg + .dragndrop {
+aside .storage-menu.box.uploads h2 + .dropzone .waiting svg + .dragndrop {
   line-height: 0px;
   padding: 1rem 0;
 }
 
-aside.storage-menu .box .uploads .grey-text {
+aside .storage-menu.box.uploads .grey-text {
   display: block;
   width: 100%;
   text-align: center;

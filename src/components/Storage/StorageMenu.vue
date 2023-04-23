@@ -1,39 +1,35 @@
 <template>
-  <div class="storage-menu">
-    <div class="box">
-      <div class="uploads">
-        <h2>Upload Files</h2>
-        <div>
-          <div v-if="!props.queueList.length" class="waiting" :class="data.dragging.value && 'active'">
-            <UploadIcon/>
-            <div class="dragndrop">
-              <p class="grey-text">Drag and drop files</p>
-            </div>
-            <p class="grey-text">or</p>
-            <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
-            <button @click="triggerPicker" class="primary-btn">Browse Files</button>
-          </div>
-          <div v-else class="ready">
-            <div class="queue-list">
-              <div v-for="(name, index) in props.queueList" :key="index" class="file" >
-                <span>{{ truncate(name) }}</span>
-                <button @click="stripFromQueue" :id="name">
-                  <component :is="miscSvgList['cancel']" :key="index" />
-                </button>
-              </div>
-            </div>
-            <button
-              :disabled="data.uploadingInProgress.value"
-              @click="processUploads"
-              class="primary-btn"
-            >
-              {{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}
-            </button>
-          </div>
-        </div>
-
+  <div class="storage-menu box uploads">
+    <div v-if="!props.queueList.length" class="waiting" :class="data.dragging.value && 'active'">
+      <h2>Upload Files</h2>
+      <div class="dragndrop">
+        <UploadIcon/>
+        <p class="grey-text">Drag and drop files</p>
       </div>
+      <p class="grey-text">or</p>
+      <input id="fileUpload" multiple @change="addSingles" type="file" ref="singleFile" hidden>
+      <button @click="triggerPicker" class="primary-btn">Browse Files</button>
     </div>
+    <div v-else class="ready">
+      <div class="queue-list">
+        <div v-for="(name, index) in props.queueList" :key="index" class="file" >
+          <span>{{ truncate(name) }}</span>
+          <button @click="stripFromQueue" :id="name">
+            <component :is="miscSvgList['cancel']" :key="index" />
+          </button>
+        </div>
+      </div>
+      <button
+        :disabled="data.uploadingInProgress.value"
+        @click="processUploads"
+        class="primary-btn"
+      >
+        {{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}
+      </button>
+    </div>
+      
+
+
   </div>
 </template>
 
