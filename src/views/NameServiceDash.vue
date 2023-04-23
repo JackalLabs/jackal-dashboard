@@ -323,9 +323,6 @@ ul.rns li .buttons { padding:0 0 1em;}
   margin:.5em;
 }
 
-
-ul.rns > li:nth-of-type(n + 15) {display:none;}
-
 [role="tabpanel"] .primary-btn.register {
   background: rgba(59,78,111,.5);
   border-radius:2px;
