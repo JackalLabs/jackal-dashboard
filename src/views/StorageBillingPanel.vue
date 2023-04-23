@@ -110,21 +110,23 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
 .pricing-container p {}
 
 .pricing-container ul {
-  padding: 0;
+  padding: 0 0 0 1em;
   text-align:center;
+  list-style-type:none;
 }
 
 .pricing-container .tiles li {
-  line-height: 2;
-  list-style-type: none;
-  display: inline-block;
+  line-height: 1.5;
+  // list-style-type: none;
+  // display: inline-block;
   width: auto;
+  text-align:left;
 }
 
 .pricing-container .tiles li+li {
-  margin-left: 1em;
-  padding-left: 1em;
-  border-left: 1px solid var(--clr-blue-cadet)
+  // margin-left: 1em;
+  // padding-left: 1em;
+  // border-left: 1px solid var(--clr-blue-cadet)
 }
 
 .pricing-container .group {
