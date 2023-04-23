@@ -30,28 +30,28 @@
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
 
       <div class="padding">
-      <p>Expires: {{ formatExpiration() }}</p>
-      <hr />
-      <p>Price: {{ displayPrice() }}</p>
-      <template
-        v-if="!props.meta.mine"
-      >
-      <div class="buttons">
-        <button
-          class="primary-btn"
-          @click="buyRns"
+        <p>Expires: {{ formatExpiration() }}</p>
+        <hr aria-hidden="true"/>
+        <p class="price"><span>Price:</span> <span>{{ displayPrice() }}</span></p>
+        <template
+          v-if="!props.meta.mine"
         >
-          Buy Now
-        </button>
-        <button
-          class="primary-btn"
-          @click="bidRns"
-        >
-          Make Offer
-        </button>
+          <div class="buttons">
+            <button
+              class="primary-btn"
+              @click="buyRns"
+            >
+              Buy Now
+            </button>
+            <button
+              class="primary-btn"
+              @click="bidRns"
+            >
+              Make Offer
+            </button>
+          </div>
+        </template>
       </div>
-      </template>
-    </div>
     </div>
   </li>
 </template>

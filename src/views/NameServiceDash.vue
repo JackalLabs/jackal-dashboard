@@ -257,7 +257,7 @@ ul.rns > li {
     position: relative;
     padding: 0;
     border: 2px solid rgba(59,78,111,.5);
-    flex:0 0 auto;
+    flex:1 1 auto;
     max-width:33%;
 }
 
@@ -310,21 +310,21 @@ ul.rns li .disclosure-toggle:focus {
   border-top-left-radius: .5em;;
 }
 
-ul.rns > li p {white-space: nowrap;}
+ul.rns > li p span {display:inline-block;}
 
 ul.rns li .padding {padding:0 1em;}
-ul.rns li .buttons {white-space:nowrap; padding:1em 0;}
+ul.rns li .buttons { padding:0 0 1em;}
 
 [role="tabpanel"] .primary-btn,
 [curr-mode="light"] [role="tabpanel"] .primary-btn {
   background:var(--clr-blue-tiffany);
   color:var(--clr-white);
+  padding:.5rem;
+  margin:.5em;
 }
 
 
-ul.rns > li .buttons .primary-btn+.primary-btn {
-    margin-left: .5em;
-}
+ul.rns > li:nth-of-type(n + 15) {display:none;}
 
 [role="tabpanel"] .primary-btn.register {
   background: rgba(59,78,111,.5);
