@@ -298,19 +298,31 @@ main {
 
 /** **/
 aside {
+  height: 100%;
   width: 256px;
   flex: 0 0 256px;
-  padding: 1rem 0 3rem;
-  /*   min-height:300vh; */
+  padding: 0 1em 0 0;
+  display: flex;
+  flex-flow: column;
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
-aside > * {
-  margin-right: 1rem;
+
+aside .box {
+  padding: 1rem;
+  background:var(--clr-box-bg) ;
+  width:100%;
+  color:#C4C9D4;
 }
-ul.aside {
-  padding-left: 1.5rem;
-  list-style-type: disc;
+
+aside .box h2 {
+  color:var(--clr-white);
+  font-size:1.25rem;
+  letter-spacing: .5px;
 }
+
+[curr-mode="light"] aside .box h2 {color:var(--clr-app-bg)}
 
 
 </style>

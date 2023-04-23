@@ -1,22 +1,19 @@
 <template>
-  <div
-    class="storageusedbar box"
-    tabindex="0"
-  >
+  <div class="storageusedbar box">
     <h2>
-      Storage Plan
-    </h2>
-    <router-link
+      <router-link
         :to="'/billing'"
-        class="billingtooltip primary-btn"
+        class="tooltip"
       >
+        Storage Used
         <span class="icon" aria-hidden="true">
-          <!-- <component :is="miscSvgList.bill" /> -->
+          <component :is="miscSvgList.bill" />
         </span>
-        <span class="billingtooltiptext">Upgrade Storage</span>
+        <span class="tooltip-text">Upgrade Storage</span>
       </router-link>
-    <p class="expires">Expires {{ endDate(props.activeStore.usage.end) }}</p>
-    <p>{{formatFileSize(used)}} / {{formatFileSize(bought)}}</p>
+    </h2>
+    <p class="expires"><span>Expires</span> <span>{{ endDate(props.activeStore.usage.end) }}</span></p>
+    <p><span>{{formatFileSize(used)}}</span> / <span>{{formatFileSize(bought)}}</span></p>
   </div>
 </template>
 
@@ -47,44 +44,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-aside .storageusedbar .primary-btn svg {
-  display:none;
-}
 
-aside {
-  justify-content: flex-start !important;
-}
-
-aside .box {
-  margin-bottom: 1rem !important;
-  width: 100%;
-  padding:1rem;
-}
-
-aside .storageusedbar {
-  color: #C4C9D4;
-  line-height: 1.5;
-  text-align: center;
-  width: 100%;
-  margin-top: 1rem;
-}
-
-aside .storageusedbar .primary-btn {
-  display: block;
-  padding: .5rem;
-  margin-bottom:2rem !important;
-}
-
-aside .storageusedbar h2 {
-  margin: 0.75rem 0.5rem 1.5rem;
-  text-align: center;
-  font-size: 18px;
-  font-size: 1.125rem;
-  padding-bottom: 0.5rem;
-}
-
-
-aside .storageusedbar .expires {color:var(--clr-white)}
 
 // .billingtooltip {
 //   height: 1rem;
