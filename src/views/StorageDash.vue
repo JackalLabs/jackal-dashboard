@@ -244,6 +244,7 @@ aside .storage-menu.box {
   color:#C4C9D4;
  
 }
+[curr-mode="light"] aside .storage-menu.box {background:var(--clr-white);color:var(--clr-app-bg);}
 aside .storage-menu.box.uploads h2 {
   margin: .75rem .5rem 1.5rem;
   text-align: center;
@@ -259,6 +260,9 @@ aside .storage-menu.box.uploads .dragndrop {
   margin:0 0 1rem 0;
   background: var(--clr-app-bg);
 }
+[curr-mode="light"] aside .storage-menu.box.uploads .dragndrop {background:var(--clr-gray-lavendar)}
+
+
 .dropzone::after {
   content: "";
   display: block;
@@ -480,4 +484,12 @@ aside .storage-menu.box.uploads .grey-text {
 [curr-mode=light] .tiles.folders button .text {
     color:#333333;
 }
+
+th.nowrap  {white-space: nowrap;}
+th.nowrap svg {float:none}
+.mode-toggle {float:right; padding:.5em;  border-radius: .25em;}
+
+
+
+
 </style>

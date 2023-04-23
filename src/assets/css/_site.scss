@@ -226,6 +226,14 @@ body * {
 .disclosure-content ul li button,
 .disclosure-container .disclosure-container ul li button {
  padding:.5em;
+ white-space: nowrap;
+
+}
+
+.disclosure-content ul li button svg,
+.disclosure-container .disclosure-container ul li button svg{
+ margin-right:.5em;
+
 }
 
 .primary-btn {

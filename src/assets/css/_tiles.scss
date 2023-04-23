@@ -33,9 +33,8 @@ ol.tiles {
 }
 
 
-.tiles.files {
+.tiles.files {justify-content: stretch;}
 
-}
 .tiles.files li .tiles li {}
 
 .tiles.files,
@@ -45,64 +44,97 @@ ol.tiles {
   min-width:0;
 }
 ul.tiles.files li.box {
-  flex: 1 0 32%;
   display: flex;
+  flex: 0 0 49%;
   min-width: 186px;
+  max-width:49%;
+  background: var(--clr-box-bg);
+	border: 1px solid var(--clr-box-border);
+	
 }
+[curr-mode=light] ul.tiles.files li.box {background:var(--clr-white)}
 
-ul.tiles.files li .icon,
-ul.tiles.files li .text {
+ul.tiles.files li.box .icon {
   border: none;
+  padding-right:.5em;
 }
 
-ul.tiles.files li .icon svg {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+ul.tiles.files li.box .icon svg {
+  width: 3em;
+  height: 3em;
+  max-width: 3em;
+  max-height: 3em;
 }
 
-@media(max-width:1024px) {}
-
-ul.tiles.files li .text {
-  border-left: thin solid gray
+ul.tiles.files li.box > .text {
+  border: none;
+  border-left: 1px solid var(--clr-box-border);
+  padding:0 1em;
+  
 }
 
-ul.tiles.files ul.tiles {
+
+ul.tiles.files li.box .text ul {
   list-style-type: none;
   padding: 0;
   text-align: left;
   width: 100%;
 }
 
-ul.tiles.files ul.tiles li {
+ul.tiles.files li.box .text ul li {
   text-align: left;
   width: 100%;
+  border:none;
+  padding-bottom:.5em;
 }
 
-
-ul.tiles.files ul li.bold {
-  text-transform: uppercase;
-  font-weight: bold
-}
-
-ul.tiles.files ul li button {
-  text-transform: uppercase;
+ul.tiles.files li.box .text ul li.name {
   font-weight: bold;
-  background: var(--clr-blue-cadet);
-  padding: 1rem;
-  width: 100%;
-  color: var(--clr-blue-royal);
-  border:2px solid var(--clr-blue-cadet);
+  line-height: 1.5;
+
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  
+
+  -ms-word-break: break-all;
+  /* This is the dangerous one in WebKit, as it breaks things wherever */
+  word-break: break-all;
+  /* Instead use this non-standard one: */
+  word-break: break-word;
+
+  /* Adds a hyphen where the word breaks, if supported (No Blink) */
+  -ms-hyphens: auto;
+  -moz-hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+ul.tiles.files li.box .text ul li.preview button {
+  margin-top:1em;
+  color: var(--clr-gray-lavendar);
+  background: var(--clr-app-bg);
   transition:.3s ease;
-  font-weight:bold;
 }
-ul.tiles.files ul li button:hover {
-  color: var(--clr-blue-cadet);
-  background:  var(--clr-box-bg);
+[curr-mode=light] ul.tiles.files li.box .text ul li.preview button {background:none; color:var(--clr-app-bg);}
+ul.tiles.files li.box .text ul li.preview button:hover {
+  color: var(--clr-blue-royal);
+  background: var(--clr-blue-cadet);
 }
-[curr-mode=light] ul.tiles.files ul li button:hover {
+[curr-mode=light] ul.tiles.files li.box .text ul li.preview button:hover {
   color: var(--clr-blue-royal);
   border-color: var(--clr-blue-royal);
   background:  #00000000;
 }
+
+ul.tiles.files li.box .disclosure-container {max-height:2em;}
+
+
+ul.tiles.files li.box .disclosure-container .disclosure-toggle {
+
+}
+
+ul.tiles.files li.box .disclosure-container .disclosure-toggle svg {
+  transform:rotate(90deg);
+}
+
+ul.tiles.files li.box .disclosure-container .disclosure-content {border:none; background:none;}
