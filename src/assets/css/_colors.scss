@@ -13,7 +13,7 @@
     --clr-blue-royal: #042e6d;
     --clr-blue-tiffany: #08b4b2;
     
-    --clr-teal: #008A8A;
+    --clr-teal: var(--clr-blue-tiffany);
     --clr-brown-sandy: #f09e58;
     --clr-apple-granny-smith: #82e09b;
     
@@ -34,7 +34,8 @@
     --clr-app-bg:#010826;
     --clr-app-color: #efefef;
     // --clr-box-bg: #0B152C;
-    --clr-box-bg:#071433;
+    // --clr-box-bg:#071433;
+    --clr-box-bg:#0C1731;
     --clr-nav-curr-bg: #acfffd;
     --clr-breadcrum-icons: var(--clr-teal);
     --clr-alert: #f05858;
