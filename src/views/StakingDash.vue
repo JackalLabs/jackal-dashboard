@@ -245,24 +245,26 @@ onBeforeMount(async () => {
 }
 
 .validators h3 .rank {
-  font-size: 4rem;
+  font-size: 2rem;
   margin-right: 2px;
 }
 
 .validators h3 .header-icon {
-  padding-right: 8px
+  padding: 0 4px
 }
 
 .validators h3 .header-icon svg {
-  width: 3em;
-  height: 3em;
-}
-
-.validators svg {
   height: 1.5em;
   width: 1.5em;
   margin-right: .25em;
 }
+
+.validators h3 .header-text {
+  font-size:1.5em;
+}
+
+
+
 
 .validators ul {
   list-style-type: none;
@@ -279,8 +281,10 @@ onBeforeMount(async () => {
 
 .validators ul li {
   margin-bottom: .5em;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   text-align: left;
+  max-width:50%;
+  margin-bottom:1em;
 }
 
 .validators span {

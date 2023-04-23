@@ -2,7 +2,7 @@
   <li class="box">                                        
     <h3>
       <span class="rank">{{ props.row }}</span>
-      <span class="header-icon"><component :is="allSvgList.defaultValidator" /></span>
+      <span class="header-icon" aria-hidden="true"><component :is="allSvgList.defaultValidator" /></span>
       <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
     
