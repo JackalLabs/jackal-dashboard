@@ -61,6 +61,12 @@ body main ul,
 body main ol {
   line-height: 1.5;
 }
+
+
+
+
+
+
 body * {
   box-sizing: border-box;
   font-family: "Poppins";
@@ -70,6 +76,7 @@ body * {
   text-decoration: none;
   color: inherit;
 }
+
 
 /******************************************/
 /************** UTILS *********************/
@@ -198,6 +205,8 @@ body * {
 .disclosure-container {}
 .disclosure-toggle {}
 
+.disclosure-container {position:relative;}
+
 .disclosure-content,
 .disclosure-container .disclosure-container {
   position:absolute;
@@ -206,6 +215,7 @@ body * {
   background:var(--clr-nav-bg);
   border:1px solid #3b4e6f;
   padding:1em;
+  z-index:9;
 
 }
 .disclosure-content ul,
@@ -223,6 +233,14 @@ body * {
 .disclosure-content ul li button,
 .disclosure-container .disclosure-container ul li button {
  padding:.5em;
+ white-space: nowrap;
+
+}
+
+.disclosure-content ul li button svg,
+.disclosure-container .disclosure-container ul li button svg{
+ margin-right:.5em;
+
 }
 
 .primary-btn {

@@ -1,52 +1,38 @@
 <template>
-  <li class="tile">
+  <li class="box">                                        
     <h3>
-      {{ props.row }}
-      <component :is="allSvgList.defaultValidator" />
-      {{ props.validator.description.moniker }}
+      <span class="rank">{{ props.row }}</span>
+      <span class="header-icon" aria-hidden="true"><component :is="allSvgList.defaultValidator" /></span>
+      <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
-<!--    <table-->
-<!--      class="files-table"-->
-<!--      v-if="props.validator.stakedWith"-->
-<!--    >-->
-    <table
-      class="files-table"
-      v-if="true"
-    >
-      <thead>
-        <tr>
-          <th scop="col">
-            <span>Total Staked</span>
-          </th>
-          <th scop="col">
-            <span>Available Rewards</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <span>{{ data.delegation }}</span> $JKL
-          </td>
-          <td>
-            <span>{{ condenseLargeNumbers(data.pendingRewards) }}</span> $JKL
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="tbd">
-      <p>
-        <span>Voting Power: {{ condenseLargeNumbers(props.validator.tokens) }} $JKL</span>
-      </p>
-      <p>
-        <span>
-          Commission: {{ parseCommission() }}%
-        </span>
-      </p>
-<!--      <p>-->
-<!--        TODO - <span>Voting Rate?: tbd</span>-->
-<!--      </p>-->
-    </div>
+    
+    <ul v-if="true" class="staked-available">
+        <li> 
+          <span class="key">Total Staked </span> 
+          <span class="value">
+            {{ data.delegation }}
+            <span class="unit">JKL</span> 
+          </span>
+        </li>
+        <li> <span class="key">Available Rewards </span> 
+            <span class="value">
+              {{ condenseLargeNumbers(data.pendingRewards) }}
+                <span class="unit">JKL</span> 
+            </span>
+        </li>
+    </ul>
+    
+    <ul class="current-status">
+        <li> 
+          <span class="key">Voting Power: </span> 
+          <span class="value pink"> {{ condenseLargeNumbers(props.validator.tokens) }} $JKL </span> 
+        </li>
+        <li> 
+          <span class="key">Commission: </span> 
+          <span class="value">{{ parseCommission() }}%</span> 
+        </li>
+    </ul>
+    
     <div v-outside="closeOptions" class="disclosure-container">
       <button
         type="button"
@@ -57,12 +43,15 @@
       >
         <component class="optionIcon" :is="allSvgList.options" />
       </button>
-      <OptionsMenu
-        v-if="data.dropdownOpen.value"
-        :menuItems="activeMenuItems()"
-        @selectFunc="callMenuFunc($event)"
-      />
+     
+        <OptionsMenu
+          v-if="data.dropdownOpen.value"
+          :menuItems="activeMenuItems()"
+          @selectFunc="callMenuFunc($event)"
+        />
+     
     </div>
+
     <ValidatorDetailsModal
       v-if="data.viewDetails.value"
       :validator="props.validator"
@@ -284,35 +273,5 @@ function closeOptions () {
 </script>
 
 <style lang="scss" >
-.card {
-  position:relative;
-  text-align:left;
-  padding:1rem;
-  border-radius:.5rem;
-  background:rgba(130,224,155, 0.2);
-  color:var(--clr-gray-cadet);
-  height:100%;
-  line-height: 1;
-  vertical-align: baseline;
-}
 
-.card div {
-    margin: 5px 0;
-}
-
-.primary-btn{
-  padding: .5rem 2rem;
-  margin: 0.2rem;
-  border-radius: .5rem;
-  // border: 1px solid #040D21; in app.vue
-  background-color: #258181;
-  color: #FFFFFF;
-  font-weight: bold;
-  border:1px solid transparent;
-}
-.primary-btn:hover {
-  cursor: pointer;
-  // background-color: #0B152C; in appvue
-  border: 1px solid #078286;
-}
 </style>

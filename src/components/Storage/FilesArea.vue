@@ -1,31 +1,36 @@
 <template>
   <div>
     <template v-if="data.displayMode.value === 0">
+      <button
+        type="button"
+        class="mode-toggle"
+        @click="changeMode(1)"
+      >
+        Display Mode 
+      </button>
       <table class="files-table">
         <thead>
           <tr>
-            <th scop="col" aria-sort="ascending">
-              <button
-                type="button"
-                @click="changeMode(1)"
-              >
-                Display Mode
-                <div class="svg" aria-hidden="true">
-                  <component :is="miscSvgList['sort']" />
-                </div>
-              </button>
+            <th scope="col" aria-sort="ascending" class="nowrap">
+              File Type
             </th>
-            <th scop="col">
+            <th scope="col">
               <button type="button">
-                File Name
+                File Name 
+                <span class="icon" aria-hidden="true">
+                  <component :is="miscSvgList['sort']" />
+                </span>
               </button>
             </th>
-            <th scop="col">
+            <th scope="col">
               <button type="button">
                 File Size
+                <span class="icon" aria-hidden="true">
+                  <component :is="miscSvgList['sort']" />
+                </span>
               </button>
             </th>
-            <th scop="col">
+            <th scope="col">
               Options
             </th>
           </tr>
@@ -54,12 +59,10 @@
     <template v-else>
       <button
         type="button"
+        class="mode-toggle"
         @click="changeMode(0)"
       >
         Display Mode
-        <div class="svg" aria-hidden="true">
-          <component :is="miscSvgList['sort']" />
-        </div>
       </button>
       <ul class="tiles files">
         <template v-if="files.length > 0">

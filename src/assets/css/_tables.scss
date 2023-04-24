@@ -27,11 +27,30 @@ table {
     }
 
 .files-table th,
-.files-table td {padding:.25rem;}
+.files-table td {padding:.25rem; line-height: 1.5;}
+
+.files-table td.forcewrap {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  
+    -ms-word-break: break-all;
+    /* This is the dangerous one in WebKit, as it breaks things wherever */
+    word-break: break-all;
+    /* Instead use this non-standard one: */
+    word-break: break-word;
+  
+    /* Adds a hyphen where the word breaks, if supported (No Blink) */
+    -ms-hyphens: auto;
+    -moz-hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
 
 .files-table tbody tr:first-child td {padding-top:.75rem;}
 .files-table th {border-bottom:1px solid #333; font-weight: bold; padding:.5rem; font-weight:bold; }
 .files-table td {position:relative;}
+
+.files-table th .icon {margin-left:.25em;}
 
 .files-table th:nth-child(1),
 .files-table td:nth-child(1) {width:125px}

@@ -11,7 +11,7 @@
         <main>
           <h1>Billing</h1>
           <h2>Current Storage: {{ formatFileSize(props.activeStore.usage.spaceAvailable / 3) }}</h2>
-          <button @click="renewPlan">Renew</button>
+          <button @click="renewPlan" type="button" class="renew">Renew</button>
           <div class="pricing-container" >
             <div class="price-options tiles">
               <StoragePricingTile
@@ -81,8 +81,10 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
-.app-container h1 {padding-left:.25em;}
+.app-container h1,
+.app-container h2 {padding-left:.25em;}
 input + .slider.round {outline:2px solid #0000;}
+
 input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
 
 [curr-mode="light"] input + .slider.round  {opacity:.5}
@@ -99,6 +101,7 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
   padding-bottom: 8em;
 }
 
+
 .pricing-container .tiles h2 {
   letter-spacing: 3px;
   text-align: center;
@@ -110,21 +113,23 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
 .pricing-container p {}
 
 .pricing-container ul {
-  padding: 0;
+  padding: 0 0 0 1em;
   text-align:center;
+  list-style-type:none;
 }
 
 .pricing-container .tiles li {
-  line-height: 2;
-  list-style-type: none;
-  display: inline-block;
+  line-height: 1.5;
+  // list-style-type: none;
+  // display: inline-block;
   width: auto;
+  text-align:left;
 }
 
 .pricing-container .tiles li+li {
-  margin-left: 1em;
-  padding-left: 1em;
-  border-left: 1px solid var(--clr-blue-cadet)
+  // margin-left: 1em;
+  // padding-left: 1em;
+  // border-left: 1px solid var(--clr-blue-cadet)
 }
 
 .pricing-container .group {
@@ -154,4 +159,19 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
   background: #008A8A;
   color: var(--clr-white)
 }
+
+button.renew {
+  padding:.25rem .75em;
+  border:1px solid var(--clr-blue-tiffany);
+  float:right;
+  border-radius:.15em;
+  position: relative;
+  top:-3em;
+  right:1.5rem;
+  transition:.3s ease;
+}
+
+button.renew:focus,
+button.renew:hover {background:var(--clr-blue-tiffany)}
+
 </style>

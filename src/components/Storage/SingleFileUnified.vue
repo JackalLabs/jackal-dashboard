@@ -24,7 +24,7 @@
         @dismiss="closePreview"
       />
     </td>
-    <td>{{ props.meta.name }}</td>
+    <td class="forcewrap">{{ props.meta.name }}</td>
     <td>{{ formatFileSize(props.meta.size) }}</td>
     <td
       v-outside="closeOptions"
@@ -50,47 +50,51 @@
 
   <template v-else>
     <li class="box">
-    <span class="icon">
-      <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
-    </span>
+      <span class="icon file">
+        <component :is="fileSvgList[data.fileShortType] || fileSvgList['fallback']" />
+      </span>
       <span class="text">
-      <ul class="tiles">
-        <li class="bold">{{ props.meta.name }}</li>
-        <li>{{ formatFileSize(props.meta.size) }}</li>
-        <li>
+        <ul>
+          <li class="name">{{ props.meta.name }}</li>
+          <li class="size">{{ formatFileSize(props.meta.size) }}</li>
+          <li class="preview">
+            <button
+              type="button"
+              class="preview"
+              tabindex="0"
+              @click="previewFile"
+            >
+              <span aria-hidden="true">Click to </span>Preview
+            </button>
+          </li>
+        </ul>
+      </span>
+      <!-- Dropdown -->
+      <div v-outside="closeOptions" class="disclosure-container">
           <button
             type="button"
-            tabindex="0"
-            @click="previewFile"
+            class="disclosure-toggle"
+            aria-controls=""
+            aria-expanded="false"
+            @click="openOptions($event.currentTarget)"
           >
-            <span aria-hidden="true">Click to </span>Preview
+            <component class="optionIcon" :is="miscSvgList['options']" />
           </button>
-        </li>
-      </ul>
-    </span>
-      <!-- Dropdown -->
-      <div v-outside="closeOptions">
-        <button
-          type="button"
-          class="disclosure-toggle menu"
-          aria-controls=""
-          aria-expanded="false"
-          @click="openOptions($event.currentTarget)"
-        >
-          <component class="optionIcon" :is="miscSvgList['options']" />
-        </button>
-        <OptionsMenu
-          v-if="data.dropdownOpen.value"
-          :menuItems="data.menuItems"
-          @selectFunc="callMenuFunc($event)"
+          <div class="disclosure-content">
+          <OptionsMenu
+            v-if="data.dropdownOpen.value"
+            :menuItems="data.menuItems"
+            @selectFunc="callMenuFunc($event)"
+          />
+  
+        </div>
+        <!-- Dropdown -->
+        <FileModal
+          v-if="data.previewFileSrc.value"
+          :dataUrl="data.previewFileSrc.value"
+          @dismiss="closePreview"
         />
-      </div>
-      <!-- Dropdown -->
-      <FileModal
-        v-if="data.previewFileSrc.value"
-        :dataUrl="data.previewFileSrc.value"
-        @dismiss="closePreview"
-      />
+        </div>
     </li>
   </template>
 </template>

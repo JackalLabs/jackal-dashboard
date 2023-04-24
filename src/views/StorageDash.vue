@@ -46,14 +46,14 @@
               </div><!-- /.content -->
             </main>
             <aside>
-              <div>
+            
                 <StorageMenu
                   :activeStore="props.activeStore"
                   :processQueuePrep="processQueuePrep"
                   :queueList="queueList"
                 />
                 <DownloadMenu v-if="downloadCount > 0" :activeStore="props.activeStore" />
-              </div>
+            
               <StorageUsedBar :activeStore="props.activeStore" />
             </aside>
           </div><!-- main-container -->
@@ -221,38 +221,37 @@ onUnmounted(() => {
 
 <style lang="scss">
 //Dear Roy, save us from our transgressions
+// I lol'd
 .template-container {
   height: 100%;
 }
 .main-container {
   height: calc(100% - 85px);
 }
-aside {
-  height: 100%;
-  display: flex;
-  flex-flow: column;
-  justify-content: space-between;
-  align-items: center;
-}
 
-aside.storage-menu {
-  background: none;
-}
-aside.storage-menu .box {
-  padding: 2rem .5rem 1rem;
-}
-aside.storage-menu .box .uploads h2 {
+
+
+
+
+[curr-mode="light"] aside .box {background:var(--clr-white);color:var(--clr-app-bg);}
+aside .storage-menu.box.uploads h2 {
   margin: .75rem .5rem 1.5rem;
+  text-align: center;
+  
 }
 
-aside.storage-menu .box .uploads h2 + .dropzone {
+aside .storage-menu.box.uploads .dragndrop {
   text-align:center;
-  padding: 2rem .5rem 0;
+  padding: 2rem .5rem;
   border-radius: .5em;
   border: 1px solid transparent;
   position: relative;
   margin:0 0 1rem 0;
+  background: var(--clr-app-bg);
 }
+[curr-mode="light"] aside .storage-menu.box.uploads .dragndrop {background:var(--clr-gray-lavendar)}
+
+
 .dropzone::after {
   content: "";
   display: block;
@@ -289,12 +288,12 @@ aside.storage-menu .box .uploads h2 + .dropzone {
   filter: blur(5px);
 }
 
-aside.storage-menu .box .uploads h2 + .dropzone .waiting svg + .dragndrop {
+aside .box.uploads h2 + .dropzone .waiting svg + .dragndrop {
   line-height: 0px;
   padding: 1rem 0;
 }
 
-aside.storage-menu .box .uploads .grey-text {
+aside .box.grey-text {
   display: block;
   width: 100%;
   text-align: center;
@@ -474,4 +473,55 @@ aside.storage-menu .box .uploads .grey-text {
 [curr-mode=light] .tiles.folders button .text {
     color:#333333;
 }
+
+th.nowrap  {white-space: nowrap;}
+th.nowrap svg {float:none}
+.mode-toggle {float:right; padding:.5em;  border-radius: .25em;}
+
+
+
+.tooltip {
+    position: relative;
+}
+
+.storageusedbar .tooltip .icon {
+    padding-left:.25em;
+}
+.storageusedbar .tooltip .icon svg {
+    height: 1em;
+    width: 1em;
+}
+.tooltip-text {
+    position: absolute;
+    top: 100%;
+    right: 100%;
+    background: var(--clr-independence);
+    text-align: center;
+    padding: 1em;
+    opacity: 0;
+    transition:.3s;
+    border-radius:.25rem;
+    line-height:1.5;
+}
+
+.tooltip:hover .tooltip-text,
+.tooltip:focus .tooltip-text,
+.tooltip-text:hover {
+    opacity: 1
+}
+
+aside {
+    justify-content: flex-start;
+    align-content: flex-start;
+}
+
+aside .box {
+    width: 100%;
+    margin-bottom: 1rem;
+    text-align: center;
+    color: var(--clr-gray-lavendar)
+}
+
+[curr-mode="light"] .storageusedbar .tooltip .tooltip-text {color:var(--clr-gray-lavendar)}
+
 </style>

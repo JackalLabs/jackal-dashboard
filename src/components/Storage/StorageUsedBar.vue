@@ -1,28 +1,19 @@
 <template>
-  <div
-    class="storageusedbar"
-    tabindex="0"
-  >
+  <div class="storageusedbar box">
     <h2>
-      Storage Plan
       <router-link
         :to="'/billing'"
-        class="billingtooltip"
+        class="tooltip"
       >
+        Storage Used
         <span class="icon" aria-hidden="true">
           <component :is="miscSvgList.bill" />
         </span>
-        <span class="billingtooltiptext">Upgrade Storage</span>
+        <span class="tooltip-text">Upgrade Storage</span>
       </router-link>
     </h2>
-    <div>Expires {{ endDate(props.activeStore.usage.end) }}</div>
-    <div class="outerbar mt">
-      <div class="innerbar" :style="
-      { width: Math.max(Math.floor(used / bought), 3) + '%' }"
-      />
-    </div>
-    <div>{{formatFileSize(used)}} / {{formatFileSize(bought)}}</div>
-
+    <p class="expires"><span>Expires</span> <span>{{ endDate(props.activeStore.usage.end) }}</span></p>
+    <p><span>{{formatFileSize(used)}}</span> / <span>{{formatFileSize(bought)}}</span></p>
   </div>
 </template>
 
@@ -52,73 +43,73 @@ onMounted(() => {
 
 </script>
 
-<style scoped lang="scss">
-
-.billingtooltip {
-  height: 1rem;
-  width: 1rem;
-  position: relative;
-  display: inline-block;
-}
-.icon svg {
-  width: 100%;
-  height: 100%;
-}
-/* Tooltip text */
-.billingtooltip .billingtooltiptext {
-  visibility: hidden;
-  width: 120px;
-  background-color: black;
-  color: #fff;
-  text-align: center;
-  padding: 5px 0;
-  border-radius: 6px;
-
-  /* Position the tooltip text - see examples below! */
-  position: absolute;
-  z-index: 1;
-}
-/* Show the tooltip text when you mouse over the tooltip container */
-.billingtooltip:hover .billingtooltiptext {
-  visibility: visible;
-}
-.billingtooltip .billingtooltiptext {
-  top: -5px;
-  right: 105%;
-}
+<style lang="scss">
 
 
+// .billingtooltip {
+//   height: 1rem;
+//   width: 1rem;
+//   position: relative;
+//   display: inline-block;
+// }
+// .icon svg {
+//   width: 100%;
+//   height: 100%;
+// }
+// /* Tooltip text */
+// .billingtooltip .billingtooltiptext {
+//   visibility: hidden;
+//   width: 120px;
+//   background-color: black;
+//   color: #fff;
+//   text-align: center;
+//   padding: 5px 0;
+//   border-radius: 6px;
 
-.outerbar{
-  background-color: white;
-  margin-bottom: 10px;
-  width: 100%;
-  height: 10px;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.innerbar{
-  background-color: #078286;
-  // width: 40%;
-  height: 100%;
-}
+//   /* Position the tooltip text - see examples below! */
+//   position: absolute;
+//   z-index: 1;
+// }
+// /* Show the tooltip text when you mouse over the tooltip container */
+// .billingtooltip:hover .billingtooltiptext {
+//   visibility: visible;
+// }
+// .billingtooltip .billingtooltiptext {
+//   top: -5px;
+//   right: 105%;
+// }
 
-.primary-btn{
-  padding: 10px 1rem;
-  border-radius: 14px;
-  // border: 1px solid #040D21; in app.vue
-  background-color: #078286;
-  color: #FFFFFF;
-  font-weight: bold;
-}
 
-.primary-btn:hover {
-  cursor: pointer;
-  // background-color: #0B152C; in appvue
-  border: 1px solid #078286;
-}
 
-.mt {
-  margin-top: 10px;
-}
-</style>
+// .outerbar{
+//   background-color: white;
+//   margin-bottom: 10px;
+//   width: 100%;
+//   height: 10px;
+//   border-radius: 10px;
+//   overflow: hidden;
+// }
+// .innerbar{
+//   background-color: #078286;
+//   // width: 40%;
+//   height: 100%;
+// }
+
+// .primary-btn{
+//   padding: 10px 1rem;
+//   border-radius: 14px;
+//   // border: 1px solid #040D21; in app.vue
+//   background-color: #078286;
+//   color: #FFFFFF;
+//   font-weight: bold;
+// }
+
+// .primary-btn:hover {
+//   cursor: pointer;
+//   // background-color: #0B152C; in appvue
+//   border: 1px solid #078286;
+// }
+
+// .mt {
+//   margin-top: 10px;
+// }</style>

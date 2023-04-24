@@ -64,7 +64,7 @@
               @click="openRegistration">
               Register
             </button>
-            <ul class="tiles rns-owned">
+            <ul class="tiles rns">
               <template
                 v-if="data.freeRns.value"
               >
@@ -93,7 +93,7 @@
             aria-labelledby="market-tab"
             v-if="data.currentTab.value === 'markettabpanel'"
           >
-            <ul class="tiles rns-market">
+            <ul class="tiles rns">
               <RnsMarketTile
                 v-for="(name, index) in forSaleRnsNames"
                 :key="index"
@@ -245,18 +245,95 @@ onMounted(async () => {
 
 <style lang="scss">
 td {position:relative;}
+[role="tabpanel"]{margin-top:2rem;}
 
-.rns-owned {
+ul.rns {
   display: flex;
   flex-flow: row;
+  flex-wrap:wrap;
 }
 
-[role="tabpanel"]#ownedtabpanel .primary-btn.register {
-  background:var(--clr-blue-cadet); border-radius:2px;
-  color: var(--clr-app-bg);
-  margin:2rem 0 1rem 1rem;
+ul.rns > li {
+    position: relative;
+    padding: 0;
+    border: 2px solid rgba(59,78,111,.5);
+    flex:1 1 auto;
+    max-width:33%;
+}
+
+ul.rns > li h3 {
+  text-transform: none;
+  line-height: 1;
+  margin: 0;
+  padding: .5rem 2rem .25rem .75rem;
+  text-align: left;
+  hyphens: auto;
+  background: rgba(59,78,111,.5);
+  border-top-left-radius: .25em;
+  border-top-right-radius: .25em .5em;
+  overflow: hidden;
+  line-height: 1;
+  color: var(--clr-white);
+  min-height: 2.35em;
+  line-height:1.25;
+ 
+
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+
+  -ms-word-break: break-all;
+  /* This is the dangerous one in WebKit, as it breaks things wherever */
+  word-break: break-all;
+  /* Instead use this non-standard one: */
+  word-break: break-word;
+
+  /* Adds a hyphen where the word breaks, if supported (No Blink) */
+  -ms-hyphens: auto;
+  -moz-hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+ul.rns li .disclosure-container {
+  position:absolute;
+  top:0;right:0;
+}
+ul.rns li .disclosure-toggle {
+  /* marketplace "in" header */
+    position: absolute;
+    top: 2px;
+    right: -6px;
+    transform: rotate(90deg);
+    color:var(--clr-white);
+}
+ul.rns li .disclosure-toggle:focus {
+  border-top-left-radius: .5em;;
+}
+
+ul.rns > li p span {display:inline-block;}
+
+ul.rns li .padding {padding:0 1em;}
+ul.rns li .buttons { padding:0 0 1em;}
+
+[role="tabpanel"] .primary-btn,
+[curr-mode="light"] [role="tabpanel"] .primary-btn {
+  background:var(--clr-blue-tiffany);
+  color:var(--clr-white);
   padding:.5rem;
+  margin:.5em;
 }
 
+[role="tabpanel"] .primary-btn.register {
+  background: rgba(59,78,111,.5);
+  border-radius:2px;
+  color: var(--clr-white);
+  margin:.5em 0em 1em;
+  border:2px solid  var(--clr-blue-cadet);;
+  border-radius:.25em;
+}
+
+
+[curr-mode="light"] .rns-owned h3 {border:none;}
+[curr-mode="light"] .rns-market .primary-btn {color:var(--clr-white);}
 
 </style>
