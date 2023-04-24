@@ -275,17 +275,35 @@ export default class PStore implements IPseudovuex {
 
 	async removeFolder(dirName: string, parentPath: string): Promise<void> {
 		if (!this.currDir) throw new Error("No currDir")
-	
+
 		triggerLoadingEvent("Deleting Folder")
-		await this.globalFileIo.deleteFolder(dirName, parentPath).catch((err) => {
+		await this.globalFileIo.deleteTargets( 
+			[{ location: parentPath, name: dirName }],
+			this.currDir
+		)
+			.catch((err) => {
 			console.warn(err);
 			triggerLoadingEvent()
 		})
 
 		// Remove the folder from the current directory's child directories
 		this.currDir.removeChildDirs([dirName])
+		// Broadcast the folder deletion
+		const readyToBroadcast = await this.globalFileIo.rawDeleteTargets(
+			[{ location: parentPath, name: dirName }],
+			this.currDir
+		)
 		
-		triggerLoadingEvent();
+		triggerLoadingEvent("Pushing Folder Deletion To Protocol", true)
+		await this.globalWallet
+			.getProtoHandler()
+			.debugBroadcaster(readyToBroadcast, {})
+			.catch((err) => {
+				console.warn(err)
+				triggerLoadingEvent()
+			})
+
+		triggerLoadingEvent()
 	}
 
 	setDarkMode(toggle: boolean): void {
