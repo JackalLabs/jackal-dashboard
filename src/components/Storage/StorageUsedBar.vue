@@ -12,6 +12,11 @@
         <span class="tooltip-text">Upgrade Storage</span>
       </router-link>
     </h2>
+    <div class="outerbar mt">
+      <div class="innerbar" :style="
+      { width: Math.max(Math.floor(used / bought), 3) + '%' }"
+      />
+    </div>
     <p class="expires"><span>Expires</span> <span>{{ endDate(props.activeStore.usage.end) }}</span></p>
     <p><span>{{formatFileSize(used)}}</span> / <span>{{formatFileSize(bought)}}</span></p>
   </div>
@@ -44,7 +49,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-
+.outerbar {display:block; width:100%; height:10px;background:rgba(255,255,255,.2); border-radius:10px;overflow:hidden}
+.innerbar {display:block; width:100%; height:10px;background:var(--clr-blue-tiffany);}
 
 // .billingtooltip {
 //   height: 1rem;
