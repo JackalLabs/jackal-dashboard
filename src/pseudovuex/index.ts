@@ -97,7 +97,7 @@ export default class PStore implements IPseudovuex {
 		this.downloads = {}
 		this.usage = { spaceAvailable: 0, spaceUsed: 0, address: "" }
 		this.darkMode = true
-		this.storageBillsAnnually = true
+		this.storageBillsAnnually = false
 	}
 
 	static async initStore(walletConfig: IWalletConfig) {
