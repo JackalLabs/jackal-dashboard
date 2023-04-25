@@ -63,7 +63,7 @@
         </ul>
         <div
           id="stakedtabpanel"
-          class="validators" 
+          class="validators"
           role="tabpanel"
           tabindex="0"
           aria-labelledby="staked-tab"
@@ -82,7 +82,7 @@
 
         <div
           id="allactivetabpanel"
-          class="validators" 
+          class="validators"
           role="tabpanel"
           tabindex="0"
           aria-labelledby="all-active-tab"
@@ -353,7 +353,7 @@ onBeforeMount(async () => {
   width:3rem;
   text-align:center;
   padding:.5rem 0;
- 
+
 }
 .validators .disclosure-toggle svg {
   transform: rotate(90deg);
