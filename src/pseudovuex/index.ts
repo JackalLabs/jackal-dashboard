@@ -105,7 +105,7 @@ export default class PStore implements IPseudovuex {
 		this.downloads = {}
 		this.usage = { spaceAvailable: 0, spaceUsed: 0, address: "" }
 		this.darkMode = !(readLocalStorage('lightMode') === 'true')
-		this.storageBillsAnnually = true
+		this.storageBillsAnnually = false
 		this.validators = {
 			allDelegator: {},
 			allActive: {},
