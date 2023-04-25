@@ -94,6 +94,38 @@ export function resetLocalStorage (): void {
   localStorage.clear()
 }
 
+export function condenseStorageNumbers (rawNumber?: string | number) {
+  const workingNumber = Number(rawNumber)
+  let final: number
+  let denom: string
+  switch (true) {
+    case workingNumber >= 1000000000000000:
+      final = (workingNumber / 1000000000000000)
+      denom = 'pb'
+      break
+    case workingNumber >= 1000000000000:
+      final = (workingNumber / 1000000000000)
+      denom = 'tb'
+      break
+    case workingNumber >= 1000000000:
+      final = (workingNumber / 1000000000)
+      denom = 'gb'
+      break
+    case workingNumber >= 1000000:
+      final = (workingNumber / 1000000)
+      denom = 'mb'
+      break
+    case workingNumber >= 1000:
+      final = (workingNumber / 1000)
+      denom = 'kb'
+      break
+    default:
+      final = workingNumber
+      denom = 'b'
+      break
+  }
+  return `${final.toLocaleString(undefined, {maximumFractionDigits: 2})}${denom}`
+}
 export function condenseLargeNumbers (rawNumber?: string | number) {
   const ujkl = 1000000
   const workingNumber = ((Number(rawNumber) || 0) / ujkl)

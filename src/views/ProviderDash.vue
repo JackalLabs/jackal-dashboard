@@ -18,25 +18,38 @@
           <h2>Filter Key(s) : "{{ providerVersions }}"</h2>
           <button @click="buildProviderList">Refresh</button>
           <h2>Verified Providers</h2>
-          <ul>
-            <li v-for="(provider, index) in data.verified.value" :key="index">
-              {{ provider.ip }}
-            </li>
-          </ul>
+          <table>
+            <tr>
+              <th>URL (ip value)</th>
+              <th>Version</th>
+            </tr>
+            <tr v-for="(provider, index) in data.verified.value" :key="index">
+              <td>{{ provider.ip }}</td>
+              <td>{{ provider.version }}</td>
+            </tr>
+          </table>
+
           <h2>Filtered Providers</h2>
           <ul>
             <li v-for="(provider, index) in data.filtered.value" :key="index">
               {{ provider.ip }}
             </li>
           </ul>
+
           <h2>All Providers</h2>
+          <h3>Network Max: {{ condenseStorageNumbers(data.networkMax.value) }}</h3>
+          <h3>Network Used: {{ condenseStorageNumbers(data.networkUsed.value) }}</h3>
           <table>
             <tr>
               <th>URL (ip value)</th>
+              <th>Space Used</th>
+              <th>Space Share</th>
               <th>Burned Contracts</th>
             </tr>
             <tr v-for="(provider, index) in data.raw.value" :key="index">
               <td>{{ provider.ip }}</td>
+              <td>{{ condenseStorageNumbers(provider.spaceUsed) }}</td>
+              <td>{{ (provider.spaceUsed / data.networkUsed.value * 100).toLocaleString(undefined, { maximumFractionDigits: 2 }) }} %</td>
               <td>{{ provider.burnedContracts }}</td>
             </tr>
           </table>
@@ -56,21 +69,33 @@ import { FileIo } from 'jackal.js'
 import type { Ref } from 'vue'
 import { ref } from 'vue'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
-import { setDelay } from '@/helpers/util'
 import { providerVersions } from '@/helpers/globals'
+import { condenseStorageNumbers } from '@/helpers/util'
 
 const props = defineProps<{ activeStore: IPseudovuex }>()
 
+interface ISpaceUsedMiner extends IMiner {
+  spaceUsed: number
+}
+
+interface IVersionMiner extends IMiner {
+  version: string
+}
+
 interface IDataStore {
   filtered: Ref<IMiner[]>,
-  raw: Ref<IMiner[]>,
-  verified: Ref<IMiner[]>,
+  raw: Ref<ISpaceUsedMiner[]>,
+  verified: Ref<IVersionMiner[]>,
+  networkMax: Ref<number>,
+  networkUsed: Ref<number>
 }
 
 const data: IDataStore = {
   filtered: ref([]),
   raw: ref([]),
   verified: ref([]),
+  networkMax: ref(0),
+  networkUsed: ref(0)
 }
 
 async function buildProviderList () {
@@ -80,10 +105,38 @@ async function buildProviderList () {
     providerVersions
   )
   data.filtered.value = filtered
-  data.raw.value = raw
-  data.verified.value = verified
-  await setDelay(500)
+  data.verified.value = await Promise.all(
+    verified.map(async (item) => {
+      return {
+        ...item,
+        version: (await fetch(`${item.ip}/version`).then(res => res.json())).version || ''
+      }
+    })
+  )
+
+  const tmp = await Promise.all(
+    raw.map(async (item) => {
+      return {
+        ...item,
+        spaceUsed: await findStored(item)
+      }
+    })
+  )
+  data.raw.value = tmp.sort((a, b) => b.spaceUsed - a.spaceUsed)
+
+  // await setDelay(500)
   triggerLoadingEvent()
+}
+async function findStored (provider: IMiner) {
+  const resp = await props.activeStore
+    .globalWallet.getProtoHandler()
+    .storageQuery.queryFreespace({ address: provider.address})
+  const { space } = resp.value
+
+  const used = (Number(provider.totalspace) - Number(space)) || 0
+  data.networkMax.value += Number(provider.totalspace)
+  data.networkUsed.value += used
+  return used
 }
 </script>
 
