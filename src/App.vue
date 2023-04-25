@@ -272,6 +272,7 @@ onMounted(async () => {
 }
 .app-body {
   flex: 1 1 calc(100% - 256px);
+  height:100%;
 }
 .app-nav {
   flex: 0 0 256px;
