@@ -6,7 +6,7 @@
         <main>
           <h1>Network Storage Providers List</h1>
           <p>Initialize?</p>
-          <button @click="buildProviderList">Run</button>
+          <button class="primary-btn" @click="buildProviderList">Run</button>
         </main>
       </div>
     </template>
@@ -16,7 +16,7 @@
         <main>
           <h1>Network Storage Providers List</h1>
           <h2>Filter Key(s) : "{{ providerVersions }}"</h2>
-          <button @click="buildProviderList">Refresh</button>
+          <button class="primary-btn" @click="buildProviderList">Refresh</button>
           <h2>Verified Providers</h2>
           <table>
             <tr>
