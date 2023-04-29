@@ -1,22 +1,25 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="registration-modal">
+      <div class="registration-modal box" role="dialog" aria-labelledby="registration-modal-header">
         <form>
+          <h2 id="registration-modal-header">Notice</h2>
           <p>
-            Notice: Only alphanumeric characters, and the - or _ charaters are permitted in RNS addresses.
+            Only alphanumeric characters, and the - or _ charaters are permitted in RNS addresses.
             Any noncompliant characters will be automatically removed upon submission.
           </p>
-          <label for="registration-name">What Name?</label>
-          <br />
-          <input id="registration-name" v-model="rnsValues.name">
-          <br />
-          <label for="registration-years">For How Many Years?</label>
-          <br />
-          <input id="registration-years" v-model="rnsValues.years">
-          <br />
-          <button type="button" @click="submitRegistration">Register</button>
-          <button type="button" @click="props.func(null)">Cancel</button>
+          <div class="form-group">
+            <label for="registration-name">What Name?</label>
+            <input id="registration-name" v-model="rnsValues.name">
+          </div>
+          <div class="form-group">
+            <label for="registration-years">For How Many Years?</label>
+            <input id="registration-years" v-model="rnsValues.years">
+          </div>
+          <div class="button-bar">
+            <button type="button" class="primary-btn" @click="submitRegistration">Register</button>
+            <button type="button" class="primary-btn" @click="props.func(null)">Cancel</button>
+          </div>
         </form>
       </div>
     </template>

@@ -1,31 +1,33 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="redelegation-modal">
-        <h4>Redelegate</h4>
-        <p>
-          Current delegation: {{ props.currentDelegation }} $JKL
-        </p>
+      <div class="redelegation-modal box" role="dialog" aria-labelledby="redelegation-modal-header">
         <form>
-          <label for="redelegation-amount">How much $JKL?</label>
-          <br />
-          <input id="redelegation-amount" v-model="amount">
-          <br />
-          <label for="redelegation-target">To which validator?</label>
-          <br />
-          <select id="redelegation-target" v-model="selectedValidator">
-            <option
-              v-for="(val, index) in Object.values(props.activeStore.getAllValidators())"
-              :key="index"
-              :value="val.operatorAddress"
-            >
-              <component v-if="val.stakedWith" :is="miscSvgList.starSolid" />
-              <span>{{ val.description.moniker }}</span>
-            </option>
-          </select>
-          <br />
-          <button type="button" @click="submitRedelegation">Submit</button>
-          <button type="button" @click="props.func(null, null)">Cancel</button>
+          <h2 id="redelegation-modal-header">Redelegate</h2>
+          <p>
+            Current delegation: {{ props.currentDelegation }} $JKL
+          </p>
+          <div class="form-group">
+            <label for="redelegation-amount">How much $JKL?</label>
+            <input type="text" id="redelegation-amount" v-model="amount">
+          </div>
+          <div class="form-group">
+            <label for="redelegation-target">To which validator?</label>
+            <select id="redelegation-target" v-model="selectedValidator">
+              <option
+                v-for="(val, index) in Object.values(props.activeStore.getAllValidators())"
+                :key="index"
+                :value="val.operatorAddress"
+              >
+                <component v-if="val.stakedWith" :is="miscSvgList.starSolid" />
+                <span>{{ val.description.moniker }}</span>
+              </option>
+            </select>
+          </div>
+          <div class="button-bar">
+            <button type="button" class="primary-btn" @click="submitRedelegation">Submit</button>
+            <button type="button" class="primary-btn" @click="props.func(null, null)">Cancel</button>
+          </div>
         </form>
       </div>
     </template>
