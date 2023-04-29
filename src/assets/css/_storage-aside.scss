@@ -51,6 +51,7 @@ aside .box h2 + .close svg {
 /** right aside extension **/
 aside .box .dragndrop {
   background: var(--clr-app-bg);
+  border: 1px solid var(--clr-box-border);
   border-radius: .5em;
   padding: 1em .25em .25em;
   margin: 1em 0;
