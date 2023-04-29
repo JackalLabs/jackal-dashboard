@@ -1,0 +1,133 @@
+/**  right aside default **/
+aside {
+  height: 100%;
+  width: 256px;
+  flex: 0 0 256px;
+  padding: 0 1em 0 0;
+  /** edge of page **/
+  display: flex;
+  flex-flow: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: center;
+  margin-bottom: 1em;
+}
+
+aside .box {
+  position:relative;
+  padding: 1rem;
+  background: var(--clr-box-bg);
+  width: 100%;
+  margin-bottom: 1em;
+}
+
+aside .box h2 {
+  font-size: 1.25rem;
+  letter-spacing: .5px;
+  padding: 0;
+  line-height: 1;
+  margin: 0 0 .5em;
+}
+
+aside .box h2 + .close {
+  position:absolute;
+  top:0;
+  right:0;
+  padding:.75em ;
+}
+aside .box h2 + .close span,
+aside .box h2 + .close svg {
+  display:block;
+  height:.75em;
+  width:.75em;
+}
+
+[curr-mode="light"] aside .box h2 {
+  color: var(--clr-app-bg)
+}
+
+
+
+/** right aside extension **/
+aside .box .dragndrop {
+  background: var(--clr-app-bg);
+  border-radius: .5em;
+  padding: 1em .25em .25em;
+  margin: 1em 0;
+}
+
+[curr-mode="light"] aside .box .dragndrop {
+  background: var(--clr-app-color);
+  
+}
+[curr-mode="light"] aside .box .primary-btn {
+  color: var(--clr-white);
+  
+}
+
+
+/** StorageUsedBar.vue **/
+aside .box.used .outerbar{
+background-color: var(--clr-white);
+width: 100%;
+height: .75em;
+border-radius:.75em;
+overflow: hidden;
+}
+[curr-mode="light"] aside .box.used .outerbar {border:1px solid var(--clr-gray-lavendar);}
+aside .box.used .innerbar{
+background-color: var(--clr-blue-tiffany);
+height: .75em;
+}
+aside .box.used svg {width:1em; height:1em;}
+.expires {padding-bottom:2rem;}
+
+
+
+
+/** aside file lists.  Erin, use: aside .box ul.file-list .file span **/
+
+aside .box ul.file-list {
+  padding:0;
+  margin:0;
+  list-style-type:none;
+  text-align:left;
+  align-items:center;
+}
+aside .box ul.file-list + * {margin-top:1em;}
+aside .box ul.file-list + ul.file-list li {
+  margin-top:-.5em;
+}
+aside .box ul.file-list .file {
+  display:flex;
+  flex-wrap:nowrap;
+  padding-bottom:.5em;
+  max-width:100%;
+  
+  justify-content:stretch;
+}
+aside .box ul.file-list .file span {
+  display:inline-block;
+  flex:0 0 auto;
+  font-size:.9em;
+  white-space:nowrap;
+  max-width:75%;
+  overflow:hidden;
+}
+aside .box ul.file-list .file span:first-child {
+  flex:1 1 auto;
+}
+aside .box ul.file-list .file span.seperator {
+  margin:0 .5em;
+}
+
+aside .box ul.file-list .file span button,
+aside .box ul.file-list .file span button svg {
+  padding:0; 
+  margin:0;
+}
+
+/** extend **/
+aside .box.downloads ul.file-list .file span:last-child {
+  flex:0 0 2.5em;
+}
