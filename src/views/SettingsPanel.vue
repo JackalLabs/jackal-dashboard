@@ -1,53 +1,61 @@
 <template>
-  <div class="template-container">
+  <div class="template-container settings">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
     <div v-if="data.loadDone.value" class="main-container">
       <main>
         <h1>Settings</h1>
-        <h2>Work In Progress</h2>
-        <ul class="settings">
-          <li>
-            <label for="rns">
-              Display Address:
-            </label>
 
-            <select
-              id="rns"
-              v-model="data.rns"
-            >
-              <option value="">None</option>
-              <option
-                v-for="(rns, y) in Object.values(data.ownedRns.value)"
-                :key="y"
-                :value="rns.name"
-              >
-                {{ rns.name }}
-              </option>
-            </select>
+        <form>
+          <div class="box">
+         
+              <h2>Work In Progress</h2>
+           
+            
+              <div class="form-group">
+                <label for="rns">
+                  Display Address
+                </label>
+                <select
+                  id="rns"
+                  v-model="data.rns"
+                >
+                  <option value="">None</option>
+                  <option
+                    v-for="(rns, y) in Object.values(data.ownedRns.value)"
+                    :key="y"
+                    :value="rns.name"
+                  >
+                    {{ rns.name }}
+                  </option>
+                </select>
+              </div>
 
-          </li>
-          <li>
-            <label for="provider">
-              Default Provider:
-            </label>
-            <select
-              id="provider"
-              v-model="data.provider"
-            >
-              <option value="">None</option>
-              <option
-                v-for="(miner, y) in data.verifiedProviders.value"
-                :key="y"
-                :value="miner.ip"
-              >
-                {{ miner.ip.substring(8) }}
-              </option>
-            </select>
-          </li>
-        </ul>
-        <button @click="save">
-          Save
-        </button>
+              <div class="form-group">
+                <label for="provider">
+                  Default Provider
+                </label>
+                <select
+                  id="provider"
+                  v-model="data.provider"
+                >
+                  <option value="">None</option>
+                  <option
+                    v-for="(miner, y) in data.verifiedProviders.value"
+                    :key="y"
+                    :value="miner.ip"
+                  >
+                    {{ miner.ip.substring(8) }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="button-bar">
+                <button @click="save" class="primary-btn">
+                  Save
+                </button>
+              </div>
+            </div>
+        </form> 
       </main>
     </div>
   </div>
@@ -128,11 +136,8 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped lang="scss">
-.settings li input {
-  background: var(--clr-independence);
-  border: 2px solid var(--clr-white);
-  transition: .25s;
-  color: var(--clr-white);
-}
+<style lang="scss">
+
+
+
 </style>
