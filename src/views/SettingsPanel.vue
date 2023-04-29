@@ -137,7 +137,42 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
+.settings .box {
+    display: inline-block;
+    width: auto;
+    padding:1em;
+}
 
+.settings .box h2 {
+    padding:1em 0;
+    margin:0;
+}
+
+.settings  form .form-group {
+    display: block;
+    margin:0 0 1em;
+}
+
+.settings  form .form-group label {
+    display: block;
+    padding: .5em 0
+}
+
+.settings  form .form-group select {
+    display: block;
+    width: 100%;
+    background: var(--clr-independence);
+    border-radius: .25em;
+    color:var(--clr-white);
+    padding:.25em;
+    background-position:top left;
+}
+
+
+.settings .button-bar {
+   text-align:right;
+   display:block;
+}
 
 
 </style>
