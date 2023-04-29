@@ -24,6 +24,21 @@
   border-radius:.25em;
 }
 
+[curr-mode="light"] .primary-btn,
+[curr-mode="light"] .pri-btn,
+[curr-mode="light"] .pri-button { color:var(--clr-app-bg)}
+
+.primary-btn.alt,
+.pri-btn.alt,
+.pri-button.alt {
+  background:none;
+  color:inherit;
+}
+/* roy todo - fix colors */
+[curr-mode="light"] .primary-btn.alt,
+[curr-mode="light"] .pri-btn.alt,
+[curr-mode="light"] .pri-button.alt { background:pink; color:red}
+
 /* CTA */
 .cta {
   display: block;
@@ -50,6 +65,10 @@
   opacity:.3;
 }
 
+
+
+
+
 /* BOX */
 .box {
   background: var(--clr-box-bg);
@@ -59,8 +78,9 @@
 }
 
 [curr-mode="light"] .box {
-  background: #fafafa;
-  color: inherit;
+  background: var(--clr-white);
+  color: var(--clr-app-bg);
+  border-color: white;
 }
 
 /* PATIENCE */

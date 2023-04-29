@@ -19,16 +19,18 @@
   background:var(--clr-white);
 }
 
-.disclosure-content ul,
-.disclosure-container .disclosure-container ul {
+.disclosure-content > ul,
+.disclosure-container .disclosure-container > ul {
   padding:0;
   margin:0;
+  width:100%;
 }
 
 .disclosure-content ul li ,
 .disclosure-container .disclosure-container ul li {
   text-align:left;
   list-style-type:none;
+  width:100%;
 }
 
 .disclosure-content ul li button,
