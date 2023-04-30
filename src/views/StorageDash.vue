@@ -28,7 +28,7 @@
             :class="{ dropzone: data.dragging.value }"
             @dragenter.prevent="dragOn"
             @dragover.prevent="dragOn"
-            @dragleave.prevent="dragOff"
+           
             @drop.prevent="doDrop"
           >
             <main>
@@ -56,6 +56,7 @@
             
               <StorageUsedBar :activeStore="props.activeStore" />
             </aside>
+            <div class="dropzonemask"  @dragleave.prevent="dragOff"></div>
           </div><!-- main-container -->
         </template>
       </template>
@@ -219,4 +220,22 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss"></style>
+<style lang="scss" scoped>
+.main-container:not(.dropzone) .dragndrop {position:relative; z-index:9;}
+.dropzonemask {
+    position:fixed;
+    top:0;
+    left:0;
+    width:0;
+    height:100%;
+    background:var(--clr-app-bg);
+    opacity:0;
+    transition:opacity .2s ease;
+    z-index:9;
+}
+
+.main-container.dropzone .dropzonemask {
+    width:100%;
+    opacity:.6;
+}
+</style>
