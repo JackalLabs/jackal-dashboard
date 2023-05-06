@@ -1,7 +1,7 @@
 <template>
-  <div class="card">
+  <div class="staking-card">
     <h2>{{ props.panelLabel }}</h2>
-    <p><span class="big">{{ condenseLargeNumbers(props.jklAmount) }}</span> $JKL</p>
+    <p><span class="big">{{ condenseLargeNumbers(props.jklAmount) }}</span><span class="bright"> $JKL</span></p>
     <p>
       <span class="dollar-value">${{ jklToUsd() }}</span>
     </p>
@@ -9,6 +9,7 @@
         <button
           v-if="props.func"
           @click="props.func()"
+          class="primary-btn"
         >
           {{ props.buttonLabel }}
         </button>
@@ -35,62 +36,64 @@ function jklToUsd () {
 </script>
 
 <style lang="scss" >
-// .card {
-//   h2.card {}
+// .tiles.staking .staking-card {
+//   h2.tiles.staking .staking-card {}
 //   p.token-amount {}
 //   p.token-amount {}
 //   .button-bar {}
 // }
 
-.tile {border:none;}
-.card {
+.tiles.staking .tile {border:none;}
+
+.tiles.staking .staking-card {
   position:relative;
   text-align:left;
-  padding:1rem;
-  border-radius:.5rem;
-  background:#197171;
-  color:var(--clr-white);
+  padding:2em;
+  background: var(--clr-black-rich);
+	border: 2px solid transparent;
+  border-radius:1rem;
   height:100%;
-  line-height: 1;
+  line-height: 1.5;
   vertical-align: baseline;
+  min-width:300px;
 }
-.card h2,
-.card p {
+.tiles.staking .staking-card h2,
+.tiles.staking .staking-card p {
   padding:0;
-  margin:0;
+  margin:0 0 .5em;
   font-size:18px;
   font-size:1.125rem;
   line-height: 1;
   border:none;
+  color:var(--clr-gray-lavendar);
+  font-weight:100;
+  letter-spacing: .5px;
 }
-.card p span.big {
+.tiles.staking .staking-card h2 {font-weight:100;font-family:"Gill Sans", sans-serif;}
+.tiles.staking .staking-card p span.big {
   font-weight:600;
   font-size:30px;
+  color:var(--clr-white);
+}
+.tiles.staking .staking-card p span.bright {
+  color:var(--clr-white);
+  margin-left:6px;
 }
 
-.button-bar {
-  display:block;
-  text-align:right;
+.tiles.staking .tile:nth-child(2) .staking-card {
+  background:var(--clr-blue-royal);
 }
-.card button {
-  color:inherit;
-  border:2px solid currentColor;
-  outline-color:transparent;
-  padding:.25em 1em;
-  border-radius: 7px;
-  box-shadow:0px 0px 0px #0000;
-  transition:.4s;
-}
-.card button:hover,
-.card button:focus {
-  background: inherit;
-	box-shadow: 0px 0px 25px #ccc;
-}
-.tile:nth-child(2) .card {
+.tiles.staking .tile:nth-child(2) .staking-card button {
   background:var(--clr-blue-cerulean);
+  padding-right:2em;
+  padding-left:2em;
+  border-radius:.5em;
 }
-.tile:nth-child(3) .card {
-  background:var(--clr-white);
-  color:var(--clr-app-bg);
+.tiles.staking .staking-card button:hover,
+.tiles.staking .staking-card button:focus {
+  outline:2px solid var(--clr-white);
+}
+.tiles.staking .staking-card .primary-btn {
+  color:var(--clr-white); 
 }
 </style>
