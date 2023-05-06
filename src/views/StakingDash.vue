@@ -225,13 +225,12 @@ onBeforeMount(async () => {
 
 
 .validators {
-  color: var(--clr-text);
+ 
   margin: 1em 0 5em;
 }
 
 .validators .box {
-  background: var(--clr-box-bg);
-  border: 1px solid var(--clr-box-border);
+
   padding: 1em;
   text-align: left;
   position: relative;
@@ -242,31 +241,35 @@ onBeforeMount(async () => {
   padding: 0;
   text-transform: none !important;
   text-align: left;
+  color:inherit;
 }
+[curr-mode="light"] .validators h3 {color:inherit;}
 
 .validators h3 .rank {
   font-size: 2rem;
   margin-right: 2px;
+  color:inherit;
 }
 
 .validators h3 .header-icon {
-  padding: 0 4px
+  padding: 0 4px;
+  color:inherit;
 }
 
 .validators h3 .header-icon svg {
   height: 1.5em;
   width: 1.5em;
   margin-right: .25em;
+  color:inherit;
 }
 
 .validators h3 .header-text {
   font-size:1.5em;
+  color:inherit;
 }
 
-
-
-
-.validators ul {
+/* be careful!  nesting is important here.  done incorrectly, styles made bleed into disclosure content */
+.validators > ul {
   list-style-type: none;
   margin: 1em 0;
   padding: 0;
@@ -275,12 +278,11 @@ onBeforeMount(async () => {
   text-align: left;
 }
 
-.validators ul ul {
+.validators > ul ul {
   display: block;
 }
 
-.validators ul li {
-  margin-bottom: .5em;
+.validators > ul > li {
   flex: 1 1 auto;
   text-align: left;
   max-width:50%;
@@ -313,11 +315,13 @@ onBeforeMount(async () => {
   font-size: 1.5em;
   color: var(--clr-text-bright);
 }
+[curr-mode="light"] .validators .staked-available .value {color:inherit;}
 
-.validators .staked-available .value unit {
+.validators .staked-available .value .unit {
   font-size: .75em;
   color: var(--clr-text)
 }
+[curr-mode="light"] .validators .staked-available .value .unit {color:inherit;}
 
 .validators .current-status {}
 
@@ -325,21 +329,7 @@ onBeforeMount(async () => {
   color: var(--clr-text-dark);
   padding-right: .25em;
 }
-
-
-
-.validators .value.pink {
-  color: var(--clr-pink);
-}
-
-.validators .value.pink .indicator {
-  transform: rotate(180deg) translateY(2px)
-}
-
-.validators .value.green {
-  color: var(--clr-green);
-}
-
+[curr-mode="light"] .validators .current-status .key {color:inherit;}
 
 .validators .disclosure-container {
   position: absolute;
@@ -353,8 +343,8 @@ onBeforeMount(async () => {
   width:3rem;
   text-align:center;
   padding:.5rem 0;
-
 }
+[curr-mode="light"] .validators .disclosure-toggle {background:inherit;}
 .validators .disclosure-toggle svg {
   transform: rotate(90deg);
   display:inline;

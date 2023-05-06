@@ -1,5 +1,5 @@
 <template>
-    <div v-if="data.hasActiveStorage.value" class="template-container">
+    <div v-if="data.hasActiveStorage.value" class="storage-dashboard">
       <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
 
       <template v-if="data.isLedger.value">
@@ -28,7 +28,7 @@
             :class="{ dropzone: data.dragging.value }"
             @dragenter.prevent="dragOn"
             @dragover.prevent="dragOn"
-            @dragleave.prevent="dragOff"
+           
             @drop.prevent="doDrop"
           >
             <main>
@@ -56,6 +56,7 @@
             
               <StorageUsedBar :activeStore="props.activeStore" />
             </aside>
+            <div class="dropzonemask"  @dragleave.prevent="dragOff"></div>
           </div><!-- main-container -->
         </template>
       </template>
@@ -219,309 +220,22 @@ onUnmounted(() => {
 })
 </script>
 
-<style lang="scss">
-//Dear Roy, save us from our transgressions
-// I lol'd
-.template-container {
-  height: 100%;
-}
-.main-container {
-  height: calc(100% - 85px);
-}
-
-
-
-
-
-[curr-mode="light"] aside .box {background:var(--clr-white);color:var(--clr-app-bg);}
-aside .storage-menu.box.uploads h2 {
-  margin: .75rem .5rem 1.5rem;
-  text-align: center;
-  
+<style lang="scss" scoped>
+.main-container:not(.dropzone) .dragndrop {position:relative; z-index:9;}
+.dropzonemask {
+    position:fixed;
+    top:0;
+    left:0;
+    width:0;
+    height:100%;
+    background:var(--clr-app-bg);
+    opacity:0;
+    transition:opacity .2s ease;
+    z-index:9;
 }
 
-aside .storage-menu.box.uploads .dragndrop {
-  text-align:center;
-  padding: 2rem .5rem;
-  border-radius: .5em;
-  border: 1px solid transparent;
-  position: relative;
-  margin:0 0 1rem 0;
-  background: var(--clr-app-bg);
-}
-[curr-mode="light"] aside .storage-menu.box.uploads .dragndrop {background:var(--clr-gray-lavendar)}
-
-
-.dropzone::after {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--clr-independence);
-  opacity: .5;
-  border-radius: .5rem;
-}
-.dropzone.active {
-  border: 1px dashed #078286;
-}
-[curr-mode="light"] .dropzone::after {
-  background: var(--clr-gray-lavendar);
-}
-
-/* before soemthing is dropped */
-
-.waiting {
-  height: 100%;
-  width: 100%;
-  filter: blur(0px);
-  transition: ease-in-out 0.1s;
-  position: relative;
-  z-index: 1;
-}
-.waiting p {
-  margin:0;
-}
-.waiting.active {
-  filter: blur(5px);
-}
-
-aside .box.uploads h2 + .dropzone .waiting svg + .dragndrop {
-  line-height: 0px;
-  padding: 1rem 0;
-}
-
-aside .box.grey-text {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-weight: bolder;
-  padding: 1rem 0;
-  margin: 0;
-}
-
-
-/* after an item has been added */
-.dropzone .ready {
-  position:relative;
-  z-index:1;
-}
-.dropzone .ready .queue-list {
-  width:100%;
-  padding-bottom:1rem;
-}
-
-
-.dropzone .ready .queue-list .file {
-  position: relative; /* to position remove control */
-  display: block;
-  width: 100%;
-  line-height: 1;
-  background: var(--clr-box-bg);
-  margin-bottom: 1rem;
-  padding: 1.5em .5rem .5em;
-  border-radius: .25rem;
-}
-[curr-mode="light"] .dropzone .ready .queue-list .file {
-  background:#fafafa;
-}
-
-.dropzone .ready .queue-list .file span {
-  font-size: .85em;
-  display: block;
-  width: 100%;
-  line-height:1.5;
-}
-
-/* remove control */
-.dropzone .ready .queue-list .file button {
-  background: #880808;
-  position: absolute;
-  height:1rem;
-  width:1rem;
-  top: .25em;
-  right:.25em;
-  border-radius: .15rem;
-}
-[curr-mode="light"] .dropzone .ready .queue-list .file button {
-  background: #FAA0A0;
-  opacity:.8;
-}
-
-.dropzone .ready .queue-list .file button svg {
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translateX(-50%) translateY(-50%);
-}
-
-
-
-.primary-btn {
-  padding: .5rem 2rem;
-  margin:1rem 0;
-  width: 100%;
-  border-radius: .5rem;
-  background-color: #258181;
-  color: #FFFFFF;
-  font-weight: bold;
-  border: 1px solid transparent;
-}
-
-.primary-btn:hover {
-  cursor: pointer;
-  border: 1px solid #078286;
-}
-
-
-.integrations {
-  display: flex;
-  flex-direction: column;
-  padding: 0 2rem;
-}
-.integration-list {
-  display: flex;
-  align-items: center;
-}
-.integration-icon {
-  max-width: 50px;
-  max-height: 50px;
-  margin-right: 1rem;
-}
-.integration-info {
-  line-height: 20px;
-}
-
-.loading-animation {
-  margin-left: 17%;
-  margin-bottom: 10%;
-  opacity: 85%;
-  max-width: 70%;
-}
-//plznohaet
-.inline-content {
-  display:flex;
-  align-content: center;
-  justify-content: space-between;
-}
-
-.inline-content h2,
-.inline-content button {
-  padding:1rem 0;
-  margin:0;
-  line-height:1rem;
-  position: relative;
-}
-
-
-
-.new-folder-btn {
-    // float: right;
-    // padding: 1rem;
-    // position: relative;
-    // top: -.5rem
-}
-.tiles.folders li {
-    flex:0 0 auto;
-    background:none;
-    border:none;
-}
-.tiles.folders button {
+.main-container.dropzone .dropzonemask {
     width:100%;
-    text-align: center;
-    position:relative;
-    padding-right:2.5em;
-    border-radius:.5rem;
-    transition:.3s ease;
+    opacity:.6;
 }
-.tiles.folders .icon {
-    width:auto;
-    background:none;
-}
-.tiles.folders .icon svg {
-    max-width:300px;
-    max-height:300px;
-    width:100%;
-    height:100px;
-    opacity:.25;
-    transition:.3s ease;
-}
-.tiles.folders .text {
-    display:block;
-    background:none;
-    border:none;
-    text-align:center;
-    color:white;
-    font-weight:bolder;
-    position:absolute;
-    top:50%;
-    left:50%;
-    transform:translateX(-50%) translateY(calc(-50% + .5em));
-}
-.tiles.folders button:hover {
-    background:var(--clr-box-bg);
-}
-[curr-mode=light] .tiles.folders button:hover {
-    background:#fafafa;
-}
-
-.tiles.folders button:hover .icon svg {
-    opacity:1;
-}
-[curr-mode=light] .tiles.folders button .text {
-    color:#333333;
-}
-
-th.nowrap  {white-space: nowrap;}
-th.nowrap svg {float:none}
-.mode-toggle {float:right; padding:.5em;  border-radius: .25em;}
-
-
-
-.tooltip {
-    position: relative;
-}
-
-.storageusedbar .tooltip .icon {
-    padding-left:.25em;
-}
-.storageusedbar .tooltip .icon svg {
-    height: 1em;
-    width: 1em;
-}
-.tooltip-text {
-    position: absolute;
-    top: 100%;
-    right: 100%;
-    background: var(--clr-independence);
-    text-align: center;
-    padding: 1em;
-    opacity: 0;
-    transition:.3s;
-    border-radius:.25rem;
-    line-height:1.5;
-}
-
-.tooltip:hover .tooltip-text,
-.tooltip:focus .tooltip-text,
-.tooltip-text:hover {
-    opacity: 1
-}
-
-aside {
-    justify-content: flex-start;
-    align-content: flex-start;
-}
-
-aside .box {
-    width: 100%;
-    margin-bottom: 1rem;
-    text-align: center;
-    color: var(--clr-gray-lavendar)
-}
-
-[curr-mode="light"] .storageusedbar .tooltip .tooltip-text {color:var(--clr-gray-lavendar)}
-
 </style>

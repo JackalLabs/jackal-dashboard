@@ -1,15 +1,15 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="prop-details-modal">
+      <div class="prop-details-modal box" role="dialog" aria-labelledby="prop-details-modal-header">
         <div v-outside="dismiss">
-          <h3>#{{ props.proposal.proposalId }}</h3>
-          <button @click="dismiss">
+          <h2 id="prop-details-modal-header">#{{ props.proposal.proposalId }}</h2>
+          <button type="button" @click="dismiss">
             <component :is="miscSvgList.cancel" />
           </button>
+          <!--      TODO - <li>Proposer: {{ props.proposal.proposer? }}</li>-->
+          <h3>{{ props.title }}</h3>
           <ul class="proposalDetails">
-            <!--      TODO - <li>Proposer: {{ props.proposal.proposer? }}</li>-->
-            <h4>{{ props.title }}</h4>
             <li>Status: {{ props.proposal.status }}</li>
             <li v-if="props.proposal.status === 2">Voting Ends: {{ props.proposal.votingEndTime }}</li>
             <li v-else>Voting Ended: {{ props.proposal.votingEndTime }}</li>

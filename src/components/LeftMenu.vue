@@ -239,7 +239,11 @@ onMounted(() => {
   outline: 2px solid currentColor;
 }
 
-[curr-mode="light"] #lighttoggle {}
+[curr-mode="light"] #lighttoggle {
+  background: var(--clr-white);
+	color: var(--clr-app-bg);
+	border-color: white;
+}
 
 [curr-mode="light"] #lighttoggle svg path.moon {
   fill: currentColor
@@ -259,6 +263,7 @@ onMounted(() => {
 
 .app-nav.collapse .box {
   width: 5rem;
+  padding:0;
 }
 
 .app-nav.collapse .logo {

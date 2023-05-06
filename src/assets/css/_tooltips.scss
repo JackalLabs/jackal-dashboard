@@ -1,0 +1,43 @@
+/******************************************/
+/************** TOOLTIPS ******************/
+/******************************************/
+
+.tooltip-container {
+  /* must be focusable */
+  position: relative;
+}
+.tooltip-content {
+  /* must be inside the tooltip-container */
+  display:inline-block;
+  position:absolute;
+  top:98%;
+  right:98%;
+  height:1px;
+  width:1px;
+  overflow: hidden;
+}
+.tooltip-container:hover .tooltip-content,
+.tooltip-container:focus .tooltip-content,
+.tooltip-content:hover {
+  height:auto;
+  width:auto;
+  padding:1em;
+  background:var(--clr-app-bg);
+  border-radius:.25em;
+  border:2px solid var(--clr-gray-med);
+  box-shadow:0px 0px 100px #000;
+}
+
+[curr-mode="light"] .tooltip-container:hover .tooltip-content,
+[curr-mode="light"] .tooltip-container:focus .tooltip-content,
+[curr-mode="light"] .tooltip-content:hover {
+  background:var(--clr-app-color);
+  box-shadow:2px solid var(--clr-app-color);
+}
+
+/* For easier positioning */
+.tooltip-container.top .tooltip-content {top:auto; bottom:99%; }
+.tooltip-container.middle .tooltip-content {top:50%; transform:translateY(-50%)}
+.tooltip-container.center .tooltip-content {right:50%; transform:translateX(50%)}
+.tooltip-container.right .tooltip-content {right:auto; left:99%;}
+.tooltip-container.center.middle .tooltip-content {top:50%; right:50%; transform:translateX(50%) translateY(-50%)}
