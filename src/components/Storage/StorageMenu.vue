@@ -32,7 +32,7 @@
         {{ data.uploadingInProgress.value ? "Uploading..." : "Encrypt & Upload" }}
       </button>
     </div>
-      
+
 
 
   </div>
@@ -95,10 +95,11 @@ async function processUploads () {
   if (!props.queueList.length) {
     return false
   }
+  if (!props.activeStore.currDir) throw new Error('No CurrDir')
   triggerLoadingEvent('Uploading Files To Network')
   data.uploadingInProgress.value = true
 
-  const existingChildren = props.activeStore.currDir?.getChildFiles() || {}
+  const existingChildren = props.activeStore.currDir.getChildFiles() || {}
   const uploadList: IUploadList = {}
   await Promise.all(
     props.queueList.map(async (fileName) => {
@@ -111,19 +112,12 @@ async function processUploads () {
       }
     })
   )
-  props.activeStore.addQueueToExistingChildren()
-  uploadList['..'] = {
-    data: null,
-    exists: true,
-    handler: props.activeStore.currDir as IFolderHandler,
-    key: '..',
-    uploadable: await props.activeStore.currDir?.getForUpload() as File
-  }
-  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList, data.tracker.value)
+  await props.activeStore.globalFileIo.staggeredUploadFiles(uploadList, props.activeStore.currDir, data.tracker.value)
     .catch(err => {
       console.error(err)
       triggerLoadingEvent()
       triggerAlertsEvent('Upload Failed', true)
+      alert(err)
     })
 
   props.activeStore.resetQueue()

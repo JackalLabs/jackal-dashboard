@@ -134,11 +134,16 @@ async function initPackage () {
   console.log(deployMode)
   const { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } = config[deployMode]
 
-  await window.keplr.experimentalSuggestChain(keplrConfig)
+  // await window.keplr.experimentalSuggestChain(keplrConfig)
+  //   .catch(err => {
+  //     console.error(err)
+  //   })
+  await window.leap.experimentalSuggestChain(keplrConfig)
     .catch(err => {
       console.error(err)
     })
   const createdStore = await PStore.initStore({
+    selectedWallet: 'leap',
     signerChain,
     enabledChains,
     queryAddr,

@@ -137,17 +137,13 @@ export default class PStore implements IPseudovuex {
 		console.dir(dirPath)
 		console.log("dest")
 		console.dir(dest)
-		const hexTarget = await WalletHandler.getAbitraryMerkle(dirPath, dest)
-		if (!this.globalFileIo || !this.globalWallet)
-			throw new Error("No globalFileIo or globalWallet set!")
-		this.currDir = (await this.globalFileIo.downloadFile(
-			{
-				hexAddress: hexTarget,
-				owner: this.globalWallet.getJackalAddress(),
-				isFolder: true
-			},
-			{ track: 0 }
-		)) as IFolderHandler
+		const target = `${dirPath}/${dest}`
+		if (await this.globalFileIo.checkFolderIsFileTree(target)) {
+			// do nothing
+		} else {
+			await this.globalFileIo.convertFolderType(target)
+		}
+		this.currDir = await this.globalFileIo.downloadFolder(target)
 	}
 
 	async setUsage(): Promise<void> {
@@ -234,15 +230,6 @@ export default class PStore implements IPseudovuex {
 		this.uploadQueue = {}
 	}
 
-	addQueueToExistingChildren(): void {
-		if (!this.currDir) throw new Error("No currDir")
-		const queueMeta: IFileMetaHashMap = {}
-		for (let name of Object.keys(this.uploadQueue)) {
-			queueMeta[name] = (this.uploadQueue[name] as IFileUploadHandler).getMeta()
-		}
-		this.currDir.addChildFiles(queueMeta)
-	}
-
 	async addAndOpenFolder(follow: boolean): Promise<void> {
 		if (!this.currDir) throw new Error("No currDir")
 		const name = (prompt("Enter New Folder Name") as string) || ""
@@ -251,23 +238,15 @@ export default class PStore implements IPseudovuex {
 			return
 		}
 		triggerLoadingEvent("Creating Folder")
-		const newDir = await FolderHandler.trackNewFolder(
-			this.currDir.makeChildDirInfo(name)
-		)
-		this.currDir.addChildDirs([name])
-		const readyToBroadcast = await this.globalFileIo.rawUploadFolders(
-			{ newDir, parentDir: this.currDir },
-			this.globalWallet.getJackalAddress()
-		)
-		triggerLoadingEvent("Pushing Folder To Protocol", true)
-		await this.globalWallet
-			.getProtoHandler()
-			.debugBroadcaster(readyToBroadcast, {})
+		await this.globalFileIo.createFolders(this.currDir, [name])
 			.catch((err) => {
 				console.warn(err)
+				alert(err)
 				triggerLoadingEvent()
 			})
 		if (follow) {
+			const freshPath = `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}/${name}`
+			const newDir = await this.globalFileIo.downloadFolder(freshPath)
 			this.currDir = newDir
 		}
 		triggerLoadingEvent()
@@ -320,7 +299,8 @@ export default class PStore implements IPseudovuex {
 	}
 
 	getChildDirs(): string[] {
-		return this.currDir?.getChildDirs() || []
+		if (!this.currDir) throw new Error("No currDir")
+		return this.currDir.getChildDirs() || []
 	}
 
 	getCompletedDownload(name: string): File | null {

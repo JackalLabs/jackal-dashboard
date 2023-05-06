@@ -3,6 +3,12 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const routes: Array<RouteRecordRaw> = [
   {
+    path: '/legal',
+    name: 'Legal',
+    component: () =>
+      import('@/views/LegalNotices.vue')
+  },
+  {
     path: '/settings',
     name: 'Settings',
     component: () =>

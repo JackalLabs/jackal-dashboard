@@ -86,7 +86,7 @@
             :menuItems="data.menuItems"
             @selectFunc="callMenuFunc($event)"
           />
-  
+
         </div>
         <!-- Dropdown -->
         <FileModal
@@ -226,17 +226,7 @@ function formatFileSize (size: number) {
 async function deleteFile () {
   if (!props.activeStore.currDir) throw new Error('No CurrDir')
   triggerLoadingEvent('Deleting File')
-
-  const readyToBroadcast = await props.activeStore.globalFileIo.rawDeleteTargets([
-      {
-        location: props.activeStore.getFileParent(),
-        name: props.meta.name
-      }
-    ],
-    props.activeStore.currDir
-  )
-  triggerLoadingEvent('Pushing Folder Update To Protocol', true)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster(readyToBroadcast, {})
+  props.activeStore.globalFileIo.deleteTargets([props.meta.name], props.activeStore.currDir)
     .catch(err => {
       console.warn(err)
       triggerLoadingEvent()

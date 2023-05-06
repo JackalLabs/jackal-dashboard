@@ -48,7 +48,6 @@ export default interface IPseudovuex {
 	addToQueue(toAdd: IUploadQueue): void
 	removeFromQueue(toRemove: string): void
 	resetQueue(): void
-	addQueueToExistingChildren(): void
 	addAndOpenFolder(follow: boolean): Promise<void>
 	setDarkMode(toggle: boolean): void
 	refreshMyStakingRewards(): Promise<void>

@@ -19,7 +19,7 @@
 <!--          <component :is="miscSvgList.dollar" />-->
 <!--        </button>-->
       </div>
-      
+
       <div v-outside="closeOptions" class="disclosure-container">
 
         <button
@@ -35,13 +35,13 @@
           v-if="data.dropdownOpen.value"
           :menuItems="activeMenuItems()"
           @selectFunc="callMenuFunc($event)"
-     
+
         />
       </div>
 <!--      End Top Line-->
 <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
-      
-      <p>Expires: {{ formatExpiration() }}</p>
+
+      <p>Expires: {{ data.expires }}</p>
     </div>
   </li>
 </template>
@@ -49,13 +49,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { Ref } from 'vue'
+import { blockToDate } from 'jackal.js'
 import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
-import { parseExpiration } from '@/helpers/util'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -67,7 +67,8 @@ const props = defineProps<{
 interface IDataStore {
   menuItems: IOptionsMenuItem[],
   sharedMenuItems: IOptionsMenuItem[],
-  dropdownOpen: Ref<boolean>
+  dropdownOpen: Ref<boolean>,
+  expires: string
 }
 
 const data: IDataStore = {
@@ -91,7 +92,9 @@ const data: IDataStore = {
       func: 'manageRnsMeta'
     }
   ],
-  dropdownOpen: ref(false)
+  dropdownOpen: ref(false),
+  expires: await formatExpiration()
+
 }
 
 function activeMenuItems () {
@@ -134,7 +137,8 @@ async function callMenuFunc (funcName: string) {
 }
 
 async function formatExpiration () {
-  return parseExpiration(0)
+  return blockToDate(2000000, props.meta.expires)
+    .toLocaleString('default', { year: 'numeric', month: 'long', day: '2-digit' })
 }
 async function listRns () {
   const ujklPrice = Number(prompt('Enter Sell Price'))
@@ -205,16 +209,6 @@ async function acceptBid (rns: string, from: string) {
     })
   triggerLoadingEvent()
   await props.build()
-}
-async function addRecord (recordValues: IRnsRecordItem) {
-  triggerLoadingEvent('TBD')
-  const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
 }
 
 function openOptions (target: any) {

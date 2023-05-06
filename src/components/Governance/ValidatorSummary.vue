@@ -1,38 +1,38 @@
 <template>
-  <li class="box">                                        
+  <li class="box">
     <h3>
       <span class="rank">{{ props.row }}</span>
       <span class="header-icon" aria-hidden="true"><component :is="allSvgList.defaultValidator" /></span>
       <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
-    
+
     <ul v-if="true" class="staked-available">
-        <li> 
-          <span class="key">Total Staked </span> 
+        <li>
+          <span class="key">Total Staked </span>
           <span class="value">
             {{ data.delegation }}
-            <span class="unit">JKL</span> 
+            <span class="unit">JKL</span>
           </span>
         </li>
-        <li> <span class="key">Available Rewards </span> 
+        <li> <span class="key">Available Rewards </span>
             <span class="value">
               {{ condenseLargeNumbers(data.pendingRewards) }}
-                <span class="unit">JKL</span> 
+                <span class="unit">JKL</span>
             </span>
         </li>
     </ul>
-    
+
     <ul class="current-status">
-        <li> 
-          <span class="key">Voting Power: </span> 
-          <span class="value pink"> {{ condenseLargeNumbers(props.validator.tokens) }} $JKL </span> 
+        <li>
+          <span class="key">Voting Power: </span>
+          <span class="value pink"> {{ condenseLargeNumbers(props.validator.tokens) }} $JKL </span>
         </li>
-        <li> 
-          <span class="key">Commission: </span> 
-          <span class="value">{{ parseCommission() }}%</span> 
+        <li>
+          <span class="key">Commission: </span>
+          <span class="value">{{ parseCommission() }}%</span>
         </li>
     </ul>
-    
+
     <div v-outside="closeOptions" class="disclosure-container">
       <button
         type="button"
@@ -43,13 +43,13 @@
       >
         <component class="optionIcon" :is="allSvgList.options" />
       </button>
-     
+
         <OptionsMenu
           v-if="data.dropdownOpen.value"
           :menuItems="activeMenuItems()"
           @selectFunc="callMenuFunc($event)"
         />
-     
+
     </div>
 
     <ValidatorDetailsModal

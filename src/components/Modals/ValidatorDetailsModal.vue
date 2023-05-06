@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import PopupModal from '@/components/Modals/PopupModal.vue'
 import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
 import { condenseLargeNumbers } from '@/helpers/util'
 

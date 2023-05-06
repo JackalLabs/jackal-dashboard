@@ -6,7 +6,7 @@
         class="mode-toggle"
         @click="changeMode(1)"
       >
-        Display Mode 
+        Display Mode
       </button>
       <table class="files-table">
         <thead>
@@ -16,7 +16,7 @@
             </th>
             <th scope="col">
               <button type="button">
-                File Name 
+                File Name
                 <span class="icon" aria-hidden="true">
                   <component :is="miscSvgList['sort']" />
                 </span>
@@ -51,9 +51,20 @@
         </template>
 
         <template v-else>
-          <h3>Ready to upload!</h3>
+          <tbody>
+          <tr>
+            <td></td>
+            <td>
+              <h3>Ready to upload!</h3>
+            </td>
+          </tr>
+          </tbody>
+
         </template>
       </table>
+<!--      <template v-if="files.length === 0">-->
+<!--        <h3>Ready to upload!</h3>-->
+<!--      </template>-->
     </template>
 
     <template v-else>

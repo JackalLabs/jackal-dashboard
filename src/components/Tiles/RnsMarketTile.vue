@@ -57,15 +57,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import type { Ref } from 'vue'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
-import type { IOracleFeed, IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
-import { parseExpiration } from '@/helpers/util'
+import type { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
+import { blockToDate } from 'jackal.js'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -119,10 +119,6 @@ function displayPrice () {
   const displayNPrice = nPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })
   const displayUsd = usd.toLocaleString(undefined, { maximumFractionDigits: 2 })
   return `${displayNPrice} $JKL | ~${displayUsd} $USD`
-}
-
-function formatExpiration () {
-  return parseExpiration(0)
 }
 
 async function bidRns () {
@@ -185,7 +181,6 @@ function closeOptions () {
   data.dropdownOpen.value = false
 }
 
-function manageRnsMeta () {}
 function viewMarketDetails () {}
 function reviewOffers () {}
 function showDetails () {}

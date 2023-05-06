@@ -46,14 +46,14 @@
               </div><!-- /.content -->
             </main>
             <aside>
-            
+
                 <StorageMenu
                   :activeStore="props.activeStore"
                   :processQueuePrep="processQueuePrep"
                   :queueList="queueList"
                 />
                 <DownloadMenu v-if="downloadCount > 0" :activeStore="props.activeStore" />
-            
+
               <StorageUsedBar :activeStore="props.activeStore" />
             </aside>
             <div class="dropzonemask"  @dragleave.prevent="dragOff"></div>
@@ -170,21 +170,14 @@ async function initStorage () {
 async function bootStorage () {
   if (!props.activeStore.currDir) {
     props.activeStore.setCurrDir(
-      await props.activeStore.globalFileIo.downloadFile(
-        {
-          hexAddress: 'a6fe67f38bb9e28e6ff9781ed77b529f602faa9c1a1a9c6166822096d9ba8253',
-          owner: props.activeStore.globalWallet.getJackalAddress(),
-          isFolder: true
-        },
-        { track: 0 }
-      )
+      await props.activeStore.globalFileIo.downloadFolder('s/Home')
     )
   }
   while (!props.activeStore.currDir) {
     continue
   }
   triggerLoadingEvent()
-  data.bootDone.value = true
+  data.bootDone.value = true4
 }
 
 async function hasStorage () {
@@ -211,6 +204,9 @@ onMounted(async () => {
     if (!(await hasStorage())) return false
     triggerLoadingEvent('Joining The Pack')
     await props.activeStore.globalFileIo.verifyFoldersExist(['Home'])
+      .catch((err: Error) => {
+        console.error(err)
+      })
     data.initComplete.value = true
     await bootStorage()
   }

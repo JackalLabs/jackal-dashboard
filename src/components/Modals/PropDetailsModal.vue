@@ -2,7 +2,8 @@
   <PopupModal>
     <template v-slot:contents>
       <div class="prop-details-modal box" role="dialog" aria-labelledby="prop-details-modal-header">
-        <div v-outside="dismiss">
+<!--        <div v-outside="dismiss">-->
+        <div>
           <h2 id="prop-details-modal-header">#{{ props.proposal.proposalId }}</h2>
           <button type="button" @click="dismiss">
             <component :is="miscSvgList.cancel" />
@@ -38,6 +39,7 @@ const props = defineProps<{
 const emit = defineEmits(['dismiss'])
 
 function dismiss () {
+  console.log('dismiss')
   emit('dismiss')
 }
 </script>
