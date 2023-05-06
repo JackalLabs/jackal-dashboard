@@ -7,6 +7,7 @@ ul[role="tablist"] {
   width:100%;
   padding:0;
   margin:0;
+  border-left:1px solid var(--clr-blue-tiffany);
 }
 
 [role="tablist"] > li {
@@ -63,7 +64,7 @@ ul[role="tablist"] {
 [role="tablist"] button[aria-selected="true"]{
   background:none;
   border-top:1px solid var(--clr-blue-tiffany);
-  border-left:1px solid var(--clr-blue-tiffany);
+  
 }
 
 [curr-mode="light"] [role="tablist"] button[aria-selected="true"]{
