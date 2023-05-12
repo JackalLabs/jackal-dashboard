@@ -161,35 +161,13 @@ async function callMenuFunc (funcName: string) {
   }
 }
 async function downloadFile () {
-  if (!props.activeStore.currDir) throw new Error('No CurrDir')
   const { name } = props.meta
-  downloadProgress.value[name] = { track: 0 }
-  const handler = await props.activeStore.globalFileIo.downloadFile(
-    {
-      hexAddress: await props.activeStore.currDir.getChildMerkle(name),
-      owner: props.activeStore.globalWallet.getJackalAddress(),
-      isFolder: false
-    },
-    downloadProgress.value[name]
-  ) as IFileDownloadHandler
-  const file = await handler.receiveBacon()
-  props.activeStore.cacheCompletedDownload(file)
+  const file = await handleDownload(name)
   downloadAsFile(file)
 }
 async function previewFile () {
-  if (!props.activeStore.currDir) throw new Error('No CurrDir')
-  const {name} = props.meta
-  downloadProgress.value[name] = {track: 0}
-  const handler = await props.activeStore.globalFileIo.downloadFile(
-    {
-      hexAddress: await props.activeStore.currDir.getChildMerkle(name),
-      owner: props.activeStore.globalWallet.getJackalAddress(),
-      isFolder: false
-    },
-    downloadProgress.value[name]
-  ) as IFileDownloadHandler
-  const file = await handler.receiveBacon()
-  props.activeStore.cacheCompletedDownload(file)
+  const { name } = props.meta
+  const file = await handleDownload(name)
   data.previewFileSrc.value = URL.createObjectURL(file)
 }
 function closePreview () {
@@ -239,6 +217,23 @@ function openOptions (target: any) {
 }
 function closeOptions () {
   data.dropdownOpen.value = false
+}
+
+async function handleDownload (name: string): Promise<File> {
+  if (!props.activeStore.currDir) throw new Error('No CurrDir')
+
+  downloadProgress.value[name] = { track: 0 }
+  const handler = await props.activeStore.globalFileIo.downloadFile(
+    {
+      rawPath: props.activeStore.currDir.getMyChildPath(name),
+      owner: props.activeStore.globalWallet.getJackalAddress(),
+      isFolder: false
+    },
+    downloadProgress.value[name]
+  ) as IFileDownloadHandler
+  const file = handler.receiveBacon()
+  props.activeStore.cacheCompletedDownload(file)
+  return file
 }
 
 onMounted(() => {

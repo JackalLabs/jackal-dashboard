@@ -28,7 +28,7 @@
             :class="{ dropzone: data.dragging.value }"
             @dragenter.prevent="dragOn"
             @dragover.prevent="dragOn"
-           
+
             @drop.prevent="doDrop"
           >
             <main>
@@ -177,7 +177,7 @@ async function bootStorage () {
     continue
   }
   triggerLoadingEvent()
-  data.bootDone.value = true4
+  data.bootDone.value = true
 }
 
 async function hasStorage () {

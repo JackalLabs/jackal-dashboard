@@ -21,7 +21,6 @@
       </div>
 
       <div v-outside="closeOptions" class="disclosure-container">
-
         <button
           type="button"
           class="disclosure-toggle menu"
@@ -35,7 +34,6 @@
           v-if="data.dropdownOpen.value"
           :menuItems="activeMenuItems()"
           @selectFunc="callMenuFunc($event)"
-
         />
       </div>
 <!--      End Top Line-->
@@ -49,13 +47,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { Ref } from 'vue'
-import { blockToDate } from 'jackal.js'
-import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
+import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
+import { formatRnsExpiration } from '@/helpers/rns'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -93,8 +91,7 @@ const data: IDataStore = {
     }
   ],
   dropdownOpen: ref(false),
-  expires: await formatExpiration()
-
+  expires: await formatRnsExpiration(props.meta.expires)
 }
 
 function activeMenuItems () {
@@ -136,10 +133,6 @@ async function callMenuFunc (funcName: string) {
   }
 }
 
-async function formatExpiration () {
-  return blockToDate(2000000, props.meta.expires)
-    .toLocaleString('default', { year: 'numeric', month: 'long', day: '2-digit' })
-}
 async function listRns () {
   const ujklPrice = Number(prompt('Enter Sell Price'))
   if (!ujklPrice) {

@@ -33,9 +33,7 @@
 import PopupModal from '@/components/Modals/PopupModal.vue'
 import { miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
-import { blockToDate } from 'jackal.js'
-import { IRnsRecordItem } from 'jackal.js/dist/interfaces'
+import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
 
 const props = defineProps<{
@@ -54,10 +52,6 @@ const data: IDataStore = {
 
 const emit = defineEmits(['dismiss'])
 
-async function formatExpiration () {
-  return blockToDate(2000000, data.details.expires)
-    .toLocaleString('default', { year: 'numeric', month: 'long', day: '2-digit' })
-}
 function parseDataField () {
   try {
     return JSON.parse(data.details.data)

@@ -1,4 +1,5 @@
 <template>
+<!--  TODO - update the markup and verify everything still works -->
   <div class="dropdown" v-if="options">
     <div class="dropdown-toggle">
       <input

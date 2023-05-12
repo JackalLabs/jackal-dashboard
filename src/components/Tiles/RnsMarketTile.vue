@@ -20,17 +20,15 @@
           <component class="optionIcon" :is="miscSvgList['options']" />
         </button>
         <OptionsMenu
-
           v-if="data.dropdownOpen.value"
           :menuItems="activeMenuItems()"
           @selectFunc="callMenuFunc($event)"
         />
       </div>
       <!--      End Top Line-->
-      <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
 
       <div class="padding">
-        <p>Expires: {{ formatExpiration() }}</p>
+        <p>Expires: {{ formatRnsExpiration() }}</p>
         <hr aria-hidden="true"/>
         <p class="price"><span>Price:</span> <span>{{ displayPrice() }}</span></p>
         <template
@@ -65,7 +63,7 @@ import { miscSvgList } from '@/helpers/globals'
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import OptionsMenu from '@/components/OptionsMenu.vue'
 import type { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
-import { blockToDate } from 'jackal.js'
+import { formatRnsExpiration } from '@/helpers/rns'
 
 const props = defineProps<{
   activeStore: IPseudovuex,

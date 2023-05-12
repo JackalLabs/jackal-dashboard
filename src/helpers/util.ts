@@ -48,10 +48,6 @@ export function formatFileSize (size: number): string {
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
-export function parseExpiration (blockCount: number, ): string {
-  // TODO
-  return ''
-}
 export async function setDelay (amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
@@ -147,3 +143,4 @@ export function condenseLargeNumbers (rawNumber?: string | number) {
   }
   return `${final.toLocaleString(undefined, {maximumFractionDigits: 2})}${denom}`
 }
+

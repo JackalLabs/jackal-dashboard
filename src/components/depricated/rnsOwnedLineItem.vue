@@ -12,7 +12,7 @@
 <!--    </button>-->
   </td>
   <td>{{ props.meta.name }}</td>
-  <td>{{ data.expiration }}</td>
+  <td>{{ data.expiration.value }}</td>
   <td>
 <!--    Not sure what we are doing with the space yet-->
   </td>
@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import type { Ref } from 'vue'
 import { miscSvgList } from '@/helpers/globals'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -82,6 +82,7 @@ import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
 import { toggleAriaExpanded } from '@/helpers/util'
 import type { IRnsRecordItem } from 'jackal.js/dist/interfaces'
+import { formatRnsExpiration } from '@/helpers/rns'
 
 const props = defineProps<{
   activeStore: IPseudovuex,
@@ -98,7 +99,7 @@ interface IDataStore {
   menuItems: INameServiceMenuItem[],
   sharedMenuItems: INameServiceMenuItem[],
   dropdownOpen: Ref<boolean>,
-  expiration: string
+  expiration: Ref<string>
 }
 
 const data: IDataStore = {
@@ -123,13 +124,7 @@ const data: IDataStore = {
     }
   ],
   dropdownOpen: ref(false),
-  expiration: await formatExpiration()
-}
-
-async function formatExpiration () {
-  // const chainData = await props.activeStore.globalAbci.getBlockInfo()
-  return props.meta.expires.toString()
-  // return parseExpiration()
+  expiration: ref('')
 }
 
 async function listRns () {
@@ -236,6 +231,11 @@ function toggleOptions (target: any) {
   const table = document.getElementsByClassName('files-table')[0]
   data.dropdownOpen.value = toggleAriaExpanded(table, target as Element)
 }
+
+onMounted(async () => {
+  data.expiration.value = await formatRnsExpiration(props.meta.expires)
+  console.log(data.expiration.value)
+})
 </script>
 
 <style lang="scss"></style>

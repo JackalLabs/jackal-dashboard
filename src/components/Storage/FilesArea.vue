@@ -59,12 +59,8 @@
             </td>
           </tr>
           </tbody>
-
         </template>
       </table>
-<!--      <template v-if="files.length === 0">-->
-<!--        <h3>Ready to upload!</h3>-->
-<!--      </template>-->
     </template>
 
     <template v-else>

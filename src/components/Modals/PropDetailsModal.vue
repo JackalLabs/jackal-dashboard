@@ -2,7 +2,6 @@
   <PopupModal>
     <template v-slot:contents>
       <div class="prop-details-modal box" role="dialog" aria-labelledby="prop-details-modal-header">
-<!--        <div v-outside="dismiss">-->
         <div>
           <h2 id="prop-details-modal-header">#{{ props.proposal.proposalId }}</h2>
           <button type="button" @click="dismiss">
@@ -16,7 +15,7 @@
             <li v-else>Voting Ended: {{ props.proposal.votingEndTime }}</li>
           </ul>
           <p>
-            <Markdown :source="props.desc" />
+            <FromPropsMdInjector :md="props.desc" />
           </p>
         </div>
       </div>
@@ -28,7 +27,7 @@
 import type { IPropDetails } from 'jackal.js/dist/interfaces'
 import PopupModal from '@/components/Modals/PopupModal.vue'
 import { miscSvgList } from '@/helpers/globals'
-import Markdown from 'vue3-markdown-it'
+import FromPropsMdInjector from '@/assets/md/fromPropsMdInjector.md'
 
 const props = defineProps<{
   proposal: IPropDetails

@@ -47,6 +47,12 @@ const tileItems: INavOption[] = [
     label: 'SCRT Airdrop',
     desc: '',
     path: '/airdrop'
+  },
+  {
+    icon: 'bill',
+    label: 'Legal Notices',
+    desc: '',
+    path: '/legal'
   }
 ]
 </script>
@@ -125,25 +131,4 @@ const tileItems: INavOption[] = [
   color:inherit;
   border-bottom:1px solid currentColor;
 }
-
-
-//.tiles.home li:nth-child(5) a:hover,
-//.tiles.home li:nth-child(5) a:focus {background:var(--clr-blue-cadet); color:var(--clr-white); }
-//
-//.tiles.home li:nth-child(5) a .text,
-//.tiles.home li:nth-child(5) a .icon,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a .text,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a .icon {transition:.3s;}
-//
-//.tiles.home li:nth-child(5) a:hover .icon,
-//.tiles.home li:nth-child(5) a:focus .icon,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .icon,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .icon,
-//.tiles.home li:nth-child(5) a:hover .text,
-//.tiles.home li:nth-child(5) a:focus .text,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a:hover .text,
-//[curr-mode="light"] .tiles.home li:nth-child(5) a:focus .text {background:inherit; color:inherit;}
-
-
-
 </style>

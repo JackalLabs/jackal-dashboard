@@ -1,6 +1,8 @@
+import { Buffer } from "buffer"
+window.Buffer = Buffer
+
 import {
 	FileIo,
-	FolderHandler,
 	GovHandler,
 	RnsHandler,
 	StorageHandler,
@@ -8,11 +10,9 @@ import {
 	WalletHandler,
 	OracleHandler
 } from "jackal.js"
-
 import type {
 	IAbciHandler,
 	IFileIo,
-	IFileUploadHandler,
 	IFolderHandler,
 	IGovHandler,
 	IOracleHandler,
@@ -23,11 +23,7 @@ import type {
 	IWalletConfig,
 	IPayData
 } from "jackal.js"
-import { Buffer } from "buffer"
-window.Buffer = Buffer
-
 import type {
-	IFileMetaHashMap,
 	IRnsBidHashMap,
 	IRnsExpandedForSaleHashMap,
 	IRnsOwnedHashMap,
@@ -163,15 +159,9 @@ export default class PStore implements IPseudovuex {
 		console.info("purchaseStorage() payData")
 		console.dir(payData)
 		console.log(this.globalWallet.getSigner())
-		// console.log('Actual Cost:', await this.globalStorage.getStorageJklPrice(tBytes, duration))
-
 		let respCode = -1
 		let respErr = ""
 		if (payData.timeRemaining > 0) {
-			// if (payData.bytes >= (tBytes * 1000000000000 * 3)) {
-			//   triggerAlertsEvent('Cannot downgrade until current plan expires', true)
-			//   return false
-			// }
 			const upgradeResp = await this.globalStorage
 				.upgradeStorage(myAddress, duration, tBytes)
 				.catch((err) => {
@@ -245,7 +235,7 @@ export default class PStore implements IPseudovuex {
 				triggerLoadingEvent()
 			})
 		if (follow) {
-			const freshPath = `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}/${name}`
+			const freshPath = `${this.currDir.getMyPath()}/${name}`
 			const newDir = await this.globalFileIo.downloadFolder(freshPath)
 			this.currDir = newDir
 		}
@@ -295,7 +285,7 @@ export default class PStore implements IPseudovuex {
 
 	getFileParent(): string {
 		if (!this.currDir) throw new Error("No currDir")
-		return `${this.currDir.getWhereAmI()}/${this.currDir.getWhoAmI()}`
+		return this.currDir.getMyPath()
 	}
 
 	getChildDirs(): string[] {
