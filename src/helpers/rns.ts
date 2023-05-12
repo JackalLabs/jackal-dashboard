@@ -8,11 +8,13 @@ import config from '@/config'
 const store = activeStore as IPseudovuex
 const deployMode: string = import.meta.env.MODE
 
-export async function addRnsSubRecord (recordValues: IRnsRecordItem) {
+export async function addRnsSubRecord(recordValues: IRnsRecordItem) {
   triggerLoadingEvent('TBD')
   const msg = store.globalRns.makeAddRecordMsg(recordValues)
-  await store.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
-    .catch(err => {
+  await store.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
       alert(err)
       console.error(err)
       triggerLoadingEvent()
@@ -20,11 +22,13 @@ export async function addRnsSubRecord (recordValues: IRnsRecordItem) {
   triggerLoadingEvent()
 }
 
-export async function manageRnsMeta (meta: any) {
+export async function manageRnsMeta(meta: any) {
   triggerLoadingEvent('TBD')
   const msg = store.globalRns.makeAddRecordMsg(meta)
-  await store.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
-    .catch(err => {
+  await store.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
       alert(err)
       console.error(err)
       triggerLoadingEvent()
@@ -32,9 +36,19 @@ export async function manageRnsMeta (meta: any) {
   triggerLoadingEvent()
 }
 
-export async function formatRnsExpiration (rnsExpiration: number | string): Promise<string> {
+export async function formatRnsExpiration(
+  rnsExpiration: number | string
+): Promise<string> {
   console.log('formatRnsExpiration()')
   console.log(config[deployMode].txAddr)
-  const dd = await blockToDate(config[deployMode].txAddr, 2000000, rnsExpiration)
-  return dd.toLocaleString('default', {year: 'numeric', month: 'long', day: '2-digit'})
+  const dd = await blockToDate(
+    config[deployMode].txAddr,
+    2000000,
+    rnsExpiration
+  )
+  return dd.toLocaleString('default', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit'
+  })
 }

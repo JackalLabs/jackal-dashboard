@@ -1,21 +1,22 @@
 export interface IStoragePricingOption {
-  label: string,
-  storageAmount: number,
-  storageDenom: string,
-  price: number,
-  priceDenom: string,
-  description: string,
+  label: string
+  storageAmount: number
+  storageDenom: string
+  price: number
+  priceDenom: string
+  description: string
   features: string[]
 }
 
 export const storagePricingOptions: IStoragePricingOption[] = [
   {
     label: 'BASIC',
-    storageAmount: .002,
+    storageAmount: 0.002,
     storageDenom: 'GB',
     price: 8,
     priceDenom: 'JKL',
-    description: '2GB of storage to help you store or share a few files for a quick project.',
+    description:
+      '2GB of storage to help you store or share a few files for a quick project.',
     features: ['Feature 1', 'Feature 2']
   },
   {
@@ -24,7 +25,8 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     storageDenom: 'TB',
     price: 8,
     priceDenom: 'JKL',
-    description: 'Enough space for most individual users to conveniently store and share their documents and personal projects.',
+    description:
+      'Enough space for most individual users to conveniently store and share their documents and personal projects.',
     features: ['Feature 1', 'Feature 2', 'Feature 3']
   },
   {
@@ -33,7 +35,8 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     storageDenom: 'TB',
     price: 8,
     priceDenom: 'JKL',
-    description: 'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
+    description:
+      'The ideal storage package for individuals needing to store and share larger media files such as videos, high-resolution photos, or audio files.',
     features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
   },
   {
@@ -42,14 +45,15 @@ export const storagePricingOptions: IStoragePricingOption[] = [
     storageDenom: 'TB',
     price: 8,
     priceDenom: 'JKL',
-    description: 'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
+    description:
+      'The ultimate storage solution. Designed for those storing thousands of new files monthly. The 100TB package is perfect for professional photographers, videographers, digital editors, or keen amateurs looking to safeguard their work.',
     features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4']
   }
 ]
 
 export interface INavOption {
-  icon: string,
-  label: string,
+  icon: string
+  label: string
   desc: string
   path: string
 }
@@ -98,12 +102,12 @@ export const utilsNavOptions: INavOption[] = [
     label: 'Providers',
     desc: '',
     path: '/utils/providers'
-  },
+  }
 ]
 
 export interface IIntegrationItem {
-  title: string,
-  description: string,
+  title: string
+  description: string
   svg: string
 }
 

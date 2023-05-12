@@ -3,9 +3,7 @@ import type IModeStructure from '@/interfaces/IModeStructure'
 const signerChain: string = 'jackal-1'
 const production: IModeStructure = {
   signerChain,
-  enabledChains: [
-    signerChain
-  ],
+  enabledChains: [signerChain],
   queryAddr: 'https://grpc.jackalprotocol.com',
   txAddr: 'https://rpc.jackalprotocol.com',
   keplrConfig: {

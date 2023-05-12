@@ -1,42 +1,43 @@
-.colors.scss {}
+.colors.scss {
+}
 
 :root {
-    // Brand colors
-    --clr-black-fogra: #040d21;
-    // main app bg
-  
-    --clr-left-nav-bg: #0b152c;
-    --clr-nav-bg: #0b152c;
-    // leftside nav bg
-  
-    --clr-blue-cerulean: #3f57b3;
-    --clr-blue-royal: #042e6d;
-    --clr-blue-tiffany: #08b4b2;
-    
-    --clr-teal: var(--clr-blue-tiffany);
-    --clr-brown-sandy: #f09e58;
-    --clr-apple-granny-smith: #82e09b;
-    
-    --clr-cerulean-frost: #859cc2;
-    --clr-independence: #3b4e6f;
+  // Brand colors
+  --clr-black-fogra: #040d21;
+  // main app bg
 
-    --clr-white: #fcfcfc;
-    --clr-blue-cadet: #a5b2c8;
-    --clr-gray-lavendar: #c0c5ce;
-    --clr-gray-med: #757b87;
-    
-    --clr-black-rich: #0c3a3b;
-    
-    --clr-blue-tiffany-rgb: rgb(008, 180, 178);
-    // https://contrast-grid.eightshapes.com/?version=1.1.0&background-colors=&foreground-colors=%23040D21%2C%20Rich%20Black%20FOGRA%0D%0A%23042E6D%2C%20Royal%20Dark%20Blue%0D%0A%233B4E6F%2C%20Independence%0D%0A%233F57B3%2C%20Cerulean%20Blue%0D%0A%23859CC2%2C%20Cerulean%20Frost%0D%0A%23A5B2C8%2C%20Cadet%20Blue%0D%0A%23C0C5CE%2C%20Lavendar%20Gray%0D%0A%23FFFFFF%2C%20White%0D%0A%23FCFCFC%2C%20Whiteish%20%0D%0A%230C3A3B%2C%20Rich%20Black%0D%0A%231B8286%2C%20Teal%0D%0A%2308B4B2%2C%20Tiffany%20Blue%0D%0A%2382E09B%2C%20Granny%20Smith%20Apple%0D%0A%23F09E58%2C%20Sandy%20Brown%0D%0A&es-color-form__tile-size=compact&es-color-form__show-contrast=aaa&es-color-form__show-contrast=aa&es-color-form__show-contrast=aa18&es-color-form__show-contrast=dnp
-   
-    // --clr-app-bg: #040D21;
-    --clr-app-bg:#010826;
-    --clr-app-color: #efefef;
-    // --clr-box-bg: #0B152C;
-    // --clr-box-bg:#071433;
-    --clr-box-bg:#0C1731;
-    --clr-nav-curr-bg: #acfffd;
-    --clr-breadcrum-icons: var(--clr-teal);
-    --clr-alert: #f05858;
+  --clr-left-nav-bg: #0b152c;
+  --clr-nav-bg: #0b152c;
+  // leftside nav bg
+
+  --clr-blue-cerulean: #3f57b3;
+  --clr-blue-royal: #042e6d;
+  --clr-blue-tiffany: #08b4b2;
+
+  --clr-teal: var(--clr-blue-tiffany);
+  --clr-brown-sandy: #f09e58;
+  --clr-apple-granny-smith: #82e09b;
+
+  --clr-cerulean-frost: #859cc2;
+  --clr-independence: #3b4e6f;
+
+  --clr-white: #fcfcfc;
+  --clr-blue-cadet: #a5b2c8;
+  --clr-gray-lavendar: #c0c5ce;
+  --clr-gray-med: #757b87;
+
+  --clr-black-rich: #0c3a3b;
+
+  --clr-blue-tiffany-rgb: rgb(008, 180, 178);
+  // https://contrast-grid.eightshapes.com/?version=1.1.0&background-colors=&foreground-colors=%23040D21%2C%20Rich%20Black%20FOGRA%0D%0A%23042E6D%2C%20Royal%20Dark%20Blue%0D%0A%233B4E6F%2C%20Independence%0D%0A%233F57B3%2C%20Cerulean%20Blue%0D%0A%23859CC2%2C%20Cerulean%20Frost%0D%0A%23A5B2C8%2C%20Cadet%20Blue%0D%0A%23C0C5CE%2C%20Lavendar%20Gray%0D%0A%23FFFFFF%2C%20White%0D%0A%23FCFCFC%2C%20Whiteish%20%0D%0A%230C3A3B%2C%20Rich%20Black%0D%0A%231B8286%2C%20Teal%0D%0A%2308B4B2%2C%20Tiffany%20Blue%0D%0A%2382E09B%2C%20Granny%20Smith%20Apple%0D%0A%23F09E58%2C%20Sandy%20Brown%0D%0A&es-color-form__tile-size=compact&es-color-form__show-contrast=aaa&es-color-form__show-contrast=aa&es-color-form__show-contrast=aa18&es-color-form__show-contrast=dnp
+
+  // --clr-app-bg: #040D21;
+  --clr-app-bg: #010826;
+  --clr-app-color: #efefef;
+  // --clr-box-bg: #0B152C;
+  // --clr-box-bg:#071433;
+  --clr-box-bg: #0c1731;
+  --clr-nav-curr-bg: #acfffd;
+  --clr-breadcrum-icons: var(--clr-teal);
+  --clr-alert: #f05858;
 }

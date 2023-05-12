@@ -49,9 +49,7 @@ import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 import TokensIcon from '@/assets/svg/TokensIcon.vue'
 import VaultIcon from '@/assets/svg/VaultIcon.vue'
 
-export const providerVersions: string[] = [
-  '1.0.3', '1.0.4'
-]
+export const providerVersions: string[] = ['1.0.3', '1.0.4']
 
 export const version: string = 'RC-2.2'
 

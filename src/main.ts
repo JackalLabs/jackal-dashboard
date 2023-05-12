@@ -3,25 +3,24 @@ import App from './App.vue'
 
 import router from './router'
 
-function runApp () {
+function runApp() {
   const app = createApp(App)
 
   app.directive('outside', {
-    mounted (el, binding) {
+    mounted(el, binding) {
       el.clickOutsideEvent = function (event: any) {
         if (!(el === event.target || el.contains(event.target))) {
           binding.value(event, el)
         }
-      };
+      }
       document.body.addEventListener('click', el.clickOutsideEvent)
     },
-    unmounted (el) {
+    unmounted(el) {
       document.body.removeEventListener('click', el.clickOutsideEvent)
     }
   })
 
-  app
-    .use(router)
-    .mount('#app')
+  app.use(router).mount('#app')
 }
+
 runApp()

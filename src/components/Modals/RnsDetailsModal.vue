@@ -29,65 +29,70 @@
   </PopupModal>
 </template>
 
-<script setup lang="ts">
-import PopupModal from '@/components/Modals/PopupModal.vue'
-import { miscSvgList } from '@/helpers/globals'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
-import { triggerLoadingEvent } from '@/helpers/eventBus'
+<script lang="ts" setup>
+  import PopupModal from '@/components/Modals/PopupModal.vue'
+  import { miscSvgList } from '@/helpers/globals'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
+  import { triggerLoadingEvent } from '@/helpers/eventBus'
 
-const props = defineProps<{
-  activeStore: IPseudovuex,
-  name: string,
-  meta?: IRnsOwnedItem
-}>()
+  const props = defineProps<{
+    activeStore: IPseudovuex
+    name: string
+    meta?: IRnsOwnedItem
+  }>()
 
-interface IDataStore {
-  details: IRnsOwnedItem
-}
-
-const data: IDataStore = {
-  details: props.meta || await props.activeStore.globalRns.findSingleRns(props.name)
-}
-
-const emit = defineEmits(['dismiss'])
-
-function parseDataField () {
-  try {
-    return JSON.parse(data.details.data)
-  } catch (err) {
-    alert(err)
-    return data.details.data
+  interface IDataStore {
+    details: IRnsOwnedItem
   }
-}
 
-async function addRecord (recordValues: IRnsRecordItem) {
-  triggerLoadingEvent('TBD')
-  const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-  await props.activeStore.globalWallet.getProtoHandler().debugBroadcaster([msg], {})
-    .catch(err => {
-      console.error(err)
-      triggerLoadingEvent()
-    })
-  triggerLoadingEvent()
-}
+  const data: IDataStore = {
+    details:
+      props.meta ||
+      (await props.activeStore.globalRns.findSingleRns(props.name))
+  }
 
-function dismiss () {
-  console.log('dismiss triggered')
-  emit('dismiss')
-}
+  const emit = defineEmits(['dismiss'])
+
+  function parseDataField() {
+    try {
+      return JSON.parse(data.details.data)
+    } catch (err) {
+      alert(err)
+      return data.details.data
+    }
+  }
+
+  async function addRecord(recordValues: IRnsRecordItem) {
+    triggerLoadingEvent('TBD')
+    const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
+    await props.activeStore.globalWallet
+      .getProtoHandler()
+      .debugBroadcaster([msg], {})
+      .catch((err) => {
+        console.error(err)
+        triggerLoadingEvent()
+      })
+    triggerLoadingEvent()
+  }
+
+  function dismiss() {
+    console.log('dismiss triggered')
+    emit('dismiss')
+  }
 </script>
 
 <style lang="scss">
-.prop-details-modal {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.prop-details-modal div {
-  height: 85vh;
-  width: 85vw;
-}
+  .prop-details-modal {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .prop-details-modal div {
+    height: 85vh;
+    width: 85vw;
+  }
 </style>

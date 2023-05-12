@@ -3,9 +3,7 @@ import type IModeStructure from '@/interfaces/IModeStructure'
 const signerChain: string = 'caninec-1'
 const customnet: IModeStructure = {
   signerChain,
-  enabledChains: [
-    signerChain
-  ],
+  enabledChains: [signerChain],
   queryAddr: 'https://grpc.sally.thepodocasts.com',
   txAddr: 'https://rpc.sally.thepodocasts.com',
   keplrConfig: {

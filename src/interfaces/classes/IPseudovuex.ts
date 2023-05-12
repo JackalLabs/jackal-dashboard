@@ -1,82 +1,117 @@
 import type {
-	IAbciHandler,
-	IFileIo,
-	IFolderHandler,
-	IGovHandler,
-	IOracleHandler,
-	IRnsHandler,
-	IStorageHandler,
-	IWalletHandler,
-	IStoragePaymentInfo,
-	IPayData
-} from "jackal.js"
+  IAbciHandler,
+  IFileIo,
+  IFolderHandler,
+  IGovHandler,
+  IOracleHandler,
+  IPayData,
+  IRnsHandler,
+  IStorageHandler,
+  IStoragePaymentInfo,
+  IWalletHandler
+} from 'jackal.js'
 
 import type {
-	IRnsBidHashMap,
-	IRnsExpandedForSaleHashMap,
-	IRnsOwnedHashMap,
-	IStakingValidatorStakedMap
-} from "jackal.js/dist/interfaces"
-import type IRnsBidItem from "@/interfaces/IRnsBidItem"
-import type IRnsForSaleItem from "@/interfaces/IRnsForSaleItem"
-import type IUploadQueue from "@/interfaces/IUploadQueue"
+  IRnsBidHashMap,
+  IRnsExpandedForSaleHashMap,
+  IRnsOwnedHashMap,
+  IStakingValidatorStakedMap
+} from 'jackal.js/dist/interfaces'
+import type IRnsBidItem from '@/interfaces/IRnsBidItem'
+import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
+import type IUploadQueue from '@/interfaces/IUploadQueue'
 
 export default interface IPseudovuex {
-	readonly globalWallet: IWalletHandler
-	readonly globalFileIo: IFileIo
-	readonly globalOracle: IOracleHandler
-	readonly globalRns: IRnsHandler
-	readonly globalStorage: IStorageHandler
-	readonly globalGov: IGovHandler
-	readonly globalAbci: IAbciHandler
-	currDir?: IFolderHandler
-	uploadQueue: IUploadQueue
-	usage: IStoragePaymentInfo
-	darkMode: boolean
-	storageBillsAnnually: boolean
+  readonly globalWallet: IWalletHandler
+  readonly globalFileIo: IFileIo
+  readonly globalOracle: IOracleHandler
+  readonly globalRns: IRnsHandler
+  readonly globalStorage: IStorageHandler
+  readonly globalGov: IGovHandler
+  readonly globalAbci: IAbciHandler
+  currDir?: IFolderHandler
+  uploadQueue: IUploadQueue
+  usage: IStoragePaymentInfo
+  darkMode: boolean
+  storageBillsAnnually: boolean
 
-	/**
-	 * Setters
-	 */
-	setCurrentFolder(dirPath: string, dest: string): Promise<void>
-	setUsage(): Promise<void>
-	setStorageBilling(annual: boolean): void
-	purchaseStorage(duration: number, bytes: number): Promise<boolean>
-	cacheCompletedDownload(file: File): void
-	setPrimaryRns(newPrimary?: string): void
-	setCurrDir(newDir: any): void
-	addToQueue(toAdd: IUploadQueue): void
-	removeFromQueue(toRemove: string): void
-	resetQueue(): void
-	addAndOpenFolder(follow: boolean): Promise<void>
-	setDarkMode(toggle: boolean): void
-	refreshMyStakingRewards(): Promise<void>
-	refreshDelegatorValidators(): Promise<void>
-	refreshActiveValidators(): Promise<void>
-	refreshInactiveValidators(): Promise<void>
+  /**
+   * Setters
+   */
+  setCurrentFolder(dirPath: string, dest: string): Promise<void>
 
-	/**
-	 * Getters
-	 */
-	getPrimaryRns(): string
-	getFileParent(): string
-	getChildDirs(): string[]
-	getCompletedDownload(name: string): File | null
-	getJackalBalance(): Promise<string>
-	rnsToBech32(rns: string): Promise<string>
-	getJklPrice (): Promise<number>
-	getStorageBilling(): boolean
-	getCurrentStorageLevel(): Promise<IPayData>
-	getSingleBid(index: string): Promise<IRnsBidItem>
-	getAllBids(): Promise<IRnsBidHashMap>
-	getSingleForSaleRnsName(rnsName: string): Promise<IRnsForSaleItem>
-	getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
-	getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
-	getStoragePrice(space: number, duration: number): Promise<number>
-	getOneValidatorReward(address: string): number
-	getAllMyRewards(): { [key: string]: number }
-	getDelegatorValidators(): IStakingValidatorStakedMap
-	getActiveValidators(): IStakingValidatorStakedMap
-	getInactiveValidators(): IStakingValidatorStakedMap
-	getAllValidators(): IStakingValidatorStakedMap
+  setUsage(): Promise<void>
+
+  setStorageBilling(annual: boolean): void
+
+  purchaseStorage(duration: number, bytes: number): Promise<boolean>
+
+  cacheCompletedDownload(file: File): void
+
+  setPrimaryRns(newPrimary?: string): void
+
+  setCurrDir(newDir: any): void
+
+  addToQueue(toAdd: IUploadQueue): void
+
+  removeFromQueue(toRemove: string): void
+
+  resetQueue(): void
+
+  addAndOpenFolder(follow: boolean): Promise<void>
+
+  setDarkMode(toggle: boolean): void
+
+  refreshMyStakingRewards(): Promise<void>
+
+  refreshDelegatorValidators(): Promise<void>
+
+  refreshActiveValidators(): Promise<void>
+
+  refreshInactiveValidators(): Promise<void>
+
+  /**
+   * Getters
+   */
+  getPrimaryRns(): string
+
+  getFileParent(): string
+
+  getChildDirs(): string[]
+
+  getCompletedDownload(name: string): File | null
+
+  getJackalBalance(): Promise<string>
+
+  rnsToBech32(rns: string): Promise<string>
+
+  getJklPrice(): Promise<number>
+
+  getStorageBilling(): boolean
+
+  getCurrentStorageLevel(): Promise<IPayData>
+
+  getSingleBid(index: string): Promise<IRnsBidItem>
+
+  getAllBids(): Promise<IRnsBidHashMap>
+
+  getSingleForSaleRnsName(rnsName: string): Promise<IRnsForSaleItem>
+
+  getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
+
+  getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
+
+  getStoragePrice(space: number, duration: number): Promise<number>
+
+  getOneValidatorReward(address: string): number
+
+  getAllMyRewards(): { [key: string]: number }
+
+  getDelegatorValidators(): IStakingValidatorStakedMap
+
+  getActiveValidators(): IStakingValidatorStakedMap
+
+  getInactiveValidators(): IStakingValidatorStakedMap
+
+  getAllValidators(): IStakingValidatorStakedMap
 }

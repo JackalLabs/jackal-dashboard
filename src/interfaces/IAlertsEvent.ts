@@ -1,4 +1,4 @@
 export default interface IAlertsEvent {
-  message: string,
+  message: string
   error: boolean
 }

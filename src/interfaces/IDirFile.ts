@@ -1,5 +1,5 @@
 export default interface IDirFile {
-  whoAmI: string,
-  dirChildren: string[],
+  whoAmI: string
+  dirChildren: string[]
   fileChildren: string[]
 }
