@@ -4,17 +4,16 @@
     <div v-if="data.loadDone.value" class="main-container">
       <main>
         <h1>Settings</h1>
-
         <form>
-          <div class="box">
-         
-              <h2>Work In Progress</h2>
-           
-            
-              <div class="form-group">
+          <div class="jkl-grid-group">
+            <div class="jkl-grid-half">
+              <fieldset  class="box">
+                <legend><h2>Work In Progress</h2></legend>
+                
                 <label for="rns">
                   Display Address
                 </label>
+                
                 <select
                   id="rns"
                   v-model="data.rns"
@@ -28,12 +27,11 @@
                     {{ rns.name }}
                   </option>
                 </select>
-              </div>
 
-              <div class="form-group">
                 <label for="provider">
                   Default Provider
                 </label>
+
                 <select
                   id="provider"
                   v-model="data.provider"
@@ -47,14 +45,15 @@
                     {{ miner.ip.substring(8) }}
                   </option>
                 </select>
-              </div>
 
-              <div class="button-bar">
-                <button @click="save" class="primary-btn">
-                  Save
-                </button>
-              </div>
+                <div class="button-bar">
+                  <button @click="save" class="submit-btn">
+                    Save
+                  </button>
+                </div>
+              </fieldset>
             </div>
+          </div>
         </form> 
       </main>
     </div>
@@ -136,43 +135,4 @@ onMounted(async () => {
 })
 </script>
 
-<style lang="scss">
-.settings .box {
-    display: inline-block;
-    width: auto;
-    padding:1em;
-}
-
-.settings .box h2 {
-    padding:1em 0;
-    margin:0;
-}
-
-.settings  form .form-group {
-    display: block;
-    margin:0 0 1em;
-}
-
-.settings  form .form-group label {
-    display: block;
-    padding: .5em 0
-}
-
-.settings  form .form-group select {
-    display: block;
-    width: 100%;
-    background: var(--clr-independence);
-    border-radius: .25em;
-    color:var(--clr-white);
-    padding:.25em;
-    background-position:top left;
-}
-
-
-.settings .button-bar {
-   text-align:right;
-   display:block;
-}
-
-
-</style>
+<style lang="scss"></style>
