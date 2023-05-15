@@ -1,43 +1,159 @@
+form span.required-note {
+  display: block;
+  text-align: right;
+}
 
+/***************************************/
+/***************************************/
+/******           form headers     *****/
+/***************************************/
+/***************************************/
 form h2,
 form h3,
 form h4 {
-  padding:1em 0;
-  margin:0;
+  padding: 2em 0 1em;
+  margin: 0;
 }
 
-form .form-group {
-  display: block;
-  margin:0 0 1em;
+form fieldset legend h2,
+form fieldset legend h3,
+form fieldset legend h4,
+form fieldset legend h5 {
+  font-size: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
 }
 
-form .form-group label {
-  display: block;
-  padding: .5em 0
-}
-form .form-group select,
-form .form-group input[type="text"],
-form .form-group textarea {
+/***************************************/
+/***************************************/
+/******    fieldset and legend     *****/
+/***************************************/
+/***************************************/
+form fieldset,
+form fieldset.box {
   display: block;
   width: 100%;
+  text-align: left;
+  color: inherit;
+  margin-bottom: 2em;
+  padding-top:2rem;
+  border: 1px solid #242A40;
+	
+}
+
+form fieldset legend {
+  display: inline-block;
+  width: auto;
+  padding: 0 1em;
+  color: inherit;
+  background: none;
+}
+
+/***************************************/
+/***************************************/
+/******           labels           *****/
+/***************************************/
+/***************************************/
+
+form label {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  color: inherit;
+  background: none;
+  margin: 0 0 .5em;
+  /* small imputs like middle initial cause issues that require junk like this */
+  max-width: calc(100% - 1em);
+  margin-left: 1em;
+  position: relative;
+  left: -1em;
+}
+
+/***************************************/
+/***************************************/
+/******         controls           *****/
+/***************************************/
+/***************************************/
+
+form input[type="text"],
+form select,
+form textarea {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
   background: var(--clr-independence);
-  border-radius: .25em;
-  color:var(--clr-white);
-  padding:.25em;
-  border:none;
+  color: var(--clr-white);
+  border-radius: .5em;
+  padding: .5em;
+  margin-bottom: 1em;
+  /* small imputs like middle initial cause issues that require junk like this */
+  max-width: calc(100% - 1em);
+  margin-left: 1em;
+  position: relative;
+  left: -1em;
 }
 
-[curr-mode="light"] form .form-group select,
-[curr-mode="light"] form .form-group input[type="text"],
-[curr-mode="light"] form .form-group textarea {
-  background:var(--clr-gray-lavendar);
-  color:var(--clr-app-bg);
+/***************************************/
+/***************************************/
+/******         checkbox           *****/
+/***************************************/
+/***************************************/
+form input[type="checkbox"],
+form input[type="checkbox"] label {
+  display: inline-block
 }
 
-.button-bar {
- text-align:right;
- display:block;
+
+
+/***************************************/
+/***************************************/
+/******    button-bar and buttons  *****/
+/***************************************/
+/***************************************/
+form .button-bar {
+  display: block;
+  padding: 1em 2em;
+  text-align: right;
 }
-.button-bar button {background:var(--clr-blue-tiffany); color:var(--clr-app-bg)}
-.button-bar button + button,
-.button-bar button + button {margin-left:1em; }
+
+form .button-bar button,
+form .button-bar input {
+  border: none;
+}
+
+form .button-bar button:not(.primary-btn),
+form .button-bar input:not(.primary-btn) {
+  border: 0px solid transparent !important;
+  box-shadow: 0 0 0 #0000;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  background: var(--clr-blue-cadet);
+  color: var(--clr-blue-royal);
+}
+
+form .button-bar button.submit-btn,
+form .button-bar input.submit-btn {
+  background: var(--clr-apple-granny-smith);
+}
+
+form .button-bar button.cancel-btn,
+form .button-bar input.cancel-btn {
+  background: var(--clr-blue-cadet);
+  color: var(--clr-blue-royal);
+}
+
+form .button-bar button.reset-btn,
+form .button-bar input.reset-btn {
+  background: var(--clr-blue-cerulean);
+  color: var(--clr-white);
+}
+
+form .button-bar button[disabled],
+form .button-bar input[disabled] {
+  opacity: .5
+}
