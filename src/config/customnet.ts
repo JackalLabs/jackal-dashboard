@@ -6,8 +6,8 @@ const customnet: IModeStructure = {
   enabledChains: [signerChain],
   queryAddr: 'https://grpc.sally.thepodocasts.com',
   txAddr: 'https://rpc.sally.thepodocasts.com',
-  keplrConfig: {
-    chainId: 'caninec-1',
+  chainConfig: {
+    chainId: signerChain,
     chainName: 'jackal customnet',
     rpc: 'https://rpc.sally.thepodocasts.com',
     rest: 'https://api.sally.thepodocasts.com',

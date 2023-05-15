@@ -6,8 +6,8 @@ const production: IModeStructure = {
   enabledChains: [signerChain],
   queryAddr: 'https://grpc.jackalprotocol.com',
   txAddr: 'https://rpc.jackalprotocol.com',
-  keplrConfig: {
-    chainId: 'jackal-1',
+  chainConfig: {
+    chainId: signerChain,
     chainName: 'Jackal Mainnet',
     rpc: 'https://rpc.jackalprotocol.com',
     rest: 'https://api.jackalprotocol.com',

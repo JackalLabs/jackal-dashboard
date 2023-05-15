@@ -1,6 +1,6 @@
 import type ICurrency from '@/interfaces/ICurrency'
 
-export default interface ITestnetConfig {
+export default interface IChainConfig {
   chainId: string
   chainName: string
   rpc: string

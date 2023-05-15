@@ -6,8 +6,8 @@ const development: IModeStructure = {
   enabledChains: [signerChain],
   queryAddr: 'http://localhost:8091',
   txAddr: 'http://localhost:26657',
-  keplrConfig: {
-    chainId: 'canine-1',
+  chainConfig: {
+    chainId: signerChain,
     chainName: 'jackal localnet',
     rpc: 'http://localhost:26657',
     rest: 'http://localhost:1317',
