@@ -60,7 +60,7 @@ table {
 .files-table td:nth-child(4) {width:50px}
 .files-table th .svg {display:inline-block;}
 
-.files-table th svg {width:20px; height:auto; float:right;}
+.files-table th svg {width:20px; height:auto; }
 .files-table th button {white-space:nowrap}
 .files-table tbody .svg svg {
     width: 50px;
@@ -68,7 +68,8 @@ table {
 }
 
 .files-table .tooltip-toggle {
-    position: relative
+    position: relative;
+    border:none;
 }
 .files-table .tooltip-container {
     position: absolute;
@@ -85,6 +86,7 @@ table {
 [curr-mode="light"] .files-table .tooltip-container {
     background:var(--clr-white);
     color:var(--clr-nav-bg);
+    border:none;
 }
 
 .files-table .tooltip-toggle:hover .tooltip-container,
@@ -112,6 +114,7 @@ table {
 
 .files-table .disclosure-toggle {
 transition:.3s ease;
+border:none;
     }
 
 .files-table .disclosure-container {
