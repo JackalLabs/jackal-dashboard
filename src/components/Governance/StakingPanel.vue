@@ -57,6 +57,10 @@ function jklToUsd () {
   vertical-align: baseline;
   min-width:300px;
 }
+[curr-mode="light"] .tiles.staking .staking-card {
+background:none;
+border:1px solid var(--clr-independence);
+}
 .tiles.staking .staking-card h2,
 .tiles.staking .staking-card p {
   padding:0;
@@ -69,20 +73,33 @@ function jklToUsd () {
   font-weight:100;
   letter-spacing: .5px;
 }
+[curr-mode="light"] .tiles.staking .staking-card h2,
+[curr-mode="light"] .tiles.staking .staking-card p {color:var(--clr-app-bg)}
+
 .tiles.staking .staking-card h2 {font-weight:100;font-family:"Gill Sans", sans-serif;}
 .tiles.staking .staking-card p span.big {
   font-weight:600;
   font-size:30px;
   color:var(--clr-white);
 }
+[curr-mode="light"] .tiles.staking .staking-card p span.big {color:var(--clr-app-bg)}
+
+
 .tiles.staking .staking-card p span.bright {
   color:var(--clr-white);
   margin-left:6px;
 }
+[curr-mode="light"] .tiles.staking .staking-card p span.bright {
+  color:var(--clr-app-bg);
+ 
+}
+
 
 .tiles.staking .tile:nth-child(2) .staking-card {
   background:var(--clr-blue-royal);
 }
+[curr-mode="light"] .tiles.staking .tile:nth-child(2) .staking-card{ background:none; } 
+
 .tiles.staking .tile:nth-child(2) .staking-card button {
   background:var(--clr-blue-cerulean);
   padding-right:2em;
