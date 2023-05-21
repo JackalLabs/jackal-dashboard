@@ -307,7 +307,8 @@ onMounted(() => {
 }
 
 [curr-mode="light"] .app-nav a[aria-current] {
-  color: var(--clr-app-color);
+  color: var(--clr-app-bg);
+  
 }
 
 /*******************************/
