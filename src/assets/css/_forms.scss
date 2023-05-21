@@ -131,6 +131,17 @@ form [role="button"] {
 [curr-mode="light"] form [type="button"],
 [curr-mode="light"] form [role="button"] {background:inherit;}
 
+form .button-bar button.submit-btn,
+form .button-bar input.submit-btn {background:var(--clr-apple-granny-smith);color:var(--clr-app-bg)}
+
+form .button-bar button.cancel-btn,
+form .button-bar input.cancel-btn {background:var(--clr-gray-lavendar); color:var(--clr-app-bg)}
+
+form .button-bar button[disabled],
+form .button-bar input[disabled]{opacity:.5}
+
+form .button-bar button.primary-btn,
+form .button-bar input.primary-btn {background:var(--clr-blue-tiffany)}
 
 
 
