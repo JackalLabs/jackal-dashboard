@@ -16,28 +16,30 @@ import type {
   IRnsExpandedForSaleHashMap,
   IRnsOwnedHashMap,
   IStakingValidatorStakedMap
-} from 'jackal.js/dist/interfaces'
+} from 'jackal.js'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type IUploadQueue from '@/interfaces/IUploadQueue'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
-  readonly globalFileIo: IFileIo
+  globalFileIo: IFileIo | null
   readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
   readonly globalAbci: IAbciHandler
-  currDir?: IFolderHandler
+  currDir: IFolderHandler | null
   uploadQueue: IUploadQueue
   usage: IStoragePaymentInfo
   darkMode: boolean
   storageBillsAnnually: boolean
+  selectedWallet: string
 
   /**
    * Setters
    */
+  setSelectedWallet(selection: string | null): Promise<void>
   setCurrentFolder(dirPath: string, dest: string): Promise<void>
 
   setUsage(): Promise<void>

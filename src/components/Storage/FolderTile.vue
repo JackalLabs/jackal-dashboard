@@ -1,5 +1,28 @@
 <template>
-  <li class="box" @contextmenu.prevent="openOptions">
+  <li class="box">
+    <!-- Dropdown -->
+    <div
+      v-if="props.name !== 'Create a folder'"
+      v-outside="closeOptions"
+      class="disclosure-container">
+      <button
+        aria-controls=""
+        aria-expanded="false"
+        class="disclosure-toggle"
+        type="button"
+        @click="openOptions()"
+      >
+        <component :is="miscSvgList['options']" class="optionIcon" />
+      </button>
+      <div class="disclosure-content">
+        <OptionsMenu
+          v-if="dropdownOpen.value"
+          :menuItems="menuItems"
+          @selectFunc="callMenuFunc($event)"
+        />
+      </div>
+    </div>
+      <!-- Dropdown -->
     <button type="button">
       <span aria-hidden="true" class="icon">
         <component :is="miscSvgList['folder']" />
@@ -8,16 +31,6 @@
         {{ props.name }}
       </span>
     </button>
-    <!-- Dropdown -->
-    <div v-outside="closeOptions" class="disclosure-container">
-      <div v-if="dropdownOpen.value" class="disclosure-content">
-        <OptionsMenu
-          :menuItems="menuItems"
-          @selectFunc="callMenuFunc($event)"
-        />
-      </div>
-    </div>
-    <!-- Dropdown -->
   </li>
 </template>
 

@@ -235,6 +235,7 @@
     }
 
     downloadProgress.value[name] = { track: 0 }
+    console.log(props.activeStore.currDir.getMyChildPath(name))
     const handler = (await props.activeStore.globalFileIo.downloadFile(
       {
         rawPath: props.activeStore.currDir.getMyChildPath(name),

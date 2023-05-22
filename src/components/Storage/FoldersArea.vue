@@ -29,6 +29,7 @@
   const props = defineProps<{ activeStore: IPseudovuex }>()
 
   const dirs = computed(() => {
+    console.log(props.activeStore.currDir)
     if (!props.activeStore.currDir) {
       throw new Error('No CurrDir')
     }

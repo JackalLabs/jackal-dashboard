@@ -136,40 +136,14 @@
     }
 
     async function initPackage() {
-        if (!window.keplr) {
-            await alertsEventListener({
-                message: 'Keplr must be installed!',
-                error: true
-            })
-            throw new Error('Keplr must be installed!')
-        }
-        const deployMode: string = import.meta.env.MODE
-        console.log(deployMode)
-        const { keplrConfig, signerChain, enabledChains, queryAddr, txAddr } =
-            config[deployMode]
 
-        // await window.keplr.experimentalSuggestChain(keplrConfig)
-        //   .catch(err => {
-        //     console.error(err)
-        //   })
-        await window.leap.experimentalSuggestChain(keplrConfig).catch((err) => {
-            console.error(err)
-        })
-        const createdStore = await PStore.initStore({
-            selectedWallet: 'leap',
-            signerChain,
-            enabledChains,
-            queryAddr,
-            txAddr
-        }).catch((err) => {
+
+
+        const createdStore = await PStore.initStore().catch((err) => {
             throw err
         })
         setStore(createdStore)
         const activeStore: IPseudovuex = await getStore()
-        const rnsNames = await activeStore.getAllOwnedRnsNames()
-        activeStore.setPrimaryRns(
-            rnsNames.free?.name || activeStore.globalWallet.getJackalAddress()
-        )
         data.value.activeStore = activeStore
     }
 
@@ -202,22 +176,24 @@
                     readLocalStorage('defaultRns') || ''
                 )
             }
-            if (readLocalStorage('defaultProvider')) {
-                data.value.activeStore.globalFileIo.forceProvider({
-                    address: '',
-                    ip: readLocalStorage('defaultProvider') || '',
-                    totalspace: '',
-                    burnedContracts: '',
-                    creator: '',
-                    keybaseIdentity: '',
-                    authClaimers: []
-                })
-            }
+            // if (readLocalStorage('defaultProvider')) {
+            //     data.value.activeStore.globalFileIo.forceProvider({
+            //         address: '',
+            //         ip: readLocalStorage('defaultProvider') || '',
+            //         totalspace: '',
+            //         burnedContracts: '',
+            //         creator: '',
+            //         keybaseIdentity: '',
+            //         authClaimers: []
+            //     })
+            // }
         }
     }
 
     onMounted(async () => {
-        while (!window) {}
+        while (!window) {
+          /** continue */
+        }
         await initPackage().catch((err) => {
             console.warn('App initPackage() critical error')
             console.error(err)

@@ -6,43 +6,19 @@
       :key="index"
       :activeStore="props.activeStore"
     />
-    <div class="account-info">
-      <span aria-hidden="true" class="icon jackal">
-        <img alt="" src="@/assets/tokens/jkl_token_icon.png" />
-      </span>
-      <span class="text">
-        <div>{{ data.jklBalance.value }} JKL</div>
-      </span>
-      <span aria-hidden="true" class="icon">
-        <WalletIcon />
-      </span>
-      <span class="text">
-        {{ standardizeName(props.activeStore.getPrimaryRns()) }}
-      </span>
-    </div>
+    <WalletBlock :activeStore="props.activeStore" />
   </header>
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { ref } from 'vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import WalletIcon from '@/assets/svg/WalletIcon.vue'
   import { topBarComponents } from '@/helpers/componentSets'
-  import { standardizeName } from '@/helpers/util'
+  import WalletBlock from '@/components/TopBar/WalletBlock.vue'
 
   const props = defineProps<{
     activeStore: IPseudovuex
     components: string[]
   }>()
-
-  interface IDataStore {
-    jklBalance: Ref<string>
-  }
-
-  const data: IDataStore = {
-    jklBalance: ref(await props.activeStore.getJackalBalance())
-  }
 </script>
 
 <style lang="scss">

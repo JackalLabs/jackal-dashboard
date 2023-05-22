@@ -35,17 +35,22 @@ import type IUploadQueue from '@/interfaces/IUploadQueue'
 
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import { providerVersions } from '@/helpers/globals'
-import { readLocalStorage } from '@/helpers/util'
+import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
+import config from '@/config'
+import { reactive } from 'vue'
 
 window.Buffer = Buffer
 
 /* eslint prefer-const: 0 */
 export let activeStore: IPseudovuex | null = null
+const deployMode: string = import.meta.env.MODE
 
 export function getStore(): Promise<IPseudovuex> {
   return new Promise((resolve, reject) => {
     try {
-      while (activeStore == null) {}
+      while (activeStore == null) {
+        /** continue */
+      }
       resolve(activeStore)
     } catch (err) {
       reject(err)
@@ -55,22 +60,24 @@ export function getStore(): Promise<IPseudovuex> {
 }
 
 export function setStore(store: IPseudovuex) {
+  // activeStore = reactive(store)
   activeStore = store
 }
 
 export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
-  readonly globalFileIo: IFileIo
+  globalFileIo: IFileIo | null
   readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
   readonly globalGov: IGovHandler
   readonly globalAbci: IAbciHandler
-  currDir?: IFolderHandler
+  currDir: IFolderHandler | null
   uploadQueue: IUploadQueue
   usage: IStoragePaymentInfo
   darkMode: boolean
   storageBillsAnnually: boolean
+  selectedWallet: string
   validators: {
     allDelegator: IStakingValidatorStakedMap
     allActive: IStakingValidatorStakedMap
@@ -78,16 +85,17 @@ export default class PStore implements IPseudovuex {
     rewards: { [key: string]: number }
   }
   private primaryRns: string
-  private downloads: { [key: string]: File }
+  private readonly downloads: { [key: string]: File }
 
   private constructor(
     w: IWalletHandler,
-    f: IFileIo,
+    f: IFileIo | null,
     o: IOracleHandler,
     r: IRnsHandler,
     s: IStorageHandler,
     g: IGovHandler,
-    a: IAbciHandler
+    a: IAbciHandler,
+    selectedWallet: string
   ) {
     this.globalWallet = w
     this.globalFileIo = f
@@ -97,11 +105,13 @@ export default class PStore implements IPseudovuex {
     this.globalGov = g
     this.globalAbci = a
     this.primaryRns = ''
+    this.currDir = null
     this.uploadQueue = {}
     this.downloads = {}
     this.usage = { spaceAvailable: 0, spaceUsed: 0, address: '' }
-    this.darkMode = !(readLocalStorage('lightMode') === 'true')
+    this.darkMode = !(readLocalStorage('lightMode')?.toLowerCase() === 'true')
     this.storageBillsAnnually = false
+    this.selectedWallet = selectedWallet
     this.validators = {
       allDelegator: {},
       allActive: {},
@@ -110,36 +120,62 @@ export default class PStore implements IPseudovuex {
     }
   }
 
-  static async initStore(walletConfig: IWalletConfig) {
-    const wallet = await WalletHandler.trackWallet(walletConfig).catch(
-      (err) => {
-        throw err
-      }
-    )
-    const gF = await FileIo.trackIo(wallet, providerVersions)
-    const gO = await OracleHandler.trackOracle(wallet)
-    const gR = await RnsHandler.trackRns(wallet)
-    const gS = await StorageHandler.trackStorage(wallet)
-    const gG = await GovHandler.trackGov(wallet)
-    const gA = await AbciHandler.trackAbci(wallet)
-    return new PStore(wallet, gF, gO, gR, gS, gG, gA)
+  static async initStore() {
+    console.log('deployMode')
+    console.log(deployMode)
+    const selectedWallet = readLocalStorage('selectedWallet') || ''
+    let wallet: IWalletHandler
+    if (!selectedWallet) {
+      wallet = await WalletHandler.trackQueryWallet(config[deployMode].queryAddr)
+    } else {
+      wallet = await WalletHandler.trackWallet({ selectedWallet, ...config[deployMode] }).catch(
+        (err) => {
+          throw err
+        }
+      )
+    }
+
+    const gF = await wallet.makeFileIoHandler(providerVersions)
+    const gO = await wallet.makeOracleHandler()
+    const gR = await wallet.makeRnsHandler()
+    const gS = await wallet.makeStorageHandler()
+    const gG = await wallet.makeGovHandler()
+    const gA = await wallet.makeAbciHandler()
+    return new PStore(wallet, gF, gO, gR, gS, gG, gA, selectedWallet)
   }
 
   /**
    * Setters
    */
+  async setSelectedWallet(selection: string | null): Promise<void> {
+    if (!selection) {
+      this.globalWallet.voidFullWallet()
+      this.currDir = null
+      writeLocalStorage('selectedWallet', '')
+      this.selectedWallet = ''
+    } else {
+      await this.globalWallet.convertToFullWallet({ selectedWallet: selection, ...config[deployMode] })
+      writeLocalStorage('selectedWallet', selection)
+      this.selectedWallet = selection
+    }
+  }
   async setCurrentFolder(dirPath: string, dest: string): Promise<void> {
+    if (!this.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
     console.log('dirPath')
     console.dir(dirPath)
     console.log('dest')
     console.dir(dest)
     const target = `${dirPath}/${dest}`
-    if (await this.globalFileIo.checkFolderIsFileTree(target)) {
-      // do nothing
+    const possibleFolder = await this.globalFileIo.checkFolderIsFileTree(target)
+    if (possibleFolder) {
+      console.log('possibleFolder')
+      console.dir(possibleFolder)
+      this.currDir = possibleFolder
     } else {
-      await this.globalFileIo.convertFolderType(target)
+      this.currDir = await this.globalFileIo.convertFolderType(target)
     }
-    this.currDir = await this.globalFileIo.downloadFolder(target)
   }
 
   async setUsage(): Promise<void> {
@@ -332,7 +368,7 @@ export default class PStore implements IPseudovuex {
   async getJackalBalance(): Promise<string> {
     const res: ICoin = await this.globalWallet.getJackalBalance()
     return (Number(res.amount) / 1000000).toLocaleString(undefined, {
-      maximumFractionDigits: 3
+      maximumFractionDigits: 2
     })
   }
 
