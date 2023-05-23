@@ -83,6 +83,8 @@ export default interface IPseudovuex {
 
   getCompletedDownload(name: string): File | null
 
+  getTotalStaked (): Promise<number>
+
   getJackalBalance(): Promise<string>
 
   rnsToBech32(rns: string): Promise<string>

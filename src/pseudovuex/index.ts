@@ -346,6 +346,14 @@ export default class PStore implements IPseudovuex {
     return this.downloads[name] || null
   }
 
+  async getTotalStaked (): Promise<number> {
+    if (this.globalWallet.traits) {
+      return await this.globalGov.getTotalStaked()
+    } else {
+      return 0
+    }
+  }
+
   async getJklPrice(): Promise<number> {
     return await this.globalOracle
       .getFeed('jklprice')

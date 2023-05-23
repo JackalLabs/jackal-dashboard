@@ -26,22 +26,9 @@
         <ul aria-labelledby="tablabel" class="automatic" role="tablist">
           <li>
             <button
-              id="staked-tab"
-              aria-controls="stakedtabpanel"
-              aria-selected="true"
-              class="primary-btn"
-              role="tab"
-              type="button"
-              @click="changeActiveTab($event.currentTarget)"
-            >
-              <h2>My Staked Validators</h2>
-            </button>
-          </li>
-          <li>
-            <button
               id="all-active-tab"
               aria-controls="allactivetabpanel"
-              aria-selected="false"
+              aria-selected="true"
               class="primary-btn"
               role="tab"
               tabindex="-1"
@@ -63,6 +50,19 @@
               @click="changeActiveTab($event.currentTarget)"
             >
               <h2>All Inactive Validators</h2>
+            </button>
+          </li>
+          <li v-if="props.activeStore.globalWallet.traits">
+            <button
+              id="staked-tab"
+              aria-controls="stakedtabpanel"
+              aria-selected="false"
+              class="primary-btn"
+              role="tab"
+              type="button"
+              @click="changeActiveTab($event.currentTarget)"
+            >
+              <h2>My Staked Validators</h2>
             </button>
           </li>
           <li aria-hidden="true" class="spacer" role="presentation">
@@ -159,10 +159,10 @@
 
   const data: IDataStore = {
     loadDone: ref(false),
-    currentTab: ref('stakedtabpanel'),
-    currentTabParentId: ref('staked-tab'),
+    currentTab: ref('allactivetabpanel'),
+    currentTabParentId: ref('all-active-tab'),
     jklPrice: await props.activeStore.getJklPrice(),
-    stakedTotal: ref(await props.activeStore.globalGov.getTotalStaked()),
+    stakedTotal: ref(await props.activeStore.getTotalStaked()),
     claimableTotals: ref({})
   }
 
@@ -205,13 +205,6 @@
     }
   }
 
-  // onBeforeMount(() => {
-  //   props.activeStore.refreshDelegatorValidators()
-  //   props.activeStore.refreshActiveValidators()
-  //   props.activeStore.refreshInactiveValidators()
-  //   // props.activeStore.refreshMyStakingRewards()
-  //   data.claimableTotals.value = props.activeStore.getAllMyRewards()
-  // })
   onBeforeMount(async () => {
     await props.activeStore.refreshDelegatorValidators()
     await props.activeStore.refreshActiveValidators()

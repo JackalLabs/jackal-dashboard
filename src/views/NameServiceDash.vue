@@ -259,7 +259,9 @@
   }
 
   onMounted(async () => {
-    while (!props.activeStore) {}
+    while (!props.activeStore) {
+      /** continue */
+    }
     if (props.activeStore.globalWallet.getRnsInitStatus()) {
       bootRNS()
     }

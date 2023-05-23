@@ -46,17 +46,17 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/utils',
     name: 'UtilsHomePage',
-    component: () => import('@/views/UtilsHomePage.vue')
+    component: () => import('@/views/other/UtilsHomePage.vue')
   },
   {
     path: '/utils/tests',
     name: 'TestPanel',
-    component: () => import('@/views/TestPanel.vue')
+    component: () => import('@/views/other/TestPanel.vue')
   },
   {
     path: '/utils/providers',
     name: 'ProviderDash',
-    component: () => import('@/views/ProviderDash.vue')
+    component: () => import('@/views/other/ProviderDash.vue')
   },
   /** End Util Routes */
   {

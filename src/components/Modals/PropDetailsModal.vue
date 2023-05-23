@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-  import type { IPropDetails } from 'jackal.js/dist/interfaces'
+  import type { IPropDetails } from 'jackal.js'
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import { miscSvgList } from '@/helpers/globals'
   import FromPropsMdInjector from '@/assets/md/fromPropsMdInjector.md'
@@ -46,7 +46,6 @@
   const emit = defineEmits(['dismiss'])
 
   function dismiss() {
-    console.log('dismiss')
     emit('dismiss')
   }
 </script>

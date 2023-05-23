@@ -78,7 +78,7 @@
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type { Ref } from 'vue'
   import { onMounted, ref } from 'vue'
-  import type { IPropDetailsMap } from 'jackal.js/dist/interfaces'
+  import type { IPropDetailsMap } from 'jackal.js'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { toggleAriaSelected } from '@/helpers/util'
   import PropSummaryTile from '@/components/Tiles/PropSummaryTile.vue'
@@ -104,10 +104,6 @@
     detailsOpen: ref(false)
   }
 
-  function openDetails() {
-    data.detailsOpen.value = true
-  }
-
   function changeActiveTab(target: any): void {
     if (data.currentTabParentId.value === target.id) {
       // do nothing
@@ -122,7 +118,9 @@
   }
 
   onMounted(() => {
-    while (!props.activeStore) {}
+    while (!props.activeStore) {
+      /** continue */
+    }
   })
 </script>
 

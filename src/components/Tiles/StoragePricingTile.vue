@@ -2,7 +2,6 @@
   <div class="box">
     <h2 class="option-name">{{ option.label }}</h2>
     <div class="gap"></div>
-    <!--		<p class="description">{{ option.description }}</p>-->
     <div class="group">
       <ul>
         <li>
@@ -35,13 +34,6 @@
             JKL
           </span>
         </li>
-        <!--      <li>-->
-        <!--        <ul>-->
-        <!--          <li class="feature" v-for="(feature, index) in option.features" :key="index" >-->
-        <!--            <span>{{ feature }}</span>-->
-        <!--          </li>-->
-        <!--        </ul>-->
-        <!--      </li>-->
       </ul>
       <button class="cta" @click="purchase">Select</button>
     </div>
@@ -52,8 +44,8 @@
   import { computed, onMounted, ref, type Ref, watch } from 'vue'
   import type { IStoragePricingOption } from '@/helpers/listOptions'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IOracleFeed } from 'jackal.js/dist/interfaces'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
+  import type { IOracleFeed } from 'jackal.js'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -78,6 +70,14 @@
       props.option.storageAmount * props.option.price * (props.annual ? 12 : 1)
   )
 
+  // watch for props.annual changes
+  watch(
+    () => props.annual,
+    () => {
+      queryStoragePrice()
+    }
+  )
+
   async function queryStoragePrice() {
     let duration = props.annual ? 12 : 1
     const ujkl = await props.activeStore.getStoragePrice(
@@ -87,15 +87,12 @@
     data.jklCost.value = Number((ujkl / 1000000).toFixed(2))
   }
 
-  // watch for props.annual changes
-  watch(
-    () => props.annual,
-    () => {
-      queryStoragePrice()
-    }
-  )
-
   async function purchase() {
+    if (!props.activeStore.globalFileIo) {
+      const errMsg = 'Wallet must be connected first!'
+      triggerAlertsEvent(errMsg, true)
+      throw new Error(errMsg)
+    }
     triggerLoadingEvent('Purchasing Space')
     await props.activeStore
       .purchaseStorage(props.annual ? 12 : 1, props.option.storageAmount)

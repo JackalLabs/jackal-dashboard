@@ -31,7 +31,7 @@
 <script lang="ts" setup>
   import type { Ref } from 'vue'
   import { onMounted, ref } from 'vue'
-  import type { IPropDetails } from 'jackal.js/dist/interfaces'
+  import type { IPropDetails } from 'jackal.js'
   import PropDetailsModal from '@/components/Modals/PropDetailsModal.vue'
 
   const props = defineProps<{ proposal: IPropDetails }>()
@@ -46,22 +46,6 @@
     detailsOpen: ref(false),
     title: ref(''),
     description: ref('')
-  }
-
-  function escapeUnicode(str: string) {
-    return [...str]
-      .map((c) => {
-        // eslint-disable-next-line no-control-regex
-        return /^[\x00-\x7F]$/.test(c)
-          ? c
-          : c
-              .split('')
-              .map((a) => {
-                return '\\u' + a.charCodeAt(0).toString(16).padStart(4, '0')
-              })
-              .join('')
-      })
-      .join('')
   }
 
   function endingDate(end?: Date) {
@@ -93,7 +77,6 @@
   }
 
   function openDetails() {
-    console.log('openDetails')
     data.detailsOpen.value = true
   }
 

@@ -44,7 +44,7 @@
   import { onMounted, ref } from 'vue'
   import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
   import { formatFileSize } from '@/helpers/util'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -59,6 +59,11 @@
   }
 
   async function renewPlan() {
+    if (!props.activeStore.globalFileIo) {
+      const errMsg = 'Wallet must be connected first!'
+      triggerAlertsEvent(errMsg, true)
+      throw new Error(errMsg)
+    }
     triggerLoadingEvent('Renewing Storage Plan')
     const modifier = 3000000000000
     await props.activeStore
@@ -75,7 +80,9 @@
   }
 
   onMounted(async () => {
-    while (!props.activeStore) {}
+    while (!props.activeStore) {
+      /** continue */
+    }
     await props.activeStore.setUsage()
     if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
       data.isLedger.value = true
