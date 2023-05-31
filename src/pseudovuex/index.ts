@@ -4,30 +4,18 @@ import type {
   IFileIo,
   IFolderHandler,
   IGovHandler,
-  IOracleHandler, IPaginatedMap,
-  IPayData, IRnsForSaleHashMap,
-  IRnsHandler,
-  IStorageHandler,
-  IStoragePaymentInfo,
-  IWalletConfig,
-  IWalletHandler
-} from 'jackal.js'
-import {
-  getAverageBlockTime,
-  AbciHandler,
-  FileIo,
-  GovHandler,
-  OracleHandler,
-  RnsHandler,
-  StorageHandler,
-  WalletHandler,
-} from 'jackal.js'
-import type {
+  IOracleHandler,
+  IPayData,
   IRnsBidHashMap,
   IRnsExpandedForSaleHashMap,
+  IRnsHandler,
   IRnsOwnedHashMap,
-  IStakingValidatorStakedMap
+  IStakingValidatorStakedMap,
+  IStorageHandler,
+  IStoragePaymentInfo,
+  IWalletHandler
 } from 'jackal.js'
+import { getAverageBlockTime, WalletHandler } from 'jackal.js'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
@@ -84,9 +72,9 @@ export default class PStore implements IPseudovuex {
     allInactive: IStakingValidatorStakedMap
     rewards: { [key: string]: number }
   }
+  readonly blockDuration: number
   private primaryRns: string
   private readonly downloads: { [key: string]: File }
-  readonly blockDuration: number
 
   private constructor(
     w: IWalletHandler,
@@ -129,13 +117,16 @@ export default class PStore implements IPseudovuex {
     const selectedWallet = readLocalStorage('selectedWallet') || ''
     let wallet: IWalletHandler
     if (!selectedWallet) {
-      wallet = await WalletHandler.trackQueryWallet(config[deployMode].queryAddr)
-    } else {
-      wallet = await WalletHandler.trackWallet({ selectedWallet, ...config[deployMode] }).catch(
-        (err) => {
-          throw err
-        }
+      wallet = await WalletHandler.trackQueryWallet(
+        config[deployMode].queryAddr
       )
+    } else {
+      wallet = await WalletHandler.trackWallet({
+        selectedWallet,
+        ...config[deployMode]
+      }).catch((err) => {
+        throw err
+      })
     }
 
     const gF = await wallet.makeFileIoHandler(providerVersions)
@@ -145,8 +136,21 @@ export default class PStore implements IPseudovuex {
     const gG = await wallet.makeGovHandler()
     const gA = await wallet.makeAbciHandler()
 
-    const blockDuration = await getAverageBlockTime(config[deployMode].txAddr, 20)
-    return new PStore(wallet, gF, gO, gR, gS, gG, gA, selectedWallet, blockDuration)
+    const blockDuration = await getAverageBlockTime(
+      config[deployMode].txAddr,
+      20
+    )
+    return new PStore(
+      wallet,
+      gF,
+      gO,
+      gR,
+      gS,
+      gG,
+      gA,
+      selectedWallet,
+      blockDuration
+    )
   }
 
   /**
@@ -159,12 +163,18 @@ export default class PStore implements IPseudovuex {
       writeLocalStorage('selectedWallet', '')
       this.selectedWallet = ''
     } else {
-      await this.globalWallet.convertToFullWallet({ selectedWallet: selection, ...config[deployMode] })
-      this.globalFileIo = await this.globalWallet.makeFileIoHandler(providerVersions)
+      await this.globalWallet.convertToFullWallet({
+        selectedWallet: selection,
+        ...config[deployMode]
+      })
+      this.globalFileIo = await this.globalWallet.makeFileIoHandler(
+        providerVersions
+      )
       writeLocalStorage('selectedWallet', selection)
       this.selectedWallet = selection
     }
   }
+
   async setCurrentFolder(dirPath: string, dest: string): Promise<void> {
     if (!this.globalFileIo) {
       throw new Error('Wallet must be connected first!')
@@ -346,6 +356,7 @@ export default class PStore implements IPseudovuex {
   getBlockDuration(): number {
     return this.blockDuration
   }
+
   getPrimaryRns(): string {
     return this.primaryRns
   }
@@ -368,7 +379,7 @@ export default class PStore implements IPseudovuex {
     return this.downloads[name] || null
   }
 
-  async getTotalStaked (): Promise<number> {
+  async getTotalStaked(): Promise<number> {
     if (this.globalWallet.traits) {
       return await this.globalGov.getTotalStaked()
     } else {
@@ -432,7 +443,7 @@ export default class PStore implements IPseudovuex {
     return await this.globalRns.findExpandedForSaleNames()
   }
 
-  async getBasicForSaleRnsNames (): Promise<IRnsExpandedForSaleHashMap> {
+  async getBasicForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap> {
     return await this.globalRns.findAllForSaleNames()
   }
 

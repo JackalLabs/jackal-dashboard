@@ -34,7 +34,7 @@
         type="button"
         @click="openOptions($event.currentTarget)"
       >
-        <component :is="miscSvgList['options']" class="optionIcon" />
+        <component :is="miscSvgList['options']" class="optionIcon"/>
       </button>
       <OptionsMenu
         v-if="data.dropdownOpen.value"
@@ -77,7 +77,7 @@
           type="button"
           @click="openOptions($event.currentTarget)"
         >
-          <component :is="miscSvgList['options']" class="optionIcon" />
+          <component :is="miscSvgList['options']" class="optionIcon"/>
         </button>
         <div class="disclosure-content">
           <OptionsMenu
@@ -98,166 +98,166 @@
 </template>
 
 <script lang="ts" setup>
-  import FileModal from '@/components/Modals/FileModal.vue'
-  import OptionsMenu from '@/components/OptionsMenu.vue'
+import FileModal from '@/components/Modals/FileModal.vue'
+import OptionsMenu from '@/components/OptionsMenu.vue'
 
-  import type { Ref } from 'vue'
-  import { onMounted, ref } from 'vue'
-  import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
-  import { fileSvgList, miscSvgList } from '@/helpers/globals'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
-  import { downloadAsFile, toggleAriaExpanded } from '@/helpers/util'
-  import { downloadProgress } from '@/pseudovuex/siblingLinks'
-  import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
+import type { Ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
+import { fileSvgList, miscSvgList } from '@/helpers/globals'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { downloadAsFile, toggleAriaExpanded } from '@/helpers/util'
+import { downloadProgress } from '@/pseudovuex/siblingLinks'
+import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 
-  const props = defineProps<{
-    activeStore: IPseudovuex
-    meta: IFileMeta
-    isLine: boolean
-  }>()
+const props = defineProps<{
+  activeStore: IPseudovuex
+  meta: IFileMeta
+  isLine: boolean
+}>()
 
-  interface IDataStore {
-    fileShortType: string
-    menuItems: IOptionsMenuItem[]
-    previewFileSrc: Ref<string>
-    dropdownOpen: Ref<boolean>
+interface IDataStore {
+  fileShortType: string
+  menuItems: IOptionsMenuItem[]
+  previewFileSrc: Ref<string>
+  dropdownOpen: Ref<boolean>
+}
+
+if (!props.activeStore.currDir) {
+  throw new Error('No CurrDir')
+}
+const data: IDataStore = {
+  fileShortType: props.meta.type.split('/')[1] || '',
+  menuItems: [
+    {
+      svg: 'download',
+      label: 'Download',
+      func: 'downloadFile'
+    },
+    {
+      svg: 'delete',
+      label: 'Delete',
+      func: 'deleteFile'
+    }
+  ],
+  previewFileSrc: ref(''),
+  dropdownOpen: ref(false)
+}
+
+let filesTable: Element
+
+async function callMenuFunc (funcName: string) {
+  console.log('funcName', funcName)
+  switch (funcName) {
+    case 'downloadFile':
+      await downloadFile()
+      break
+    case 'deleteFile':
+      await deleteFile()
+      break
+    default:
+      console.error('Function Selection Error')
   }
+}
 
+async function downloadFile () {
+  const {name} = props.meta
+  const file = await handleDownload(name)
+  downloadAsFile(file)
+}
+
+async function previewFile () {
+  const {name} = props.meta
+  const file = await handleDownload(name)
+  data.previewFileSrc.value = URL.createObjectURL(file)
+}
+
+function closePreview () {
+  URL.revokeObjectURL(data.previewFileSrc.value)
+  data.previewFileSrc.value = ''
+}
+
+function formatFileSize (size: number) {
+  const kb = 1000
+  const mb = kb * 1000
+  const gb = mb * 1000
+  // raw size is in Bytes
+  let fileSize
+  let fileUnit
+  switch (true) {
+    case size >= gb:
+      fileSize = size / gb
+      fileUnit = 'GB'
+      break
+    case size >= mb:
+      fileSize = size / mb
+      fileUnit = 'MB'
+      break
+    case size >= kb:
+      fileSize = size / kb
+      fileUnit = 'KB'
+      break
+    default:
+      fileSize = size
+      fileUnit = 'B'
+      break
+  }
+  return `${fileSize.toFixed(2)} ${fileUnit}`
+}
+
+async function deleteFile () {
+  if (!props.activeStore.globalFileIo) {
+    throw new Error('Wallet must be connected first!')
+  }
   if (!props.activeStore.currDir) {
     throw new Error('No CurrDir')
   }
-  const data: IDataStore = {
-    fileShortType: props.meta.type.split('/')[1] || '',
-    menuItems: [
-      {
-        svg: 'download',
-        label: 'Download',
-        func: 'downloadFile'
-      },
-      {
-        svg: 'delete',
-        label: 'Delete',
-        func: 'deleteFile'
-      }
-    ],
-    previewFileSrc: ref(''),
-    dropdownOpen: ref(false)
+  triggerLoadingEvent('Deleting File')
+  props.activeStore.globalFileIo
+    .deleteTargets([props.meta.name], props.activeStore.currDir)
+    .catch((err) => {
+      console.warn(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
+}
+
+function openOptions (target: any) {
+  toggleAriaExpanded(filesTable, target as Element)
+  data.dropdownOpen.value = true
+}
+
+function closeOptions () {
+  data.dropdownOpen.value = false
+}
+
+async function handleDownload (name: string): Promise<File> {
+  if (!props.activeStore.globalFileIo) {
+    throw new Error('Wallet must be connected first!')
+  }
+  if (!props.activeStore.currDir) {
+    throw new Error('No CurrDir')
   }
 
-  let filesTable: Element
+  downloadProgress.value[name] = {track: 0}
+  console.log(props.activeStore.currDir.getMyChildPath(name))
+  const handler = (await props.activeStore.globalFileIo.downloadFile(
+    {
+      rawPath: props.activeStore.currDir.getMyChildPath(name),
+      owner: props.activeStore.globalWallet.getJackalAddress(),
+      isFolder: false
+    },
+    downloadProgress.value[name]
+  )) as IFileDownloadHandler
+  const file = handler.receiveBacon()
+  props.activeStore.cacheCompletedDownload(file)
+  return file
+}
 
-  async function callMenuFunc(funcName: string) {
-    console.log('funcName', funcName)
-    switch (funcName) {
-      case 'downloadFile':
-        await downloadFile()
-        break
-      case 'deleteFile':
-        await deleteFile()
-        break
-      default:
-        console.error('Function Selection Error')
-    }
-  }
-
-  async function downloadFile() {
-    const { name } = props.meta
-    const file = await handleDownload(name)
-    downloadAsFile(file)
-  }
-
-  async function previewFile() {
-    const { name } = props.meta
-    const file = await handleDownload(name)
-    data.previewFileSrc.value = URL.createObjectURL(file)
-  }
-
-  function closePreview() {
-    URL.revokeObjectURL(data.previewFileSrc.value)
-    data.previewFileSrc.value = ''
-  }
-
-  function formatFileSize(size: number) {
-    const kb = 1000
-    const mb = kb * 1000
-    const gb = mb * 1000
-    // raw size is in Bytes
-    let fileSize
-    let fileUnit
-    switch (true) {
-      case size >= gb:
-        fileSize = size / gb
-        fileUnit = 'GB'
-        break
-      case size >= mb:
-        fileSize = size / mb
-        fileUnit = 'MB'
-        break
-      case size >= kb:
-        fileSize = size / kb
-        fileUnit = 'KB'
-        break
-      default:
-        fileSize = size
-        fileUnit = 'B'
-        break
-    }
-    return `${fileSize.toFixed(2)} ${fileUnit}`
-  }
-
-  async function deleteFile() {
-    if (!props.activeStore.globalFileIo) {
-      throw new Error('Wallet must be connected first!')
-    }
-    if (!props.activeStore.currDir) {
-      throw new Error('No CurrDir')
-    }
-    triggerLoadingEvent('Deleting File')
-    props.activeStore.globalFileIo
-      .deleteTargets([props.meta.name], props.activeStore.currDir)
-      .catch((err) => {
-        console.warn(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-  }
-
-  function openOptions(target: any) {
-    toggleAriaExpanded(filesTable, target as Element)
-    data.dropdownOpen.value = true
-  }
-
-  function closeOptions() {
-    data.dropdownOpen.value = false
-  }
-
-  async function handleDownload(name: string): Promise<File> {
-    if (!props.activeStore.globalFileIo) {
-      throw new Error('Wallet must be connected first!')
-    }
-    if (!props.activeStore.currDir) {
-      throw new Error('No CurrDir')
-    }
-
-    downloadProgress.value[name] = { track: 0 }
-    console.log(props.activeStore.currDir.getMyChildPath(name))
-    const handler = (await props.activeStore.globalFileIo.downloadFile(
-      {
-        rawPath: props.activeStore.currDir.getMyChildPath(name),
-        owner: props.activeStore.globalWallet.getJackalAddress(),
-        isFolder: false
-      },
-      downloadProgress.value[name]
-    )) as IFileDownloadHandler
-    const file = handler.receiveBacon()
-    props.activeStore.cacheCompletedDownload(file)
-    return file
-  }
-
-  onMounted(() => {
-    filesTable = document.getElementsByClassName('files-table')[0]
-  })
+onMounted(() => {
+  filesTable = document.getElementsByClassName('files-table')[0]
+})
 </script>
 
 <style lang="scss"></style>

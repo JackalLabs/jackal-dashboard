@@ -7,7 +7,7 @@
     >
       <h2>Upload Files</h2>
       <div class="dragndrop">
-        <UploadIcon />
+        <UploadIcon/>
         <p class="grey-text">Drag and drop files</p>
       </div>
       <p class="grey-text">or</p>
@@ -30,7 +30,7 @@
           <span aria-hidden="true" class="seperator"> | </span>
           <span class="button">
             <button :id="name" class="remove" @click="stripFromQueue">
-              <component :is="miscSvgList['cancel']" :key="index" />
+              <component :is="miscSvgList['cancel']" :key="index"/>
             </button>
           </span>
         </li>
@@ -49,109 +49,106 @@
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { ref } from 'vue'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-  import { miscSvgList } from '@/helpers/globals'
-  import { truncate } from '@/helpers/util'
-  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
-  import UploadIcon from '@/assets/svg/UploadIcon.vue'
-  import type {
-    IStaggeredTracker,
-    IUploadList
-  } from 'jackal.js'
+import { miscSvgList } from '@/helpers/globals'
+import { truncate } from '@/helpers/util'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import UploadIcon from '@/assets/svg/UploadIcon.vue'
+import type { IStaggeredTracker, IUploadList } from 'jackal.js'
 
-  const props = defineProps<{
-    activeStore: IPseudovuex
-    processQueuePrep: any
-    queueList: string[]
-  }>()
+const props = defineProps<{
+  activeStore: IPseudovuex
+  processQueuePrep: any
+  queueList: string[]
+}>()
 
-  interface IDataStore {
-    uploadingInProgress: Ref<boolean>
-    dragging: Ref<boolean>
-    jklBalance: Ref<string>
-    tracker: Ref<IStaggeredTracker>
+interface IDataStore {
+  uploadingInProgress: Ref<boolean>
+  dragging: Ref<boolean>
+  jklBalance: Ref<string>
+  tracker: Ref<IStaggeredTracker>
+}
+
+const data: IDataStore = {
+  uploadingInProgress: ref(false),
+  dragging: ref(false),
+  jklBalance: ref(await props.activeStore.getJackalBalance()),
+  tracker: ref({
+    complete: 0,
+    timer: 120
+  })
+}
+const singleFile: Ref<HTMLElement | null> = ref(null)
+
+// const component: Ref<HTMLElement | null> = ref(null)
+
+function triggerPicker () {
+  singleFile.value?.click()
+}
+
+async function addSingles (e: any) {
+  const {files} = e.target
+  const dataTransfer = {
+    items: files,
+    files: files
   }
+  await props.processQueuePrep(dataTransfer as DataTransfer)
+}
 
-  const data: IDataStore = {
-    uploadingInProgress: ref(false),
-    dragging: ref(false),
-    jklBalance: ref(await props.activeStore.getJackalBalance()),
-    tracker: ref({
-      complete: 0,
-      timer: 120
-    })
+function stripFromQueue (e: any) {
+  props.activeStore.removeFromQueue(e.currentTarget.id)
+}
+
+async function processUploads () {
+  if (!props.activeStore.globalFileIo) {
+    throw new Error('Wallet must be connected first!')
   }
-  const singleFile: Ref<HTMLElement | null> = ref(null)
-
-  // const component: Ref<HTMLElement | null> = ref(null)
-
-  function triggerPicker() {
-    singleFile.value?.click()
+  if (!props.queueList.length) {
+    return false
   }
-
-  async function addSingles(e: any) {
-    const { files } = e.target
-    const dataTransfer = {
-      items: files,
-      files: files
-    }
-    await props.processQueuePrep(dataTransfer as DataTransfer)
+  if (!props.activeStore.currDir) {
+    throw new Error('No CurrDir')
   }
+  triggerLoadingEvent('Uploading Files To Network')
+  data.uploadingInProgress.value = true
 
-  function stripFromQueue(e: any) {
-    props.activeStore.removeFromQueue(e.currentTarget.id)
-  }
-
-  async function processUploads() {
-    if (!props.activeStore.globalFileIo) {
-      throw new Error('Wallet must be connected first!')
-    }
-    if (!props.queueList.length) {
-      return false
-    }
-    if (!props.activeStore.currDir) {
-      throw new Error('No CurrDir')
-    }
-    triggerLoadingEvent('Uploading Files To Network')
-    data.uploadingInProgress.value = true
-
-    const existingChildren = props.activeStore.currDir.getChildFiles() || {}
-    const uploadList: IUploadList = {}
-    await Promise.all(
-      props.queueList.map(async (fileName) => {
-        uploadList[fileName] = {
-          data: null,
-          exists: !!existingChildren[fileName],
-          handler: props.activeStore.uploadQueue[fileName],
-          key: fileName,
-          uploadable: await props.activeStore.uploadQueue[
-            fileName
+  const existingChildren = props.activeStore.currDir.getChildFiles() || {}
+  const uploadList: IUploadList = {}
+  await Promise.all(
+    props.queueList.map(async (fileName) => {
+      uploadList[fileName] = {
+        data: null,
+        exists: !!existingChildren[fileName],
+        handler: props.activeStore.uploadQueue[fileName],
+        key: fileName,
+        uploadable: await props.activeStore.uploadQueue[
+          fileName
           ].getForUpload()
-        }
-      })
+      }
+    })
+  )
+  await props.activeStore.globalFileIo
+    .staggeredUploadFiles(
+      uploadList,
+      props.activeStore.currDir,
+      data.tracker.value
     )
-    await props.activeStore.globalFileIo
-      .staggeredUploadFiles(
-        uploadList,
-        props.activeStore.currDir,
-        data.tracker.value
-      )
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-        triggerAlertsEvent('Upload Failed', true)
-        alert(err)
-      })
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Upload Failed', true)
+      alert(err)
+    })
 
-    props.activeStore.resetQueue()
-    data.jklBalance.value = await props.activeStore.getJackalBalance()
-    data.uploadingInProgress.value = false
-    triggerLoadingEvent()
-    triggerAlertsEvent('Upload Completed', false)
-  }
+  props.activeStore.resetQueue()
+  data.jklBalance.value = await props.activeStore.getJackalBalance()
+  data.uploadingInProgress.value = false
+  triggerLoadingEvent()
+  triggerAlertsEvent('Upload Completed', false)
+}
 </script>
 
 <style lang="scss"></style>

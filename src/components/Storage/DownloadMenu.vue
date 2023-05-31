@@ -4,7 +4,7 @@
 
     <button aria-label="Close" class="close" @click="closeDownloads">
       <span aria-hidden="true">
-        <component :is="miscSvgList.cancel" />
+        <component :is="miscSvgList.cancel"/>
       </span>
     </button>
 
@@ -26,25 +26,25 @@
 </template>
 
 <script lang="ts" setup>
-  import { downloadAsFile, truncate } from '@/helpers/util'
-  import { downloadProgress } from '@/pseudovuex/siblingLinks'
-  import { miscSvgList } from '@/helpers/globals'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { downloadAsFile, truncate } from '@/helpers/util'
+import { downloadProgress } from '@/pseudovuex/siblingLinks'
+import { miscSvgList } from '@/helpers/globals'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-  const props = defineProps<{ activeStore: IPseudovuex }>()
+const props = defineProps<{ activeStore: IPseudovuex }>()
 
-  function closeDownloads() {
-    downloadProgress.value = {}
+function closeDownloads () {
+  downloadProgress.value = {}
+}
+
+function makeMagic (name: string) {
+  const file = props.activeStore.getCompletedDownload(name)
+  if (file && downloadProgress.value[name].track === 100) {
+    downloadAsFile(file)
+  } else {
+    alert('Please wait for download to complete!')
   }
-
-  function makeMagic(name: string) {
-    const file = props.activeStore.getCompletedDownload(name)
-    if (file && downloadProgress.value[name].track === 100) {
-      downloadAsFile(file)
-    } else {
-      alert('Please wait for download to complete!')
-    }
-  }
+}
 </script>
 
 <style lang="scss"></style>

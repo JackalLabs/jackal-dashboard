@@ -5,7 +5,7 @@
         <div v-outside="dismiss">
           <h3>{{ data.details.name }}</h3>
           <button @click="dismiss">
-            <component :is="miscSvgList.cancel" />
+            <component :is="miscSvgList.cancel"/>
           </button>
           <ul class="rnsDetails">
             <li>Expiration: {{ props.meta.expireDate }}</li>
@@ -30,69 +30,69 @@
 </template>
 
 <script lang="ts" setup>
-  import PopupModal from '@/components/Modals/PopupModal.vue'
-  import { miscSvgList } from '@/helpers/globals'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IRnsExpandedItem, IRnsItem, IRnsRecordItem } from 'jackal.js'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
+import PopupModal from '@/components/Modals/PopupModal.vue'
+import { miscSvgList } from '@/helpers/globals'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type { IRnsExpandedItem, IRnsItem, IRnsRecordItem } from 'jackal.js'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
 
-  const props = defineProps<{
-    activeStore: IPseudovuex
-    name: string
-    meta: IRnsExpandedItem
-  }>()
+const props = defineProps<{
+  activeStore: IPseudovuex
+  name: string
+  meta: IRnsExpandedItem
+}>()
 
-  interface IDataStore {
-    details: IRnsItem
+interface IDataStore {
+  details: IRnsItem
+}
+
+const data: IDataStore = {
+  details:
+    props.meta ||
+    (await props.activeStore.globalRns.findSingleRns(props.name))
+}
+
+const emit = defineEmits(['dismiss'])
+
+function parseDataField () {
+  try {
+    return JSON.parse(data.details.data)
+  } catch (err) {
+    alert(err)
+    return data.details.data
   }
+}
 
-  const data: IDataStore = {
-    details:
-      props.meta ||
-      (await props.activeStore.globalRns.findSingleRns(props.name))
-  }
+async function addRecord (recordValues: IRnsRecordItem) {
+  triggerLoadingEvent('TBD')
+  const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
+  await props.activeStore.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
+}
 
-  const emit = defineEmits(['dismiss'])
-
-  function parseDataField() {
-    try {
-      return JSON.parse(data.details.data)
-    } catch (err) {
-      alert(err)
-      return data.details.data
-    }
-  }
-
-  async function addRecord(recordValues: IRnsRecordItem) {
-    triggerLoadingEvent('TBD')
-    const msg = props.activeStore.globalRns.makeAddRecordMsg(recordValues)
-    await props.activeStore.globalWallet
-      .getProtoHandler()
-      .debugBroadcaster([msg], {})
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-  }
-
-  function dismiss() {
-    console.log('dismiss triggered')
-    emit('dismiss')
-  }
+function dismiss () {
+  console.log('dismiss triggered')
+  emit('dismiss')
+}
 </script>
 
 <style lang="scss">
-  .prop-details-modal {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
+.prop-details-modal {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-  .prop-details-modal div {
-    height: 85vh;
-    width: 85vw;
-  }
+.prop-details-modal div {
+  height: 85vh;
+  width: 85vw;
+}
 </style>

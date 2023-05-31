@@ -4,7 +4,7 @@
     <div>
       <!--      Top Line-->
       <div class="flags">
-        <component :is="miscSvgList.starSolid" v-if="props.meta.mine" />
+        <component :is="miscSvgList.starSolid" v-if="props.meta.mine"/>
       </div>
       <div v-outside="closeOptions" class="disclosure-container">
         <button
@@ -14,7 +14,7 @@
           type="button"
           @click="openOptions($event.currentTarget)"
         >
-          <component :is="miscSvgList['options']" class="optionIcon" />
+          <component :is="miscSvgList['options']" class="optionIcon"/>
         </button>
         <OptionsMenu
           v-if="data.dropdownOpen.value"
@@ -26,7 +26,7 @@
 
       <div class="padding">
         <p>Expires: {{ props.meta.expireDate }}</p>
-        <hr aria-hidden="true" />
+        <hr aria-hidden="true"/>
         <p class="price">
           <span>Price:</span> <span>{{ displayPrice() }}</span>
         </p>
@@ -42,151 +42,154 @@
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { ref } from 'vue'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
-  import { miscSvgList } from '@/helpers/globals'
-  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
-  import OptionsMenu from '@/components/OptionsMenu.vue'
-  import type { IRnsExpandedForSaleItem } from 'jackal.js'
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
+import { miscSvgList } from '@/helpers/globals'
+import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+import OptionsMenu from '@/components/OptionsMenu.vue'
+import type { IRnsExpandedForSaleItem } from 'jackal.js'
 
-  const props = defineProps<{
-    activeStore: IPseudovuex
-    meta: IRnsExpandedForSaleItem
-    build: any
-    jklPrice: number
-  }>()
+const props = defineProps<{
+  activeStore: IPseudovuex
+  meta: IRnsExpandedForSaleItem
+  build: any
+  jklPrice: number
+}>()
 
-  interface IDataStore {
-    menuItems: IOptionsMenuItem[]
-    dropdownOpen: Ref<boolean>
-    cleanName: string
-    // expiration: string
-  }
+interface IDataStore {
+  menuItems: IOptionsMenuItem[]
+  dropdownOpen: Ref<boolean>
+  cleanName: string
+  // expiration: string
+}
 
-  const data: IDataStore = {
-    menuItems: [
-      {
-        label: 'Details',
-        func: 'showDetails'
-      }
-    ],
-    dropdownOpen: ref(false),
-    cleanName: props.meta.name.replace('.jkl', ''),
-    // expiration: await formatRnsExpiration(props.meta.expires)
-  }
-
-  function activeMenuItems() {
-    if (props.meta.mine) {
-      return [{ label: 'Unlist', func: 'delistRns' }, ...data.menuItems]
-    } else {
-      return data.menuItems
+const data: IDataStore = {
+  menuItems: [
+    {
+      label: 'Details',
+      func: 'showDetails'
     }
-  }
+  ],
+  dropdownOpen: ref(false),
+  cleanName: props.meta.name.replace('.jkl', '')
+  // expiration: await formatRnsExpiration(props.meta.expires)
+}
 
-  async function callMenuFunc(funcName: string) {
-    console.log('hit')
-    switch (funcName) {
-      case 'delistRns':
-        await delistRns()
-        break
-      case 'showDetails':
-        await showDetails()
-        break
-      default:
-        console.error('Function Selection Error')
-    }
+function activeMenuItems () {
+  if (props.meta.mine) {
+    return [{label: 'Unlist', func: 'delistRns'}, ...data.menuItems]
+  } else {
+    return data.menuItems
   }
+}
 
-  function displayPrice() {
-    const nPrice = Number(props.meta.price.replace('ujkl', '')) / 1000000
-    const usd = nPrice * props.jklPrice
-    const displayNPrice = nPrice.toLocaleString(undefined, {
-      maximumFractionDigits: 2
+async function callMenuFunc (funcName: string) {
+  console.log('hit')
+  switch (funcName) {
+    case 'delistRns':
+      await delistRns()
+      break
+    case 'showDetails':
+      await showDetails()
+      break
+    default:
+      console.error('Function Selection Error')
+  }
+}
+
+function displayPrice () {
+  const nPrice = Number(props.meta.price.replace('ujkl', '')) / 1000000
+  const usd = nPrice * props.jklPrice
+  const displayNPrice = nPrice.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })
+  const displayUsd = usd.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })
+  return `${displayNPrice} $JKL | ~${displayUsd} $USD`
+}
+
+async function bidRns () {
+  const ujklPrice = Number(prompt('Enter Offer Price'))
+  if (!ujklPrice) {
+    triggerAlertsEvent('Offer Cancelled', true)
+    return
+  }
+  triggerLoadingEvent('Submitting Offer')
+  const jklPrice = ujklPrice * 1000000
+  const msg = props.activeStore.globalRns.makeBidMsg(
+    data.cleanName,
+    `${jklPrice}ujkl`
+  )
+  await props.activeStore.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
     })
-    const displayUsd = usd.toLocaleString(undefined, {
-      maximumFractionDigits: 2
+  triggerLoadingEvent()
+}
+
+async function buyRns () {
+  triggerLoadingEvent('Purchasing Listing')
+  const msg = props.activeStore.globalRns.makeBuyMsg(data.cleanName)
+  await props.activeStore.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
     })
-    return `${displayNPrice} $JKL | ~${displayUsd} $USD`
-  }
+  triggerLoadingEvent()
+  await props.build()
+}
 
-  async function bidRns() {
-    const ujklPrice = Number(prompt('Enter Offer Price'))
-    if (!ujklPrice) {
-      triggerAlertsEvent('Offer Cancelled', true)
-      return
-    }
-    triggerLoadingEvent('Submitting Offer')
-    const jklPrice = ujklPrice * 1000000
-    const msg = props.activeStore.globalRns.makeBidMsg(
-      data.cleanName,
-      `${jklPrice}ujkl`
-    )
-    await props.activeStore.globalWallet
-      .getProtoHandler()
-      .debugBroadcaster([msg], {})
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-  }
+async function cancelBidRns () {
+  triggerLoadingEvent('Cancelling Offer')
+  const msg = props.activeStore.globalRns.makeCancelBidMsg(data.cleanName)
+  await props.activeStore.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
+}
 
-  async function buyRns() {
-    triggerLoadingEvent('Purchasing Listing')
-    const msg = props.activeStore.globalRns.makeBuyMsg(data.cleanName)
-    await props.activeStore.globalWallet
-      .getProtoHandler()
-      .debugBroadcaster([msg], {})
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-    await props.build()
-  }
+async function delistRns () {
+  triggerLoadingEvent('Removing From Marketplace')
+  const msg = props.activeStore.globalRns.makeDelistMsg(data.cleanName)
+  await props.activeStore.globalWallet
+    .getProtoHandler()
+    .debugBroadcaster([msg], {})
+    .catch((err) => {
+      console.error(err)
+      triggerLoadingEvent()
+    })
+  triggerLoadingEvent()
+  await props.build()
+}
 
-  async function cancelBidRns() {
-    triggerLoadingEvent('Cancelling Offer')
-    const msg = props.activeStore.globalRns.makeCancelBidMsg(data.cleanName)
-    await props.activeStore.globalWallet
-      .getProtoHandler()
-      .debugBroadcaster([msg], {})
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-  }
+function openOptions (target: any) {
+  // toggleAriaExpanded(filesTable, target as Element)
+  data.dropdownOpen.value = true
+}
 
-  async function delistRns() {
-    triggerLoadingEvent('Removing From Marketplace')
-    const msg = props.activeStore.globalRns.makeDelistMsg(data.cleanName)
-    await props.activeStore.globalWallet
-      .getProtoHandler()
-      .debugBroadcaster([msg], {})
-      .catch((err) => {
-        console.error(err)
-        triggerLoadingEvent()
-      })
-    triggerLoadingEvent()
-    await props.build()
-  }
+function closeOptions () {
+  data.dropdownOpen.value = false
+}
 
-  function openOptions(target: any) {
-    // toggleAriaExpanded(filesTable, target as Element)
-    data.dropdownOpen.value = true
-  }
+function viewMarketDetails () {
+}
 
-  function closeOptions() {
-    data.dropdownOpen.value = false
-  }
+function reviewOffers () {
+}
 
-  function viewMarketDetails() {}
-
-  function reviewOffers() {}
-
-  function showDetails() {}
+function showDetails () {
+}
 </script>
 <style lang="scss"></style>

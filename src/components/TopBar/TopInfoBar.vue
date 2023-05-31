@@ -6,67 +6,67 @@
       :key="index"
       :activeStore="props.activeStore"
     />
-    <WalletBlock :activeStore="props.activeStore" />
+    <WalletBlock :activeStore="props.activeStore"/>
   </header>
 </template>
 
 <script lang="ts" setup>
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import { topBarComponents } from '@/helpers/componentSets'
-  import WalletBlock from '@/components/TopBar/WalletBlock.vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import { topBarComponents } from '@/helpers/componentSets'
+import WalletBlock from '@/components/TopBar/WalletBlock.vue'
 
-  const props = defineProps<{
-    activeStore: IPseudovuex
-    components: string[]
-  }>()
+const props = defineProps<{
+  activeStore: IPseudovuex
+  components: string[]
+}>()
 </script>
 
 <style lang="scss">
-  /* all styles related to only elements in this file */
+/* all styles related to only elements in this file */
 
-  /**  STRUCTURE  **/
-  header.infobar {
-    display: flex;
-    padding-left: 5rem;
-  }
+/**  STRUCTURE  **/
+header.infobar {
+  display: flex;
+  padding-left: 5rem;
+}
 
-  .account-info {
-    display: inline-block;
-    flex: 0 0 auto;
-    margin: 1rem 1rem 0 auto;
-    text-align: right;
-  }
+.account-info {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin: 1rem 1rem 0 auto;
+  text-align: right;
+}
 
-  /** ACCOUNT INFO **/
-  .account-info span {
-    display: inline-block;
-    vertical-align: middle;
-    margin-left: 1rem;
-    text-align: center;
-  }
+/** ACCOUNT INFO **/
+.account-info span {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 1rem;
+  text-align: center;
+}
 
-  .account-info span.icon {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
+.account-info span.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
-  .account-info span.icon.jackal {
-    width: 2rem;
-    height: 2rem;
-  }
+.account-info span.icon.jackal {
+  width: 2rem;
+  height: 2rem;
+}
 
-  .account-info svg,
-  .account-info svg path,
-  .account-info img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: var(--clr-white) !important;
-  }
+.account-info svg,
+.account-info svg path,
+.account-info img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--clr-white) !important;
+}
 
-  /** LIGHT MODE **/
-  [curr-mode='light'] .account-info svg,
-  [curr-mode='light'] .account-info svg path {
-    fill: var(--clr-black-fogra) !important;
-  }
+/** LIGHT MODE **/
+[curr-mode='light'] .account-info svg,
+[curr-mode='light'] .account-info svg path {
+  fill: var(--clr-black-fogra) !important;
+}
 </style>

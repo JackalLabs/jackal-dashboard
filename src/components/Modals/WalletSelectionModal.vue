@@ -10,15 +10,15 @@
           <h2 id="wallet-selection-modal-header">Wallet Options</h2>
           <div class="form-group" role="radio">
             <input
-              type="radio"
               id="radio-keplr"
-              name="wallet"
-              value="keplr"
               v-model="walletSelection"
+              name="wallet"
+              type="radio"
+              value="keplr"
             />
             <label for="radio-keplr">
               <span aria-hidden="true" class="icon">
-                <KeplrIcon />
+                <KeplrIcon/>
               </span>
               <span class="text"> Keplr </span>
             </label>
@@ -33,15 +33,15 @@
           </div>
           <div class="form-group" role="radio">
             <input
-              type="radio"
               id="radio-leap"
-              name="wallet"
-              value="leap"
               v-model="walletSelection"
+              name="wallet"
+              type="radio"
+              value="leap"
             />
             <label for="radio-leap">
               <span aria-hidden="true" class="icon">
-                <LeapIcon />
+                <LeapIcon/>
               </span>
               <span class="text"> Leap </span>
             </label>
@@ -69,24 +69,24 @@
 </template>
 
 <script lang="ts" setup>
-  import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { ISupportedWallets } from 'jackal.js'
-  import { WalletHandler } from 'jackal.js'
-  import type { Ref } from 'vue'
-  import { ref } from 'vue'
-  import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
-  import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
+import PopupModal from '@/components/Modals/PopupModal.vue'
+import type { ISupportedWallets } from 'jackal.js'
+import { WalletHandler } from 'jackal.js'
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
+import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
 
-  const props = defineProps<{ func: any }>()
+const props = defineProps<{ func: any }>()
 
-  const availableWallets: ISupportedWallets =
-    WalletHandler.detectAvailableWallets()
-  const walletSelection: Ref<string> = ref('')
+const availableWallets: ISupportedWallets =
+  WalletHandler.detectAvailableWallets()
+const walletSelection: Ref<string> = ref('')
 
-  function selected() {
-    console.log(walletSelection.value)
-    props.func(walletSelection.value)
-  }
+function selected () {
+  console.log(walletSelection.value)
+  props.func(walletSelection.value)
+}
 </script>
 
 <style lang="scss"></style>

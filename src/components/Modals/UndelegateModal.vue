@@ -11,7 +11,7 @@
           <p>Current delegation: {{ props.currentDelegation }} $JKL</p>
           <div class="form-group">
             <label for="undelegation-amount">How much $JKL?</label>
-            <input id="undelegation-amount" v-model="amount" type="text" />
+            <input id="undelegation-amount" v-model="amount" type="text"/>
           </div>
           <div class="button-bar">
             <button
@@ -32,16 +32,16 @@
 </template>
 
 <script lang="ts" setup>
-  import PopupModal from '@/components/Modals/PopupModal.vue'
-  import { ref } from 'vue'
+import PopupModal from '@/components/Modals/PopupModal.vue'
+import { ref } from 'vue'
 
-  const props = defineProps<{ currentDelegation: string; func: any }>()
-  const amount = ref('')
+const props = defineProps<{ currentDelegation: string; func: any }>()
+const amount = ref('')
 
-  function submitUndelegation() {
-    const final = Number(amount.value) * 1000000
-    props.func(final)
-  }
+function submitUndelegation () {
+  const final = Number(amount.value) * 1000000
+  props.func(final)
+}
 </script>
 
 <style lang="scss"></style>

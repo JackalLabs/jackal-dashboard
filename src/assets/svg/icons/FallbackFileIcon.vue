@@ -25,7 +25,7 @@
     </g>
     <defs>
       <clipPath id="clip0_120_102">
-        <rect fill="white" height="340" width="340" />
+        <rect fill="white" height="340" width="340"/>
       </clipPath>
     </defs>
   </svg>

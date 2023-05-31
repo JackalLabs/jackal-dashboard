@@ -5,22 +5,18 @@ import type {
   IGovHandler,
   IOracleHandler,
   IPayData,
+  IRnsBidHashMap,
+  IRnsExpandedForSaleHashMap,
   IRnsHandler,
+  IRnsOwnedHashMap,
+  IStakingValidatorStakedMap,
   IStorageHandler,
   IStoragePaymentInfo,
   IWalletHandler
 } from 'jackal.js'
-
-import type {
-  IRnsBidHashMap,
-  IRnsExpandedForSaleHashMap,
-  IRnsOwnedHashMap,
-  IStakingValidatorStakedMap
-} from 'jackal.js'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type IUploadQueue from '@/interfaces/IUploadQueue'
-import type { IPaginatedMap, IRnsForSaleHashMap } from 'jackal.js'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -41,6 +37,7 @@ export default interface IPseudovuex {
    * Setters
    */
   setSelectedWallet(selection: string | null): Promise<void>
+
   setCurrentFolder(dirPath: string, dest: string): Promise<void>
 
   setUsage(): Promise<void>
@@ -74,12 +71,14 @@ export default interface IPseudovuex {
   refreshInactiveValidators(): Promise<void>
 
   refreshPublicActiveValidators(): Promise<void>
+
   refreshPublicInactiveValidators(): Promise<void>
 
   /**
    * Getters
    */
   getBlockDuration(): number
+
   getPrimaryRns(): string
 
   getFileParent(): string
@@ -88,7 +87,7 @@ export default interface IPseudovuex {
 
   getCompletedDownload(name: string): File | null
 
-  getTotalStaked (): Promise<number>
+  getTotalStaked(): Promise<number>
 
   getJackalBalance(): Promise<string>
 
@@ -108,7 +107,7 @@ export default interface IPseudovuex {
 
   getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
 
-  getBasicForSaleRnsNames (): Promise<IRnsExpandedForSaleHashMap>
+  getBasicForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
 
   getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
 

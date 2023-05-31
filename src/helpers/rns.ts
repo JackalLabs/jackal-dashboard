@@ -1,10 +1,12 @@
 import type { IRnsRecordItem } from 'jackal.js'
+import { blockToDateFixed } from 'jackal.js'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
 import { activeStore } from '@/pseudovuex'
-import { blockToDate, blockToDateFixed } from 'jackal.js'
 
 export async function addRnsSubRecord(recordValues: IRnsRecordItem) {
-  if (!activeStore) throw new Error('Wallet must be connected first!')
+  if (!activeStore) {
+    throw new Error('Wallet must be connected first!')
+  }
   triggerLoadingEvent('TBD')
   const msg = activeStore.globalRns.makeAddRecordMsg(recordValues)
   await activeStore.globalWallet
@@ -19,7 +21,9 @@ export async function addRnsSubRecord(recordValues: IRnsRecordItem) {
 }
 
 export async function manageRnsMeta(meta: any) {
-  if (!activeStore) throw new Error('Wallet must be connected first!')
+  if (!activeStore) {
+    throw new Error('Wallet must be connected first!')
+  }
   triggerLoadingEvent('TBD')
   const msg = activeStore.globalRns.makeAddRecordMsg(meta)
   await activeStore.globalWallet
@@ -36,7 +40,9 @@ export async function manageRnsMeta(meta: any) {
 export async function formatRnsExpiration(
   rnsExpiration: number | string
 ): Promise<string> {
-  if (!activeStore) throw new Error('Wallet must be connected first!')
+  if (!activeStore) {
+    throw new Error('Wallet must be connected first!')
+  }
   console.log('formatRnsExpiration()')
   const dd = await blockToDateFixed({
     blockTime: activeStore.getBlockDuration(),

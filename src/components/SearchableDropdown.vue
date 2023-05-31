@@ -26,58 +26,58 @@
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { computed, ref } from 'vue'
+import type { Ref } from 'vue'
+import { computed, ref } from 'vue'
 
-  const props = defineProps<{
-    name: string
-    options: string[]
-    placeholder: string
-  }>()
+const props = defineProps<{
+  name: string
+  options: string[]
+  placeholder: string
+}>()
 
-  interface IDataStore {
-    optionsShown: Ref<boolean>
-    searchFilter: Ref<string>
-    selected: Ref<string>
+interface IDataStore {
+  optionsShown: Ref<boolean>
+  searchFilter: Ref<string>
+  selected: Ref<string>
+}
+
+const data: IDataStore = {
+  optionsShown: ref(false),
+  searchFilter: ref(''),
+  selected: ref('')
+}
+
+const emit = defineEmits(['selected'])
+
+const filteredOptions = computed(() => {
+  if (data.searchFilter.value.length > 0) {
+    const regex = new RegExp(data.searchFilter.value, 'ig')
+    return props.options.filter((option: string) => option.match(regex))
+  } else {
+    return props.options
   }
+})
 
-  const data: IDataStore = {
-    optionsShown: ref(false),
-    searchFilter: ref(''),
-    selected: ref('')
+function selectOption (option: string) {
+  data.selected.value = option
+  data.optionsShown.value = false
+  emit('selected', option)
+}
+
+function showOptions () {
+  data.searchFilter.value = ''
+  data.optionsShown.value = true
+}
+
+function exit () {
+  data.optionsShown.value = false
+}
+
+function keyMonitor (ev: KeyboardEvent) {
+  if (ev.key === 'Enter' && filteredOptions.value.length === 1) {
+    selectOption(filteredOptions.value[0])
   }
-
-  const emit = defineEmits(['selected'])
-
-  const filteredOptions = computed(() => {
-    if (data.searchFilter.value.length > 0) {
-      const regex = new RegExp(data.searchFilter.value, 'ig')
-      return props.options.filter((option: string) => option.match(regex))
-    } else {
-      return props.options
-    }
-  })
-
-  function selectOption(option: string) {
-    data.selected.value = option
-    data.optionsShown.value = false
-    emit('selected', option)
-  }
-
-  function showOptions() {
-    data.searchFilter.value = ''
-    data.optionsShown.value = true
-  }
-
-  function exit() {
-    data.optionsShown.value = false
-  }
-
-  function keyMonitor(ev: KeyboardEvent) {
-    if (ev.key === 'Enter' && filteredOptions.value.length === 1) {
-      selectOption(filteredOptions.value[0])
-    }
-  }
+}
 </script>
 
 <style scoped></style>

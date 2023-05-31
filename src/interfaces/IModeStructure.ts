@@ -7,4 +7,3 @@ export default interface IModeStructure {
   txAddr: string
   chainConfig: IChainConfig
 }
-

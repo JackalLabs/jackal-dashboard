@@ -1,6 +1,6 @@
 <template>
   <div class="generic-modal">
-    <slot name="contents" />
+    <slot name="contents"/>
   </div>
 </template>
 

@@ -1,6 +1,6 @@
 <template>
   <div class="template-container">
-    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
+    <TopInfoBar :activeStore="props.activeStore" :components="[]"/>
     <template v-if="!data.raw.value.length">
       <div class="main-container">
         <main>
@@ -80,102 +80,102 @@
 </template>
 
 <script lang="ts" setup>
-  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IMiner } from 'jackal.js'
-  import { FileIo } from 'jackal.js'
-  import type { Ref } from 'vue'
-  import { ref } from 'vue'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
-  import { providerVersions } from '@/helpers/globals'
-  import { condenseStorageNumbers } from '@/helpers/util'
+import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+import type { IMiner } from 'jackal.js'
+import { FileIo } from 'jackal.js'
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+import { triggerLoadingEvent } from '@/helpers/eventBus'
+import { providerVersions } from '@/helpers/globals'
+import { condenseStorageNumbers } from '@/helpers/util'
 
-  const props = defineProps<{ activeStore: IPseudovuex }>()
+const props = defineProps<{ activeStore: IPseudovuex }>()
 
-  interface ISpaceUsedMiner extends IMiner {
-    spaceUsed: number
-  }
+interface ISpaceUsedMiner extends IMiner {
+  spaceUsed: number
+}
 
-  interface IVersionMiner extends IMiner {
-    version: string
-  }
+interface IVersionMiner extends IMiner {
+  version: string
+}
 
-  interface IDataStore {
-    filtered: Ref<IMiner[]>
-    raw: Ref<ISpaceUsedMiner[]>
-    verified: Ref<IVersionMiner[]>
-    networkMax: Ref<number>
-    networkUsed: Ref<number>
-  }
+interface IDataStore {
+  filtered: Ref<IMiner[]>
+  raw: Ref<ISpaceUsedMiner[]>
+  verified: Ref<IVersionMiner[]>
+  networkMax: Ref<number>
+  networkUsed: Ref<number>
+}
 
-  const data: IDataStore = {
-    filtered: ref([]),
-    raw: ref([]),
-    verified: ref([]),
-    networkMax: ref(0),
-    networkUsed: ref(0)
-  }
+const data: IDataStore = {
+  filtered: ref([]),
+  raw: ref([]),
+  verified: ref([]),
+  networkMax: ref(0),
+  networkUsed: ref(0)
+}
 
-  async function buildProviderList() {
-    triggerLoadingEvent('Loading Providers')
-    const { filtered, raw, verified } = await FileIo.checkProviders(
-      props.activeStore.globalWallet,
-      providerVersions
-    )
-    data.filtered.value = filtered
-    data.verified.value = await Promise.all(
-      verified.map(async (item) => {
-        return {
-          ...item,
-          version:
-            (await fetch(`${item.ip}/version`).then((res) => res.json()))
-              .version || ''
-        }
-      })
-    )
+async function buildProviderList () {
+  triggerLoadingEvent('Loading Providers')
+  const {filtered, raw, verified} = await FileIo.checkProviders(
+    props.activeStore.globalWallet,
+    providerVersions
+  )
+  data.filtered.value = filtered
+  data.verified.value = await Promise.all(
+    verified.map(async (item) => {
+      return {
+        ...item,
+        version:
+          (await fetch(`${item.ip}/version`).then((res) => res.json()))
+            .version || ''
+      }
+    })
+  )
 
-    const tmp = await Promise.all(
-      raw.map(async (item) => {
-        return {
-          ...item,
-          spaceUsed: await findStored(item)
-        }
-      })
-    )
-    data.raw.value = tmp.sort((a, b) => b.spaceUsed - a.spaceUsed)
+  const tmp = await Promise.all(
+    raw.map(async (item) => {
+      return {
+        ...item,
+        spaceUsed: await findStored(item)
+      }
+    })
+  )
+  data.raw.value = tmp.sort((a, b) => b.spaceUsed - a.spaceUsed)
 
-    // await setDelay(500)
-    triggerLoadingEvent()
-  }
+  // await setDelay(500)
+  triggerLoadingEvent()
+}
 
-  async function findStored(provider: IMiner) {
-    const resp = await props.activeStore.globalWallet
-      .getProtoHandler()
-      .storageQuery.queryFreespace({ address: provider.address })
-    const { space } = resp.value
+async function findStored (provider: IMiner) {
+  const resp = await props.activeStore.globalWallet
+    .getProtoHandler()
+    .storageQuery.queryFreespace({address: provider.address})
+  const {space} = resp.value
 
-    const used = Number(provider.totalspace) - Number(space) || 0
-    data.networkMax.value += Number(provider.totalspace)
-    data.networkUsed.value += used
-    return used
-  }
+  const used = Number(provider.totalspace) - Number(space) || 0
+  data.networkMax.value += Number(provider.totalspace)
+  data.networkUsed.value += used
+  return used
+}
 </script>
 
 <style lang="scss">
-  .primary-btn {
-    padding: 0.5rem 2rem;
-    margin: 0.2rem;
-    border-radius: 0.5rem;
-    // border: 1px solid #040D21; in app.vue
-    background-color: #258181;
-    color: #ffffff;
-    font-weight: bold;
-    border: 1px solid transparent;
-  }
+.primary-btn {
+  padding: 0.5rem 2rem;
+  margin: 0.2rem;
+  border-radius: 0.5rem;
+  // border: 1px solid #040D21; in app.vue
+  background-color: #258181;
+  color: #ffffff;
+  font-weight: bold;
+  border: 1px solid transparent;
+}
 
-  .primary-btn:hover {
-    cursor: pointer;
-    // background-color: #0B152C; in appvue
-    border: 1px solid #078286;
-  }
+.primary-btn:hover {
+  cursor: pointer;
+  // background-color: #0B152C; in appvue
+  border: 1px solid #078286;
+}
 </style>

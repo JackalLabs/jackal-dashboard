@@ -29,81 +29,81 @@
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { onMounted, ref } from 'vue'
-  import type { IPropDetails } from 'jackal.js'
-  import PropDetailsModal from '@/components/Modals/PropDetailsModal.vue'
+import type { Ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import type { IPropDetails } from 'jackal.js'
+import PropDetailsModal from '@/components/Modals/PropDetailsModal.vue'
 
-  const props = defineProps<{ proposal: IPropDetails }>()
+const props = defineProps<{ proposal: IPropDetails }>()
 
-  interface IDataStore {
-    detailsOpen: Ref<boolean>
-    title: Ref<string>
-    description: Ref<string>
+interface IDataStore {
+  detailsOpen: Ref<boolean>
+  title: Ref<string>
+  description: Ref<string>
+}
+
+const data: IDataStore = {
+  detailsOpen: ref(false),
+  title: ref(''),
+  description: ref('')
+}
+
+function endingDate (end?: Date) {
+  if (end) {
+    const endStamp = new Date(end)
+    return endStamp.toLocaleString('default', {
+      year: 'numeric',
+      month: 'long',
+      day: '2-digit',
+      hour: 'numeric',
+      minute: 'numeric'
+    })
+  } else {
+    return '0000 00 00'
   }
+}
 
-  const data: IDataStore = {
-    detailsOpen: ref(false),
-    title: ref(''),
-    description: ref('')
+function endedDate (end?: Date) {
+  if (end) {
+    const endStamp = new Date(end)
+    return endStamp.toLocaleString('default', {
+      year: 'numeric',
+      month: 'long',
+      day: '2-digit'
+    })
+  } else {
+    return '0000 00 00'
   }
+}
 
-  function endingDate(end?: Date) {
-    if (end) {
-      const endStamp = new Date(end)
-      return endStamp.toLocaleString('default', {
-        year: 'numeric',
-        month: 'long',
-        day: '2-digit',
-        hour: 'numeric',
-        minute: 'numeric'
-      })
-    } else {
-      return '0000 00 00'
-    }
+function openDetails () {
+  data.detailsOpen.value = true
+}
+
+function closeDetails () {
+  data.detailsOpen.value = false
+}
+
+onMounted(() => {
+  console.log('content')
+  console.dir(props.proposal.content?.value)
+  const text = new TextDecoder('utf-8')
+    .decode(props.proposal.content?.value)
+    .substring(2)
+    // eslint-disable-next-line no-control-regex
+    .replace(/[^\x00-\x7F]/g, '')
+  console.dir(text)
+  const splitPoint = text.indexOf('#')
+  data.title.value = text.substring(0, splitPoint).trim()
+  data.description.value = text.substring(splitPoint).trim()
+  console.dir(data.title.value)
+  console.dir(data.description.value)
+  try {
+    // console.dir(escapeUnicode(text))
+    // console.dir(encodeURIComponent(text))
+  } catch (err) {
+    console.log(err)
   }
-
-  function endedDate(end?: Date) {
-    if (end) {
-      const endStamp = new Date(end)
-      return endStamp.toLocaleString('default', {
-        year: 'numeric',
-        month: 'long',
-        day: '2-digit'
-      })
-    } else {
-      return '0000 00 00'
-    }
-  }
-
-  function openDetails() {
-    data.detailsOpen.value = true
-  }
-
-  function closeDetails() {
-    data.detailsOpen.value = false
-  }
-
-  onMounted(() => {
-    console.log('content')
-    console.dir(props.proposal.content?.value)
-    const text = new TextDecoder('utf-8')
-      .decode(props.proposal.content?.value)
-      .substring(2)
-      // eslint-disable-next-line no-control-regex
-      .replace(/[^\x00-\x7F]/g, '')
-    console.dir(text)
-    const splitPoint = text.indexOf('#')
-    data.title.value = text.substring(0, splitPoint).trim()
-    data.description.value = text.substring(splitPoint).trim()
-    console.dir(data.title.value)
-    console.dir(data.description.value)
-    try {
-      // console.dir(escapeUnicode(text))
-      // console.dir(encodeURIComponent(text))
-    } catch (err) {
-      console.log(err)
-    }
-  })
+})
 </script>
 <style lang="scss"></style>

@@ -27,7 +27,8 @@
         <p>About: {{ props.validator.description.details }}</p>
         <ul>
           <li>
-            Status: {{ props.validator.status
+            Status: {{
+              props.validator.status
             }}<span v-if="props.validator.jailed"> (JAILED)</span>
           </li>
           <template v-if="props.validator.unbondingHeight > 0">
@@ -47,31 +48,31 @@
 </template>
 
 <script lang="ts" setup>
-  import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { IStakingValidatorStaked } from 'jackal.js'
-  import { condenseLargeNumbers } from '@/helpers/util'
+import PopupModal from '@/components/Modals/PopupModal.vue'
+import type { IStakingValidatorStaked } from 'jackal.js'
+import { condenseLargeNumbers } from '@/helpers/util'
 
-  const props = defineProps<{
-    validator: IStakingValidatorStaked
-    func: any
-  }>()
+const props = defineProps<{
+  validator: IStakingValidatorStaked
+  func: any
+}>()
 
-  function parseCommission() {
-    const rate = Number(props.validator.commission.commissionRates.rate)
-    return (rate / 10000000000000000).toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    })
-  }
+function parseCommission () {
+  const rate = Number(props.validator.commission.commissionRates.rate)
+  return (rate / 10000000000000000).toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })
+}
 </script>
 
 <style lang="scss" scoped>
-  /* roy todo move this somewhere */
-  .button-bar {
-    display: block;
-    text-align: right;
-  }
+/* roy todo move this somewhere */
+.button-bar {
+  display: block;
+  text-align: right;
+}
 
-  .button-bar .primary-btn {
-    display: inline-block;
-  }
+.button-bar .primary-btn {
+  display: inline-block;
+}
 </style>
