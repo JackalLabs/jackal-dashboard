@@ -24,7 +24,10 @@
       </div>
     </div>
     <!-- Dropdown -->
-    <button type="button">
+    <button
+      type="button"
+      @click="openSubfolder"
+    >
       <span aria-hidden="true" class="icon">
         <component :is="miscSvgList['folder']" />
       </span>
@@ -64,7 +67,6 @@
   }
 
   async function callMenuFunc(funcName: string) {
-    console.log('funcName', funcName)
     switch (funcName) {
       case 'deleteFolder':
         await deleteFolder()
@@ -74,20 +76,22 @@
     }
   }
 
-  function deleteFolder() {}
+  function deleteFolder() {
+    if (!props.activeStore.currDir) throw new Error('No currDir')
+    props.activeStore.globalFileIo?.deleteTargets([props.name], props.activeStore.currDir)
+  }
+
+  function openSubfolder() {
+    const path = props.activeStore.getFileParent()
+    props.activeStore.setCurrentFolder(path, props.name)
+  }
 
   function openOptions() {
-    console.log('open hit')
     data.dropdownOpen.value = true
   }
 
   function closeOptions() {
-    console.log('close hit')
     data.dropdownOpen.value = false
-  }
-
-  function log() {
-    console.log('button hit')
   }
 </script>
 

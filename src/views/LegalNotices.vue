@@ -18,9 +18,9 @@
               <h2>Terms and Conditions</h2>
             </button>
           </li>
-          <li aria-hidden="true" class="spacer" role="presentation">
-            <!-- leave empty as last item-->
-          </li>
+<!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+<!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+<!--          </li>-->
         </ul>
         <div
           v-if="data.currentTab.value === 'tactabpanel'"

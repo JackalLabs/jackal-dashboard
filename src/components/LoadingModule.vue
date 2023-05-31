@@ -1,15 +1,19 @@
 <template>
   <div class="loading">
     <div :class="{ 'run-right': props.runRight }" class="loading-animation">
+<!--      <img-->
+<!--        v-if="props.activeStore.darkMode"-->
+<!--        alt="Running Light Jackal"-->
+<!--        src="../assets/images/jackal_loader_light.gif"-->
+<!--      />-->
+<!--      <img-->
+<!--        v-else-->
+<!--        alt="Running Dark Jackal"-->
+<!--        src="../assets/images/jackal_loader_dark.gif"-->
+<!--      />-->
       <img
-        v-if="props.activeStore.darkMode"
         alt="Running Light Jackal"
         src="../assets/images/jackal_loader_light.gif"
-      />
-      <img
-        v-else
-        alt="Running Dark Jackal"
-        src="../assets/images/jackal_loader_dark.gif"
       />
     </div>
     <h2>{{ props.message }}</h2>
@@ -40,17 +44,25 @@
     text-align: center;
   }
 
+  /*.loading .loading-animation {*/
+  /*  width: 100%;*/
+  /*  height: auto;*/
+  /*  display: inline-block;*/
+  /*  padding: 0;*/
+  /*  margin: 3rem 0 0 0;*/
+  /*}*/
+
   .loading .loading-animation {
-    width: 100%;
     height: auto;
-    display: inline-block;
-    padding: 0;
-    margin: 3rem 0 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .loading .loading-animation img {
     display: block;
-    width: 100%;
+    width: 40%;
+    margin-top: 30vh;
   }
 
   .app-container .loading h2 {
@@ -59,5 +71,6 @@
     display: block;
     font-size: 4rem;
     padding-top: 2rem;
+    color: var(--clr-white);
   }
 </style>
