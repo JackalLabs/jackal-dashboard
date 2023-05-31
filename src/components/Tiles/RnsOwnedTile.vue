@@ -34,7 +34,7 @@
       <!--      End Top Line-->
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
 
-      <p>Expires: {{ data.expires }}</p>
+      <p>Expires: {{ props.meta.expireDate }}</p>
     </div>
   </li>
 </template>
@@ -42,7 +42,7 @@
 <script lang="ts" setup>
   import type { Ref } from 'vue'
   import { ref } from 'vue'
-  import type { IRnsOwnedItem } from 'jackal.js/dist/interfaces'
+  import type { IRnsExpandedItem, IRnsItem } from 'jackal.js'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
   import { miscSvgList } from '@/helpers/globals'
@@ -53,7 +53,7 @@
   const props = defineProps<{
     activeStore: IPseudovuex
     listed: boolean
-    meta: IRnsOwnedItem
+    meta: IRnsExpandedItem
     build: any
   }>()
 
@@ -61,7 +61,7 @@
     menuItems: IOptionsMenuItem[]
     sharedMenuItems: IOptionsMenuItem[]
     dropdownOpen: Ref<boolean>
-    expires: string
+    // expires: string
   }
 
   const data: IDataStore = {
@@ -86,7 +86,7 @@
       }
     ],
     dropdownOpen: ref(false),
-    expires: await formatRnsExpiration(props.meta.expires)
+    // expires: await formatRnsExpiration(props.meta.expires)
   }
 
   function activeMenuItems() {

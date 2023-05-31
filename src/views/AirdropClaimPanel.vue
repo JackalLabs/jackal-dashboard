@@ -70,6 +70,7 @@
     }
   }
 
+
   onMounted(async () => {
     if (window.keplr) {
       data.jklAddr.value = (await window.keplr.getKey('jackal-1')).bech32Address

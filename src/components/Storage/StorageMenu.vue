@@ -60,7 +60,7 @@
   import type {
     IStaggeredTracker,
     IUploadList
-  } from 'jackal.js/dist/interfaces'
+  } from 'jackal.js'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -106,6 +106,9 @@
   }
 
   async function processUploads() {
+    if (!props.activeStore.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
     if (!props.queueList.length) {
       return false
     }

@@ -48,7 +48,7 @@
 
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
+  import type { IStakingValidatorStaked } from 'jackal.js'
   import { condenseLargeNumbers } from '@/helpers/util'
 
   const props = defineProps<{

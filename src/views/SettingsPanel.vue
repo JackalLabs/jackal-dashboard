@@ -60,7 +60,7 @@
     resetLocalStorage,
     writeLocalStorage
   } from '@/helpers/util'
-  import type { IMiner, IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+  import type { IMiner, IRnsOwnedHashMap } from 'jackal.js'
 
   const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -87,6 +87,9 @@
       writeLocalStorage('defaultRns', data.rns)
     }
     if (data.provider.length) {
+      if (!props.activeStore.globalFileIo) {
+        throw new Error('Wallet must be connected first!')
+      }
       props.activeStore.globalFileIo.forceProvider({
         address: '',
         ip: data.provider,

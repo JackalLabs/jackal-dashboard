@@ -42,6 +42,7 @@
   import type { Ref } from 'vue'
   import { ref } from 'vue'
 
+  // @ts-ignore
   import TAC from '@/assets/md/legal/tac.md'
 
   const props = defineProps<{ activeStore: IPseudovuex }>()

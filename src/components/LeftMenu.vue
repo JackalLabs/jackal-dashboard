@@ -37,6 +37,11 @@
           </button>
         </li>
         <li>
+          <router-link to="/legal">
+            <span class="text">Legal</span>
+          </router-link>
+        </li>
+        <li>
           <button id="navtoggle" aria-pressed="false" @click="toggleMenu">
             <span class="icon">
               <CollapseIcon />

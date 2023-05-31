@@ -35,6 +35,8 @@
   import type { IPropDetails } from 'jackal.js'
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import { miscSvgList } from '@/helpers/globals'
+
+  // @ts-ignore
   import FromPropsMdInjector from '@/assets/md/fromPropsMdInjector.md'
 
   const props = defineProps<{

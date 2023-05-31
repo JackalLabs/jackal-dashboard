@@ -5,7 +5,10 @@
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Staking</h1>
-        <ul class="tiles staking">
+        <ul
+          v-if="props.activeStore.selectedWallet !== ''"
+          class="tiles staking"
+        >
           <li class="tile">
             <StakingPanel
               :jklAmount="data.stakedTotal.value"
@@ -38,6 +41,19 @@
               <h2>All Active Validators</h2>
             </button>
           </li>
+          <li v-if="props.activeStore.globalWallet.traits">
+            <button
+              id="staked-tab"
+              aria-controls="stakedtabpanel"
+              aria-selected="false"
+              class="primary-btn"
+              role="tab"
+              type="button"
+              @click="changeActiveTab($event.currentTarget)"
+            >
+              <h2>My Staked Validators</h2>
+            </button>
+          </li>
           <li>
             <button
               id="all-inactive-tab"
@@ -52,44 +68,10 @@
               <h2>All Inactive Validators</h2>
             </button>
           </li>
-          <li v-if="props.activeStore.globalWallet.traits">
-            <button
-              id="staked-tab"
-              aria-controls="stakedtabpanel"
-              aria-selected="false"
-              class="primary-btn"
-              role="tab"
-              type="button"
-              @click="changeActiveTab($event.currentTarget)"
-            >
-              <h2>My Staked Validators</h2>
-            </button>
-          </li>
           <li aria-hidden="true" class="spacer" role="presentation">
             <!-- leave empty as last item-->
           </li>
         </ul>
-        <div
-          v-if="data.currentTab.value === 'stakedtabpanel'"
-          id="stakedtabpanel"
-          aria-labelledby="staked-tab"
-          class="validators"
-          role="tabpanel"
-          tabindex="0"
-        >
-          <ul v-if="data.loadDone.value" class="tiles staked-vals">
-            <ValidatorSummary
-              v-for="(val, index) of Object.values(
-                props.activeStore.getDelegatorValidators()
-              )"
-              :key="index"
-              :activeStore="props.activeStore"
-              :row="index + 1"
-              :validator="val"
-            />
-          </ul>
-        </div>
-
         <div
           v-if="data.currentTab.value === 'allactivetabpanel'"
           id="allactivetabpanel"
@@ -110,7 +92,26 @@
             />
           </ul>
         </div>
-
+        <div
+          v-if="data.currentTab.value === 'stakedtabpanel'"
+          id="stakedtabpanel"
+          aria-labelledby="staked-tab"
+          class="validators"
+          role="tabpanel"
+          tabindex="0"
+        >
+          <ul v-if="data.loadDone.value" class="tiles staked-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(
+                props.activeStore.getDelegatorValidators()
+              )"
+              :key="index"
+              :activeStore="props.activeStore"
+              :row="index + 1"
+              :validator="val"
+            />
+          </ul>
+        </div>
         <div
           v-if="data.currentTab.value === 'allinactivetabpanel'"
           id="allinactivetabpanel"
@@ -138,7 +139,7 @@
 
 <script lang="ts" setup>
   import type { Ref } from 'vue'
-  import { onBeforeMount, ref } from 'vue'
+  import { onBeforeMount, ref, watch } from 'vue'
   import StakingPanel from '@/components/Governance/StakingPanel.vue'
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -162,19 +163,23 @@
     currentTab: ref('allactivetabpanel'),
     currentTabParentId: ref('all-active-tab'),
     jklPrice: await props.activeStore.getJklPrice(),
-    stakedTotal: ref(await props.activeStore.getTotalStaked()),
+    stakedTotal: ref(0),
     claimableTotals: ref({})
   }
 
+  watch(() => props.activeStore.selectedWallet, (newWallet) => {
+    if (newWallet === '') {
+      withoutWallet()
+    } else {
+      withWallet()
+    }
+  })
+
   function rewardsTotal(): number {
-    console.log(data.claimableTotals.value)
-    console.log({ ...data.claimableTotals.value })
-    const total = Object.values({ ...data.claimableTotals.value }).reduce(
+    return Object.values({ ...data.claimableTotals.value }).reduce(
       (acc, curr) => (acc += curr),
       0
     )
-    console.log(total)
-    return total
   }
 
   function changeActiveTab(target: any): void {
@@ -204,12 +209,28 @@
       alert(err)
     }
   }
-
-  onBeforeMount(async () => {
+  async function withWallet () {
     await props.activeStore.refreshDelegatorValidators()
     await props.activeStore.refreshActiveValidators()
     await props.activeStore.refreshInactiveValidators()
+
+    data.stakedTotal.value = await props.activeStore.getTotalStaked()
     data.claimableTotals.value = props.activeStore.getAllMyRewards()
+  }
+  async function withoutWallet () {
+    await props.activeStore.refreshPublicActiveValidators()
+    await props.activeStore.refreshPublicInactiveValidators()
+
+    data.stakedTotal.value = 0
+    data.claimableTotals.value = {}
+  }
+
+  onBeforeMount(async () => {
+    if (props.activeStore.selectedWallet === '') {
+      await withoutWallet()
+    } else {
+      await withWallet()
+    }
     data.loadDone.value = true
   })
 </script>

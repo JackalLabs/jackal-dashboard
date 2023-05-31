@@ -25,7 +25,7 @@
       <!--      End Top Line-->
 
       <div class="padding">
-        <p>Expires: {{ formatRnsExpiration() }}</p>
+        <p>Expires: {{ props.meta.expireDate }}</p>
         <hr aria-hidden="true" />
         <p class="price">
           <span>Price:</span> <span>{{ displayPrice() }}</span>
@@ -49,8 +49,7 @@
   import { miscSvgList } from '@/helpers/globals'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import OptionsMenu from '@/components/OptionsMenu.vue'
-  import type { IRnsExpandedForSaleItem } from 'jackal.js/dist/interfaces'
-  import { formatRnsExpiration } from '@/helpers/rns'
+  import type { IRnsExpandedForSaleItem } from 'jackal.js'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -63,6 +62,7 @@
     menuItems: IOptionsMenuItem[]
     dropdownOpen: Ref<boolean>
     cleanName: string
+    // expiration: string
   }
 
   const data: IDataStore = {
@@ -73,7 +73,8 @@
       }
     ],
     dropdownOpen: ref(false),
-    cleanName: props.meta.name.replace('.jkl', '')
+    cleanName: props.meta.name.replace('.jkl', ''),
+    // expiration: await formatRnsExpiration(props.meta.expires)
   }
 
   function activeMenuItems() {

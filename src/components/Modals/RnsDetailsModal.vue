@@ -8,7 +8,7 @@
             <component :is="miscSvgList.cancel" />
           </button>
           <ul class="rnsDetails">
-            <li>Expiration: {{ formatExpiration() }}</li>
+            <li>Expiration: {{ props.meta.expireDate }}</li>
             <li>Current Owner: {{ data.details.value }}</li>
             <li>Data: {{ parseDataField() }}</li>
             <li v-if="data.details.subdomains.length > 0">
@@ -33,17 +33,17 @@
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import { miscSvgList } from '@/helpers/globals'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IRnsOwnedItem, IRnsRecordItem } from 'jackal.js/dist/interfaces'
+  import type { IRnsExpandedItem, IRnsItem, IRnsRecordItem } from 'jackal.js'
   import { triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{
     activeStore: IPseudovuex
     name: string
-    meta?: IRnsOwnedItem
+    meta: IRnsExpandedItem
   }>()
 
   interface IDataStore {
-    details: IRnsOwnedItem
+    details: IRnsItem
   }
 
   const data: IDataStore = {

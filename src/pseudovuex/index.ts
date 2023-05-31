@@ -4,8 +4,8 @@ import type {
   IFileIo,
   IFolderHandler,
   IGovHandler,
-  IOracleHandler,
-  IPayData,
+  IOracleHandler, IPaginatedMap,
+  IPayData, IRnsForSaleHashMap,
   IRnsHandler,
   IStorageHandler,
   IStoragePaymentInfo,
@@ -13,20 +13,21 @@ import type {
   IWalletHandler
 } from 'jackal.js'
 import {
+  getAverageBlockTime,
   AbciHandler,
   FileIo,
   GovHandler,
   OracleHandler,
   RnsHandler,
   StorageHandler,
-  WalletHandler
+  WalletHandler,
 } from 'jackal.js'
 import type {
   IRnsBidHashMap,
   IRnsExpandedForSaleHashMap,
   IRnsOwnedHashMap,
   IStakingValidatorStakedMap
-} from 'jackal.js/dist/interfaces'
+} from 'jackal.js'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
@@ -37,7 +38,6 @@ import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import { providerVersions } from '@/helpers/globals'
 import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
 import config from '@/config'
-import { reactive } from 'vue'
 
 window.Buffer = Buffer
 
@@ -86,6 +86,7 @@ export default class PStore implements IPseudovuex {
   }
   private primaryRns: string
   private readonly downloads: { [key: string]: File }
+  readonly blockDuration: number
 
   private constructor(
     w: IWalletHandler,
@@ -95,7 +96,8 @@ export default class PStore implements IPseudovuex {
     s: IStorageHandler,
     g: IGovHandler,
     a: IAbciHandler,
-    selectedWallet: string
+    selectedWallet: string,
+    blockDuration: number
   ) {
     this.globalWallet = w
     this.globalFileIo = f
@@ -118,6 +120,7 @@ export default class PStore implements IPseudovuex {
       allInactive: {},
       rewards: {}
     }
+    this.blockDuration = blockDuration
   }
 
   static async initStore() {
@@ -141,7 +144,9 @@ export default class PStore implements IPseudovuex {
     const gS = await wallet.makeStorageHandler()
     const gG = await wallet.makeGovHandler()
     const gA = await wallet.makeAbciHandler()
-    return new PStore(wallet, gF, gO, gR, gS, gG, gA, selectedWallet)
+
+    const blockDuration = await getAverageBlockTime(config[deployMode].txAddr, 20)
+    return new PStore(wallet, gF, gO, gR, gS, gG, gA, selectedWallet, blockDuration)
   }
 
   /**
@@ -260,6 +265,9 @@ export default class PStore implements IPseudovuex {
   }
 
   async addAndOpenFolder(follow: boolean): Promise<void> {
+    if (!this.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
     if (!this.currDir) {
       throw new Error('No currDir')
     }
@@ -321,9 +329,22 @@ export default class PStore implements IPseudovuex {
       await this.globalGov.getInactiveMergedValidatorDetailsStakedMap()
   }
 
+  async refreshPublicActiveValidators(): Promise<void> {
+    this.validators.allActive =
+      await this.globalGov.getPublicMergedValidatorDetailsMap('BONDED')
+  }
+
+  async refreshPublicInactiveValidators(): Promise<void> {
+    this.validators.allInactive =
+      await this.globalGov.getPublicInactiveMergedValidatorDetailsStakedMap()
+  }
+
   /**
    * Getters
    */
+  getBlockDuration(): number {
+    return this.blockDuration
+  }
   getPrimaryRns(): string {
     return this.primaryRns
   }
@@ -410,8 +431,12 @@ export default class PStore implements IPseudovuex {
     return await this.globalRns.findExpandedForSaleNames()
   }
 
+  async getBasicForSaleRnsNames (): Promise<IRnsExpandedForSaleHashMap> {
+    return await this.globalRns.findAllForSaleNames()
+  }
+
   async getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap> {
-    return await this.globalRns.findExistingNames()
+    return await this.globalRns.findMyExistingNames()
   }
 
   getOneValidatorReward(address: string): number {

@@ -20,6 +20,7 @@ import type {
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type IUploadQueue from '@/interfaces/IUploadQueue'
+import type { IPaginatedMap, IRnsForSaleHashMap } from 'jackal.js'
 
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
@@ -72,9 +73,13 @@ export default interface IPseudovuex {
 
   refreshInactiveValidators(): Promise<void>
 
+  refreshPublicActiveValidators(): Promise<void>
+  refreshPublicInactiveValidators(): Promise<void>
+
   /**
    * Getters
    */
+  getBlockDuration(): number
   getPrimaryRns(): string
 
   getFileParent(): string
@@ -102,6 +107,8 @@ export default interface IPseudovuex {
   getSingleForSaleRnsName(rnsName: string): Promise<IRnsForSaleItem>
 
   getAllForSaleRnsNames(): Promise<IRnsExpandedForSaleHashMap>
+
+  getBasicForSaleRnsNames (): Promise<IRnsExpandedForSaleHashMap>
 
   getAllOwnedRnsNames(): Promise<IRnsOwnedHashMap>
 

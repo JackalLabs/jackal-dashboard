@@ -1,49 +1,17 @@
 <template>
   <div class="template-container">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
-    <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
-      <div class="main-container">
-        <main>
-          <h1>Retriever Name Service</h1>
-          <p>Initialize Service?</p>
-          <button class="primary-btn" @click="initRNS">Run</button>
-        </main>
-      </div>
-    </template>
-
-    <template
-      v-if="
-        props.activeStore.globalWallet.getRnsInitStatus() && data.bootDone.value
-      "
-    >
       <div class="main-container tabs">
         <main>
           <h1 id="tablabel">Retriever Name Service</h1>
           <ul aria-labelledby="tablabel" class="automatic" role="tablist">
             <li>
               <button
-                id="owned-tab"
-                aria-controls="ownedtabpanel"
+                id="market-tab"
+                aria-controls="markettabpanel"
                 aria-selected="true"
                 class="primary-btn"
                 role="tab"
-                type="button"
-                @click="changeActiveTab($event.currentTarget)"
-              >
-                <span aria-hidden="true" class="icon">
-                  <component :is="miscSvgList.vault" />
-                </span>
-                <h2>My RNS Vault</h2>
-              </button>
-            </li>
-            <li>
-              <button
-                id="market-tab"
-                aria-controls="markettabpanel"
-                aria-selected="false"
-                class="primary-btn"
-                role="tab"
-                tabindex="-1"
                 type="button"
                 @click="changeActiveTab($event.currentTarget)"
               >
@@ -53,17 +21,59 @@
                 <h2>RNS Marketplace</h2>
               </button>
             </li>
+            <li
+              v-if="props.activeStore.selectedWallet"
+            >
+              <button
+                id="owned-tab"
+                aria-controls="ownedtabpanel"
+                aria-selected="false"
+                class="primary-btn"
+                role="tab"
+                tabindex="-1"
+                type="button"
+                @click="changeActiveTab($event.currentTarget)"
+              >
+                <span aria-hidden="true" class="icon">
+                  <component :is="miscSvgList.vault" />
+                </span>
+                <h2>My RNS Vault</h2>
+              </button>
+            </li>
             <li aria-hidden="true" class="spacer" role="presentation">
               <!-- leave empty as last item-->
             </li>
           </ul>
           <div
-            v-if="data.currentTab.value === 'ownedtabpanel'"
+            v-if="data.currentTab.value === 'markettabpanel'"
+            id="markettabpanel"
+            aria-labelledby="market-tab"
+            role="tabpanel"
+            tabindex="0"
+          >
+            <ul class="tiles rns">
+              <RnsMarketTile
+                v-for="(name, index) in forSaleRnsNames"
+                :key="index"
+                :activeStore="props.activeStore"
+                :build="buildNames"
+                :jklPrice="data.jklPrice"
+                :meta="rns.forSaleRns.value[name]"
+              />
+            </ul>
+          </div>
+          <div
+            v-if="data.currentTab.value === 'ownedtabpanel' && props.activeStore.selectedWallet"
             id="ownedtabpanel"
             aria-labelledby="owned-tab"
             role="tabpanel"
             tabindex="0"
           >
+            <template v-if="!props.activeStore.globalWallet.getRnsInitStatus()">
+              <p>Initialize Service?</p>
+              <button class="primary-btn" @click="initRNS">Run</button>
+            </template>
+            <template v-else>
             <button class="primary-btn register" @click="openRegistration">
               Register
             </button>
@@ -85,29 +95,10 @@
                 :meta="rns.boughtRns.value[name]"
               />
             </ul>
-          </div>
-
-          <div
-            v-if="data.currentTab.value === 'markettabpanel'"
-            id="markettabpanel"
-            aria-labelledby="market-tab"
-            role="tabpanel"
-            tabindex="0"
-          >
-            <ul class="tiles rns">
-              <RnsMarketTile
-                v-for="(name, index) in forSaleRnsNames"
-                :key="index"
-                :activeStore="props.activeStore"
-                :build="buildNames"
-                :jklPrice="data.jklPrice"
-                :meta="rns.forSaleRns.value[name]"
-              />
-            </ul>
+            </template>
           </div>
         </main>
       </div>
-    </template>
     <RnsPurchaseModal v-if="data.purchasing.value" :func="registerRns" />
   </div>
 </template>
@@ -117,13 +108,13 @@
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import type { Ref } from 'vue'
-  import { computed, onMounted, ref } from 'vue'
+  import { computed, onMounted, ref, watch } from 'vue'
   import type {
     IRnsExpandedForSaleHashMap,
     IRnsOwnedHashMap,
-    IRnsOwnedItem,
-    IRnsRegistrationItem
-  } from 'jackal.js/dist/interfaces'
+    IRnsItem,
+    IRnsRegistrationItem, IRnsExpandedItem
+  } from 'jackal.js'
   import {
     sortReversed,
     sortStandard,
@@ -142,7 +133,7 @@
   }
 
   interface IDataStore {
-    freeRns: Ref<IRnsOwnedItem>
+    freeRns: Ref<IRnsExpandedItem>
     sortByAlpha: Ref<boolean>
     placeholder: string[]
     currentTab: Ref<string>
@@ -160,8 +151,8 @@
     freeRns: ref(rns.boughtRns.value.free),
     sortByAlpha: ref(true),
     placeholder: ['a', 'b', 'c'],
-    currentTab: ref('ownedtabpanel'),
-    currentTabParentId: ref('owned-tab'),
+    currentTab: ref('markettabpanel'),
+    currentTabParentId: ref('market-tab'),
     bootDone: ref(false),
     purchasing: ref(false),
     jklPrice: await props.activeStore.getJklPrice()
@@ -179,6 +170,14 @@
     return data.sortByAlpha.value
       ? forSaleKeys.sort(sortStandard)
       : forSaleKeys.sort(sortReversed)
+  })
+
+  watch(() => props.activeStore.selectedWallet, (newWallet) => {
+    if (newWallet === '') {
+      withoutWallet()
+    } else {
+      withWallet()
+    }
   })
 
   function openRegistration() {
@@ -258,14 +257,26 @@
     }
   }
 
+  async function withWallet () {
+    if (props.activeStore.globalWallet.getRnsInitStatus()) {
+      await bootRNS()
+    }
+  }
+  async function withoutWallet () {
+    rns.forSaleRns.value = await props.activeStore.getBasicForSaleRnsNames()
+  }
+
   onMounted(async () => {
+    triggerLoadingEvent('Loading Retriever Name Service')
     while (!props.activeStore) {
       /** continue */
     }
-    if (props.activeStore.globalWallet.getRnsInitStatus()) {
-      bootRNS()
+    if (props.activeStore.selectedWallet === '') {
+      await withoutWallet()
+    } else {
+      await withWallet()
     }
-    console.log(await props.activeStore.getJklPrice())
+    triggerLoadingEvent()
   })
 </script>
 

@@ -84,7 +84,7 @@
 <script lang="ts" setup>
   import type { Ref } from 'vue'
   import { ref } from 'vue'
-  import type { IStakingValidatorStaked } from 'jackal.js/dist/interfaces'
+  import type { IStakingValidatorStaked } from 'jackal.js'
   import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { allSvgList } from '@/helpers/globals'

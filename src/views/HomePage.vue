@@ -47,12 +47,6 @@
       label: 'SCRT Airdrop',
       desc: '',
       path: '/airdrop'
-    },
-    {
-      icon: 'bill',
-      label: 'Legal Notices',
-      desc: '',
-      path: '/legal'
     }
   ]
 </script>

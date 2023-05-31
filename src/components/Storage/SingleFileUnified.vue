@@ -207,6 +207,9 @@
   }
 
   async function deleteFile() {
+    if (!props.activeStore.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
     if (!props.activeStore.currDir) {
       throw new Error('No CurrDir')
     }
@@ -230,6 +233,9 @@
   }
 
   async function handleDownload(name: string): Promise<File> {
+    if (!props.activeStore.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
     if (!props.activeStore.currDir) {
       throw new Error('No CurrDir')
     }

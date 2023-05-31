@@ -96,6 +96,8 @@
     const splitPoint = text.indexOf('#')
     data.title.value = text.substring(0, splitPoint).trim()
     data.description.value = text.substring(splitPoint).trim()
+    console.dir(data.title.value)
+    console.dir(data.description.value)
     try {
       // console.dir(escapeUnicode(text))
       // console.dir(encodeURIComponent(text))

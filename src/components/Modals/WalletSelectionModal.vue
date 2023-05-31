@@ -56,7 +56,7 @@
           </div>
           <div class="button-bar">
             <button class="primary-btn" type="button" @click="selected">
-              Register
+              Select
             </button>
             <button class="primary-btn" type="button" @click="props.func(null)">
               Cancel

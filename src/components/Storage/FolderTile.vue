@@ -16,7 +16,7 @@
       </button>
       <div class="disclosure-content">
         <OptionsMenu
-          v-if="dropdownOpen.value"
+          v-if="data.dropdownOpen.value"
           :menuItems="menuItems"
           @selectFunc="callMenuFunc($event)"
         />
@@ -54,7 +54,14 @@
     }
   ]
 
-  const dropdownOpen: Ref<boolean> = ref(false)
+  interface IDataStore {
+    dropdownOpen: Ref<boolean>
+  }
+
+
+  const data: IDataStore = {
+    dropdownOpen: ref(false)
+  }
 
   async function callMenuFunc(funcName: string) {
     console.log('funcName', funcName)
@@ -71,12 +78,12 @@
 
   function openOptions() {
     console.log('open hit')
-    dropdownOpen.value = true
+    data.dropdownOpen.value = true
   }
 
   function closeOptions() {
     console.log('close hit')
-    dropdownOpen.value = false
+    data.dropdownOpen.value = false
   }
 
   function log() {
