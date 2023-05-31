@@ -17,22 +17,24 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { condenseLargeNumbers } from '@/helpers/util'
+<script lang="ts" setup>
+  import { condenseLargeNumbers } from '@/helpers/util'
 
-const props = defineProps<{
-  panelLabel: string,
-  jklAmount: number,
-  jklPrice: number,
-  panelColor?: string,
-  buttonLabel?: string,
-  func?: any
-}>()
+  const props = defineProps<{
+    panelLabel: string
+    jklAmount: number
+    jklPrice: number
+    panelColor?: string
+    buttonLabel?: string
+    func?: any
+  }>()
 
-function jklToUsd () {
-  return (((props.jklAmount || 0) / 1000000) * props.jklPrice)
-    .toLocaleString(undefined, { maximumFractionDigits: 2 })
-}
+  function jklToUsd() {
+    return (((props.jklAmount || 0) / 1000000) * props.jklPrice).toLocaleString(
+      undefined,
+      { maximumFractionDigits: 2 }
+    )
+  }
 </script>
 
 <style lang="scss" >

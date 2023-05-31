@@ -1,86 +1,128 @@
 table {
-    width:100%;
-    border-collapse: collapse;
-    border-spacing: 0;
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
 }
+
 /* tables */
 table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top:1rem;
-  }
-    table caption {
-      text-align: left;
-      padding-bottom: 0.5rem;
-    }
-    table thead th {
-        font-weight: bold;
-        text-align: left;
-      }
-    
-    table tbody th,
-    table tbody td {
-      text-align: left;
-    }
-    caption {
-      border-bottom: 1px solid #666;
-    }
-
-.files-table th,
-.files-table td {padding:.25rem; line-height: 1.5;}
-
-.files-table td.forcewrap {
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-  
-    -ms-word-break: break-all;
-    /* This is the dangerous one in WebKit, as it breaks things wherever */
-    word-break: break-all;
-    /* Instead use this non-standard one: */
-    word-break: break-word;
-  
-    /* Adds a hyphen where the word breaks, if supported (No Blink) */
-    -ms-hyphens: auto;
-    -moz-hyphens: auto;
-    -webkit-hyphens: auto;
-    hyphens: auto;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
 }
 
-.files-table tbody tr:first-child td {padding-top:.75rem;}
-.files-table th {border-bottom:1px solid #333; font-weight: bold; padding:.5rem; font-weight:bold; }
-.files-table td {position:relative;}
+table caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+}
 
-.files-table th .icon {margin-left:.25em;}
+table thead th {
+  font-weight: bold;
+  text-align: left;
+}
+
+table tbody th,
+table tbody td {
+  text-align: left;
+}
+
+caption {
+  border-bottom: 1px solid #666;
+}
+
+.files-table th,
+.files-table td {
+  padding: 0.25rem;
+  line-height: 1.5;
+}
+
+.files-table td.forcewrap {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+
+  -ms-word-break: break-all;
+  /* This is the dangerous one in WebKit, as it breaks things wherever */
+  word-break: break-all;
+  /* Instead use this non-standard one: */
+  word-break: break-word;
+
+  /* Adds a hyphen where the word breaks, if supported (No Blink) */
+  -ms-hyphens: auto;
+  -moz-hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.files-table tbody tr:first-child td {
+  padding-top: 0.75rem;
+}
+
+.files-table th {
+  border-bottom: 1px solid #333;
+  font-weight: bold;
+  padding: 0.5rem;
+  font-weight: bold;
+}
+
+.files-table td {
+  position: relative;
+}
+
+.files-table th .icon {
+  margin-left: 0.25em;
+}
 
 .files-table th:nth-child(1),
-.files-table td:nth-child(1) {width:125px}
+.files-table td:nth-child(1) {
+  width: 125px;
+}
+
 .files-table th:nth-child(3),
-.files-table td:nth-child(3) {width:125px}
+.files-table td:nth-child(3) {
+  width: 125px;
+}
+
 .files-table th:nth-child(4),
-.files-table td:nth-child(4) {width:50px}
-.files-table th .svg {display:inline-block;}
+.files-table td:nth-child(4) {
+  width: 50px;
+}
+
+.files-table th .svg {
+  display: inline-block;
+}
+
+.files-table th svg {
+  width: 20px;
+  height: auto;
+  float: right;
+}
+
+.files-table th button {
+  white-space: nowrap;
+}
 
 .files-table th svg {width:20px; height:auto; }
 .files-table th button {white-space:nowrap}
 .files-table tbody .svg svg {
-    width: 50px;
-    height: auto;
+  width: 50px;
+  height: auto;
 }
 
 .files-table .tooltip-toggle {
     position: relative;
     border:none;
 }
+
 .files-table .tooltip-container {
-    position: absolute;
-    top:50%;
-    left:0;
-    box-shadow: 0 0 15px rgba(255,255,255,0);
-    background: var(--clr-nav-bg);
-    z-index: -1;
-    border-radius: .5em;
-    opacity:0;
-    transition:opacity .25s ease;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0);
+  background: var(--clr-nav-bg);
+  z-index: -1;
+  border-radius: 0.5em;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 [curr-mode="light"] .files-table .tooltip-container {
@@ -92,24 +134,27 @@ table {
 .files-table .tooltip-toggle:hover .tooltip-container,
 .files-table .tooltip-toggle:focus .tooltip-container,
 .files-table .tooltip-toggle .tooltip-container:hover {
-    left: 100%;
-    padding: 1rem;
-    z-index:1;
-    opacity:1;
-    transform:translateY(-50%);
+  left: 100%;
+  padding: 1rem;
+  z-index: 1;
+  opacity: 1;
+  transform: translateY(-50%);
 }
 
-.files-table td {position:relative;}
+.files-table td {
+  position: relative;
+}
 
 .files-table .disclosure-toggle:hover,
 .files-table .disclosure-toggle:focus,
 .files-table .disclosure-container button:hover,
 .files-table .disclosure-container button:focus {
-    box-shadow:none;
-    outline:2px solid var(--clr-white)
+  box-shadow: none;
+  outline: 2px solid var(--clr-white);
 }
+
 .files-table .disclosure-toggle svg {
-    vertical-align:middle;
+  vertical-align: middle;
 }
 
 .files-table .disclosure-toggle {
@@ -118,38 +163,43 @@ border:none;
     }
 
 .files-table .disclosure-container {
-    position:absolute;
-    right:100%;
-    top:50%;
-    transform:translateY(-50%);
-    border-radius: .5em;
-    z-index:1;
-    background: var(--clr-nav-bg);
-    transition:.3s ease;
-}
-.files-table .disclosure-container li {
-    list-style-type:none;
-}
-.files-table .disclosure-container ul {
-   padding:0; 
-}
-.files-table .disclosure-container button {
-    white-space:nowrap;
-    padding:.5rem 1.5rem .5rem 1rem;
-    width:100%;
-    text-align:left;  
-    transition:.3s ease;
-}
-.files-table .disclosure-container button svg {
-    margin-right:.25em;
-    width:20px;
-    vertical-align:middle;
-}
-.files-table .disclosure-container button span {
-    vertical-align:middle;
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 0.5em;
+  z-index: 1;
+  background: var(--clr-nav-bg);
+  transition: 0.3s ease;
 }
 
-[curr-mode="light"] .files-table .disclosure-container {
-    background:var(--clr-white);
-    color:var(--clr-nav-bg);
+.files-table .disclosure-container li {
+  list-style-type: none;
+}
+
+.files-table .disclosure-container ul {
+  padding: 0;
+}
+
+.files-table .disclosure-container button {
+  white-space: nowrap;
+  padding: 0.5rem 1.5rem 0.5rem 1rem;
+  width: 100%;
+  text-align: left;
+  transition: 0.3s ease;
+}
+
+.files-table .disclosure-container button svg {
+  margin-right: 0.25em;
+  width: 20px;
+  vertical-align: middle;
+}
+
+.files-table .disclosure-container button span {
+  vertical-align: middle;
+}
+
+[curr-mode='light'] .files-table .disclosure-container {
+  background: var(--clr-white);
+  color: var(--clr-nav-bg);
 }

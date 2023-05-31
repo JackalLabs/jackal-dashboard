@@ -1,32 +1,48 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="redelegation-modal box" role="dialog" aria-labelledby="redelegation-modal-header">
+      <div
+        aria-labelledby="redelegation-modal-header"
+        class="redelegation-modal box"
+        role="dialog"
+      >
         <form>
           <h2 id="redelegation-modal-header">Redelegate</h2>
-          <p>
-            Current delegation: {{ props.currentDelegation }} $JKL
-          </p>
+          <p>Current delegation: {{ props.currentDelegation }} $JKL</p>
           <div class="form-group">
             <label for="redelegation-amount">How much $JKL?</label>
-            <input type="text" id="redelegation-amount" v-model="amount">
+            <input id="redelegation-amount" v-model="amount" type="text" />
           </div>
           <div class="form-group">
             <label for="redelegation-target">To which validator?</label>
             <select id="redelegation-target" v-model="selectedValidator">
               <option
-                v-for="(val, index) in Object.values(props.activeStore.getAllValidators())"
+                v-for="(val, index) in Object.values(
+                  props.activeStore.getAllValidators()
+                )"
                 :key="index"
                 :value="val.operatorAddress"
               >
-                <component v-if="val.stakedWith" :is="miscSvgList.starSolid" />
+                <component :is="miscSvgList.starSolid" v-if="val.stakedWith" />
                 <span>{{ val.description.moniker }}</span>
               </option>
             </select>
           </div>
           <div class="button-bar">
-            <button type="button" class="primary-btn" @click="submitRedelegation">Submit</button>
-            <button type="button" class="primary-btn" @click="props.func(null, null)">Cancel</button>
+            <button
+              class="primary-btn"
+              type="button"
+              @click="submitRedelegation"
+            >
+              Submit
+            </button>
+            <button
+              class="primary-btn"
+              type="button"
+              @click="props.func(null, null)"
+            >
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -34,25 +50,25 @@
   </PopupModal>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import PopupModal from '@/components/Modals/PopupModal.vue'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { miscSvgList } from '@/helpers/globals'
+<script lang="ts" setup>
+  import { ref } from 'vue'
+  import PopupModal from '@/components/Modals/PopupModal.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { miscSvgList } from '@/helpers/globals'
 
-const props = defineProps<{
-  activeStore: IPseudovuex,
-  currentDelegation: string,
-  selectedValidator: string,
-  func: any
-}>()
-const amount = ref('')
-const selectedValidator = ref(props.selectedValidator)
+  const props = defineProps<{
+    activeStore: IPseudovuex
+    currentDelegation: string
+    selectedValidator: string
+    func: any
+  }>()
+  const amount = ref('')
+  const selectedValidator = ref(props.selectedValidator)
 
-function submitRedelegation () {
-  const finalAmt = Number(amount.value) * 1000000
-  props.func(selectedValidator.value, finalAmt)
-}
+  function submitRedelegation() {
+    const finalAmt = Number(amount.value) * 1000000
+    props.func(selectedValidator.value, finalAmt)
+  }
 </script>
 
 <style lang="scss">

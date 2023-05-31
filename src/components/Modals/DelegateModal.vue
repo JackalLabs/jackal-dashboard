@@ -1,19 +1,25 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      <div class="delegation-modal box" role="dialog" aria-labelledby="delegation-modal-header">
-        <form>  
+      <div
+        aria-labelledby="delegation-modal-header"
+        class="delegation-modal box"
+        role="dialog"
+      >
+        <form>
           <h2 id="delegation-modal-header">Delegate</h2>
-          <p>
-            Current delegation: {{ props.currentDelegation }} $JKL
-          </p>
+          <p>Current delegation: {{ props.currentDelegation }} $JKL</p>
           <div class="form-group">
             <label for="delegation-amount">How much $JKL?</label>
-            <input type="text" id="delegation-amount" v-model="amount">
+            <input id="delegation-amount" v-model="amount" type="text" />
           </div>
           <div class="button-bar">
-            <button class="primary-btn" type="button" @click="submitDelegation">Submit</button>
-            <button class="primary-btn" type="button" @click="props.func(null)">Cancel</button>
+            <button class="primary-btn" type="button" @click="submitDelegation">
+              Submit
+            </button>
+            <button class="primary-btn" type="button" @click="props.func(null)">
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -21,22 +27,20 @@
   </PopupModal>
 </template>
 
-<script setup lang="ts">
-import PopupModal from '@/components/Modals/PopupModal.vue'
-import { ref } from 'vue'
+<script lang="ts" setup>
+  import PopupModal from '@/components/Modals/PopupModal.vue'
+  import { ref } from 'vue'
 
-const props = defineProps<{ currentDelegation: string, func: any }>()
-const amount = ref('')
+  const props = defineProps<{ currentDelegation: string; func: any }>()
+  const amount = ref('')
 
-function submitDelegation () {
-  const final = Number(amount.value) * 1000000
-  props.func(final)
-}
+  function submitDelegation() {
+    const final = Number(amount.value) * 1000000
+    props.func(final)
+  }
 </script>
 
 <style lang="scss">
-
-
   //.registration-modal br {
   //  display: none;
   //}

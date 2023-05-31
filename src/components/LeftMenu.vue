@@ -1,123 +1,133 @@
 <template>
-  <nav class="app-nav" aria-label="Primary">
-      <div class="box">
-        <div class="logo">
-          <JackalLogo />
-        </div>
-        <ul>
-          <li
-            v-for='(item, index) in navItems'
-            :key="index"
-          >
-            <router-link :to="item.path">
-              <span class="icon" aria-hidden="true">
-                <component :is="navSvgList[item.icon]" />
-              </span>
-              <span class="text">{{ item.label }}</span>
-            </router-link>
-          </li>
-          <li>
-            <a href="https://frontier.osmosis.zone/?from=OSMO&to=JKL" target="_blank">
-              <span class="icon" aria-hidden="true">
-                <component :is="miscSvgList.tokens" />
-              </span>
-              <span class="text">Buy Tokens</span>
-            </a>
-          </li>
-          <li>
-            <button @click="toggleLight" aria-label="Light Mode" aria-pressed="false" id="lighttoggle">
-              <span class="icon">
-                <LightModeIcon />
-              </span>
-            </button>
-          </li>
-          <li>
-            <button @click="toggleMenu" aria-pressed="false" id="navtoggle">
-              <span class="icon">
-                <CollapseIcon />
-              </span>
-              <span class="text">Collapse</span>
-            </button>
-          </li>
-        </ul>
+  <nav aria-label="Primary" class="app-nav">
+    <div class="box">
+      <div class="logo">
+        <JackalLogo />
       </div>
+      <ul>
+        <li v-for="(item, index) in navItems" :key="index">
+          <router-link :to="item.path">
+            <span aria-hidden="true" class="icon">
+              <component :is="navSvgList[item.icon]" />
+            </span>
+            <span class="text">{{ item.label }}</span>
+          </router-link>
+        </li>
+        <li>
+          <a
+            href="https://frontier.osmosis.zone/?from=OSMO&to=JKL"
+            target="_blank"
+          >
+            <span aria-hidden="true" class="icon">
+              <component :is="miscSvgList.tokens" />
+            </span>
+            <span class="text">Buy Tokens</span>
+          </a>
+        </li>
+        <li>
+          <button
+            id="lighttoggle"
+            aria-label="Light Mode"
+            aria-pressed="false"
+            @click="toggleLight"
+          >
+            <span class="icon">
+              <LightModeIcon />
+            </span>
+          </button>
+        </li>
+        <li>
+          <router-link to="/legal">
+            <span class="text">Legal</span>
+          </router-link>
+        </li>
+        <li>
+          <button id="navtoggle" aria-pressed="false" @click="toggleMenu">
+            <span class="icon">
+              <CollapseIcon />
+            </span>
+            <span class="text">Collapse</span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </nav>
 </template>
 
-<script setup lang="ts">
-import { onMounted } from "vue";
-import { navOptions } from '@/helpers/listOptions'
-import type { INavOption } from '@/helpers/listOptions'
-import { navSvgList, miscSvgList } from "@/helpers/globals";
+<script lang="ts" setup>
+  import { onMounted } from 'vue'
+  import type { INavOption } from '@/helpers/listOptions'
+  import { navOptions } from '@/helpers/listOptions'
+  import { miscSvgList, navSvgList } from '@/helpers/globals'
 
-import JackalLogo from "@/assets/svg/JackalLogo.vue";
-import CollapseIcon from "@/assets/svg/CollapseIcon.vue";
-import LightModeIcon from "@/assets/svg/LightModeIcon.vue";
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
+  import JackalLogo from '@/assets/svg/JackalLogo.vue'
+  import CollapseIcon from '@/assets/svg/CollapseIcon.vue'
+  import LightModeIcon from '@/assets/svg/LightModeIcon.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const navItems: INavOption[] = [
-  {
-    icon: 'home',
-    label: 'Home',
-    desc: '',
-    path: '/'
-  },
-  ...navOptions
-]
+  const navItems: INavOption[] = [
+    {
+      icon: 'home',
+      label: 'Home',
+      desc: '',
+      path: '/'
+    },
+    ...navOptions
+  ]
 
-function setMenu () {
-  const ourToggle = document.getElementById("navtoggle") as HTMLElement
-  const ourNav = document.getElementsByClassName("app-nav")
-  if (readLocalStorage('navCollapsed') === 'true') {
-    ourToggle.setAttribute('aria-pressed',"true")
-    ourNav[0].classList.add('collapse')
-  } else {
-    // do nothing
+  function setMenu() {
+    const ourToggle = document.getElementById('navtoggle') as HTMLElement
+    const ourNav = document.getElementsByClassName('app-nav')
+    if (readLocalStorage('navCollapsed') === 'true') {
+      ourToggle.setAttribute('aria-pressed', 'true')
+      ourNav[0].classList.add('collapse')
+    } else {
+      // do nothing
+    }
   }
-}
-function toggleMenu () {
-  const ourToggle = document.getElementById("navtoggle") as HTMLElement
-  const ourToggleState = ourToggle.getAttribute("aria-pressed")
-  const ourNav = document.getElementsByClassName("app-nav")
-  if(ourToggleState == "false"){
-    ourToggle.setAttribute('aria-pressed',"true")
-    ourNav[0].classList.add('collapse')
-    writeLocalStorage('navCollapsed', 'true')
-  } else {
-    ourToggle.setAttribute('aria-pressed',"false")
-    ourNav[0].classList.remove('collapse')
-    writeLocalStorage('navCollapsed', 'false')
-  }
-}
 
-function toggleLight () {
-  const ourToggle = document.getElementById("lighttoggle") as HTMLElement;
-  if (document.documentElement.getAttribute("curr-mode") === "light") {
-    document.documentElement.setAttribute("curr-mode", "dark");
-    ourToggle.setAttribute('aria-pressed',"false");
-    props.activeStore.setDarkMode(true)
-    writeLocalStorage('lightMode', 'false')
-  } else {
-    document.documentElement.setAttribute("curr-mode", "light");
-    ourToggle.setAttribute('aria-pressed',"true");
-    props.activeStore.setDarkMode(false)
-    writeLocalStorage('lightMode', 'true')
+  function toggleMenu() {
+    const ourToggle = document.getElementById('navtoggle') as HTMLElement
+    const ourToggleState = ourToggle.getAttribute('aria-pressed')
+    const ourNav = document.getElementsByClassName('app-nav')
+    if (ourToggleState == 'false') {
+      ourToggle.setAttribute('aria-pressed', 'true')
+      ourNav[0].classList.add('collapse')
+      writeLocalStorage('navCollapsed', 'true')
+    } else {
+      ourToggle.setAttribute('aria-pressed', 'false')
+      ourNav[0].classList.remove('collapse')
+      writeLocalStorage('navCollapsed', 'false')
+    }
   }
-}
 
-onMounted(() => {
-  if (!(readLocalStorage('lightMode') === 'true')) {
-    document.documentElement.setAttribute("curr-mode", "dark")
-  } else {
-    document.documentElement.setAttribute("curr-mode", "light")
+  function toggleLight() {
+    const ourToggle = document.getElementById('lighttoggle') as HTMLElement
+    if (document.documentElement.getAttribute('curr-mode') === 'light') {
+      document.documentElement.setAttribute('curr-mode', 'dark')
+      ourToggle.setAttribute('aria-pressed', 'false')
+      props.activeStore.setDarkMode(true)
+      writeLocalStorage('lightMode', 'false')
+    } else {
+      document.documentElement.setAttribute('curr-mode', 'light')
+      ourToggle.setAttribute('aria-pressed', 'true')
+      props.activeStore.setDarkMode(false)
+      writeLocalStorage('lightMode', 'true')
+    }
   }
-  setMenu()
-})
+
+  onMounted(() => {
+    if (!(readLocalStorage('lightMode') === 'true')) {
+      document.documentElement.setAttribute('curr-mode', 'dark')
+    } else {
+      document.documentElement.setAttribute('curr-mode', 'light')
+    }
+    setMenu()
+  })
 </script>
-
 
 <style lang="scss">
 // TODO - remove after airdrop

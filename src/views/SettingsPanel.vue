@@ -60,79 +60,87 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import type { Ref } from 'vue'
-import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
-import { FileIo } from 'jackal.js'
-import { providerVersions } from '@/helpers/globals'
-import { readLocalStorage, resetLocalStorage, writeLocalStorage } from '@/helpers/util'
-import type { IMiner } from 'jackal.js/dist/interfaces'
-import type { IRnsOwnedHashMap } from 'jackal.js/dist/interfaces'
+<script lang="ts" setup>
+  import type { Ref } from 'vue'
+  import { onMounted, ref } from 'vue'
+  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+  import { FileIo } from 'jackal.js'
+  import { providerVersions } from '@/helpers/globals'
+  import {
+    readLocalStorage,
+    resetLocalStorage,
+    writeLocalStorage
+  } from '@/helpers/util'
+  import type { IMiner, IRnsOwnedHashMap } from 'jackal.js'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-interface IDataStore {
-  loadDone: Ref<boolean>
-  rns: string
-  provider: string
-  verifiedProviders: Ref<IMiner[]>
-  ownedRns: Ref<IRnsOwnedHashMap>
-}
-
-const data: IDataStore = {
-  loadDone: ref(false),
-  rns: readLocalStorage('defaultRns') || '',
-  provider: readLocalStorage('defaultProvider') || '',
-  verifiedProviders: ref([]),
-  ownedRns: ref({})
-}
-
-function save (): void {
-  resetLocalStorage()
-  if (data.rns.length) {
-    props.activeStore.setPrimaryRns(data.rns)
-    writeLocalStorage('defaultRns', data.rns)
+  interface IDataStore {
+    loadDone: Ref<boolean>
+    rns: string
+    provider: string
+    verifiedProviders: Ref<IMiner[]>
+    ownedRns: Ref<IRnsOwnedHashMap>
   }
-  if (data.provider.length) {
-    props.activeStore.globalFileIo.forceProvider({
-      address: '',
-      ip: data.provider,
-      totalspace: '',
-      burnedContracts: '',
-      creator: '',
-      keybaseIdentity: '',
-      authClaimers: []
+
+  const data: IDataStore = {
+    loadDone: ref(false),
+    rns: readLocalStorage('defaultRns') || '',
+    provider: readLocalStorage('defaultProvider') || '',
+    verifiedProviders: ref([]),
+    ownedRns: ref({})
+  }
+
+  function save(): void {
+    resetLocalStorage()
+    if (data.rns.length) {
+      props.activeStore.setPrimaryRns(data.rns)
+      writeLocalStorage('defaultRns', data.rns)
+    }
+    if (data.provider.length) {
+      if (!props.activeStore.globalFileIo) {
+        throw new Error('Wallet must be connected first!')
+      }
+      props.activeStore.globalFileIo.forceProvider({
+        address: '',
+        ip: data.provider,
+        totalspace: '',
+        burnedContracts: '',
+        creator: '',
+        keybaseIdentity: '',
+        authClaimers: []
+      })
+      writeLocalStorage('defaultProvider', data.provider)
+    }
+    triggerAlertsEvent('Changes Saved!', false)
+  }
+
+  async function buildProviderList(): Promise<IMiner[]> {
+    const { verified } = await FileIo.checkProviders(
+      props.activeStore.globalWallet,
+      providerVersions
+    )
+    return verified
+  }
+
+  async function buildSortedProviders() {
+    const base = await buildProviderList()
+    return base.sort((a: IMiner, b: IMiner) => {
+      return a.ip.toLowerCase().localeCompare(b.ip.toLowerCase())
     })
-    writeLocalStorage('defaultProvider', data.provider)
   }
-  triggerAlertsEvent('Changes Saved!', false)
-}
-async function buildProviderList (): Promise<IMiner[]> {
-  const { verified } = await FileIo.checkProviders(
-    props.activeStore.globalWallet,
-    providerVersions
-  )
-  return verified
-}
-async function buildSortedProviders () {
-  const base = await buildProviderList()
-  return base.sort((a: IMiner, b: IMiner) => {
-    return a.ip.toLowerCase().localeCompare(b.ip.toLowerCase())
-  })
-}
 
-onMounted(async () => {
-  triggerLoadingEvent('Loading Settings Management')
-  const names = props.activeStore.getAllOwnedRnsNames()
-  const providers = buildSortedProviders()
-  data.verifiedProviders.value = await providers
-  data.ownedRns.value = await names
-  data.loadDone.value = true
-  triggerLoadingEvent()
-})
+  onMounted(async () => {
+    triggerLoadingEvent('Loading Settings Management')
+    const names = props.activeStore.getAllOwnedRnsNames()
+    const providers = buildSortedProviders()
+    data.verifiedProviders.value = await providers
+    data.ownedRns.value = await names
+    data.loadDone.value = true
+    triggerLoadingEvent()
+  })
 </script>
 
 <style lang="scss"></style>
