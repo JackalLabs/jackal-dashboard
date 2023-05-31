@@ -41,8 +41,10 @@
 
 .disclosure-content ul li button,
 .disclosure-container .disclosure-container ul li button {
-  padding: 0.5em;
-  white-space: nowrap;
+ padding:.5em;
+ white-space: nowrap;
+ border:none;
+ outline:none;
 }
 
 .disclosure-content ul li button svg,

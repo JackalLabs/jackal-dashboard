@@ -1,17 +1,18 @@
 <template>
-  <div class="card">
+  <div class="staking-card">
     <h2>{{ props.panelLabel }}</h2>
-    <p>
-      <span class="big">{{ condenseLargeNumbers(props.jklAmount) }}</span>
-      $JKL
-    </p>
+    <p><span class="big">{{ condenseLargeNumbers(props.jklAmount) }}</span><span class="bright"> $JKL</span></p>
     <p>
       <span class="dollar-value">${{ jklToUsd() }}</span>
     </p>
     <div class="button-bar">
-      <button v-if="props.func" @click="props.func()">
-        {{ props.buttonLabel }}
-      </button>
+        <button
+          v-if="props.func"
+          @click="props.func()"
+          class="primary-btn"
+        >
+          {{ props.buttonLabel }}
+        </button>
     </div>
   </div>
 </template>
@@ -36,72 +37,82 @@
   }
 </script>
 
-<style lang="scss">
-  // .card {
-  //   h2.card {}
-  //   p.token-amount {}
-  //   p.token-amount {}
-  //   .button-bar {}
-  // }
+<style lang="scss" >
+// .tiles.staking .staking-card {
+//   h2.tiles.staking .staking-card {}
+//   p.token-amount {}
+//   p.token-amount {}
+//   .button-bar {}
+// }
 
-  .tile {
-    border: none;
-  }
+.tiles.staking .tile {border:none;}
 
-  .card {
-    position: relative;
-    text-align: left;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    background: #197171;
-    color: var(--clr-white);
-    height: 100%;
-    line-height: 1;
-    vertical-align: baseline;
-  }
+.tiles.staking .staking-card {
+  position:relative;
+  text-align:left;
+  padding:2em;
+  background: var(--clr-black-rich);
+	border: 2px solid transparent;
+  border-radius:1rem;
+  height:100%;
+  line-height: 1.5;
+  vertical-align: baseline;
+  min-width:300px;
+}
+[curr-mode="light"] .tiles.staking .staking-card {
+background:none;
+border:1px solid var(--clr-independence);
+}
+.tiles.staking .staking-card h2,
+.tiles.staking .staking-card p {
+  padding:0;
+  margin:0 0 .5em;
+  font-size:18px;
+  font-size:1.125rem;
+  line-height: 1;
+  border:none;
+  color:var(--clr-gray-lavendar);
+  font-weight:100;
+  letter-spacing: .5px;
+}
+[curr-mode="light"] .tiles.staking .staking-card h2,
+[curr-mode="light"] .tiles.staking .staking-card p {color:var(--clr-app-bg)}
 
-  .card h2,
-  .card p {
-    padding: 0;
-    margin: 0;
-    font-size: 18px;
-    font-size: 1.125rem;
-    line-height: 1;
-    border: none;
-  }
+.tiles.staking .staking-card h2 {font-weight:100;font-family:"Gill Sans", sans-serif;}
+.tiles.staking .staking-card p span.big {
+  font-weight:600;
+  font-size:30px;
+  color:var(--clr-white);
+}
+[curr-mode="light"] .tiles.staking .staking-card p span.big {color:var(--clr-app-bg)}
 
-  .card p span.big {
-    font-weight: 600;
-    font-size: 30px;
-  }
 
-  .button-bar {
-    display: block;
-    text-align: right;
-  }
+.tiles.staking .staking-card p span.bright {
+  color:var(--clr-white);
+  margin-left:6px;
+}
+[curr-mode="light"] .tiles.staking .staking-card p span.bright {
+  color:var(--clr-app-bg);
+ 
+}
 
-  .card button {
-    color: inherit;
-    border: 2px solid currentColor;
-    outline-color: transparent;
-    padding: 0.25em 1em;
-    border-radius: 7px;
-    box-shadow: 0px 0px 0px #0000;
-    transition: 0.4s;
-  }
 
-  .card button:hover,
-  .card button:focus {
-    background: inherit;
-    box-shadow: 0px 0px 25px #ccc;
-  }
+.tiles.staking .tile:nth-child(2) .staking-card {
+  background:var(--clr-blue-royal);
+}
+[curr-mode="light"] .tiles.staking .tile:nth-child(2) .staking-card{ background:none; } 
 
-  .tile:nth-child(2) .card {
-    background: var(--clr-blue-cerulean);
-  }
-
-  .tile:nth-child(3) .card {
-    background: var(--clr-white);
-    color: var(--clr-app-bg);
-  }
+.tiles.staking .tile:nth-child(2) .staking-card button {
+  background:var(--clr-blue-cerulean);
+  padding-right:2em;
+  padding-left:2em;
+  border-radius:.5em;
+}
+.tiles.staking .staking-card button:hover,
+.tiles.staking .staking-card button:focus {
+  outline:2px solid var(--clr-white);
+}
+.tiles.staking .staking-card .primary-btn {
+  color:var(--clr-white); 
+}
 </style>

@@ -101,13 +101,16 @@ caption {
   white-space: nowrap;
 }
 
+.files-table th svg {width:20px; height:auto; }
+.files-table th button {white-space:nowrap}
 .files-table tbody .svg svg {
   width: 50px;
   height: auto;
 }
 
 .files-table .tooltip-toggle {
-  position: relative;
+    position: relative;
+    border:none;
 }
 
 .files-table .tooltip-container {
@@ -122,9 +125,10 @@ caption {
   transition: opacity 0.25s ease;
 }
 
-[curr-mode='light'] .files-table .tooltip-container {
-  background: var(--clr-white);
-  color: var(--clr-nav-bg);
+[curr-mode="light"] .files-table .tooltip-container {
+    background:var(--clr-white);
+    color:var(--clr-nav-bg);
+    border:none;
 }
 
 .files-table .tooltip-toggle:hover .tooltip-container,
@@ -154,8 +158,9 @@ caption {
 }
 
 .files-table .disclosure-toggle {
-  transition: 0.3s ease;
-}
+transition:.3s ease;
+border:none;
+    }
 
 .files-table .disclosure-container {
   position: absolute;

@@ -2,11 +2,12 @@
 /************** TABS **********************/
 /******************************************/
 
-ul[role='tablist'] {
-  display: flex;
-  width: 100%;
-  padding: 0;
-  margin: 0;
+ul[role="tablist"] {
+  display:flex;
+  width:100%;
+  padding:0;
+  margin:0;
+  border-left:1px solid var(--clr-blue-tiffany);
 }
 
 [role='tablist'] > li {
@@ -60,10 +61,9 @@ ul[role='tablist'] {
   border: 1px solid var(--clr-blue-tiffany);
 }
 
-[role='tablist'] button[aria-selected='true'] {
-  background: none;
-  border-top: 1px solid var(--clr-blue-tiffany);
-  border-left: 1px solid var(--clr-blue-tiffany);
+[role="tablist"] button[aria-selected="true"]{
+  background:none;
+  border-top:1px solid var(--clr-blue-tiffany);
 }
 
 [curr-mode='light'] [role='tablist'] button[aria-selected='true'] {
