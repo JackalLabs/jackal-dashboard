@@ -160,6 +160,7 @@ export default class PStore implements IPseudovuex {
       this.selectedWallet = ''
     } else {
       await this.globalWallet.convertToFullWallet({ selectedWallet: selection, ...config[deployMode] })
+      this.globalFileIo = await this.globalWallet.makeFileIoHandler(providerVersions)
       writeLocalStorage('selectedWallet', selection)
       this.selectedWallet = selection
     }

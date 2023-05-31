@@ -15,7 +15,7 @@
         </li>
         <li>
           <a
-            href="https://frontier.osmosis.zone/?from=OSMO&to=JKL"
+            href="https://app.osmosis.zone/?from=OSMO&to=JKL"
             target="_blank"
           >
             <span aria-hidden="true" class="icon">
@@ -318,7 +318,7 @@
 
 [curr-mode="light"] .app-nav a[aria-current] {
   color: var(--clr-app-bg);
-  
+
 }
 
 /*******************************/
