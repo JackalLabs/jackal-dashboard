@@ -1,47 +1,51 @@
-.disclosure-container {}
-.disclosure-toggle {}
+.disclosure-container {
+}
 
-.disclosure-container {position:relative;}
+.disclosure-toggle {
+}
+
+.disclosure-container {
+  position: relative;
+}
 
 .disclosure-content,
 .disclosure-container .disclosure-container {
   /* NOTE - TODO THIS (.disclosure-container .disclosure-container) IS A WORK AROUND AND SHOULD BE CORRECTED */
-  position:absolute;
-  top:3em;
-  right:0;
-  background:var(--clr-nav-bg);
-  border:1px solid #3b4e6f;
-  padding:1em;
-  z-index:9;
+  position: absolute;
+  top: 3em;
+  right: 0;
+  background: var(--clr-nav-bg);
+  border: 1px solid #3b4e6f;
+  padding: 1em;
+  z-index: 9;
 }
-[curr-mode="light"] .disclosure-content,
-[curr-mode="light"] .disclosure-container .disclosure-container {
-  background:var(--clr-white);
+
+[curr-mode='light'] .disclosure-content,
+[curr-mode='light'] .disclosure-container .disclosure-container {
+  background: var(--clr-white);
 }
 
 .disclosure-content > ul,
 .disclosure-container .disclosure-container > ul {
-  padding:0;
-  margin:0;
-  width:100%;
+  padding: 0;
+  margin: 0;
+  width: 100%;
 }
 
-.disclosure-content ul li ,
+.disclosure-content ul li,
 .disclosure-container .disclosure-container ul li {
-  text-align:left;
-  list-style-type:none;
-  width:100%;
+  text-align: left;
+  list-style-type: none;
+  width: 100%;
 }
 
 .disclosure-content ul li button,
 .disclosure-container .disclosure-container ul li button {
- padding:.5em;
- white-space: nowrap;
-
+  padding: 0.5em;
+  white-space: nowrap;
 }
 
 .disclosure-content ul li button svg,
-.disclosure-container .disclosure-container ul li button svg{
- margin-right:.5em;
-
+.disclosure-container .disclosure-container ul li button svg {
+  margin-right: 0.5em;
 }

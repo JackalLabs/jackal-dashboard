@@ -2,72 +2,74 @@
 /************** TABS **********************/
 /******************************************/
 
-ul[role="tablist"] {
-  display:flex;
-  width:100%;
-  padding:0;
-  margin:0;
+ul[role='tablist'] {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  margin: 0;
 }
 
-[role="tablist"] > li {
-  list-style-type:none;
-  display:inline-block;
-  flex:0 0 auto;
-  margin-right:1px;
+[role='tablist'] > li {
+  list-style-type: none;
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-right: 1px;
 }
 
-[role="tablist"] > li.spacer {
+[role='tablist'] > li.spacer {
   /* must be present - fills end of tab list but not forcing a background on the container.
    because hover, focus, or active states remove background. */
-  flex:1 1 1px; 
-  background-color:var(--clr-blue-tiffany);
+  flex: 1 1 1px;
+  background-color: var(--clr-blue-tiffany);
 }
 
-[role="tablist"] button {
+[role='tablist'] button {
   /* should not be a primary button class */
-  display:inline-block;
-  width:auto;
-  vertical-align:middle;
-  padding: .5rem 2rem;
+  display: inline-block;
+  width: auto;
+  vertical-align: middle;
+  padding: 0.5rem 2rem;
   margin: 0;
-  border-radius: 0;  
+  border-radius: 0;
   color: var(--clr-white);
   font-weight: bold;
-  border:1px solid transparent;
-  background-color:var(--clr-blue-tiffany);
+  border: 1px solid transparent;
+  background-color: var(--clr-blue-tiffany);
 }
 
-[role="tablist"] button .icon{
-  display:inline-block;
-  width:auto;
-  vertical-align:middle;
+[role='tablist'] button .icon {
+  display: inline-block;
+  width: auto;
+  vertical-align: middle;
 }
 
-[role="tablist"] button h2 {
-  display:inline-block;
-  width:auto;
-  vertical-align:middle;
-  margin:0; 
-  padding:0 0 0 .5em;
+[role='tablist'] button h2 {
+  display: inline-block;
+  width: auto;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0 0 0 0.5em;
 }
 
-[role="tablist"] button:focus {
-  position:relative;
+[role='tablist'] button:focus {
+  position: relative;
 }
 
-[role="tablist"] button:hover {
+[role='tablist'] button:hover {
   cursor: pointer;
   border: 1px solid var(--clr-blue-tiffany);
 }
 
-[role="tablist"] button[aria-selected="true"]{
-  background:none;
-  border-top:1px solid var(--clr-blue-tiffany);
-  border-left:1px solid var(--clr-blue-tiffany);
+[role='tablist'] button[aria-selected='true'] {
+  background: none;
+  border-top: 1px solid var(--clr-blue-tiffany);
+  border-left: 1px solid var(--clr-blue-tiffany);
 }
 
-[curr-mode="light"] [role="tablist"] button[aria-selected="true"]{
-  color:var(--clr-app-bg);
+[curr-mode='light'] [role='tablist'] button[aria-selected='true'] {
+  color: var(--clr-app-bg);
 }
 
-[role="tabpanel"] button {width:auto}
+[role='tabpanel'] button {
+  width: auto;
+}

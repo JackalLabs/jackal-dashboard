@@ -138,11 +138,11 @@
 </template>
 
 <style scoped>
-#bg,
-#stars,
-#clouds,
-#main-circle,
-#moon-accents {
-  transition: all 0.3s ease-out;
-}
+  #bg,
+  #stars,
+  #clouds,
+  #main-circle,
+  #moon-accents {
+    transition: all 0.3s ease-out;
+  }
 </style>

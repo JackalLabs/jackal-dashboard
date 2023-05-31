@@ -1,9 +1,6 @@
 <template>
-  <div
-    class="disclosure-content"
-    tabindex="-1"
-  >
-    <transition name="fade" appear>
+  <div class="disclosure-content" tabindex="-1">
+    <transition appear name="fade">
       <ul class="dropdown">
         <li
           v-for="(item, index) in props.menuItems"
@@ -12,7 +9,7 @@
           @click="handleSelected(item.func)"
         >
           <button type="button">
-            <component v-if="item.svg" :is="allSvgList[item.svg]"/>
+            <component :is="allSvgList[item.svg]" v-if="item.svg" />
             <span> {{ item.label }} </span>
           </button>
         </li>
@@ -21,18 +18,18 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { allSvgList } from '@/helpers/globals'
-import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
+<script lang="ts" setup>
+  import { allSvgList } from '@/helpers/globals'
+  import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
 
-const props = defineProps<{ menuItems: IOptionsMenuItem[] }>()
+  const props = defineProps<{ menuItems: IOptionsMenuItem[] }>()
 
-const emit = defineEmits(['selectFunc'])
+  const emit = defineEmits(['selectFunc'])
 
-const handleSelected = (selected: any) => {
-  console.log('selected', selected)
-  emit('selectFunc', selected)
-}
+  const handleSelected = (selected: any) => {
+    console.log('selected', selected)
+    emit('selectFunc', selected)
+  }
 </script>
 
 <style lang="scss"></style>

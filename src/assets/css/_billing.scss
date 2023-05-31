@@ -1,24 +1,37 @@
 .app-container h1,
-.app-container h2 {padding-left:.25em;}
-input + .slider.round {outline:2px solid #0000;}
+.app-container h2 {
+  padding-left: 0.25em;
+}
 
-input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
+input + .slider.round {
+  outline: 2px solid #0000;
+}
 
-[curr-mode="light"] input + .slider.round  {opacity:.5}
-[curr-mode="light"] input:focus + .slider.round {outline:2px solid var(--clr-app-bg) !important; opacity:1;}
+input:focus + .slider.round {
+  outline: 2px solid var(--clr-white) !important;
+}
 
-.pricing-container .price-options.tiles .box > h2 + p + .group ul li {}
+[curr-mode='light'] input + .slider.round {
+  opacity: 0.5;
+}
 
-.price-options.tiles>.box {
+[curr-mode='light'] input:focus + .slider.round {
+  outline: 2px solid var(--clr-app-bg) !important;
+  opacity: 1;
+}
+
+.pricing-container .price-options.tiles .box > h2 + p + .group ul li {
+}
+
+.price-options.tiles > .box {
   flex: 1 1 20%;
   position: relative;
   border: none;
   text-align: left;
-  padding:1em;
+  padding: 1em;
   /* saves room for size/ price/ and cta */
   padding-bottom: 8em;
 }
-
 
 .pricing-container .tiles h2 {
   letter-spacing: 3px;
@@ -28,12 +41,13 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
   margin: 1em auto;
 }
 
-.pricing-container p {}
+.pricing-container p {
+}
 
 .pricing-container ul {
   padding: 0 0 0 1em;
-  text-align:center;
-  list-style-type:none;
+  text-align: center;
+  list-style-type: none;
 }
 
 .pricing-container .tiles li {
@@ -41,10 +55,10 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
   // list-style-type: none;
   // display: inline-block;
   width: auto;
-  text-align:left;
+  text-align: left;
 }
 
-.pricing-container .tiles li+li {
+.pricing-container .tiles li + li {
   // margin-left: 1em;
   // padding-left: 1em;
   // border-left: 1px solid var(--clr-blue-cadet)
@@ -59,35 +73,39 @@ input:focus + .slider.round {outline:2px solid var(--clr-white) !important;}
 
 .pricing-container .cta {
   background: none;
-  outline:2px solid #0000;
-}
-.pricing-container .cta:focus {
-  box-shadow:none;
-  outline:2px solid var(--clr-white);
+  outline: 2px solid #0000;
 }
 
-[curr-mode="light"] .pricing-container .cta {
+.pricing-container .cta:focus {
+  box-shadow: none;
+  outline: 2px solid var(--clr-white);
+}
+
+[curr-mode='light'] .pricing-container .cta {
   color: var(--clr-teal);
 }
-[curr-mode="light"] .pricing-container .cta:focus {
-  outline:2px solid var(--clr-app-bg);
+
+[curr-mode='light'] .pricing-container .cta:focus {
+  outline: 2px solid var(--clr-app-bg);
 }
 
 .pricing-container .box:nth-of-type(4) .cta {
-  background: #008A8A;
-  color: var(--clr-white)
+  background: #008a8a;
+  color: var(--clr-white);
 }
 
 button.renew {
-  padding:.25rem .75em;
-  border:1px solid var(--clr-blue-tiffany);
-  float:right;
-  border-radius:.15em;
+  padding: 0.25rem 0.75em;
+  border: 1px solid var(--clr-blue-tiffany);
+  float: right;
+  border-radius: 0.15em;
   position: relative;
-  top:-3em;
-  right:1.5rem;
-  transition:.3s ease;
+  top: -3em;
+  right: 1.5rem;
+  transition: 0.3s ease;
 }
 
 button.renew:focus,
-button.renew:hover {background:var(--clr-blue-tiffany)}
+button.renew:hover {
+  background: var(--clr-blue-tiffany);
+}

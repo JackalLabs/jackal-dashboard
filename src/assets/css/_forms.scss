@@ -1,43 +1,50 @@
-
 form h2,
 form h3,
 form h4 {
-  padding:1em 0;
-  margin:0;
+  padding: 1em 0;
+  margin: 0;
 }
 
 form .form-group {
   display: block;
-  margin:0 0 1em;
+  margin: 0 0 1em;
 }
 
 form .form-group label {
   display: block;
-  padding: .5em 0
+  padding: 0.5em 0;
 }
+
 form .form-group select,
-form .form-group input[type="text"],
+form .form-group input[type='text'],
 form .form-group textarea {
   display: block;
   width: 100%;
   background: var(--clr-independence);
-  border-radius: .25em;
-  color:var(--clr-white);
-  padding:.25em;
-  border:none;
+  border-radius: 0.25em;
+  color: var(--clr-white);
+  padding: 0.25em;
+  border: none;
 }
 
-[curr-mode="light"] form .form-group select,
-[curr-mode="light"] form .form-group input[type="text"],
-[curr-mode="light"] form .form-group textarea {
-  background:var(--clr-gray-lavendar);
-  color:var(--clr-app-bg);
+[curr-mode='light'] form .form-group select,
+[curr-mode='light'] form .form-group input[type='text'],
+[curr-mode='light'] form .form-group textarea {
+  background: var(--clr-gray-lavendar);
+  color: var(--clr-app-bg);
 }
 
 .button-bar {
- text-align:right;
- display:block;
+  text-align: right;
+  display: block;
 }
-.button-bar button {background:var(--clr-blue-tiffany); color:var(--clr-app-bg)}
+
+.button-bar button {
+  background: var(--clr-blue-tiffany);
+  color: var(--clr-app-bg);
+}
+
 .button-bar button + button,
-.button-bar button + button {margin-left:1em; }
+.button-bar button + button {
+  margin-left: 1em;
+}
