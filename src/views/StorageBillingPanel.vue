@@ -36,58 +36,58 @@
 </template>
 
 <script lang="ts" setup>
-import StoragePricingTile from '@/components/Tiles/StoragePricingTile.vue'
-import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import { storagePricingOptions } from '@/helpers/listOptions'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { Ref } from 'vue'
-import { onMounted, ref } from 'vue'
-import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
-import { formatFileSize } from '@/helpers/util'
-import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+  import StoragePricingTile from '@/components/Tiles/StoragePricingTile.vue'
+  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+  import { storagePricingOptions } from '@/helpers/listOptions'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import type { Ref } from 'vue'
+  import { onMounted, ref } from 'vue'
+  import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
+  import { formatFileSize } from '@/helpers/util'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-interface IDataStore {
-  topBarElements: string[]
-  isLedger: Ref<boolean>
-}
-
-const data: IDataStore = {
-  topBarElements: ['storagePricing'],
-  isLedger: ref(false)
-}
-
-async function renewPlan () {
-  if (!props.activeStore.globalFileIo) {
-    const errMsg = 'Wallet must be connected first!'
-    triggerAlertsEvent(errMsg, true)
-    throw new Error(errMsg)
+  interface IDataStore {
+    topBarElements: string[]
+    isLedger: Ref<boolean>
   }
-  triggerLoadingEvent('Renewing Storage Plan')
-  const modifier = 3000000000000
-  await props.activeStore
-    .purchaseStorage(
-      props.activeStore.getStorageBilling() ? 12 : 1,
-      props.activeStore.usage.spaceAvailable / modifier
-    )
-    .catch((err) => {
-      console.warn(err)
-      triggerLoadingEvent()
-      return false
-    })
-  triggerLoadingEvent()
-}
 
-onMounted(async () => {
-  while (!props.activeStore) {
-    /** continue */
+  const data: IDataStore = {
+    topBarElements: ['storagePricing'],
+    isLedger: ref(false)
   }
-  await props.activeStore.setUsage()
-  if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
-    data.isLedger.value = true
+
+  async function renewPlan() {
+    if (!props.activeStore.globalFileIo) {
+      const errMsg = 'Wallet must be connected first!'
+      triggerAlertsEvent(errMsg, true)
+      throw new Error(errMsg)
+    }
+    triggerLoadingEvent('Renewing Storage Plan')
+    const modifier = 3000000000000
+    await props.activeStore
+      .purchaseStorage(
+        props.activeStore.getStorageBilling() ? 12 : 1,
+        props.activeStore.usage.spaceAvailable / modifier
+      )
+      .catch((err) => {
+        console.warn(err)
+        triggerLoadingEvent()
+        return false
+      })
+    triggerLoadingEvent()
   }
-})
+
+  onMounted(async () => {
+    while (!props.activeStore) {
+      /** continue */
+    }
+    await props.activeStore.setUsage()
+    if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
+      data.isLedger.value = true
+    }
+  })
 </script>
 
 <style lang="scss"></style>

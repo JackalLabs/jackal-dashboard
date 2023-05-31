@@ -15,11 +15,11 @@
           </p>
           <div class="form-group">
             <label for="registration-name">What Name?</label>
-            <input id="registration-name" v-model="rnsValues.name"/>
+            <input id="registration-name" v-model="rnsValues.name" />
           </div>
           <div class="form-group">
             <label for="registration-years">For How Many Years?</label>
-            <input id="registration-years" v-model="rnsValues.years"/>
+            <input id="registration-years" v-model="rnsValues.years" />
           </div>
           <div class="button-bar">
             <button
@@ -40,107 +40,107 @@
 </template>
 
 <script lang="ts" setup>
-import PopupModal from '@/components/Modals/PopupModal.vue'
-import type { IRnsRegistrationItem } from 'jackal.js'
+  import PopupModal from '@/components/Modals/PopupModal.vue'
+  import type { IRnsRegistrationItem } from 'jackal.js'
 
-const props = defineProps<{ func: any }>()
+  const props = defineProps<{ func: any }>()
 
-interface IRnsValuesData {
-  name: string
-  years: string
-}
-
-const rnsValues: IRnsValuesData = {
-  name: '',
-  years: ''
-}
-
-function submitRegistration () {
-  const final: IRnsRegistrationItem = {
-    nameToRegister: sanitizeRnsPurchase(rnsValues.name),
-    yearsToRegister: Number(rnsValues.years) || 1,
-    data: '{}'
+  interface IRnsValuesData {
+    name: string
+    years: string
   }
-  props.func(final)
-}
 
-function sanitizeRnsPurchase (rns: string) {
-  const cleanRns = rns.replace(/ /g, '_').replace(/[^\w-]/g, '')
-  return cleanRns
-}
+  const rnsValues: IRnsValuesData = {
+    name: '',
+    years: ''
+  }
+
+  function submitRegistration() {
+    const final: IRnsRegistrationItem = {
+      nameToRegister: sanitizeRnsPurchase(rnsValues.name),
+      yearsToRegister: Number(rnsValues.years) || 1,
+      data: '{}'
+    }
+    props.func(final)
+  }
+
+  function sanitizeRnsPurchase(rns: string) {
+    const cleanRns = rns.replace(/ /g, '_').replace(/[^\w-]/g, '')
+    return cleanRns
+  }
 </script>
 
 <style lang="scss">
-.registration-modal br {
-  display: none;
-}
+  .registration-modal br {
+    display: none;
+  }
 
-.registration-modal {
-  display: block;
-  width: auto;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translateX(-50%) translateY(-50%);
-  padding: 1rem;
-}
+  .registration-modal {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    padding: 1rem;
+  }
 
-.registration-modal form {
-  background: var(--clr-independence);
-  color: var(--clr-white);
-  padding: 1rem;
-  border-radius: 0.5rem;
-  height: auto;
-  width: auto;
-}
+  .registration-modal form {
+    background: var(--clr-independence);
+    color: var(--clr-white);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    height: auto;
+    width: auto;
+  }
 
-.registration-modal form label {
-  display: block;
-  width: 100%;
-  margin: 0 0 0.5rem;
-}
+  .registration-modal form label {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.5rem;
+  }
 
-.registration-modal form input {
-  display: block;
-  width: 100%;
-  background: var(--clr-independence);
-  border: 2px solid var(--clr-white);
-  transition: 0.25s;
-  color: var(--clr-white);
-  border-radius: 0.25rem;
-  padding: 0 0.5rem;
-  margin: 0 0 1rem;
-}
+  .registration-modal form input {
+    display: block;
+    width: 100%;
+    background: var(--clr-independence);
+    border: 2px solid var(--clr-white);
+    transition: 0.25s;
+    color: var(--clr-white);
+    border-radius: 0.25rem;
+    padding: 0 0.5rem;
+    margin: 0 0 1rem;
+  }
 
-.registration-modal form button {
-  background: var(--clr-teal);
-  color: var(--clr-white);
-  padding: 0.5rem 1rem;
-  display: inline-block;
-  border-radius: 0.25rem;
-  border: 2px solid #0000;
-  transition: 0s;
-}
+  .registration-modal form button {
+    background: var(--clr-teal);
+    color: var(--clr-white);
+    padding: 0.5rem 1rem;
+    display: inline-block;
+    border-radius: 0.25rem;
+    border: 2px solid #0000;
+    transition: 0s;
+  }
 
-.registration-modal form button + button {
-  margin-left: 0.5rem;
-}
+  .registration-modal form button + button {
+    margin-left: 0.5rem;
+  }
 
-.registration-modal form button:focus {
-  box-shadow: none;
-  border-color: var(--clr-white);
-  transition: 0.25s;
-}
+  .registration-modal form button:focus {
+    box-shadow: none;
+    border-color: var(--clr-white);
+    transition: 0.25s;
+  }
 
-.registration-modal form input:focus,
-.registration-modal form input:hover {
-  background-color: var(--clr-white);
-  border-color: var(--clr-white);
-  color: var(--clr-app-bg);
-  outline: none;
-  box-shadow: none;
-}
+  .registration-modal form input:focus,
+  .registration-modal form input:hover {
+    background-color: var(--clr-white);
+    border-color: var(--clr-white);
+    color: var(--clr-app-bg);
+    outline: none;
+    box-shadow: none;
+  }
 </style>

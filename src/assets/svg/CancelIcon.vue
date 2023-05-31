@@ -16,7 +16,7 @@
     </g>
     <defs>
       <clipPath id="clip0_2_941">
-        <rect height="8" width="8"/>
+        <rect height="8" width="8" />
       </clipPath>
     </defs>
   </svg>

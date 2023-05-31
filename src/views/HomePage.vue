@@ -1,6 +1,6 @@
 <template>
   <div class="template-container">
-    <TopInfoBar :activeStore="props.activeStore" :components="[]"/>
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
     <div class="main-container">
       <main>
         <h1>Dashboard</h1>
@@ -20,135 +20,135 @@
 </template>
 
 <script lang="ts" setup>
-import HomePageTile from '@/components/Tiles/HomePageTile.vue'
-import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import type { INavOption } from '@/helpers/listOptions'
-import { navOptions } from '@/helpers/listOptions'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import HomePageTile from '@/components/Tiles/HomePageTile.vue'
+  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+  import type { INavOption } from '@/helpers/listOptions'
+  import { navOptions } from '@/helpers/listOptions'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const tileItems: INavOption[] = [
-  ...navOptions,
-  {
-    icon: 'bill',
-    label: 'Billing',
-    desc: '',
-    path: '/billing'
-  },
-  {
-    icon: 'settings',
-    label: 'Settings',
-    desc: '',
-    path: '/settings'
-  },
-  {
-    icon: 'scrt',
-    label: 'SCRT Airdrop',
-    desc: '',
-    path: '/airdrop'
-  }
-]
+  const tileItems: INavOption[] = [
+    ...navOptions,
+    {
+      icon: 'bill',
+      label: 'Billing',
+      desc: '',
+      path: '/billing'
+    },
+    {
+      icon: 'settings',
+      label: 'Settings',
+      desc: '',
+      path: '/settings'
+    },
+    {
+      icon: 'scrt',
+      label: 'SCRT Airdrop',
+      desc: '',
+      path: '/airdrop'
+    }
+  ]
 </script>
 
 <style lang="scss">
-/*  pattern:  .tiles.home > li > a > .icon + .text {} */
+  /*  pattern:  .tiles.home > li > a > .icon + .text {} */
 
-.app-container .tiles.home > li.tile {
-  padding: 0;
-  flex: 0 0 23%;
-  border-color: transparent;
-  background: transparent;
-}
+  .app-container .tiles.home > li.tile {
+    padding: 0;
+    flex: 0 0 23%;
+    border-color: transparent;
+    background: transparent;
+  }
 
-.tiles.home a {
-  display: block;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  padding: 1px 1px 0 1px;
-}
+  .tiles.home a {
+    display: block;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    padding: 1px 1px 0 1px;
+  }
 
-.tiles.home a .icon {
-  display: block;
-  padding: 2rem 0;
-  border-top-left-radius: 0.5rem;
-  border-top-right-radius: 0.5rem;
-  text-align: center;
-}
+  .tiles.home a .icon {
+    display: block;
+    padding: 2rem 0;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    text-align: center;
+  }
 
-.tiles.home a .icon svg {
-  width: 3rem;
-  height: 3rem;
-  display: inline-block;
-}
+  .tiles.home a .icon svg {
+    width: 3rem;
+    height: 3rem;
+    display: inline-block;
+  }
 
-.tiles.home a .text {
-  display: block;
-  outline: none;
-  padding: 0.5rem 1rem;
-  text-align: left;
-}
+  .tiles.home a .text {
+    display: block;
+    outline: none;
+    padding: 0.5rem 1rem;
+    text-align: left;
+  }
 
-/* tile specific */
-.tiles.home li:nth-child(5n + 1) a {
-  background: var(--clr-apple-granny-smith);
-  color: var(--clr-app-bg);
-}
+  /* tile specific */
+  .tiles.home li:nth-child(5n + 1) a {
+    background: var(--clr-apple-granny-smith);
+    color: var(--clr-app-bg);
+  }
 
-.tiles.home li:nth-child(5n + 2) a {
-  background: var(--clr-blue-cerulean);
-  color: var(--clr-white);
-}
+  .tiles.home li:nth-child(5n + 2) a {
+    background: var(--clr-blue-cerulean);
+    color: var(--clr-white);
+  }
 
-.tiles.home li:nth-child(5n + 3) a {
-  background: var(--clr-brown-sandy);
-  color: var(--clr-app-bg);
-}
+  .tiles.home li:nth-child(5n + 3) a {
+    background: var(--clr-brown-sandy);
+    color: var(--clr-app-bg);
+  }
 
-.tiles.home li:nth-child(5n + 4) a {
-  background: #197171;
-  color: var(--clr-white);
-}
+  .tiles.home li:nth-child(5n + 4) a {
+    background: #197171;
+    color: var(--clr-white);
+  }
 
-/* has contrast of 3.14:1 with app bg */
-//.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
-.tiles.home li:nth-child(5n + 5) a {
-  background: var(--clr-blue-cadet);
-  color: var(--clr-app-bg);
-}
+  /* has contrast of 3.14:1 with app bg */
+  //.tiles.home li:nth-child(5) a {background:var(--clr-white);color:var(--clr-app-bg)}
+  .tiles.home li:nth-child(5n + 5) a {
+    background: var(--clr-blue-cadet);
+    color: var(--clr-app-bg);
+  }
 
-/* default */
-.tiles.home li a .icon {
-  background: var(--clr-box-bg);
-  color: var(--clr-white);
-  border-bottom: 1px solid var(--clr-box-bg);
-  transition: 0.3s;
-}
+  /* default */
+  .tiles.home li a .icon {
+    background: var(--clr-box-bg);
+    color: var(--clr-white);
+    border-bottom: 1px solid var(--clr-box-bg);
+    transition: 0.3s;
+  }
 
-/* hover and focus */
-.tiles.home li a:hover .icon,
-.tiles.home li a:focus .icon {
-  background: inherit;
-  color: inherit;
-  border-bottom: 1px solid var(--clr-box-bg);
-}
+  /* hover and focus */
+  .tiles.home li a:hover .icon,
+  .tiles.home li a:focus .icon {
+    background: inherit;
+    color: inherit;
+    border-bottom: 1px solid var(--clr-box-bg);
+  }
 
-/* light mode default */
-[curr-mode='light'] .tiles.home li a {
-  padding: 2px 2px 0 2px;
-}
+  /* light mode default */
+  [curr-mode='light'] .tiles.home li a {
+    padding: 2px 2px 0 2px;
+  }
 
-[curr-mode='light'] .tiles.home li a .icon {
-  background: var(--clr-white);
-  color: var(--clr-app-bg);
-  border-color: #0000;
-}
+  [curr-mode='light'] .tiles.home li a .icon {
+    background: var(--clr-white);
+    color: var(--clr-app-bg);
+    border-color: #0000;
+  }
 
-/* light mode hover and focus */
-[curr-mode='light'] .tiles.home li a:hover .icon,
-[curr-mode='light'] .tiles.home li a:focus .icon {
-  background: inherit;
-  color: inherit;
-  border-bottom: 1px solid currentColor;
-}
+  /* light mode hover and focus */
+  [curr-mode='light'] .tiles.home li a:hover .icon,
+  [curr-mode='light'] .tiles.home li a:focus .icon {
+    background: inherit;
+    color: inherit;
+    border-bottom: 1px solid currentColor;
+  }
 </style>

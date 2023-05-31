@@ -1,6 +1,6 @@
 <template>
   <div class="template-container">
-    <TopInfoBar :activeStore="props.activeStore" :components="[]"/>
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
 
     <div class="main-container tabs">
       <main>
@@ -138,265 +138,268 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ref } from 'vue'
-import { onBeforeMount, ref, watch } from 'vue'
-import StakingPanel from '@/components/Governance/StakingPanel.vue'
-import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import { toggleAriaSelected } from '@/helpers/util'
-import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
-import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
+  import type { Ref } from 'vue'
+  import { onBeforeMount, ref, watch } from 'vue'
+  import StakingPanel from '@/components/Governance/StakingPanel.vue'
+  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { toggleAriaSelected } from '@/helpers/util'
+  import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-interface IDataStore {
-  loadDone: Ref<boolean>
-  currentTab: Ref<string>
-  currentTabParentId: Ref<string>
-  jklPrice: number
-  stakedTotal: Ref<number>
-  claimableTotals: Ref<{ [key: string]: number }>
-}
-
-const data: IDataStore = {
-  loadDone: ref(false),
-  currentTab: ref('allactivetabpanel'),
-  currentTabParentId: ref('all-active-tab'),
-  jklPrice: await props.activeStore.getJklPrice(),
-  stakedTotal: ref(0),
-  claimableTotals: ref({})
-}
-
-watch(() => props.activeStore.selectedWallet, (newWallet) => {
-  if (newWallet === '') {
-    withoutWallet()
-  } else {
-    withWallet()
+  interface IDataStore {
+    loadDone: Ref<boolean>
+    currentTab: Ref<string>
+    currentTabParentId: Ref<string>
+    jklPrice: number
+    stakedTotal: Ref<number>
+    claimableTotals: Ref<{ [key: string]: number }>
   }
-})
 
-function rewardsTotal (): number {
-  return Object.values({...data.claimableTotals.value}).reduce(
-    (acc, curr) => (acc += curr),
-    0
+  const data: IDataStore = {
+    loadDone: ref(false),
+    currentTab: ref('allactivetabpanel'),
+    currentTabParentId: ref('all-active-tab'),
+    jklPrice: await props.activeStore.getJklPrice(),
+    stakedTotal: ref(0),
+    claimableTotals: ref({})
+  }
+
+  watch(
+    () => props.activeStore.selectedWallet,
+    (newWallet) => {
+      if (newWallet === '') {
+        withoutWallet()
+      } else {
+        withWallet()
+      }
+    }
   )
-}
 
-function changeActiveTab (target: any): void {
-  if (data.currentTabParentId.value === target.id) {
-    // do nothing
-  } else {
-    toggleAriaSelected(
-      document.getElementById(data.currentTabParentId.value) as HTMLElement
+  function rewardsTotal(): number {
+    return Object.values({ ...data.claimableTotals.value }).reduce(
+      (acc, curr) => (acc += curr),
+      0
     )
-    toggleAriaSelected(target as HTMLElement)
-    data.currentTab.value = target.getAttribute('aria-controls')
-    data.currentTabParentId.value = target.id
   }
-}
 
-async function claimAllRewards () {
-  try {
-    triggerLoadingEvent('Claiming All Rewards')
-    await props.activeStore.globalGov.claimDelegatorRewards(
-      Object.keys(props.activeStore.getDelegatorValidators())
-    )
-    triggerLoadingEvent()
-    triggerAlertsEvent('Claiming successful', false)
-  } catch (err) {
-    triggerLoadingEvent()
-    triggerAlertsEvent('Claiming failed', true)
-    alert(err)
+  function changeActiveTab(target: any): void {
+    if (data.currentTabParentId.value === target.id) {
+      // do nothing
+    } else {
+      toggleAriaSelected(
+        document.getElementById(data.currentTabParentId.value) as HTMLElement
+      )
+      toggleAriaSelected(target as HTMLElement)
+      data.currentTab.value = target.getAttribute('aria-controls')
+      data.currentTabParentId.value = target.id
+    }
   }
-}
 
-async function withWallet () {
-  await props.activeStore.refreshDelegatorValidators()
-  await props.activeStore.refreshActiveValidators()
-  await props.activeStore.refreshInactiveValidators()
-
-  data.stakedTotal.value = await props.activeStore.getTotalStaked()
-  data.claimableTotals.value = props.activeStore.getAllMyRewards()
-}
-
-async function withoutWallet () {
-  await props.activeStore.refreshPublicActiveValidators()
-  await props.activeStore.refreshPublicInactiveValidators()
-
-  data.stakedTotal.value = 0
-  data.claimableTotals.value = {}
-}
-
-onBeforeMount(async () => {
-  if (props.activeStore.selectedWallet === '') {
-    await withoutWallet()
-  } else {
-    await withWallet()
+  async function claimAllRewards() {
+    try {
+      triggerLoadingEvent('Claiming All Rewards')
+      await props.activeStore.globalGov.claimDelegatorRewards(
+        Object.keys(props.activeStore.getDelegatorValidators())
+      )
+      triggerLoadingEvent()
+      triggerAlertsEvent('Claiming successful', false)
+    } catch (err) {
+      triggerLoadingEvent()
+      triggerAlertsEvent('Claiming failed', true)
+      alert(err)
+    }
   }
-  data.loadDone.value = true
-})
+
+  async function withWallet() {
+    await props.activeStore.refreshDelegatorValidators()
+    await props.activeStore.refreshActiveValidators()
+    await props.activeStore.refreshInactiveValidators()
+
+    data.stakedTotal.value = await props.activeStore.getTotalStaked()
+    data.claimableTotals.value = props.activeStore.getAllMyRewards()
+  }
+
+  async function withoutWallet() {
+    await props.activeStore.refreshPublicActiveValidators()
+    await props.activeStore.refreshPublicInactiveValidators()
+
+    data.stakedTotal.value = 0
+    data.claimableTotals.value = {}
+  }
+
+  onBeforeMount(async () => {
+    if (props.activeStore.selectedWallet === '') {
+      await withoutWallet()
+    } else {
+      await withWallet()
+    }
+    data.loadDone.value = true
+  })
 </script>
 
 <style lang="scss">
-.tiles.staking {
-  padding: 2em 0;
-}
+  .tiles.staking {
+    padding: 2em 0;
+  }
 
-.tiles.staking > * {
-  padding: 0;
-  margin: 0;
-  flex: 0 0 auto;
-}
+  .tiles.staking > * {
+    padding: 0;
+    margin: 0;
+    flex: 0 0 auto;
+  }
 
-:root {
-  --clr-text: #c0c5ce;
-  --clr-text-bright: #e7e8ea;
-  --clr-text-dark: #696f7c;
-  --clr-app-bg: #04091c;
-  --clr-box-bg: #0a0f26;
-  --clr-box-border: #242a40;
-}
+  :root {
+    --clr-text: #c0c5ce;
+    --clr-text-bright: #e7e8ea;
+    --clr-text-dark: #696f7c;
+    --clr-app-bg: #04091c;
+    --clr-box-bg: #0a0f26;
+    --clr-box-border: #242a40;
+  }
 
-.validators {
-  margin: 1em 0 5em;
-}
+  .validators {
+    margin: 1em 0 5em;
+  }
 
-.validators .box {
-  padding: 1em;
-  text-align: left;
-  position: relative;
-}
+  .validators .box {
+    padding: 1em;
+    text-align: left;
+    position: relative;
+  }
 
-.validators h3 {
-  margin: 1em 0;
-  padding: 0;
-  text-transform: none !important;
-  text-align: left;
-  color: inherit;
-}
+  .validators h3 {
+    margin: 1em 0;
+    padding: 0;
+    text-transform: none !important;
+    text-align: left;
+    color: inherit;
+  }
 
-[curr-mode='light'] .validators h3 {
-  color: inherit;
-}
+  [curr-mode='light'] .validators h3 {
+    color: inherit;
+  }
 
-.validators h3 .rank {
-  font-size: 2rem;
-  margin-right: 2px;
-  color: inherit;
-}
+  .validators h3 .rank {
+    font-size: 2rem;
+    margin-right: 2px;
+    color: inherit;
+  }
 
-.validators h3 .header-icon {
-  padding: 0 4px;
-  color: inherit;
-}
+  .validators h3 .header-icon {
+    padding: 0 4px;
+    color: inherit;
+  }
 
-.validators h3 .header-icon svg {
-  height: 1.5em;
-  width: 1.5em;
-  margin-right: 0.25em;
-  color: inherit;
-}
+  .validators h3 .header-icon svg {
+    height: 1.5em;
+    width: 1.5em;
+    margin-right: 0.25em;
+    color: inherit;
+  }
 
-.validators h3 .header-text {
-  font-size: 1.5em;
-  color: inherit;
-}
+  .validators h3 .header-text {
+    font-size: 1.5em;
+    color: inherit;
+  }
 
-/* be careful!  nesting is important here.  done incorrectly, styles made bleed into disclosure content */
-.validators > ul {
-  list-style-type: none;
-  margin: 1em 0;
-  padding: 0;
-  display: flex;
-  justify-content: flex-start;
-  text-align: left;
-}
+  /* be careful!  nesting is important here.  done incorrectly, styles made bleed into disclosure content */
+  .validators > ul {
+    list-style-type: none;
+    margin: 1em 0;
+    padding: 0;
+    display: flex;
+    justify-content: flex-start;
+    text-align: left;
+  }
 
-.validators > ul ul {
-  display: block;
-}
+  .validators > ul ul {
+    display: block;
+  }
 
-.validators > ul > li {
-  flex: 1 1 auto;
-  text-align: left;
-  max-width: 50%;
-  margin-bottom: 1em;
-}
+  .validators > ul > li {
+    flex: 1 1 auto;
+    text-align: left;
+    max-width: 50%;
+    margin-bottom: 1em;
+  }
 
-.validators span {
-  display: inline-block;
-  vertical-align: middle;
-}
+  .validators span {
+    display: inline-block;
+    vertical-align: middle;
+  }
 
-.validators .staked-available .key {
-  padding: 0.5em 0;
-}
+  .validators .staked-available .key {
+    padding: 0.5em 0;
+  }
 
-.validators .staked-available li {
-  display: inline-block;
-  margin-bottom: 0.5em;
-}
+  .validators .staked-available li {
+    display: inline-block;
+    margin-bottom: 0.5em;
+  }
 
-.validators .staked-available li + li {
-  margin-left: 1em;
-}
+  .validators .staked-available li + li {
+    margin-left: 1em;
+  }
 
-.validators .staked-available .value {
-  display: block;
-}
+  .validators .staked-available .value {
+    display: block;
+  }
 
-.validators .staked-available .value {
-  font-size: 1.5em;
-  color: var(--clr-text-bright);
-}
+  .validators .staked-available .value {
+    font-size: 1.5em;
+    color: var(--clr-text-bright);
+  }
 
-[curr-mode='light'] .validators .staked-available .value {
-  color: inherit;
-}
+  [curr-mode='light'] .validators .staked-available .value {
+    color: inherit;
+  }
 
-.validators .staked-available .value .unit {
-  font-size: 0.75em;
-  color: var(--clr-text);
-}
+  .validators .staked-available .value .unit {
+    font-size: 0.75em;
+    color: var(--clr-text);
+  }
 
-[curr-mode='light'] .validators .staked-available .value .unit {
-  color: inherit;
-}
+  [curr-mode='light'] .validators .staked-available .value .unit {
+    color: inherit;
+  }
 
-.validators .current-status {
-}
+  .validators .current-status {
+  }
 
-.validators .current-status .key {
-  color: var(--clr-text-dark);
-  padding-right: 0.25em;
-}
+  .validators .current-status .key {
+    color: var(--clr-text-dark);
+    padding-right: 0.25em;
+  }
 
-[curr-mode='light'] .validators .current-status .key {
-  color: inherit;
-}
+  [curr-mode='light'] .validators .current-status .key {
+    color: inherit;
+  }
 
-.validators .disclosure-container {
-  position: absolute;
-  bottom: 0.5rem;
-  right: 0.5rem;
-}
+  .validators .disclosure-container {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+  }
 
-.validators .disclosure-toggle {
-  background: #1d243a;
-  border-radius: 0.5em;
-  width: 3rem;
-  text-align: center;
-  padding: 0.5rem 0;
-}
+  .validators .disclosure-toggle {
+    background: #1d243a;
+    border-radius: 0.5em;
+    width: 3rem;
+    text-align: center;
+    padding: 0.5rem 0;
+  }
 
-[curr-mode='light'] .validators .disclosure-toggle {
-  background: inherit;
-}
+  [curr-mode='light'] .validators .disclosure-toggle {
+    background: inherit;
+  }
 
-.validators .disclosure-toggle svg {
-  transform: rotate(90deg);
-  display: inline;
-  margin: 0;
-  padding: 0;
-}
+  .validators .disclosure-toggle svg {
+    transform: rotate(90deg);
+    display: inline;
+    margin: 0;
+    padding: 0;
+  }
 </style>
