@@ -3,7 +3,7 @@ import type {
   IAbciHandler,
   IFileIo,
   IFolderHandler,
-  IGovHandler,
+  IGovHandler, INotificationHandler,
   IOracleHandler,
   IPayData,
   IRnsBidHashMap,
@@ -55,6 +55,7 @@ export function setStore(store: IPseudovuex) {
 export default class PStore implements IPseudovuex {
   readonly globalWallet: IWalletHandler
   globalFileIo: IFileIo | null
+  readonly globalNotification: INotificationHandler
   readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
@@ -79,6 +80,7 @@ export default class PStore implements IPseudovuex {
   private constructor(
     w: IWalletHandler,
     f: IFileIo | null,
+    n: INotificationHandler,
     o: IOracleHandler,
     r: IRnsHandler,
     s: IStorageHandler,
@@ -89,6 +91,7 @@ export default class PStore implements IPseudovuex {
   ) {
     this.globalWallet = w
     this.globalFileIo = f
+    this.globalNotification = n
     this.globalOracle = o
     this.globalRns = r
     this.globalStorage = s
@@ -130,6 +133,7 @@ export default class PStore implements IPseudovuex {
     }
 
     const gF = await wallet.makeFileIoHandler(providerVersions)
+    const gN = await wallet.makeNotificationHandler()
     const gO = await wallet.makeOracleHandler()
     const gR = await wallet.makeRnsHandler()
     const gS = await wallet.makeStorageHandler()
@@ -143,6 +147,7 @@ export default class PStore implements IPseudovuex {
     return new PStore(
       wallet,
       gF,
+      gN,
       gO,
       gR,
       gS,
@@ -415,6 +420,10 @@ export default class PStore implements IPseudovuex {
 
   async rnsToBech32(rns: string): Promise<string> {
     return (await this.globalRns.findMatchingAddress(rns)) || ''
+  }
+
+  async notificationEnabled(): Promise<boolean> {
+    return await this.globalNotification.checkNotificationInit(this.globalWallet.getJackalAddress())
   }
 
   getStorageBilling(): boolean {
