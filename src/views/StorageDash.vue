@@ -46,20 +46,34 @@
                     <h2>My Drive</h2>
                   </button>
                 </li>
-                <li v-if="props.activeStore.selectedWallet">
-                  <button
-                    id="shared-tab"
-                    aria-controls="sharedtabpanel"
-                    aria-selected="false"
-                    class="primary-btn"
-                    role="tab"
-                    tabindex="-1"
-                    type="button"
-                    @click="changeActiveTab($event.currentTarget)"
-                  >
-                    <h2>Shared Files</h2>
-                  </button>
-                </li>
+<!--                <li>-->
+<!--                  <button-->
+<!--                    id="shared-tab"-->
+<!--                    aria-controls="sharedtabpanel"-->
+<!--                    aria-selected="false"-->
+<!--                    class="primary-btn"-->
+<!--                    role="tab"-->
+<!--                    tabindex="-1"-->
+<!--                    type="button"-->
+<!--                    @click="changeActiveTab($event.currentTarget)"-->
+<!--                  >-->
+<!--                    <h2>Shared Files</h2>-->
+<!--                  </button>-->
+<!--                </li>-->
+<!--                <li>-->
+<!--                  <button-->
+<!--                    id="starred-tab"-->
+<!--                    aria-controls="starredtabpanel"-->
+<!--                    aria-selected="false"-->
+<!--                    class="primary-btn"-->
+<!--                    role="tab"-->
+<!--                    tabindex="-1"-->
+<!--                    type="button"-->
+<!--                    @click="changeActiveTab($event.currentTarget)"-->
+<!--                  >-->
+<!--                    <h2>Starred Files</h2>-->
+<!--                  </button>-->
+<!--                </li>-->
                 <!--          <li aria-hidden="true" class="spacer" role="presentation">-->
                 <!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
                 <!--          </li>-->
@@ -87,17 +101,82 @@
                 </div>
               </div>
               <div
-                v-if="
-            data.currentTab.value === 'sharedtabpanel' &&
-            props.activeStore.selectedWallet
-          "
+                v-if="data.currentTab.value === 'sharedtabpanel'"
                 id="sharedtabpanel"
                 aria-labelledby="shared-tab"
                 role="tabpanel"
                 tabindex="0"
               >
 
+                <template>
+                  <ul aria-labelledby="tablabel" class="automatic" role="tablist">
+                    <li>
+                      <button
+                        id="storage-tab"
+                        aria-controls="storagetabpanel"
+                        aria-selected="true"
+                        class="primary-btn"
+                        role="tab"
+                        type="button"
+                        @click="changeActiveSharedTab($event.currentTarget)"
+                      >
+                        <h2>My Drive</h2>
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        id="shared-tab"
+                        aria-controls="sharedtabpanel"
+                        aria-selected="false"
+                        class="primary-btn"
+                        role="tab"
+                        tabindex="-1"
+                        type="button"
+                        @click="changeActiveSharedTab($event.currentTarget)"
+                      >
+                        <h2>Shared Files</h2>
+                      </button>
+                    </li>
+                    <!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+                    <!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+                    <!--          </li>-->
+                  </ul>
+                  <div
+                    v-if="data.currentSharedTab.value === 'sharedtabpanel'"
+                    id="sharedtabpanel"
+                    aria-labelledby="shared-tab"
+                    role="tabpanel"
+                    tabindex="0"
+                  >
+
+                    <!--            TODO - SHARING HERE-->
+
+                  </div>
+                  <div
+                    v-if="data.currentSharedTab.value === 'starredtabpanel'"
+                    id="starredtabpanel"
+                    aria-labelledby="starred-tab"
+                    role="tabpanel"
+                    tabindex="0"
+                  >
+
+                    <!--            TODO - STARS HERE-->
+
+                  </div>
+                </template>
+
                 <!--            TODO - SHARING HERE-->
+
+              </div>
+              <div
+                v-if="data.currentTab.value === 'starredtabpanel'"
+                id="starredtabpanel"
+                aria-labelledby="starred-tab"
+                role="tabpanel"
+                tabindex="0"
+              >
+
+                <!--            TODO - STARS HERE-->
 
               </div>
             </template>
@@ -157,6 +236,8 @@
   interface IDataStore {
     currentTab: Ref<string>
     currentTabParentId: Ref<string>
+    currentSharedTab: Ref<string>
+    currentSharedTabParentId: Ref<string>
     topBarElements: Ref<string[]>
     firstToLast: Ref<boolean>
     bootDone: Ref<boolean>
@@ -167,6 +248,8 @@
   const data: IDataStore = {
     currentTab: ref('storagetabpanel'),
     currentTabParentId: ref('storage-tab'),
+    currentSharedTab: ref('storagetabpanel'),
+    currentSharedTabParentId: ref('storage-tab'),
     topBarElements: ref([]),
     firstToLast: ref(true),
     bootDone: ref(false),
@@ -205,6 +288,18 @@
       toggleAriaSelected(target as HTMLElement)
       data.currentTab.value = target.getAttribute('aria-controls')
       data.currentTabParentId.value = target.id
+    }
+  }
+  function changeActiveSharedTab(target: any): void {
+    if (data.currentSharedTabParentId.value === target.id) {
+      /* do nothing */
+    } else {
+      toggleAriaSelected(
+        document.getElementById(data.currentSharedTabParentId.value) as HTMLElement
+      )
+      toggleAriaSelected(target as HTMLElement)
+      data.currentSharedTab.value = target.getAttribute('aria-controls')
+      data.currentSharedTabParentId.value = target.id
     }
   }
 
