@@ -8,30 +8,24 @@
       >
         <form>
           <h2 id="wallet-selection-modal-header">Wallet Options</h2>
-          <div class="form-group" role="radio">
+          <div class="form-group">
             <input
               id="radio-keplr"
               v-model="walletSelection"
               name="wallet"
               type="radio"
               value="keplr"
+              checked
             />
             <label for="radio-keplr">
               <span aria-hidden="true" class="icon">
-                <KeplrIcon />
+                <KeplrLogo />
               </span>
-              <span class="text"> Keplr </span>
+              <span class="sr-only"> Keplr </span>
             </label>
-            <a
-              v-if="!availableWallets.keplr"
-              class="primary-btn"
-              href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
-              target="_blank"
-            >
-              Install
-            </a>
           </div>
-          <div class="form-group" role="radio">
+
+          <div class="form-group" v-if="availableWallets.leap">
             <input
               id="radio-leap"
               v-model="walletSelection"
@@ -41,24 +35,30 @@
             />
             <label for="radio-leap">
               <span aria-hidden="true" class="icon">
-                <LeapIcon />
+                <LeapLogo />
               </span>
-              <span class="text"> Leap </span>
+              <span class="sr-only"> Leap </span>
             </label>
+          </div>
+
+          <div class="form-group" v-if="!availableWallets.leap">
             <a
-              v-if="!availableWallets.leap"
-              class="primary-btn"
+              class="install"
               href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
               target="_blank"
             >
-              Install
+              <span aria-hidden="true" class="icon">
+                <LeapLogo />
+              </span>
+              (Install)
             </a>
           </div>
+
           <div class="button-bar">
             <button class="primary-btn" type="button" @click="selected">
               Select
             </button>
-            <button class="primary-btn" type="button" @click="props.func(null)">
+            <button class="primary-btn cancel" type="button" @click="props.func(null)">
               Cancel
             </button>
           </div>
@@ -74,8 +74,8 @@
   import { WalletHandler } from 'jackal.js'
   import type { Ref } from 'vue'
   import { ref } from 'vue'
-  import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
-  import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
+  import KeplrLogo from '@/assets/svg/external/KeplrLogo.vue'
+  import LeapLogo from '@/assets/svg/external/LeapLogo.vue'
 
   const props = defineProps<{ func: any }>()
 
@@ -89,4 +89,55 @@
   }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss" scoped>
+.wallet-selection-modal {
+  text-align: left;
+}
+
+.wallet-selection-modal #wallet-selection-modal-header {
+  line-height: 1;
+  margin-bottom: .5em;
+  font-size:2rem;
+  padding:0 1rem;
+}
+
+.wallet-selection-modal input[type="radio"]::before {
+  display: none;
+} 
+
+.wallet-selection-modal a,
+.wallet-selection-modal input[type="radio"]+label {
+  display: block;
+  padding: .25rem 1rem;
+  width:100%;
+  border-radius:.5rem;
+  border:2px solid transparent;
+}
+
+.wallet-selection-modal .form-group a span.icon,
+.wallet-selection-modal .form-group input[type="radio"]+label span.icon {
+  width: auto;
+  height:2rem;
+  padding: 0;
+  margin: 0;
+}
+
+.wallet-selection-modal .form-group a span.icon svg,
+.wallet-selection-modal input[type="radio"]+label span.icon svg {
+  height: 100%;
+  width: auto;
+}
+
+.wallet-selection-modal a:focus,
+.wallet-selection-modal input[type="radio"]:focus+label {
+  outline: 2px solid #fff;
+}
+
+.wallet-selection-modal input[type="radio"]:checked+label {
+  border:2px solid var(--clr-blue-tiffany);
+  
+}
+
+.wallet-selection-modal .button-bar {text-align:center;}
+.wallet-selection-modal .button-bar .primary-btn + .primary-btn {margin-left:1rem;}
+</style>

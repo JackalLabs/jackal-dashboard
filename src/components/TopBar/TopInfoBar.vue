@@ -31,8 +31,9 @@
   }
 
   .account-info {
-    display: inline-block;
-    flex: 0 0 auto;
+    display: block;
+    width:calc(100% - 2rem);
+    flex: 0 0 calc(100% - 2rem);
     margin: 1rem 1rem 0 auto;
     text-align: right;
   }
@@ -44,20 +45,21 @@
     margin-left: 1rem;
     text-align: center;
   }
-
-  .account-info span.icon {
+  .account-info .token {display:inline-block;}
+  .account-info button.primary-btn span {margin:0;}
+  .account-info .token span.icon {
     width: 1.25rem;
     height: 1.25rem;
   }
 
-  .account-info span.icon.jackal {
+  .account-info .token span.icon.jackal {
     width: 2rem;
     height: 2rem;
   }
 
-  .account-info svg,
-  .account-info svg path,
-  .account-info img {
+  .account-info .token svg,
+  .account-info .token svg path,
+  .account-info .token img {
     display: block;
     width: 100%;
     height: 100%;
@@ -65,8 +67,8 @@
   }
 
   /** LIGHT MODE **/
-  [curr-mode='light'] .account-info svg,
-  [curr-mode='light'] .account-info svg path {
+  [curr-mode='light'] .account-info .token svg,
+  [curr-mode='light'] .account-info .token svg path {
     fill: var(--clr-black-fogra) !important;
   }
 </style>
