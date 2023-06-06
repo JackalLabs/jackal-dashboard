@@ -31,8 +31,9 @@
   }
 
   .account-info {
-    display: inline-block;
-    flex: 0 0 auto;
+    display: block;
+    width:calc(100% - 2rem);
+    flex: 0 0 calc(100% - 2rem);
     margin: 1rem 1rem 0 auto;
     text-align: right;
   }
@@ -44,6 +45,7 @@
     margin-left: 1rem;
     text-align: center;
   }
+  .account-info .token {display:inline-block;}
   .account-info button.primary-btn span {margin:0;}
   .account-info .token span.icon {
     width: 1.25rem;
