@@ -46,4 +46,7 @@
   }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+.tiles.folders > * {flex:0 0 auto;}
+
+</style>
