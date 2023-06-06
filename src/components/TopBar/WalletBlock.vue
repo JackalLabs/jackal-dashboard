@@ -11,7 +11,7 @@
           <div>{{ data.jklBalance.value }} JKL</div>
         </span>
       </div>
-      <span aria-hidden="true" class="icon">
+      <span aria-hidden="true" class="icon leap">
         <LeapIcon />
       </span>
       <span class="text">
@@ -32,7 +32,7 @@
           <div>{{ data.jklBalance.value }} JKL</div>
         </span>
       </div>
-      <span aria-hidden="true" class="icon">
+      <span aria-hidden="true" class="icon keplr">
         <KeplrIcon />
       </span>
       <span class="text">
@@ -106,4 +106,11 @@
   }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss" scoped>
+.icon.keplr,
+.icon.leap {height:1.5rem; width:1.5rem;}
+
+
+.icon.keplr svg,
+.icon.leap svg {height:100%; width:100%;}
+</style>
