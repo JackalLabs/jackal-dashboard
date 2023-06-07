@@ -1,10 +1,10 @@
 <template>
-  <div class="template-container">
+  <div class="template-container legal">
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Legal Disclaimers</h1>
-        <ul aria-labelledby="tablabel" class="automatic" role="tablist">
+        <!-- <ul aria-labelledby="tablabel" class="automatic" role="tablist">
           <li>
             <button
               id="tac-tab"
@@ -18,10 +18,8 @@
               <h2>Terms and Conditions</h2>
             </button>
           </li>
-          <li aria-hidden="true" class="spacer" role="presentation">
-            <!-- leave empty as last item-->
-          </li>
-        </ul>
+          
+        </ul> -->
         <div
           v-if="data.currentTab.value === 'tactabpanel'"
           id="tactabpanel"
@@ -60,4 +58,13 @@
   }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+
+
+.template-container.legal .main-container {
+  line-height:1.5;
+}
+ol li {padding-bottom:.5rem;}
+[role="tabpanel"]:focus {outline:none; border:none;}
+strong {font-weight:700;}
+</style>
