@@ -137,6 +137,8 @@
   /*******************************/
   /* LISTS AND LINKS / BUTTONS ***/
   /*******************************/
+
+  
   .app-nav ul {
     padding: 1rem 0 2rem 0;
     margin: 0;
@@ -154,14 +156,23 @@
     width: calc(100% - 2rem);
     text-align: left;
     padding: 1rem 0.5rem;
-    margin: 0.5rem 0 0.5rem 1rem;
+    margin: 0 0 0 1rem;
     border-radius: 0.5rem;
     //transition: 0;
     overflow: hidden;
     background: none;
     border: none;
     position: static;
+    text-decoration:none;
   }
+
+  .app-nav a .text,
+  .app-nav button .text {
+    font-family:'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
+  
+  }
+
+  
 
   .app-nav a:focus,
   .app-nav button:focus {
@@ -196,16 +207,25 @@
     height: 100%;
   }
 
+  .app-nav a.legal,
+  .app-nav button.legal{
+    color:#828282;
+    font-size:.8rem;
+  } 
+
+  .app-nav ul {
+    padding-bottom:5rem;
+  }
+
   /*******************************/
   /********* Light Mode Toggle ***********/
   /*******************************/
   #lighttoggle {
-    position: absolute;
-    bottom: 2rem;
-    width: auto;
-
-    transition: 0.3s;
-    outline: 2px solid #0000;
+    // position: absolute;
+    // bottom: 2rem;
+    // width: auto;
+    // transition: 0.3s;
+    // outline: 2px solid #0000;
   }
 
   #lighttoggle .icon {
@@ -284,10 +304,6 @@
     outline: 2px solid var(--clr-app-bg);
   }
 
-  .app-nav.collapse #lighttoggle {
-    left: 15px;
-  }
-
   /*******************************/
   /********* Active **********/
   /*******************************/
@@ -295,6 +311,8 @@
     background: #acfffd;
     color: #333;
   }
+
+ 
 
   /*******************************/
   /********* nav toggle **********/
@@ -317,7 +335,7 @@
   }
 
   [curr-mode='light'] #navtoggle {
-    background: var(--clr-white);
+    background: #0000;
   }
 
   [curr-mode='light'] #navtoggle:hover,
