@@ -3,25 +3,27 @@
 /******************************************/
 
 ul[role="tablist"] {
-  display:flex;
-  width:100%;
+  display:inline-block;
+  width:auto;
   padding:0;
   margin:0;
-  border-left:1px solid var(--clr-blue-tiffany);
+  border:1px solid var(--clr-blue-tiffany);
+  border-bottom:0px solid #0000;
 }
 
 [role='tablist'] > li {
   list-style-type: none;
   display: inline-block;
   flex: 0 0 auto;
-  margin-right: 1px;
+  margin-right: -1px;
 }
 
 [role='tablist'] > li.spacer {
   /* must be present - fills end of tab list but not forcing a background on the container.
    because hover, focus, or active states remove background. */
-  flex: 1 1 1px;
-  background-color: var(--clr-blue-tiffany);
+  // flex: 1 1 1px;
+  // background-color: var(--clr-blue-tiffany);
+  display:none;
 }
 
 [role='tablist'] button {
@@ -50,6 +52,7 @@ ul[role="tablist"] {
   vertical-align: middle;
   margin: 0;
   padding: 0 0 0 0.5em;
+  line-height:1;
 }
 
 [role='tablist'] button:focus {
