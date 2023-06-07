@@ -15,13 +15,13 @@
       >
         <component :is="miscSvgList['options']" class="optionIcon" />
       </button>
-      <div class="disclosure-content">
+      
         <OptionsMenu
           v-if="data.dropdownOpen.value"
           :menuItems="menuItems"
           @selectFunc="callMenuFunc($event)"
         />
-      </div>
+    
     </div>
     <!-- Dropdown -->
     <button type="button">

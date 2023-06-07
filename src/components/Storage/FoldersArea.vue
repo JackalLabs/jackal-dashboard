@@ -9,6 +9,7 @@
         @click="openSubfolder(dirName)"
       />
     </template>
+    <!-- the above @click needs to be more tightly scoped to stop js bubbling -->
     <template v-else>
       <FolderTile
         key="0"
@@ -48,5 +49,8 @@
 
 <style lang="scss">
 .tiles.folders > * {flex:0 0 auto;}
+.disclosure-content, .disclosure-container .disclosure-container {}
+.disclosure-toggle {transform:rotate(90deg);position:absolute;right:0;top:0;}
 
+.disclosure-container > .discloser-content {border:one;}
 </style>
