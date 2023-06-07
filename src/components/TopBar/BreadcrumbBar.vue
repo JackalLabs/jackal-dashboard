@@ -39,7 +39,8 @@
   header.infobar nav[aria-label='breadcrumb'] {
     width: auto;
     flex: 0 0 auto;
-    padding: 1rem 0 0;
+    padding: 0;
+    max-width:calc(100% - 4rem);
   }
 
   header.infobar nav[aria-label='breadcrumb'] ul {

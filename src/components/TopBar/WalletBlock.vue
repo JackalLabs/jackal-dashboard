@@ -107,19 +107,11 @@
 </script>
 
 <style lang="scss" scoped>
-.icon.keplr,
-.icon.leap {height:1.5rem; width:1.5rem;}
-
-
-.icon.keplr svg,
-.icon.leap svg {height:100%; width:100%;}
-
-
 .primary-btn.alt {
   background: rgba(59, 78, 111, 0.5);
 	border-radius: 2px;
 	color: var(--clr-white);
-	margin: 0.5em 0em 1em;
+	margin: 0 0 0 .5em;
 	border: 2px solid var(--clr-blue-cadet);
 	border-radius: 0.25em;
 }
