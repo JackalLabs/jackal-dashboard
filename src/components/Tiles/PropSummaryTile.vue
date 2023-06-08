@@ -1,6 +1,6 @@
 <template>
   <li class="tile">
-    <div class="tile-contents" @click="openDetails">
+    <div tabindex="0" role="button" class="tile-contents" @click="openDetails">
       <h3>Proposal #{{ props.proposal.proposalId }}</h3>
       <h4>{{ data.title.value }}</h4>
       <ul class="proposalSummary">

@@ -283,23 +283,43 @@ textarea {
 
 /* jkl */
 
-body * {
-  box-sizing: border-box;
-  font-family: 'Poppins';
-  font-size: 16px;
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  color: inherit;
-}
-
 .app-container * {
   box-sizing: border-box;
+  font-family:inherit;
+  font-size: inherit;
+  font-size: inherit;
+  font-weight:inherit;
+  line-height: inherit;
+  text-decoration: none;
   color: inherit;
 }
 
-.app-container a {
-  text-decoration: none;
+
+.app-container {
+  font-size:16px;
+  font-size:1rem;
+  line-height:1;
+  font-weight:normal;
+  color:#e6e6e6;
+  font-family: "Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+[curr-mode='light'] .app-container {
+  color: var(--clr-app-bg);
+}
+
+.app-container strong {font-weight:700;}
+
+.app-container main a {
+  background-color:#0000;
+  transition:.2s ease;
+  text-decoration: underline;
+  text-decoration-color: var(--clr-blue-tiffany);
+}
+
+.app-container main a:hover,
+.app-container main a:focus {
+  background-color:var(--clr-blue-tiffany);
 }
 
 *:not(.custom-states):focus {
@@ -312,10 +332,4 @@ body * {
 
 [curr-mode='light'] *:not(.custom-states):focus {
   outline: 2px solid var(--clr-app-bg);
-}
-
-body main p,
-body main ul,
-body main ol {
-  line-height: 1.5;
 }
