@@ -22,51 +22,26 @@
 </script>
 
 <style lang="scss">
-  /* all styles related to only elements in this file */
-
-  /**  STRUCTURE  **/
   header.infobar {
-    display: flex;
-    padding-left: 5rem;
-  }
-
-  .account-info {
-    display: inline-block;
-    flex: 0 0 auto;
-    margin: 1rem 1rem 0 auto;
-    text-align: right;
-  }
-
-  /** ACCOUNT INFO **/
-  .account-info span {
-    display: inline-block;
+    display:flex;
+    justify-content: space-between;
+    padding:1rem 1.2rem 0 3rem;
     vertical-align: middle;
-    margin-left: 1rem;
-    text-align: center;
+    align-items: center;
+    align-content: center;
+    flex-wrap:wrap;
   }
+  header.infobar * {display:inline-block; vertical-align: middle;}
+  header.infobar * svg {max-width:1.5rem; margin:0 .5rem;}
+  header.infobar * img {max-width:2rem; margin:0 .5rem;}
 
-  .account-info span.icon {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
+  header.infobar nav {}
+  header.infobar .account-info {margin-left:auto;}
 
-  .account-info span.icon.jackal {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .account-info svg,
-  .account-info svg path,
-  .account-info img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: var(--clr-white) !important;
-  }
 
   /** LIGHT MODE **/
-  [curr-mode='light'] .account-info svg,
-  [curr-mode='light'] .account-info svg path {
+  [curr-mode='light'] .account-info .token svg,
+  [curr-mode='light'] .account-info .token svg path {
     fill: var(--clr-black-fogra) !important;
   }
 </style>

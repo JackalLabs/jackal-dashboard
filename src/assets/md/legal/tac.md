@@ -1,29 +1,29 @@
-### Jackal Terms and Conditions
+## Jackal Terms and Conditions
 
-1. Introduction: These terms and conditions (“Terms”) govern the use of Jackal Protocol, a self-custodial blockchain
+1. <strong>Introduction:</strong> These terms and conditions (“Terms”) govern the use of Jackal Protocol, a self-custodial blockchain
    data storage product (“Product”). By accessing or using the Product, you agree to be bound by these Terms. If you do
    not agree to these Terms, you may not use the Product.
-2. User Accounts: To use the Product, you must create a cryptographic wallet. You are responsible for maintaining the
+2. <strong>User Accounts:</strong> To use the Product, you must create a cryptographic wallet. You are responsible for maintaining the
    confidentiality of your cryptographic wallet information and for all activity that occurs under your wallet.
-3. Data Storage: Our Product provides a secure, decentralized, end-to-end encrypted data storage solution using
+3. <strong>Data Storage:</strong> Our Product provides a secure, decentralized, end-to-end encrypted data storage solution using
    blockchain technology and cryptographic wallets for ownership and permissions of data. All data on the network is
    geo-distributed to ensure availability and security. You are solely responsible for the data that you store using the
    Product and for ensuring that such data is in compliance with all applicable laws and regulations.
-4. Data Security: We take reasonable measures to ensure the security of data stored using our Product. However, as the
+4. <strong>Data Security:</strong> We take reasonable measures to ensure the security of data stored using our Product. However, as the
    Product operates on a self-custodial basis, you are solely responsible for the security of your cryptographic wallet
    and any data stored within it.
-5. Data Ownership: You retain all rights and ownership of your data. By using the Product, you grant us a limited,
+5. <strong>Data Ownership:</strong> You retain all rights and ownership of your data. By using the Product, you grant us a limited,
    non-exclusive license to access, store, and use your data only as necessary to provide the Product.
-6. Privacy Policy: Our Privacy Policy, which is incorporated into these Terms, describes our data collection and use
+6. <strong>Privacy Policy:</strong> Our Privacy Policy, which is incorporated into these Terms, describes our data collection and use
    practices.
-7. Limitation of Liability: Our liability to you is limited to the amount of fees paid by you for the Product. We will
+7. <strong>Limitation of Liability:</strong> Our liability to you is limited to the amount of fees paid by you for the Product. We will
    not be liable for any indirect, incidental, special, or consequential damages arising out of the use of the Product,
    including but not limited to the loss of data or unauthorized access to data.
-8. Termination: We may, in our sole discretion, at any time terminate or suspend all or a portion of the Product, or
+8. <strong>Termination:</strong> We may, in our sole discretion, at any time terminate or suspend all or a portion of the Product, or
    your use of all or a portion of the Product, with or without notice and with or without cause.
-9. Changes to these Terms: We reserve the right to make changes to these Terms from time to time. Your continued use of
+9. <strong>Changes to these Terms:</strong> We reserve the right to make changes to these Terms from time to time. Your continued use of
    the Product after any such changes constitutes your acceptance of the new Terms.
-10. Governing Law: These Terms and your use of the Product will be governed by the laws of the jurisdiction in which the
+10. <strong>Governing Law:</strong> These Terms and your use of the Product will be governed by the laws of the jurisdiction in which the
     Product is headquartered. Any legal action arising out of these Terms or the use of the Product must be brought in
     the courts of that jurisdiction.
 

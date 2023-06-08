@@ -137,6 +137,8 @@
   /*******************************/
   /* LISTS AND LINKS / BUTTONS ***/
   /*******************************/
+
+  
   .app-nav ul {
     padding: 1rem 0 2rem 0;
     margin: 0;
@@ -154,14 +156,23 @@
     width: calc(100% - 2rem);
     text-align: left;
     padding: 1rem 0.5rem;
-    margin: 0.5rem 0 0.5rem 1rem;
+    margin: 0 0 0 1rem;
     border-radius: 0.5rem;
     //transition: 0;
     overflow: hidden;
     background: none;
     border: none;
     position: static;
+    text-decoration:none;
   }
+
+  .app-nav a .text,
+  .app-nav button .text {
+    font-family:'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
+  
+  }
+
+  
 
   .app-nav a:focus,
   .app-nav button:focus {
@@ -196,16 +207,25 @@
     height: 100%;
   }
 
+  .app-nav a.legal,
+  .app-nav button.legal{
+    color:#828282;
+    font-size:.8rem;
+  } 
+
+  .app-nav ul {
+    padding-bottom:5rem;
+  }
+
   /*******************************/
   /********* Light Mode Toggle ***********/
   /*******************************/
   #lighttoggle {
-    position: absolute;
-    bottom: 2rem;
-    width: auto;
-
-    transition: 0.3s;
-    outline: 2px solid #0000;
+    // position: absolute;
+    // bottom: 2rem;
+    // width: auto;
+    // transition: 0.3s;
+    // outline: 2px solid #0000;
   }
 
   #lighttoggle .icon {
@@ -284,10 +304,6 @@
     outline: 2px solid var(--clr-app-bg);
   }
 
-  .app-nav.collapse #lighttoggle {
-    left: 15px;
-  }
-
   /*******************************/
   /********* Active **********/
   /*******************************/
@@ -296,16 +312,14 @@
     color: #333;
   }
 
-  [curr-mode='light'] .app-nav a[aria-current] {
-    color: var(--clr-app-color);
-  }
+ 
 
   /*******************************/
   /********* nav toggle **********/
   /*******************************/
   #navtoggle {
     position: absolute;
-    left: calc(100% - 4px);
+    left: calc(100% - 0px);
     bottom: 0.5rem;
     background: var(--clr-box-bg);
     margin: 0;
@@ -313,15 +327,22 @@
     width: auto;
     z-index: 999999;
     transition: background-color 0.2s;
+    border: 1px solid var(--clr-box-border);
+    border-left: none;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
+
+  
 
   #navtoggle:hover,
   #navtoggle:focus {
-    background: #0000;
+    background: var(--clr-box-border);
   }
 
   [curr-mode='light'] #navtoggle {
     background: var(--clr-white);
+    border:none;
   }
 
   [curr-mode='light'] #navtoggle:hover,

@@ -3,6 +3,7 @@ import type {
   IFileIo,
   IFolderHandler,
   IGovHandler,
+  INotificationHandler,
   IOracleHandler,
   IPayData,
   IRnsBidHashMap,
@@ -21,6 +22,7 @@ import type IUploadQueue from '@/interfaces/IUploadQueue'
 export default interface IPseudovuex {
   readonly globalWallet: IWalletHandler
   globalFileIo: IFileIo | null
+  readonly globalNotification: INotificationHandler
   readonly globalOracle: IOracleHandler
   readonly globalRns: IRnsHandler
   readonly globalStorage: IStorageHandler
@@ -94,6 +96,8 @@ export default interface IPseudovuex {
   rnsToBech32(rns: string): Promise<string>
 
   getJklPrice(): Promise<number>
+
+  notificationEnabled(): Promise<boolean>
 
   getStorageBilling(): boolean
 

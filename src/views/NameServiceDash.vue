@@ -211,7 +211,7 @@
 
   function changeActiveTab(target: any): void {
     if (data.currentTabParentId.value === target.id) {
-      // do nothing
+      /* do nothing */
     } else {
       toggleAriaSelected(
         document.getElementById(data.currentTabParentId.value) as HTMLElement

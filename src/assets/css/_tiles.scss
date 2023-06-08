@@ -150,3 +150,15 @@ ul.tiles.files li.box .disclosure-container .disclosure-content {
   border: none;
   background: none;
 }
+
+
+
+.tiles.staking {
+  padding: 2em 0;
+}
+
+.tiles.staking > * {
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+}
