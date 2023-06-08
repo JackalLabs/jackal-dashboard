@@ -132,9 +132,18 @@
   .tiles.completed-props .tile {
     background: var(--clr-box-bg);
     border: 1px solid #242a40;
-    padding: 1em;
+    
     flex: 0 0 auto;
     color: #c0c5ce;
+  }
+
+  .tiles.completed-props .tile:hover {
+    cursor: pointer;
+  }
+
+
+  .tiles.completed-props .tile-contents {
+    padding:1rem;
   }
 
   .tiles.completed-props h4 {
