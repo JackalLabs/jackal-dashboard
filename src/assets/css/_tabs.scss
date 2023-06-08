@@ -76,3 +76,7 @@ ul[role="tablist"] {
 [role='tabpanel'] button {
   width: auto;
 }
+[role='tabpanel']:focus {
+  border:none;
+  outline:none;
+}
