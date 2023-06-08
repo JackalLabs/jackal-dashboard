@@ -31,6 +31,12 @@
   color: var(--clr-white);
 }
 
+.generic-modal .box ul,
+.generic-modal .box ol {padding-left:1rem;}
+
+.generic-modal .box ul li,
+.generic-modal .box ol li {margin-bottom:.5rem;}
+
 [curr-mode='light'] .generic-modal .box h2 {
   color: inherit;
 }
