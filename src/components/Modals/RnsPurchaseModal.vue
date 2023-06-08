@@ -15,11 +15,11 @@
           </p>
           <div class="form-group">
             <label for="registration-name">What Name?</label>
-            <input id="registration-name" v-model="rnsValues.name" />
+            <input type="text" id="registration-name" v-model="rnsValues.name" />
           </div>
           <div class="form-group">
             <label for="registration-years">For How Many Years?</label>
-            <input id="registration-years" v-model="rnsValues.years" />
+            <input type="text" id="registration-years" v-model="rnsValues.years" />
           </div>
           <div class="button-bar">
             <button
@@ -75,72 +75,6 @@
     display: none;
   }
 
-  .registration-modal {
-    display: block;
-    width: auto;
-    min-width: 0;
-    height: auto;
-    min-height: 0;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-50%);
-    padding: 1rem;
-  }
+  .registration-modal p {font-size:1rem;line-height:1.5;}
 
-  .registration-modal form {
-    background: var(--clr-independence);
-    color: var(--clr-white);
-    padding: 1rem;
-    border-radius: 0.5rem;
-    height: auto;
-    width: auto;
-  }
-
-  .registration-modal form label {
-    display: block;
-    width: 100%;
-    margin: 0 0 0.5rem;
-  }
-
-  .registration-modal form input {
-    display: block;
-    width: 100%;
-    background: var(--clr-independence);
-    border: 2px solid var(--clr-white);
-    transition: 0.25s;
-    color: var(--clr-white);
-    border-radius: 0.25rem;
-    padding: 0 0.5rem;
-    margin: 0 0 1rem;
-  }
-
-  .registration-modal form button {
-    background: var(--clr-teal);
-    color: var(--clr-white);
-    padding: 0.5rem 1rem;
-    display: inline-block;
-    border-radius: 0.25rem;
-    border: 2px solid #0000;
-    transition: 0s;
-  }
-
-  .registration-modal form button + button {
-    margin-left: 0.5rem;
-  }
-
-  .registration-modal form button:focus {
-    box-shadow: none;
-    border-color: var(--clr-white);
-    transition: 0.25s;
-  }
-
-  .registration-modal form input:focus,
-  .registration-modal form input:hover {
-    background-color: var(--clr-white);
-    border-color: var(--clr-white);
-    color: var(--clr-app-bg);
-    outline: none;
-    box-shadow: none;
-  }
 </style>
