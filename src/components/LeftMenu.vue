@@ -159,6 +159,8 @@
   /*******************************/
   /* LISTS AND LINKS / BUTTONS ***/
   /*******************************/
+
+  
   .app-nav ul {
     padding: 1rem 0 2rem 0;
     margin: 0;
@@ -186,7 +188,11 @@
     text-decoration:none;
   }
 
-
+  .app-nav a .text,
+  .app-nav button .text {
+    font-family:'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
+  
+  }
 
   
 
@@ -228,6 +234,10 @@
     color:#828282;
     font-size:.8rem;
   } 
+
+  .app-nav ul {
+    padding-bottom:5rem;
+  }
 
   /*******************************/
   /********* Light Mode Toggle ***********/
@@ -331,7 +341,7 @@
   /*******************************/
   #navtoggle {
     position: absolute;
-    left: calc(100% - 4px);
+    left: calc(100% - 0px);
     bottom: 0.5rem;
     background: var(--clr-box-bg);
     margin: 0;
@@ -339,15 +349,22 @@
     width: auto;
     z-index: 999999;
     transition: background-color 0.2s;
+    border: 1px solid var(--clr-box-border);
+    border-left: none;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
+
+  
 
   #navtoggle:hover,
   #navtoggle:focus {
-    background: #0000;
+    background: var(--clr-box-border);
   }
 
   [curr-mode='light'] #navtoggle {
-    background: #0000;
+    background: var(--clr-white);
+    border:none;
   }
 
   [curr-mode='light'] #navtoggle:hover,

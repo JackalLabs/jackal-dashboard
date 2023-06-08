@@ -319,7 +319,7 @@
   /*******************************/
   #navtoggle {
     position: absolute;
-    left: calc(100% - 4px);
+    left: calc(100% - 0px);
     bottom: 0.5rem;
     background: var(--clr-box-bg);
     margin: 0;
@@ -327,15 +327,22 @@
     width: auto;
     z-index: 999999;
     transition: background-color 0.2s;
+    border: 1px solid var(--clr-box-border);
+    border-left: none;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
+
+  
 
   #navtoggle:hover,
   #navtoggle:focus {
-    background: #0000;
+    background: var(--clr-box-border);
   }
 
   [curr-mode='light'] #navtoggle {
-    background: #0000;
+    background: var(--clr-white);
+    border:none;
   }
 
   [curr-mode='light'] #navtoggle:hover,
