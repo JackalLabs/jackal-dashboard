@@ -178,3 +178,160 @@
   margin:0;
   padding: 2rem 0 0 0;
 }
+
+/************************************************/
+/************** Info Modals *********************/
+/************************************************/
+
+.validators {
+  margin: 1em 0 5em;
+}
+
+.validators .box {
+  padding: 1em;
+  text-align: left;
+  position: relative;
+}
+
+.validators h3 {
+  margin: 1em 0;
+  padding: 0;
+  text-transform: none !important;
+  text-align: left;
+  color: inherit;
+}
+
+[curr-mode='light'] .validators h3 {
+  color: inherit;
+}
+
+.validators h3 .rank {
+  font-size: 2rem;
+  margin-right: 2px;
+  color: inherit;
+}
+
+.validators h3 .header-icon {
+  padding: 0 4px;
+  color: inherit;
+}
+
+.validators h3 .header-icon svg {
+  height: 1.5em;
+  width: 1.5em;
+  margin-right: 0.25em;
+  color: inherit;
+}
+
+.validators h3 .header-text {
+  font-size: 1.5em;
+  color: inherit;
+}
+
+/* be careful!  nesting is important here.  done incorrectly, styles made bleed into disclosure content */
+.validators > ul {
+  list-style-type: none;
+  margin: 1em 0;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.validators > ul ul {
+  display: block;
+}
+
+.validators > ul > li {
+  flex: 1 1 auto;
+  text-align: left;
+  max-width: 50%;
+  margin-bottom: 1em;
+}
+
+.validators span {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.validators .staked-available .key {
+  padding: 0.5em 0;
+}
+
+.validators .staked-available li {
+  display: inline-block;
+  margin-bottom: 0.5em;
+}
+
+.validators .staked-available li + li {
+  margin-left: 1em;
+}
+
+.validators .staked-available .value {
+  display: block;
+}
+
+.validators .staked-available .value {
+  font-size: 1.5em;
+  color: #e7e8ea;
+}
+
+[curr-mode='light'] .validators .staked-available .value {
+  color: inherit;
+}
+
+.validators .staked-available .value .unit {
+  font-size: 0.75em;
+  color: #c0c5ce;
+}
+
+[curr-mode='light'] .validators .staked-available .value .unit {
+  color: inherit;
+}
+
+.validators .current-status {
+}
+
+.validators .current-status .key {
+  color:#696f7c;
+  padding-right: 0.25em;
+}
+
+[curr-mode='light'] .validators .current-status .key {
+  color: inherit;
+}
+
+.validators .disclosure-container {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+}
+
+.validators .disclosure-toggle {
+  background: #1d243a;
+  border-radius: 0.5em;
+  width: 3rem;
+  text-align: center;
+  padding: 0.5rem 0;
+  transform:rotate(0deg);
+}
+
+[curr-mode='light'] .validators .disclosure-toggle {
+  background: inherit;
+}
+
+.validators .disclosure-toggle svg {
+  transform: rotate(90deg);
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+
+/************************************************/
+/************** Button Bar Layout *********************/
+/************************************************/
+.button-bar {display:block;}
+.button-bar.right {text-align:right}
+.button-bar.center {text-align:center}
+.button-bar.left {text-align:left}
