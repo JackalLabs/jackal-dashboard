@@ -67,6 +67,10 @@ ul[role="tablist"] {
 [role="tablist"] button[aria-selected="true"]{
   background:none;
   border-top:1px solid var(--clr-blue-tiffany);
+  cursor:default;
+}
+[role="tablist"] button[aria-selected="true"]:hover{
+  border-bottom:none;
 }
 
 [curr-mode='light'] [role='tablist'] button[aria-selected='true'] {
