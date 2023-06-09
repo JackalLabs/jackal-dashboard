@@ -13,7 +13,7 @@
         <!-- TODO - <li>Proposer: {{ props.proposal.proposer? }}</li> -->
         <!-- TODO  can the popup be trigged by the ellilpse button rather than clicking the tile? This would be much better for ux.  we wouldn't need the discloser popup - go straight to the info -->
         <!-- Roy Erin Does this v-if work correctly?  I added it to clean up the output for a11y -->
-        <h3 v-if="props.title.value">{{ props.title }}</h3>
+        <h3 v-if="props.title">{{ props.title }}</h3>
           <ul class="proposalDetails">
             <li>Status: {{ props.proposal.status }}</li>
             <li v-if="props.proposal.status === 2">

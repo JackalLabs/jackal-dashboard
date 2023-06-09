@@ -1,15 +1,19 @@
 <template>
   <div class="loading">
     <div :class="{ 'run-right': props.runRight }" class="loading-animation">
+<!--      <img-->
+<!--        v-if="props.activeStore.darkMode"-->
+<!--        alt="Running Light Jackal"-->
+<!--        src="../assets/images/jackal_loader_light.gif"-->
+<!--      />-->
+<!--      <img-->
+<!--        v-else-->
+<!--        alt="Running Dark Jackal"-->
+<!--        src="../assets/images/jackal_loader_dark.gif"-->
+<!--      />-->
       <img
-        v-if="props.activeStore.darkMode"
         alt="Running Light Jackal"
         src="../assets/images/jackal_loader_light.gif"
-      />
-      <img
-        v-else
-        alt="Running Dark Jackal"
-        src="../assets/images/jackal_loader_dark.gif"
       />
     </div>
     <h2>{{ props.message }}</h2>

@@ -4,7 +4,6 @@
       :activeStore="props.activeStore"
       :components="data.topBarElements.value"
     />
-
     <div
       :class="{ dropzone: data.dragging.value }"
       class="main-container"
@@ -17,47 +16,169 @@
         <template v-if="!props.activeStore.selectedWallet">
           <p>A wallet must be connected first.</p>
         </template>
-
         <template v-else>
           <template v-if="data.isLedger.value">
             <p>
               We apologize, Ledger is not supported for storage at this time.
             </p>
           </template>
-
           <template v-else>
             <template
               v-if="!props.activeStore.globalWallet.getStorageInitStatus()"
             >
-              <div class="main-container">
+              <div>
                 <p>Initialize Service?</p>
                 <button class="primary-btn" @click="initStorage">Run</button>
               </div>
             </template>
-
-            <template
-              v-if="
-                props.activeStore.globalWallet.getStorageInitStatus() &&
-                data.bootDone.value
-              "
-            >
-              <div class="popup-content">
-                <div class="inline-content">
-                  <h2>Available Folders</h2>
+            <template v-else-if="props.activeStore.globalWallet.getStorageInitStatus() && props.activeStore.currDir">
+              <ul aria-labelledby="tablabel" class="automatic" role="tablist">
+                <li>
                   <button
-                    class="new-folder-btn"
-                    @click="props.activeStore.addAndOpenFolder(false)"
+                    id="storage-tab"
+                    aria-controls="storagetabpanel"
+                    aria-selected="true"
+                    class="primary-btn"
+                    role="tab"
+                    type="button"
+                    @click="changeActiveTab($event.currentTarget)"
                   >
-                    + New Folder
+                    <h2>My Drive</h2>
                   </button>
+                </li>
+<!--                <li>-->
+<!--                  <button-->
+<!--                    id="shared-tab"-->
+<!--                    aria-controls="sharedtabpanel"-->
+<!--                    aria-selected="false"-->
+<!--                    class="primary-btn"-->
+<!--                    role="tab"-->
+<!--                    tabindex="-1"-->
+<!--                    type="button"-->
+<!--                    @click="changeActiveTab($event.currentTarget)"-->
+<!--                  >-->
+<!--                    <h2>Shared Files</h2>-->
+<!--                  </button>-->
+<!--                </li>-->
+<!--                <li>-->
+<!--                  <button-->
+<!--                    id="starred-tab"-->
+<!--                    aria-controls="starredtabpanel"-->
+<!--                    aria-selected="false"-->
+<!--                    class="primary-btn"-->
+<!--                    role="tab"-->
+<!--                    tabindex="-1"-->
+<!--                    type="button"-->
+<!--                    @click="changeActiveTab($event.currentTarget)"-->
+<!--                  >-->
+<!--                    <h2>Starred Files</h2>-->
+<!--                  </button>-->
+<!--                </li>-->
+                <!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+                <!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+                <!--          </li>-->
+              </ul>
+              <div
+                v-if="data.currentTab.value === 'storagetabpanel'"
+                id="storagetabpanel"
+                aria-labelledby="storage-tab"
+                role="tabpanel"
+                tabindex="0"
+              >
+                <div class="popup-content">
+                  <div class="inline-content">
+                    <h2>Available Folders</h2>
+                    <button
+                      class="new-folder-btn"
+                      @click="props.activeStore.addAndOpenFolder(false)"
+                    >
+                      + New Folder
+                    </button>
+                  </div>
+                  <FoldersArea :activeStore="props.activeStore" />
+                  <h2>Files</h2>
+                  <FilesArea :activeStore="props.activeStore" />
                 </div>
-                <FoldersArea :activeStore="props.activeStore" />
-                <h2>Files</h2>
-                <FilesArea :activeStore="props.activeStore" />
               </div>
-              <!-- /.content -->
+              <div
+                v-if="data.currentTab.value === 'sharedtabpanel'"
+                id="sharedtabpanel"
+                aria-labelledby="shared-tab"
+                role="tabpanel"
+                tabindex="0"
+              >
 
-              <!-- main-container -->
+                <template>
+                  <ul aria-labelledby="tablabel" class="automatic" role="tablist">
+                    <li>
+                      <button
+                        id="storage-tab"
+                        aria-controls="storagetabpanel"
+                        aria-selected="true"
+                        class="primary-btn"
+                        role="tab"
+                        type="button"
+                        @click="changeActiveSharedTab($event.currentTarget)"
+                      >
+                        <h2>My Drive</h2>
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        id="shared-tab"
+                        aria-controls="sharedtabpanel"
+                        aria-selected="false"
+                        class="primary-btn"
+                        role="tab"
+                        tabindex="-1"
+                        type="button"
+                        @click="changeActiveSharedTab($event.currentTarget)"
+                      >
+                        <h2>Shared Files</h2>
+                      </button>
+                    </li>
+                    <!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+                    <!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+                    <!--          </li>-->
+                  </ul>
+                  <div
+                    v-if="data.currentSharedTab.value === 'sharedtabpanel'"
+                    id="sharedtabpanel"
+                    aria-labelledby="shared-tab"
+                    role="tabpanel"
+                    tabindex="0"
+                  >
+
+                    <!--            TODO - SHARING HERE-->
+
+                  </div>
+                  <div
+                    v-if="data.currentSharedTab.value === 'starredtabpanel'"
+                    id="starredtabpanel"
+                    aria-labelledby="starred-tab"
+                    role="tabpanel"
+                    tabindex="0"
+                  >
+
+                    <!--            TODO - STARS HERE-->
+
+                  </div>
+                </template>
+
+                <!--            TODO - SHARING HERE-->
+
+              </div>
+              <div
+                v-if="data.currentTab.value === 'starredtabpanel'"
+                id="starredtabpanel"
+                aria-labelledby="starred-tab"
+                role="tabpanel"
+                tabindex="0"
+              >
+
+                <!--            TODO - STARS HERE-->
+
+              </div>
             </template>
           </template>
         </template>
@@ -79,93 +200,11 @@
             v-if="downloadCount > 0"
             :activeStore="props.activeStore"
           />
-
           <StorageUsedBar :activeStore="props.activeStore" />
         </aside>
         <div class="dropzonemask" @dragleave.prevent="dragOff"></div>
       </template>
     </div>
-
-    <!--    <template v-if="!props.activeStore.selectedWallet">-->
-    <!--      <div class="main-container">-->
-    <!--        <main>-->
-    <!--          <h1>Storage</h1>-->
-    <!--          <p>A wallet must be connected first.</p>-->
-    <!--        </main>-->
-    <!--      </div>-->
-    <!--    </template>-->
-
-    <!--    <template v-else>-->
-    <!--      <template v-if="data.isLedger.value">-->
-    <!--        <div class="main-container">-->
-    <!--          <main>-->
-    <!--            <h1>Storage</h1>-->
-    <!--            <p>We apologize, Ledger is not supported for storage at this time.</p>-->
-    <!--          </main>-->
-    <!--        </div>-->
-    <!--      </template>-->
-
-    <!--      <template v-else>-->
-    <!--        <template v-if="!props.activeStore.globalWallet.getStorageInitStatus()">-->
-    <!--          <div class="main-container">-->
-    <!--            <main>-->
-    <!--              <h1>Storage</h1>-->
-    <!--              <p>Initialize Service?</p>-->
-    <!--              <button class="primary-btn" @click="initStorage">Run</button>-->
-    <!--            </main>-->
-    <!--          </div>-->
-    <!--        </template>-->
-
-    <!--        <template-->
-    <!--          v-if="-->
-    <!--          props.activeStore.globalWallet.getStorageInitStatus() &&-->
-    <!--          data.bootDone.value-->
-    <!--        "-->
-    <!--        >-->
-    <!--          <div-->
-    <!--            :class="{ dropzone: data.dragging.value }"-->
-    <!--            class="main-container"-->
-    <!--            @dragenter.prevent="dragOn"-->
-    <!--            @dragover.prevent="dragOn"-->
-    <!--            @drop.prevent="doDrop"-->
-    <!--          >-->
-    <!--            <main>-->
-    <!--              <h1>Storage</h1>-->
-    <!--              <div class="popup-content">-->
-    <!--                <div class="inline-content">-->
-    <!--                  <h2>Available Folders</h2>-->
-    <!--                  <button-->
-    <!--                    class="new-folder-btn"-->
-    <!--                    @click="props.activeStore.addAndOpenFolder(false)"-->
-    <!--                  >-->
-    <!--                    + New Folder-->
-    <!--                  </button>-->
-    <!--                </div>-->
-    <!--                <FoldersArea :activeStore="props.activeStore" />-->
-    <!--                <h2>Files</h2>-->
-    <!--                <FilesArea :activeStore="props.activeStore" />-->
-    <!--              </div>-->
-    <!--              &lt;!&ndash; /.content &ndash;&gt;-->
-    <!--            </main>-->
-    <!--            <aside>-->
-    <!--              <StorageMenu-->
-    <!--                :activeStore="props.activeStore"-->
-    <!--                :processQueuePrep="processQueuePrep"-->
-    <!--                :queueList="queueList"-->
-    <!--              />-->
-    <!--              <DownloadMenu-->
-    <!--                v-if="downloadCount > 0"-->
-    <!--                :activeStore="props.activeStore"-->
-    <!--              />-->
-
-    <!--              <StorageUsedBar :activeStore="props.activeStore" />-->
-    <!--            </aside>-->
-    <!--            <div class="dropzonemask" @dragleave.prevent="dragOff"></div>-->
-    <!--          </div>-->
-    <!--          &lt;!&ndash; main-container &ndash;&gt;-->
-    <!--        </template>-->
-    <!--      </template>-->
-    <!--    </template>-->
   </div>
 </template>
 
@@ -176,7 +215,6 @@
   import FilesArea from '@/components/Storage/FilesArea.vue'
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import StorageUsedBar from '@/components/Storage/StorageUsedBar.vue'
-
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import StorageMenu from '@/components/Storage/StorageMenu.vue'
@@ -186,6 +224,7 @@
   import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
   import type IUploadQueue from '@/interfaces/IUploadQueue'
   import { FileUploadHandler } from 'jackal.js'
+  import { toggleAriaSelected } from '@/helpers/util'
 
   const props = defineProps<{ activeStore: IPseudovuex }>()
 
@@ -195,6 +234,10 @@
   }
 
   interface IDataStore {
+    currentTab: Ref<string>
+    currentTabParentId: Ref<string>
+    currentSharedTab: Ref<string>
+    currentSharedTabParentId: Ref<string>
     topBarElements: Ref<string[]>
     firstToLast: Ref<boolean>
     bootDone: Ref<boolean>
@@ -203,6 +246,10 @@
   }
 
   const data: IDataStore = {
+    currentTab: ref('storagetabpanel'),
+    currentTabParentId: ref('storage-tab'),
+    currentSharedTab: ref('storagetabpanel'),
+    currentSharedTabParentId: ref('storage-tab'),
     topBarElements: ref([]),
     firstToLast: ref(true),
     bootDone: ref(false),
@@ -230,6 +277,31 @@
       }
     }
   )
+
+  function changeActiveTab(target: any): void {
+    if (data.currentTabParentId.value === target.id) {
+      /* do nothing */
+    } else {
+      toggleAriaSelected(
+        document.getElementById(data.currentTabParentId.value) as HTMLElement
+      )
+      toggleAriaSelected(target as HTMLElement)
+      data.currentTab.value = target.getAttribute('aria-controls')
+      data.currentTabParentId.value = target.id
+    }
+  }
+  function changeActiveSharedTab(target: any): void {
+    if (data.currentSharedTabParentId.value === target.id) {
+      /* do nothing */
+    } else {
+      toggleAriaSelected(
+        document.getElementById(data.currentSharedTabParentId.value) as HTMLElement
+      )
+      toggleAriaSelected(target as HTMLElement)
+      data.currentSharedTab.value = target.getAttribute('aria-controls')
+      data.currentSharedTabParentId.value = target.id
+    }
+  }
 
   function dragOn() {
     data.dragging.value = true
@@ -283,6 +355,7 @@
       return false
     }
     console.log('den')
+    const notiStatus = await props.activeStore.notificationEnabled()
     triggerLoadingEvent('Readying The Den')
     if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
       console.log('ledger')
@@ -290,6 +363,13 @@
     }
     if (await hasStorage()) {
       console.log('has storage')
+      if (!notiStatus) {
+        /* TODO - FIX THIS */
+        // props.activeStore.globalNotification.broadcastMakeCounter()
+        //   .catch((err: Error) => {
+        //     alert(err)
+        //   })
+      }
       if (props.activeStore.globalWallet.getStorageInitStatus()) {
         await props.activeStore.globalFileIo
           .verifyFoldersExist(baselineFolders)
@@ -304,6 +384,10 @@
             msg,
             baselineFolders
           )
+        if (!notiStatus) {
+          readyToBroadcast.push(props.activeStore.globalNotification.makeCounter())
+        }
+
         await props.activeStore.globalWallet
           .getProtoHandler()
           .debugBroadcaster(readyToBroadcast, { memo: '', step: false })

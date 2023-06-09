@@ -68,9 +68,9 @@
               <h2>All Inactive Validators</h2>
             </button>
           </li>
-          <li aria-hidden="true" class="spacer" role="presentation">
-            <!-- leave empty as last item-->
-          </li>
+<!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+<!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+<!--          </li>-->
         </ul>
         <div
           v-if="data.currentTab.value === 'allactivetabpanel'"
@@ -100,6 +100,11 @@
           role="tabpanel"
           tabindex="0"
         >
+          <span
+            v-if="data.loadDone.value && !Object.keys(props.activeStore.getDelegatorValidators()).length"
+          >
+            No currently staked validators to display!
+          </span>
           <ul v-if="data.loadDone.value" class="tiles staked-vals">
             <ValidatorSummary
               v-for="(val, index) of Object.values(

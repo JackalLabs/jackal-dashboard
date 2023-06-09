@@ -6,7 +6,6 @@
         :key="index"
         :activeStore="props.activeStore"
         :name="dirName"
-        @click="openSubfolder(dirName)"
       />
     </template>
     <!-- the above @click needs to be more tightly scoped to stop js bubbling -->
@@ -36,11 +35,6 @@
     }
     return props.activeStore.currDir.getChildDirs() || []
   })
-
-  function openSubfolder(name: string) {
-    const path = props.activeStore.getFileParent()
-    props.activeStore.setCurrentFolder(path, name)
-  }
 
   function wrappedCreateFolder() {
     props.activeStore.addAndOpenFolder(false)

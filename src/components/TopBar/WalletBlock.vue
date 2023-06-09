@@ -2,7 +2,7 @@
   <!--  <div class="wallet">-->
   <!--    <div id="app-wallet" class="wallet">-->
   <div class="account-info">
-    <template v-if="props.activeStore.selectedWallet === 'leap'">
+    <template v-if="props.activeStore.selectedWallet.length > 0">
       <div class="token">
         <span aria-hidden="true" class="icon jackal">
           <img alt="" src="@/assets/tokens/jkl_token_icon.png" />
@@ -11,41 +11,30 @@
           <div>{{ data.jklBalance.value }} JKL</div>
         </span>
       </div>
-      <span aria-hidden="true" class="icon leap">
-        <LeapIcon />
-      </span>
-      <span class="text">
-        {{ standardizeName(props.activeStore.getPrimaryRns()) }}
-      </span>
+      <template v-if="props.activeStore.selectedWallet === 'leap'">
+        <span aria-hidden="true" class="icon leap">
+          <LeapIcon />
+        </span>
+        <span class="text">
+          {{ standardizeName(props.activeStore.getPrimaryRns()) }}
+        </span>
+      </template>
+      <template v-else-if="props.activeStore.selectedWallet === 'keplr'">
+        <span aria-hidden="true" class="icon keplr">
+          <KeplrIcon />
+        </span>
+        <span class="text">
+          {{ standardizeName(props.activeStore.getPrimaryRns()) }}
+        </span>
+      </template>
       <span class="text">
         <button class="primary-btn" @click="disconnectWallet">
           <span class="text">Disconnect</span>
         </button>
       </span>
     </template>
-    <template v-else-if="props.activeStore.selectedWallet === 'keplr'">
-      <div class="token">
-        <span aria-hidden="true" class="icon jackal">
-          <img alt="" src="@/assets/tokens/jkl_token_icon.png" />
-        </span>
-        <span class="text">
-          <div>{{ data.jklBalance.value }} JKL</div>
-        </span>
-      </div>
-      <span aria-hidden="true" class="icon keplr">
-        <KeplrIcon />
-      </span>
-      <span class="text">
-        {{ standardizeName(props.activeStore.getPrimaryRns()) }}
-      </span>
-      <span class="text">
-        <button class="primary-btn alt" @click="disconnectWallet">
-          <span class="text">Disconnect</span>
-        </button>
-      </span>
-    </template>
     <template v-else>
-      <button class="primary-btn" @click="openWalletSelection">
+      <button class="primary-btn alt" @click="openWalletSelection">
         <span aria-hidden="true" class="icon">
           <WalletIcon />
         </span>
@@ -107,16 +96,12 @@
 </script>
 
 <style lang="scss" scoped>
-.primary-btn.alt {
-  background: rgba(59, 78, 111, 0.5);
-	border-radius: 2px;
-	color: var(--clr-white);
-	margin: 0 0 0 .5em;
-	border: 2px solid var(--clr-blue-cadet);
-	border-radius: 0.25em;
-}
-
-
-
-
+  .primary-btn.alt {
+    background: rgba(59, 78, 111, 0.5);
+    border-radius: 2px;
+    color: var(--clr-white);
+    margin: 0 0 0 0.5em;
+    border: 2px solid var(--clr-blue-cadet);
+    border-radius: 0.25em;
+  }
 </style>

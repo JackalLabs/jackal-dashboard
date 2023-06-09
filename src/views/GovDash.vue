@@ -33,9 +33,9 @@
               <h2>Completed Proposals</h2>
             </button>
           </li>
-          <li aria-hidden="true" class="spacer" role="presentation">
-            <!-- leave empty as last item-->
-          </li>
+<!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+<!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+<!--          </li>-->
         </ul>
 
         <div
@@ -45,6 +45,11 @@
           role="tabpanel"
           tabindex="0"
         >
+          <span
+            v-if="!Object.keys(data.activeProps).length"
+          >
+            No currently active proposals to display!
+          </span>
           <ul class="tiles current-props">
             <PropSummaryTile
               v-for="(prop, index) in Object.values(data.activeProps)"
