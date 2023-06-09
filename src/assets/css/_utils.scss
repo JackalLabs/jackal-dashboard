@@ -146,10 +146,10 @@
 .loading .loading-animation {
   position:fixed;
   display: inline-block;
-  bottom:6rem;
+  top:50%;
   left:50%;
-  transform:translateX(-50%);
-  height: 100%;
+  transform:translateX(-50%) translateY(-50%);
+  height: 40%;
   max-height:calc(100% - 8rem);
   width: auto;
   
