@@ -45,6 +45,11 @@
           role="tabpanel"
           tabindex="0"
         >
+          <span
+            v-if="!Object.keys(data.activeProps).length"
+          >
+            No currently active proposals to display!
+          </span>
           <ul class="tiles current-props">
             <PropSummaryTile
               v-for="(prop, index) in Object.values(data.activeProps)"

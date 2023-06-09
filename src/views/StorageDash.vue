@@ -364,10 +364,11 @@
     if (await hasStorage()) {
       console.log('has storage')
       if (!notiStatus) {
-        props.activeStore.globalNotification.broadcastMakeCounter()
-          .catch((err: Error) => {
-            alert(err)
-          })
+        /* TODO - FIX THIS */
+        // props.activeStore.globalNotification.broadcastMakeCounter()
+        //   .catch((err: Error) => {
+        //     alert(err)
+        //   })
       }
       if (props.activeStore.globalWallet.getStorageInitStatus()) {
         await props.activeStore.globalFileIo

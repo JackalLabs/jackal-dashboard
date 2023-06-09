@@ -45,7 +45,7 @@
       </span>
     </template>
     <template v-else>
-      <button class="primary-btn" @click="openWalletSelection">
+      <button class="primary-btn alt" @click="openWalletSelection">
         <span aria-hidden="true" class="icon">
           <WalletIcon />
         </span>
