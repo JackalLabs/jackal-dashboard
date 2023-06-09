@@ -137,6 +137,19 @@
   text-align: center;
 }
 
+.patience .center,
+.loading .center {
+  display:inline-block;
+  width:100%;
+  height:auto;
+  position:fixed;
+  top:50%;
+  left:0;
+  transform:translateY(-50%);
+}
+
+
+
 [curr-mode='light'] .patience,
 [curr-mode='light'] .loading {
   background: rgba(255, 255, 255, 0.8);
@@ -144,14 +157,9 @@
 
 .patience .loading-animation,
 .loading .loading-animation {
-  position:fixed;
   display: inline-block;
-  top:50%;
-  left:50%;
-  transform:translateX(-50%) translateY(-50%);
-  height: 40%;
-  max-height:calc(100% - 8rem);
-  width: auto;
+  height: auto;
+  width: 45%;
   
   padding: 0;
   margin: 0;
@@ -160,23 +168,19 @@
 .patience .loading-animation img,
 .loading .loading-animation img {
   display: block;
-  height:100%;
+  width:100%; 
+  height:auto;
 }
 
 .patience h1,
 .patience h2,
 .app-container .loading h1,
 .app-container .loading h2 {
-  position:fixed;
-  bottom:2rem;
-  left:50%;
-  transform:translateX(-50%);
-  width: 100%;
+  line-height:1.5;
   text-align: center;
   display: block;
   font-size: 4rem;
-  margin:0;
-  padding: 2rem 0 0 0;
+
 }
 
 /************************************************/
