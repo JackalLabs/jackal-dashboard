@@ -1,5 +1,6 @@
 <template>
   <div class="loading">
+    <div class="center">
     <div :class="{ 'run-right': props.runRight }" class="loading-animation">
 <!--      <img-->
 <!--        v-if="props.activeStore.darkMode"-->
@@ -18,6 +19,7 @@
     </div>
     <h2>{{ props.message }}</h2>
   </div>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -30,6 +32,4 @@
   }>()
 </script>
 
-<style>
-  
-</style>
+<style></style>

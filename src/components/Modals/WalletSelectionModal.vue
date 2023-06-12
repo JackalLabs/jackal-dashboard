@@ -8,14 +8,13 @@
       >
         <form>
           <h2 id="wallet-selection-modal-header">Wallet Options</h2>
-          <div class="form-group">
+          <div class="block">
             <input
               id="radio-keplr"
               v-model="walletSelection"
               name="wallet"
               type="radio"
               value="keplr"
-              checked
             />
             <label for="radio-keplr">
               <span aria-hidden="true" class="icon">
@@ -25,7 +24,7 @@
             </label>
           </div>
 
-          <div class="form-group" v-if="availableWallets.leap">
+          <div class="block" v-if="availableWallets.leap">
             <input
               id="radio-leap"
               v-model="walletSelection"
@@ -98,9 +97,11 @@
   line-height: 1;
   margin-bottom: .5em;
   font-size:2rem;
-  padding:0 1rem;
+  padding:1rem;
+  display:block;
 }
 
+.wallet-selection-modal input[type="radio"]{position:absolute;}
 .wallet-selection-modal input[type="radio"]::before {
   display: none;
 } 
@@ -108,25 +109,40 @@
 .wallet-selection-modal a,
 .wallet-selection-modal input[type="radio"]+label {
   display: block;
-  padding: .25rem 1rem;
   width:100%;
   border-radius:.5rem;
   border:2px solid transparent;
 }
 
-.wallet-selection-modal .form-group a span.icon,
-.wallet-selection-modal .form-group input[type="radio"]+label span.icon {
-  width: auto;
-  height:2rem;
-  padding: 0;
-  margin: 0;
+
+.wallet-selection-modal div.block {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.wallet-selection-modal div.block + div.block {margin-top:1rem;}
+
+.wallet-selection-modal div.block input[type="radio"]+label {
+  display:block;
+  width:100%;
+  height:auto;
+  padding:0;
+  margin:0;
+
+}
+.wallet-selection-modal div.block input[type="radio"]+label span.icon {
+  display:block;
+  width:100%;
+  height:48px;
+}
+.wallet-selection-modal input[type="radio"]+label span.icon svg{
+  display:inline-block;
+  width:auto;
+  max-width:100%;
+  height:48px;
 }
 
-.wallet-selection-modal .form-group a span.icon svg,
-.wallet-selection-modal input[type="radio"]+label span.icon svg {
-  height: 100%;
-  width: auto;
-}
+
 
 .wallet-selection-modal a:focus,
 .wallet-selection-modal input[type="radio"]:focus+label {
@@ -138,6 +154,6 @@
   
 }
 
-.wallet-selection-modal .button-bar {text-align:center;}
+.wallet-selection-modal .button-bar {text-align:center;display:block;width:100%;}
 .wallet-selection-modal .button-bar .primary-btn + .primary-btn {margin-left:1rem;}
 </style>
