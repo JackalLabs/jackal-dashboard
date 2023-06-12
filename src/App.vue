@@ -1,11 +1,11 @@
 <template>
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
     <div v-if="data.activeStore === null" class="patience">
-      <img
-        class="loading-animation"
-        src="./assets/images/jackal_loader_dark.gif"
+      <LoadingModule
+        :activeStore="data.activeStore"
+        :message="'Loading...'"
+        :runRight="false"
       />
-      <h1>Loading...</h1>
     </div>
     <div v-else class="app-container">
       <ProgressLinear v-if="data.processing" />
@@ -63,6 +63,10 @@
 
   window.addEventListener('keplr_keystorechange', () => {
     console.log('Key store in Keplr is changed. Refreshing...')
+    window.location.reload()
+  })
+  window.addEventListener('leap_keystorechange', () => {
+    console.log('Key store in Leap is changed. Refreshing...')
     window.location.reload()
   })
 

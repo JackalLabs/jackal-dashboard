@@ -55,9 +55,19 @@ declare global {
   interface Window extends KeplrWindow {}
 }
 
-export const providerVersions: string[] = ['1.0.3', '1.0.4']
+export const providerVersions: string[] = ['1.0.x']
 
-export const version: string = 'RC-2.2'
+export const version: string = '4.0.0'
+
+export const propStatusMap: { [key: string]: string } = {
+  '-1': 'UNRECOGNIZED',
+  '0': 'UNSPECIFIED',
+  '1': 'DEPOSIT',
+  '2': 'VOTING',
+  '3': 'PASSED',
+  '4': 'VETO',
+  '5': 'FAILED'
+}
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
