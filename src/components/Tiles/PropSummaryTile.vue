@@ -99,25 +99,14 @@
   }
 
   onMounted(() => {
-    // console.log('content')
-    // console.dir(props.proposal.content?.value)
     const text = new TextDecoder('utf-8')
       .decode(props.proposal.content?.value)
       .substring(2)
       // eslint-disable-next-line no-control-regex
       .replace(/[^\x00-\x7F]/g, '')
-    // console.dir(text)
     const splitPoint = text.indexOf('#')
     data.title.value = text.substring(0, splitPoint).trim()
     data.description.value = text.substring(splitPoint).trim()
-    console.dir(data.title.value)
-    // console.dir(data.description.value)
-    try {
-      // console.dir(escapeUnicode(text))
-      // console.dir(encodeURIComponent(text))
-    } catch (err) {
-      console.log(err)
-    }
   })
 </script>
 <style lang="scss">

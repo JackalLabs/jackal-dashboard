@@ -184,15 +184,9 @@ export default class PStore implements IPseudovuex {
     if (!this.globalFileIo) {
       throw new Error('Wallet must be connected first!')
     }
-    console.log('dirPath')
-    console.dir(dirPath)
-    console.log('dest')
-    console.dir(dest)
     const target = `${dirPath}/${dest}`
     const possibleFolder = await this.globalFileIo.checkFolderIsFileTree(target)
     if (possibleFolder) {
-      console.log('possibleFolder')
-      console.dir(possibleFolder)
       this.currDir = possibleFolder
     } else {
       this.currDir = await this.globalFileIo.convertFolderType(target)
@@ -215,7 +209,6 @@ export default class PStore implements IPseudovuex {
     const payData = await this.globalStorage.getPayData(myAddress)
     console.info('purchaseStorage() payData')
     console.dir(payData)
-    console.log(this.globalWallet.getSigner())
     let respCode = -1
     let respErr = ''
     if (payData.timeRemaining > 0) {
@@ -242,6 +235,7 @@ export default class PStore implements IPseudovuex {
     switch (respCode) {
       case 0:
         triggerAlertsEvent('Storage Successfully Purchased', false)
+        await this.setUsage()
         return true
       case 5:
         triggerAlertsEvent('Insufficient Funds', true)
@@ -260,7 +254,7 @@ export default class PStore implements IPseudovuex {
   }
 
   setPrimaryRns(newPrimary?: string): void {
-    this.primaryRns = newPrimary || this.globalWallet.getJackalAddress()
+    this.primaryRns = (typeof newPrimary === 'string') ? newPrimary : this.globalWallet.getJackalAddress()
   }
 
   setCurrDir(newDir: any): void {
@@ -268,7 +262,6 @@ export default class PStore implements IPseudovuex {
   }
 
   addToQueue(toAdd: IUploadQueue): void {
-    console.dir(toAdd)
     this.uploadQueue = { ...this.uploadQueue, ...toAdd }
   }
 
@@ -312,8 +305,6 @@ export default class PStore implements IPseudovuex {
 
   async refreshMyStakingRewards(): Promise<void> {
     const myValidators = { ...this.validators.allDelegator }
-    console.log(myValidators)
-
     const data = await Promise.all(
       Object.keys(myValidators).map(
         async (addr) => await this.globalGov.getCondensedRewards(addr)
@@ -321,8 +312,6 @@ export default class PStore implements IPseudovuex {
     )
     const acc: { [key: string]: number } = {}
     const names: string[] = Object.keys(myValidators)
-    console.log(data)
-    console.log(names)
     for (let i = 0; i < names.length; i++) {
       acc[names[i]] = data[i]
     }

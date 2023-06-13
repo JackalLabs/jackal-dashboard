@@ -28,7 +28,7 @@
         </span>
       </template>
       <span class="text">
-        <button class="primary-btn" @click="disconnectWallet">
+        <button class="primary-btn alt" @click="disconnectWallet">
           <span class="text">Disconnect</span>
         </button>
       </span>

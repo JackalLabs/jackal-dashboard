@@ -3,46 +3,55 @@
     <TopInfoBar :activeStore="props.activeStore" :components="[]" />
     <div v-if="data.loadDone.value" class="main-container">
       <main>
-        <h1>Settings</h1>
-        <form>
-          <div class="jkl-grid-group">
-            <div class="jkl-grid-half">
-              <fieldset class="box">
-                <legend><h2>Work In Progress</h2></legend>
+        <template
+          v-if="!props.activeStore.selectedWallet"
+        >
+          <h1>Active Wallet Required</h1>
+        </template>
 
-                <label for="rns"> Display Address </label>
+        <template
+          v-else
+        >
+          <form>
+            <div class="jkl-grid-group">
+              <div class="jkl-grid-half">
+                <fieldset class="box">
+                  <legend>
+                    <h1>Persistent Dashboard Settings</h1>
+                  </legend>
 
-                <select id="rns" v-model="data.rns">
-                  <option value="">None</option>
-                  <option
-                    v-for="(rns, y) in Object.values(data.ownedRns.value)"
-                    :key="y"
-                    :value="rns.name"
-                  >
-                    {{ rns.name }}
-                  </option>
-                </select>
+                  <label for="rns"> Display Address </label>
+                  <select id="rns" v-model="data.rns">
+                    <option value="">None</option>
+                    <option
+                      v-for="(rns, y) in Object.values(data.ownedRns.value)"
+                      :key="y"
+                      :value="rns.name"
+                    >
+                      {{ rns.name }}
+                    </option>
+                  </select>
 
-                <label for="provider"> Default Provider </label>
+                  <label for="provider"> Default Provider </label>
+                  <select id="provider" v-model="data.provider">
+                    <option value="">None</option>
+                    <option
+                      v-for="(miner, y) in data.verifiedProviders.value"
+                      :key="y"
+                      :value="miner.ip"
+                    >
+                      {{ miner.ip.substring(8) }}
+                    </option>
+                  </select>
 
-                <select id="provider" v-model="data.provider">
-                  <option value="">None</option>
-                  <option
-                    v-for="(miner, y) in data.verifiedProviders.value"
-                    :key="y"
-                    :value="miner.ip"
-                  >
-                    {{ miner.ip.substring(8) }}
-                  </option>
-                </select>
-
-                <div class="button-bar">
-                  <button class="submit-btn" @click="save">Save</button>
-                </div>
-              </fieldset>
+                  <div class="button-bar">
+                    <button class="submit-btn" @click.prevent="save">Save</button>
+                  </div>
+                </fieldset>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </template>
       </main>
     </div>
   </div>
@@ -75,7 +84,7 @@
 
   const data: IDataStore = {
     loadDone: ref(false),
-    rns: readLocalStorage('defaultRns') || '',
+    rns: readLocalStorage(props.activeStore.globalWallet.getJackalAddress()) || '',
     provider: readLocalStorage('defaultProvider') || '',
     verifiedProviders: ref([]),
     ownedRns: ref({})
@@ -85,7 +94,7 @@
     resetLocalStorage()
     if (data.rns.length) {
       props.activeStore.setPrimaryRns(data.rns)
-      writeLocalStorage('defaultRns', data.rns)
+      writeLocalStorage(props.activeStore.globalWallet.getJackalAddress(), data.rns)
     }
     if (data.provider.length) {
       if (!props.activeStore.globalFileIo) {
