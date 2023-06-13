@@ -137,13 +137,14 @@
   .tiles.completed-props .tile {
     background: var(--clr-box-bg);
     border: 1px solid #242a40;
+    position:relative;
     
-    flex: 0 0 auto;
+    flex: 0 0 48.5%;
     color: #c0c5ce;
   }
 
   .tiles.completed-props .tile:hover {
-    cursor: pointer;
+    // cursor: pointer;
   }
 
 
@@ -153,10 +154,11 @@
 
 
   .tiles.completed-props h3 {
-    padding: 0 0 0.5em;
+    padding: 0 1rem 0.5em 0;
     margin: 0;
     text-align: left;
     color: var(--clr-white);
+    line-height:1.5;
   }
 
   .tiles.completed-props .proposalSummary {
@@ -187,4 +189,7 @@
   [curr-mode='light'] .tiles.completed-props .tile h3 {
     color: inherit;
   }
+
+
+  .disclosure-container {display:inline-block;position:absolute;top:10px;right:0;transform:rotate(90deg)}
 </style>
