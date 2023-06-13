@@ -209,25 +209,25 @@
   color: inherit;
 }
 
-.validators h3 .rank {
+.validators .rank {
   font-size: 2rem;
   margin-right: 2px;
   color: inherit;
 }
 
-.validators h3 .header-icon {
+.validators  .header-icon {
   padding: 0 4px;
   color: inherit;
 }
 
-.validators h3 .header-icon svg {
+.validators .header-icon svg {
   height: 1.5em;
   width: 1.5em;
   margin-right: 0.25em;
   color: inherit;
 }
 
-.validators h3 .header-text {
+.validators .header-text {
   font-size: 1.5em;
   color: inherit;
 }
@@ -307,8 +307,10 @@
 
 .validators .disclosure-container {
   position: absolute;
-  bottom: 0.5rem;
-  right: 0.5rem;
+	bottom: 0.5rem;
+	right: 0.5rem;
+	top: auto;
+	left: auto;
 }
 
 .validators .disclosure-toggle {
@@ -317,7 +319,7 @@
   width: 3rem;
   text-align: center;
   padding: 0.5rem 0;
-  transform:rotate(0deg);
+ 
 }
 
 [curr-mode='light'] .validators .disclosure-toggle {

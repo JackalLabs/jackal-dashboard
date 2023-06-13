@@ -190,6 +190,7 @@
     color: inherit;
   }
 
+  .tiles.completed-props .disclosure-container {display:inline-block;position:absolute;top:10px;right:0;}
 
-  .disclosure-container {display:inline-block;position:absolute;top:10px;right:0;transform:rotate(90deg)}
+  .tiles.completed-props .disclosure-toggle {transform:rotate(90deg);}
 </style>
