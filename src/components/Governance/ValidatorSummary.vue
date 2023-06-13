@@ -1,10 +1,11 @@
 <template>
   <li class="box">
+    <span class="rank">{{ props.row }}</span>
+    <span aria-hidden="true" class="header-icon">
+      <component :is="allSvgList.defaultValidator"/>
+    </span>
     <h3>
-      <span class="rank">{{ props.row }}</span>
-      <span aria-hidden="true" class="header-icon"
-        ><component :is="allSvgList.defaultValidator"
-      /></span>
+
       <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
 
@@ -144,7 +145,7 @@
       props.validator.operatorAddress
     ),
     delegation: condenseLargeNumbers(
-      props.validator.stakedDetails?.balance.amount
+      props.validator.stakedDetails?.balance.amount || 0
     ),
     viewDetails: ref(false),
     viewStake: ref(false),
@@ -301,4 +302,6 @@
   }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+
+</style>

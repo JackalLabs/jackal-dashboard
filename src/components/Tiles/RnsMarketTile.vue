@@ -28,7 +28,10 @@
         <p>Expires: {{ props.meta.expireDate }}</p>
         <hr aria-hidden="true" />
         <p class="price">
-          <span>Price:</span> <span>{{ displayPrice() }}</span>
+          <span>Price $JKL:</span> <span>{{ displayJklPrice() }}</span>
+        </p>
+        <p class="price">
+          <span>Price $USD:</span> <span>{{ displayUsdPrice() }}</span>
         </p>
         <template v-if="!props.meta.mine">
           <div class="buttons">
@@ -50,6 +53,7 @@
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import OptionsMenu from '@/components/OptionsMenu.vue'
   import type { IRnsExpandedForSaleItem } from 'jackal.js'
+  import { condenseLargeNumbers } from '@/helpers/util'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -99,17 +103,16 @@
     }
   }
 
-  function displayPrice() {
+  function displayJklPrice() {
+    const nPrice = Number(props.meta.price.replace('ujkl', '')) / 1000000
+    return condenseLargeNumbers(nPrice, 1)
+  }
+  function displayUsdPrice() {
     const nPrice = Number(props.meta.price.replace('ujkl', '')) / 1000000
     const usd = nPrice * props.jklPrice
-    const displayNPrice = nPrice.toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    })
-    const displayUsd = usd.toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    })
-    return `${displayNPrice} $JKL | ~${displayUsd} $USD`
+    return `~${condenseLargeNumbers(usd, 1)}`
   }
+
 
   async function bidRns() {
     const ujklPrice = Number(prompt('Enter Offer Price'))

@@ -1,11 +1,11 @@
 <template>
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
     <div v-if="data.activeStore === null" class="patience">
-      <img
-        class="loading-animation"
-        src="./assets/images/jackal_loader_dark.gif"
+      <LoadingModule
+        :activeStore="data.activeStore"
+        :message="'Loading...'"
+        :runRight="false"
       />
-      <h1>Loading...</h1>
     </div>
     <div v-else class="app-container">
       <ProgressLinear v-if="data.processing" />
@@ -62,8 +62,18 @@
   const { bus } = useEventsBus()
 
   window.addEventListener('keplr_keystorechange', () => {
-    console.log('Key store in Keplr is changed. Refreshing...')
-    window.location.reload()
+    console.log('keplr_keystorechange')
+    if (data.value.activeStore && data.value.activeStore.selectedWallet === 'keplr') {
+      console.log('Key store in Keplr is changed. Refreshing...')
+      window.location.reload()
+    }
+  })
+  window.addEventListener('leap_keystorechange', () => {
+    console.log('leap_keystorechange')
+    if (data.value.activeStore && data.value.activeStore.selectedWallet === 'leap') {
+      console.log('Key store in Leap is changed. Refreshing...')
+      window.location.reload()
+    }
   })
 
   interface IDataStore {
@@ -163,22 +173,14 @@
     if (!data.value.activeStore) {
       return
     } else {
-      if (readLocalStorage('defaultRns')) {
+
+      try {
         data.value.activeStore.setPrimaryRns(
-          readLocalStorage('defaultRns') || ''
+          (data.value.activeStore.selectedWallet) ? data.value.activeStore.globalWallet.getJackalAddress() : ''
         )
+      } catch (err) {
+        data.value.activeStore.setPrimaryRns('')
       }
-      // if (readLocalStorage('defaultProvider')) {
-      //     data.value.activeStore.globalFileIo.forceProvider({
-      //         address: '',
-      //         ip: readLocalStorage('defaultProvider') || '',
-      //         totalspace: '',
-      //         burnedContracts: '',
-      //         creator: '',
-      //         keybaseIdentity: '',
-      //         authClaimers: []
-      //     })
-      // }
     }
   }
 

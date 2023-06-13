@@ -8,50 +8,63 @@
       >
         <form>
           <h2 id="wallet-selection-modal-header">Wallet Options</h2>
-          <div class="block">
-            <input
-              id="radio-keplr"
-              v-model="walletSelection"
-              name="wallet"
-              type="radio"
-              value="keplr"
-            />
-            <label for="radio-keplr">
+            <div class="block" v-if="availableWallets.keplr">
+              <input
+                id="radio-keplr"
+                v-model="walletSelection"
+                name="wallet"
+                type="radio"
+                value="keplr"
+              />
+              <label for="radio-keplr">
               <span aria-hidden="true" class="icon">
                 <KeplrLogo />
               </span>
-              <span class="sr-only"> Keplr </span>
-            </label>
-          </div>
+                <span class="sr-only"> Keplr </span>
+              </label>
+            </div>
 
-          <div class="block" v-if="availableWallets.leap">
-            <input
-              id="radio-leap"
-              v-model="walletSelection"
-              name="wallet"
-              type="radio"
-              value="leap"
-            />
-            <label for="radio-leap">
+            <div class="form-group" v-if="!availableWallets.keplr">
+              <a
+                class="install"
+                href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
+                target="_blank"
+              >
+              <span aria-hidden="true" class="icon">
+                <KeplrLogo />
+              </span>
+                (Install)
+              </a>
+            </div>
+
+            <div class="block" v-if="availableWallets.leap">
+              <input
+                id="radio-leap"
+                v-model="walletSelection"
+                name="wallet"
+                type="radio"
+                value="leap"
+              />
+              <label for="radio-leap">
               <span aria-hidden="true" class="icon">
                 <LeapLogo />
               </span>
-              <span class="sr-only"> Leap </span>
-            </label>
-          </div>
+                <span class="sr-only"> Leap </span>
+              </label>
+            </div>
 
-          <div class="form-group" v-if="!availableWallets.leap">
-            <a
-              class="install"
-              href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
-              target="_blank"
-            >
+            <div class="form-group" v-else>
+              <a
+                class="install"
+                href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
+                target="_blank"
+              >
               <span aria-hidden="true" class="icon">
                 <LeapLogo />
               </span>
-              (Install)
-            </a>
-          </div>
+                (Install)
+              </a>
+            </div>
 
           <div class="button-bar">
             <button class="primary-btn" type="button" @click="selected">
@@ -104,7 +117,7 @@
 .wallet-selection-modal input[type="radio"]{position:absolute;}
 .wallet-selection-modal input[type="radio"]::before {
   display: none;
-} 
+}
 
 .wallet-selection-modal a,
 .wallet-selection-modal input[type="radio"]+label {
@@ -151,7 +164,7 @@
 
 .wallet-selection-modal input[type="radio"]:checked+label {
   border:2px solid var(--clr-blue-tiffany);
-  
+
 }
 
 .wallet-selection-modal .button-bar {text-align:center;display:block;width:100%;}

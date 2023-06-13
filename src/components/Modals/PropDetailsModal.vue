@@ -1,7 +1,7 @@
 <template>
   <PopupModal>
     <template v-slot:contents>
-      
+
       <div
         aria-labelledby="prop-details-modal-header"
         class="prop-details-modal box"
@@ -12,10 +12,9 @@
         </h2>
         <!-- TODO - <li>Proposer: {{ props.proposal.proposer? }}</li> -->
         <!-- TODO  can the popup be trigged by the ellilpse button rather than clicking the tile? This would be much better for ux.  we wouldn't need the discloser popup - go straight to the info -->
-        <!-- Roy Erin Does this v-if work correctly?  I added it to clean up the output for a11y -->
         <h3 v-if="props.title">{{ props.title }}</h3>
           <ul class="proposalDetails">
-            <li>Status: {{ props.proposal.status }}</li>
+            <li>Status: {{ propStatusMap[props.proposal.status.toString()] }}</li>
             <li v-if="props.proposal.status === 2">
               Voting Ends: {{ props.proposal.votingEndTime }}
             </li>
@@ -29,7 +28,7 @@
             Close
           </button>
         </div>
-       
+
       </div>
     </template>
   </PopupModal>
@@ -38,7 +37,7 @@
 <script lang="ts" setup>
   import type { IPropDetails } from 'jackal.js'
   import PopupModal from '@/components/Modals/PopupModal.vue'
-  import { miscSvgList } from '@/helpers/globals'
+  import { miscSvgList, propStatusMap } from '@/helpers/globals'
 
   // @ts-ignore
   import FromPropsMdInjector from '@/assets/md/fromPropsMdInjector.md'

@@ -190,9 +190,14 @@
 
   async function initRNS() {
     const msg = props.activeStore.globalRns.makeRnsInitMsg()
-    await props.activeStore.globalWallet
+    const resp = await props.activeStore.globalWallet
       .getProtoHandler()
       .debugBroadcaster([msg], {})
+    if (resp.code === 0) {
+      triggerAlertsEvent(`RNS initiation successful, please wait`, false)
+    } else {
+      triggerAlertsEvent(`RNS initiation failed, error reported: ${resp.rawLog}`, true)
+    }
     await bootRNS()
     props.activeStore.globalWallet.setRnsInitStatus(true)
   }

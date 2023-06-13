@@ -426,6 +426,7 @@
     } else {
       await router.push('/billing')
       triggerAlertsEvent('Must Purchase Storage First', true)
+      triggerLoadingEvent()
       return false
     }
   }

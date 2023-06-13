@@ -108,8 +108,8 @@ export function resetLocalStorage(): void {
   localStorage.clear()
 }
 
-export function condenseStorageNumbers(rawNumber?: string | number) {
-  const workingNumber = Number(rawNumber)
+export function condenseStorageNumbers(rawNumber: string | number) {
+  const workingNumber = Number(rawNumber) || 0
   let final: number
   let denom: string
   switch (true) {
@@ -143,12 +143,20 @@ export function condenseStorageNumbers(rawNumber?: string | number) {
   })}${denom}`
 }
 
-export function condenseLargeNumbers(rawNumber?: string | number) {
+export function condenseLargeNumbers(rawNumber: string | number, base?: number) {
   const ujkl = 1000000
-  const workingNumber = (Number(rawNumber) || 0) / ujkl
+  const workingNumber = (Number(rawNumber) || 0) / (base || ujkl)
   let final: number
   let denom: string
   switch (true) {
+    case workingNumber >= 1000000000000:
+      final = workingNumber / 1000000000000
+      denom = 't'
+      break
+    case workingNumber >= 1000000000:
+      final = workingNumber / 1000000000
+      denom = 'b'
+      break
     case workingNumber >= 1000000:
       final = workingNumber / 1000000
       denom = 'm'
