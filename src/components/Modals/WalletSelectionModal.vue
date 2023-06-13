@@ -24,7 +24,7 @@
               </label>
             </div>
 
-            <div class="form-group" v-if="!availableWallets.keplr">
+            <div class="block" v-if="!availableWallets.keplr">
               <a
                 class="install"
                 href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
@@ -53,7 +53,7 @@
               </label>
             </div>
 
-            <div class="form-group" v-else>
+            <div class="block" v-else>
               <a
                 class="install"
                 href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
@@ -127,13 +127,14 @@
   border:2px solid transparent;
 }
 
-
 .wallet-selection-modal div.block {
   display:block;
   width:100%;
   height:auto;
 }
-.wallet-selection-modal div.block + div.block {margin-top:1rem;}
+.wallet-selection-modal div.block + div.block {
+  margin-top:1rem;
+}
 
 .wallet-selection-modal div.block input[type="radio"]+label {
   display:block;
@@ -143,19 +144,26 @@
   margin:0;
 
 }
+
+.wallet-selection-modal .install span.icon {
+  display:inline-block;
+  width:auto;
+  height:48px;
+}
+
 .wallet-selection-modal div.block input[type="radio"]+label span.icon {
   display:block;
   width:100%;
   height:48px;
 }
+
+.wallet-selection-modal .install span.icon svg,
 .wallet-selection-modal input[type="radio"]+label span.icon svg{
   display:inline-block;
   width:auto;
   max-width:100%;
   height:48px;
 }
-
-
 
 .wallet-selection-modal a:focus,
 .wallet-selection-modal input[type="radio"]:focus+label {
