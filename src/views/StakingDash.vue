@@ -20,7 +20,7 @@
             <StakingPanel
               :buttonLabel="'Claim'"
               :func="claimAllRewards"
-              :jklAmount="rewardsTotal()"
+              :jklAmount="rewardsTotal"
               :jklPrice="data.jklPrice"
               :panelLabel="'Claimable Rewards'"
             />
@@ -144,7 +144,7 @@
 
 <script lang="ts" setup>
   import type { Ref } from 'vue'
-  import { onBeforeMount, ref, watch } from 'vue'
+  import { computed, onBeforeMount, ref, watch } from 'vue'
   import StakingPanel from '@/components/Governance/StakingPanel.vue'
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
@@ -172,6 +172,13 @@
     claimableTotals: ref({})
   }
 
+  const rewardsTotal = computed(() => {
+    return Object.values({ ...data.claimableTotals.value }).reduce(
+      (acc, curr) => (acc += curr),
+      0
+    )
+  })
+
   watch(
     () => props.activeStore.selectedWallet,
     (newWallet) => {
@@ -182,13 +189,6 @@
       }
     }
   )
-
-  function rewardsTotal(): number {
-    return Object.values({ ...data.claimableTotals.value }).reduce(
-      (acc, curr) => (acc += curr),
-      0
-    )
-  }
 
   function changeActiveTab(target: any): void {
     if (data.currentTabParentId.value === target.id) {
@@ -209,6 +209,9 @@
       await props.activeStore.globalGov.claimDelegatorRewards(
         Object.keys(props.activeStore.getDelegatorValidators())
       )
+      await props.activeStore.refreshMyStakingRewards()
+      data.claimableTotals.value = props.activeStore.getAllMyRewards()
+      console.log('rewardsTotal', rewardsTotal)
       triggerLoadingEvent()
       triggerAlertsEvent('Claiming successful', false)
     } catch (err) {

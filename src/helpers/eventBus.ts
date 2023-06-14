@@ -13,6 +13,13 @@ export default function useEventsBus() {
   }
 }
 
+export function triggerErrorAlertEvent(message: string) {
+  bus.value.set('alerts', [{ message, error: true }])
+}
+export function triggerSuccessAlertEvent(message: string) {
+  bus.value.set('alerts', [{ message, error: false }])
+}
+
 export function triggerAlertsEvent(message: string, error: boolean) {
   bus.value.set('alerts', [{ message, error }])
 }

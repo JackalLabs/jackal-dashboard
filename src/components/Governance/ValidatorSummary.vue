@@ -1,11 +1,10 @@
 <template>
   <li class="box">
-    <span class="rank">{{ props.row }}</span>
-    <span aria-hidden="true" class="header-icon">
-      <component :is="allSvgList.defaultValidator"/>
-    </span>
+<!--    <span class="rank">{{ props.row }}</span>-->
+<!--    <span aria-hidden="true" class="header-icon">-->
+<!--      <component :is="allSvgList.defaultValidator"/>-->
+<!--    </span>-->
     <h3>
-
       <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
 
