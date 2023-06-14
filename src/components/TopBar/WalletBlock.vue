@@ -42,7 +42,7 @@
       </button>
     </template>
 
-    <WalletSelectionModal v-if="data.selection.value" :func="selectWallet" />
+    <WalletSelectionModal v-if="data.selection.value" :activeStore="props.activeStore" :func="selectWallet" />
   </div>
   <!--  </div>-->
 </template>
