@@ -2,7 +2,6 @@
   <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
     <div v-if="data.activeStore === null" class="patience">
       <LoadingModule
-        :activeStore="data.activeStore"
         :message="'Loading...'"
         :runRight="false"
       />
@@ -27,7 +26,6 @@
       </div>
       <LoadingModule
         v-if="data.showLoading"
-        :activeStore="data.activeStore"
         :message="data.loading.message"
         :runRight="data.loading.runRight"
       />
