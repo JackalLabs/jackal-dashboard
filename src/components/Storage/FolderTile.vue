@@ -15,13 +15,13 @@
       >
         <component :is="miscSvgList['options']" class="optionIcon" />
       </button>
-      
+
         <OptionsMenu
           v-if="data.dropdownOpen.value"
           :menuItems="menuItems"
           @selectFunc="callMenuFunc($event)"
         />
-    
+
     </div>
     <!-- Dropdown -->
     <button
@@ -44,6 +44,7 @@
   import OptionsMenu from '@/components/OptionsMenu.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { miscSvgList } from '@/helpers/globals'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -76,9 +77,22 @@
     }
   }
 
-  function deleteFolder() {
-    if (!props.activeStore.currDir) throw new Error('No currDir')
-    props.activeStore.globalFileIo?.deleteTargets([props.name], props.activeStore.currDir)
+  async function deleteFolder() {
+    if (!props.activeStore.globalFileIo) {
+      throw new Error('Wallet must be connected first!')
+    }
+    if (!props.activeStore.currDir) {
+      throw new Error('No currDir')
+    }
+    triggerLoadingEvent('Deleting Folder')
+    await props.activeStore.globalFileIo
+      .deleteTargets([props.name], props.activeStore.currDir)
+      .catch((err) => {
+        console.warn(err)
+        triggerLoadingEvent()
+      })
+    triggerAlertsEvent('Deletion Successful', false)
+    triggerLoadingEvent()
   }
 
   function openSubfolder() {

@@ -59,7 +59,7 @@
   "dependencies": {
     "@adapttive/vue-markdown": "^4.0.2",
     "@cosmjs/proto-signing": "^0.28.13",
-    "jackal.js": "2.0.0-rc.3",
+    "jackal.js": "2.0.0-rc.4",
     "vite-plugin-vue-markdown": "^0.23.4",
     "vue": "^3.2.45",
     "vue-class-component": "^8.0.0-0",

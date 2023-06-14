@@ -372,7 +372,7 @@
       }
       if (props.activeStore.globalWallet.getStorageInitStatus()) {
         await props.activeStore.globalFileIo
-          .verifyFoldersExist(baselineFolders)
+          .migrate(baselineFolders)
           .catch((err: Error) => {
             console.error(err)
             alert(err)

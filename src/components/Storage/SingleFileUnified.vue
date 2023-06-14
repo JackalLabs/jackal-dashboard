@@ -106,7 +106,7 @@
   import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
   import { fileSvgList, miscSvgList } from '@/helpers/globals'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import { triggerLoadingEvent } from '@/helpers/eventBus'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import { downloadAsFile, toggleAriaExpanded } from '@/helpers/util'
   import { downloadProgress } from '@/pseudovuex/siblingLinks'
   import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
@@ -220,6 +220,7 @@
         console.warn(err)
         triggerLoadingEvent()
       })
+    triggerAlertsEvent('Deletion Successful', false)
     triggerLoadingEvent()
   }
 

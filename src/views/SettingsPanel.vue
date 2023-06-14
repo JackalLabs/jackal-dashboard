@@ -51,6 +51,7 @@
               </div>
             </div>
           </form>
+          <button class="primary-btn alt" @click.prevent="purge">(Danger) Purge Storage Account</button>
         </template>
       </main>
     </div>
@@ -129,6 +130,11 @@
     })
   }
 
+  async function purge() {
+    await props.activeStore.globalFileIo?.deleteHome()
+    triggerAlertsEvent('Purged!', false)
+  }
+
   onMounted(async () => {
     triggerLoadingEvent('Loading Settings Management')
     const names = props.activeStore.getAllOwnedRnsNames()
@@ -140,4 +146,13 @@
   })
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+/* Erin copypasta */
+.primary-btn.alt {
+  background: darkred;
+  color: var(--clr-white);
+  margin: 0 0 0 0.5em;
+  border: 2px solid var(--clr-blue-cadet);
+  border-radius: 0.25em;
+}
+</style>
