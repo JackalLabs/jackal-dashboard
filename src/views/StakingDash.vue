@@ -100,11 +100,11 @@
           role="tabpanel"
           tabindex="0"
         >
-          <span
+          <p
             v-if="data.loadDone.value && !Object.keys(props.activeStore.getDelegatorValidators()).length"
           >
             No currently staked validators to display!
-          </span>
+      </p>
           <ul v-if="data.loadDone.value" class="tiles staked-vals">
             <ValidatorSummary
               v-for="(val, index) of Object.values(

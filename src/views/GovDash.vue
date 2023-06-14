@@ -45,11 +45,11 @@
           role="tabpanel"
           tabindex="0"
         >
-          <span
+          <p
             v-if="!Object.keys(data.activeProps).length"
           >
             No currently active proposals to display!
-          </span>
+      </p>
           <ul class="tiles current-props">
             <PropSummaryTile
               v-for="(prop, index) in Object.values(data.activeProps)"
@@ -137,13 +137,14 @@
   .tiles.completed-props .tile {
     background: var(--clr-box-bg);
     border: 1px solid #242a40;
+    position:relative;
     
-    flex: 0 0 auto;
+    flex: 0 0 48.5%;
     color: #c0c5ce;
   }
 
   .tiles.completed-props .tile:hover {
-    cursor: pointer;
+    // cursor: pointer;
   }
 
 
@@ -151,15 +152,13 @@
     padding:1rem;
   }
 
-  .tiles.completed-props h4 {
-    display: none;
-  }
 
   .tiles.completed-props h3 {
-    padding: 0 0 0.5em;
+    padding: 0 1rem 0.5em 0;
     margin: 0;
     text-align: left;
     color: var(--clr-white);
+    line-height:1.5;
   }
 
   .tiles.completed-props .proposalSummary {
@@ -190,4 +189,8 @@
   [curr-mode='light'] .tiles.completed-props .tile h3 {
     color: inherit;
   }
+
+  .tiles.completed-props .disclosure-container {display:inline-block;position:absolute;top:10px;right:0;}
+
+  .tiles.completed-props .disclosure-toggle {transform:rotate(90deg);}
 </style>
