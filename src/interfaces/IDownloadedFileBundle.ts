@@ -1,4 +1,4 @@
 export default interface IDownloadedFileBundle {
-	name: string,
-	file: ArrayBuffer
+  name: string
+  file: ArrayBuffer
 }

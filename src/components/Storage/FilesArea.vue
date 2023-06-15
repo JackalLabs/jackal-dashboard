@@ -1,71 +1,68 @@
 <template>
   <div>
     <template v-if="data.displayMode.value === 0">
+      <button class="mode-toggle" type="button" @click="changeMode(1)">
+        Display Mode
+      </button>
       <table class="files-table">
         <thead>
           <tr>
-            <th scop="col" aria-sort="ascending">
-              <button
-                type="button"
-                @click="changeMode(1)"
-              >
-                Display Mode
-                <div class="svg" aria-hidden="true">
-                  <component :is="miscSvgList['sort']" />
-                </div>
-              </button>
-            </th>
-            <th scop="col">
+            <th aria-sort="ascending" class="nowrap" scope="col">File Type</th>
+            <th scope="col">
               <button type="button">
                 File Name
+                <span aria-hidden="true" class="icon">
+                  <component :is="miscSvgList['sort']" />
+                </span>
               </button>
             </th>
-            <th scop="col">
+            <th scope="col">
               <button type="button">
                 File Size
+                <span aria-hidden="true" class="icon">
+                  <component :is="miscSvgList['sort']" />
+                </span>
               </button>
             </th>
-            <th scop="col">
-              Options
-            </th>
+            <th scope="col">Options</th>
           </tr>
         </thead>
         <template v-if="files.length > 0">
           <tbody>
-          <tr
-            v-for="(fileMeta, index) in files"
-            :key="index"
-          >
-            <SingleFileLineItem
-              :activeStore="props.activeStore"
-              :meta="fileMeta"
-            />
-          </tr>
+            <tr v-for="(fileMeta, index) in files" :key="index">
+              <SingleFileUnified
+                :activeStore="props.activeStore"
+                :isLine="true"
+                :meta="fileMeta"
+              />
+            </tr>
           </tbody>
         </template>
 
         <template v-else>
-          <h3>Ready to upload!</h3>
+          <tbody>
+            <tr>
+              <td></td>
+              <td>
+                <h3>Ready to upload!</h3>
+              </td>
+            </tr>
+          </tbody>
         </template>
       </table>
     </template>
 
     <template v-else>
-      <button
-        type="button"
-        @click="changeMode(0)"
-      >
+      <button class="mode-toggle" type="button" @click="changeMode(0)">
         Display Mode
-        <div class="svg" aria-hidden="true">
-          <component :is="miscSvgList['sort']" />
-        </div>
       </button>
       <ul class="tiles files">
         <template v-if="files.length > 0">
-          <SingleFileTileItem
+          <SingleFileUnified
             v-for="(fileMeta, index) in files"
             :key="index"
             :activeStore="props.activeStore"
+            :isLine="false"
             :meta="fileMeta"
           />
         </template>
@@ -78,31 +75,30 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type { Ref } from 'vue'
-import type { IFileMeta } from 'jackal.js'
-import SingleFileLineItem from '@/components/Storage/SingleFileLineItem.vue'
-import SingleFileTileItem from '@/components/Storage/SingleFileTileItem.vue'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import useEventsBus from '@/helpers/eventBus'
-import { miscSvgList } from '@/helpers/globals'
-const props = defineProps<{ activeStore: IPseudovuex }>()
+<script lang="ts" setup>
+  import type { Ref } from 'vue'
+  import { computed, ref } from 'vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { miscSvgList } from '@/helpers/globals'
+  import SingleFileUnified from '@/components/Storage/SingleFileUnified.vue'
 
-interface IDataStore {
-  displayMode: Ref<number>
-}
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const data: IDataStore = {
-  displayMode: ref(0)
-}
+  interface IDataStore {
+    displayMode: Ref<number>
+  }
 
-const files = computed(() => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || [])
+  const data: IDataStore = {
+    displayMode: ref(0)
+  }
 
-function changeMode (modeKey: number) {
-  data.displayMode.value = modeKey
-}
+  const files = computed(
+    () => Object.values(props.activeStore.currDir?.getChildFiles() || {}) || []
+  )
 
+  function changeMode(modeKey: number) {
+    data.displayMode.value = modeKey
+  }
 </script>
 
 <style lang="scss"></style>

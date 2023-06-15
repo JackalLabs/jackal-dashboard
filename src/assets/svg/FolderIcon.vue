@@ -49,8 +49,8 @@
           y1="40.2485"
           y2="69.1846"
         >
-          <stop stop-color="#21BBBA"/>
-          <stop offset="1" stop-color="#21BBBA" stop-opacity="0.05"/>
+          <stop stop-color="#21BBBA" />
+          <stop offset="1" stop-color="#21BBBA" stop-opacity="0.05" />
         </linearGradient>
         <linearGradient
           id="paint1_linear_0_1"
@@ -60,8 +60,8 @@
           y1="1.19686"
           y2="5.66944"
         >
-          <stop stop-color="#F09E58"/>
-          <stop offset="1" stop-color="#DF701F"/>
+          <stop stop-color="#F09E58" />
+          <stop offset="1" stop-color="#DF701F" />
         </linearGradient>
         <linearGradient
           id="paint2_linear_0_1"
@@ -71,12 +71,12 @@
           y1="11.2615"
           y2="45.6062"
         >
-          <stop stop-color="#21BBBA"/>
-          <stop offset="0.326" stop-color="#3EE9E9"/>
-          <stop offset="0.532" stop-color="#39DDE8"/>
-          <stop offset="0.705" stop-color="#2DD7E2"/>
-          <stop offset="0.859" stop-color="#18DFDF"/>
-          <stop offset="1" stop-color="#00CBCB"/>
+          <stop stop-color="#21BBBA" />
+          <stop offset="0.326" stop-color="#3EE9E9" />
+          <stop offset="0.532" stop-color="#39DDE8" />
+          <stop offset="0.705" stop-color="#2DD7E2" />
+          <stop offset="0.859" stop-color="#18DFDF" />
+          <stop offset="1" stop-color="#00CBCB" />
         </linearGradient>
         <linearGradient
           id="paint3_linear_0_1"
@@ -86,12 +86,12 @@
           y1="39.0721"
           y2="6.09777"
         >
-          <stop stop-color="#21BBBA" stop-opacity="0"/>
-          <stop offset="0.107" stop-color="#12D2D2" stop-opacity="0.106"/>
-          <stop offset="0.266" stop-color="#27BFBF" stop-opacity="0.267"/>
-          <stop offset="0.446" stop-color="#36AAB1" stop-opacity="0.447"/>
-          <stop offset="0.661" stop-color="#3EA8A8" stop-opacity="0.663"/>
-          <stop offset="1" stop-color="#41A0A6"/>
+          <stop stop-color="#21BBBA" stop-opacity="0" />
+          <stop offset="0.107" stop-color="#12D2D2" stop-opacity="0.106" />
+          <stop offset="0.266" stop-color="#27BFBF" stop-opacity="0.267" />
+          <stop offset="0.446" stop-color="#36AAB1" stop-opacity="0.447" />
+          <stop offset="0.661" stop-color="#3EA8A8" stop-opacity="0.663" />
+          <stop offset="1" stop-color="#41A0A6" />
         </linearGradient>
         <linearGradient
           id="paint4_linear_0_1"
@@ -101,12 +101,12 @@
           y1="5.10892"
           y2="14.1754"
         >
-          <stop stop-color="#21BBBA" stop-opacity="0"/>
-          <stop offset="0.107" stop-color="#12D2D2" stop-opacity="0.106"/>
-          <stop offset="0.266" stop-color="#27B6BF" stop-opacity="0.267"/>
-          <stop offset="0.446" stop-color="#36AAB1" stop-opacity="0.447"/>
-          <stop offset="0.661" stop-color="#3EA8A8" stop-opacity="0.663"/>
-          <stop offset="1" stop-color="#41A6A6"/>
+          <stop stop-color="#21BBBA" stop-opacity="0" />
+          <stop offset="0.107" stop-color="#12D2D2" stop-opacity="0.106" />
+          <stop offset="0.266" stop-color="#27B6BF" stop-opacity="0.267" />
+          <stop offset="0.446" stop-color="#36AAB1" stop-opacity="0.447" />
+          <stop offset="0.661" stop-color="#3EA8A8" stop-opacity="0.663" />
+          <stop offset="1" stop-color="#41A6A6" />
         </linearGradient>
         <linearGradient
           id="paint5_linear_0_1"
@@ -116,12 +116,12 @@
           y1="14.6226"
           y2="48.846"
         >
-          <stop stop-color="#FFFCF8"/>
-          <stop offset="0.188" stop-color="#FAF8F6"/>
-          <stop offset="0.404" stop-color="#ECEEF2"/>
-          <stop offset="0.635" stop-color="#D5DCEA"/>
-          <stop offset="0.875" stop-color="#B5C4DF"/>
-          <stop offset="1" stop-color="#A1B5D8"/>
+          <stop stop-color="#FFFCF8" />
+          <stop offset="0.188" stop-color="#FAF8F6" />
+          <stop offset="0.404" stop-color="#ECEEF2" />
+          <stop offset="0.635" stop-color="#D5DCEA" />
+          <stop offset="0.875" stop-color="#B5C4DF" />
+          <stop offset="1" stop-color="#A1B5D8" />
         </linearGradient>
         <linearGradient
           id="paint6_linear_0_1"
@@ -131,12 +131,12 @@
           y1="17.5849"
           y2="53.8293"
         >
-          <stop stop-color="#25CAC9"/>
-          <stop offset="0.326" stop-color="#36D9CF"/>
-          <stop offset="0.532" stop-color="#30DAD0"/>
-          <stop offset="0.705" stop-color="#2ED5D5"/>
-          <stop offset="0.859" stop-color="#1EC9C9"/>
-          <stop offset="1" stop-color="#01CDCD"/>
+          <stop stop-color="#25CAC9" />
+          <stop offset="0.326" stop-color="#36D9CF" />
+          <stop offset="0.532" stop-color="#30DAD0" />
+          <stop offset="0.705" stop-color="#2ED5D5" />
+          <stop offset="0.859" stop-color="#1EC9C9" />
+          <stop offset="1" stop-color="#01CDCD" />
         </linearGradient>
         <linearGradient
           id="paint7_linear_0_1"
@@ -146,11 +146,11 @@
           y1="37.3251"
           y2="42.9481"
         >
-          <stop stop-color="#21BBBA" stop-opacity="0"/>
-          <stop offset="0.202" stop-color="#15D0BA" stop-opacity="0.204"/>
-          <stop offset="0.499" stop-color="#2DB9B9" stop-opacity="0.498"/>
-          <stop offset="0.773" stop-color="#3CABAB" stop-opacity="0.773"/>
-          <stop offset="1" stop-color="#41A6A6"/>
+          <stop stop-color="#21BBBA" stop-opacity="0" />
+          <stop offset="0.202" stop-color="#15D0BA" stop-opacity="0.204" />
+          <stop offset="0.499" stop-color="#2DB9B9" stop-opacity="0.498" />
+          <stop offset="0.773" stop-color="#3CABAB" stop-opacity="0.773" />
+          <stop offset="1" stop-color="#41A6A6" />
         </linearGradient>
       </defs>
     </svg>

@@ -1,0 +1,343 @@
+/******************************************/
+/************** UTILS *********************/
+/******************************************/
+
+/* SR-ONLY - Hide things visually but still allow assistive tech to find them */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* PRIMARY BUTTON - I can never remember which is part is abbreviated */
+.primary-btn,
+.pri-btn,
+.pri-button {
+  padding: 0.5em 1em;
+  background: var(--clr-teal);
+  border-radius: 0.25em;
+}
+
+[curr-mode='light'] .primary-btn,
+[curr-mode='light'] .pri-btn,
+[curr-mode='light'] .pri-button {
+  color: var(--clr-app-bg);
+}
+
+.primary-btn.alt,
+.pri-btn.alt,
+.pri-button.alt {
+  background: none;
+  color: inherit;
+}
+
+/* roy todo - fix colors */
+[curr-mode='light'] .primary-btn.alt,
+[curr-mode='light'] .pri-btn.alt,
+[curr-mode='light'] .pri-button.alt {
+  background: pink;
+  color: red;
+}
+
+/* CTA */
+.cta {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--clr-teal);
+  background: var(--clr-teal);
+  padding: 1rem 0.5rem;
+  border-radius: 0.5rem;
+  transition: 0.3s;
+}
+
+[curr-mode='light'] .cta {
+  color: var(--clr-white);
+}
+
+.cta:hover {
+  border-color: var(--clr-white);
+  color: var(--clr-white);
+}
+
+[curr-mode='light'] .cta:hover {
+  border-color: var(--clr-teal);
+  color: var(--clr-teal);
+  background-color: var(--clr-white);
+}
+
+.cta[disabled] {
+  opacity: 0.3;
+}
+
+/* BOX */
+.box {
+  background: var(--clr-box-bg);
+  border: 1px solid var(--clr-box-border);
+  border-radius: 0.5rem;
+  padding: 1em;
+}
+
+[curr-mode='light'] .box {
+  background: var(--clr-white);
+  color: var(--clr-app-bg);
+  border-color: white;
+}
+
+/* PATIENCE */
+// .patience {
+//   position: fixed;
+//   left: 0;
+//   top: 0;
+//   width: 100vw;
+//   height: 100vh;
+//   z-index: 9;
+//   padding: 0;
+//   margin: 0;
+//   text-align: center;
+// }
+
+// .patience .loading-animation {
+//   width: 100%;
+//   height: auto;
+//   display: inline-block;
+//   padding: 0;
+//   margin: 3rem 0 0 0;
+// }
+
+// .patience .loading-animation img {
+//   display: block;
+//   width: 100%;
+// }
+
+// .patience h1 {
+//   width: 100%;
+//   text-align: center;
+//   display: block;
+//   font-size: 4rem;
+//   padding-top: 2rem;
+// }
+
+.patience,
+.loading {
+  background: rgba(0, 0, 0, 0.8);
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.patience .center,
+.loading .center {
+  display:inline-block;
+  width:100%;
+  height:auto;
+  position:fixed;
+  top:50%;
+  left:0;
+  transform:translateY(-50%);
+}
+
+
+
+[curr-mode='light'] .patience,
+[curr-mode='light'] .loading {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.patience .loading-animation,
+.loading .loading-animation {
+  display: inline-block;
+  height: auto;
+  width: 45%;
+  
+  padding: 0;
+  margin: 0;
+}
+
+.patience .loading-animation img,
+.loading .loading-animation img {
+  display: block;
+  width:100%; 
+  height:auto;
+}
+
+.patience h1,
+.patience h2,
+.app-container .loading h1,
+.app-container .loading h2 {
+  line-height:1.5;
+  text-align: center;
+  display: block;
+  font-size: 4rem;
+
+}
+
+/************************************************/
+/************** Info Modals *********************/
+/************************************************/
+
+.validators {
+  margin: 1em 0 5em;
+}
+
+.validators .box {
+  padding: 1em;
+  text-align: left;
+  position: relative;
+}
+
+.validators h3 {
+  margin: 1em 0;
+  padding: 0;
+  text-transform: none !important;
+  text-align: left;
+  color: inherit;
+}
+
+[curr-mode='light'] .validators h3 {
+  color: inherit;
+}
+
+.validators .rank {
+  font-size: 2rem;
+  margin-right: 2px;
+  color: inherit;
+}
+
+.validators  .header-icon {
+  padding: 0 4px;
+  color: inherit;
+}
+
+.validators .header-icon svg {
+  height: 1.5em;
+  width: 1.5em;
+  margin-right: 0.25em;
+  color: inherit;
+}
+
+.validators .header-text {
+  font-size: 1.5em;
+  color: inherit;
+}
+
+/* be careful!  nesting is important here.  done incorrectly, styles made bleed into disclosure content */
+.validators > ul {
+  list-style-type: none;
+  margin: 1em 0;
+  padding: 0;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.validators > ul ul {
+  display: block;
+}
+
+.validators > ul > li {
+  flex: 1 1 auto;
+  text-align: left;
+  max-width: 50%;
+  margin-bottom: 1em;
+}
+
+.validators span {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.validators .staked-available .key {
+  padding: 0.5em 0;
+}
+
+.validators .staked-available li {
+  display: inline-block;
+  margin-bottom: 0.5em;
+}
+
+.validators .staked-available li + li {
+  margin-left: 1em;
+}
+
+.validators .staked-available .value {
+  display: block;
+}
+
+.validators .staked-available .value {
+  font-size: 1.5em;
+  color: #e7e8ea;
+}
+
+[curr-mode='light'] .validators .staked-available .value {
+  color: inherit;
+}
+
+.validators .staked-available .value .unit {
+  font-size: 0.75em;
+  color: #c0c5ce;
+}
+
+[curr-mode='light'] .validators .staked-available .value .unit {
+  color: inherit;
+}
+
+.validators .current-status {
+}
+
+.validators .current-status .key {
+  color:#696f7c;
+  padding-right: 0.25em;
+}
+
+[curr-mode='light'] .validators .current-status .key {
+  color: inherit;
+}
+
+.validators .disclosure-container {
+  position: absolute;
+	bottom: 0.5rem;
+	right: 0.5rem;
+	top: auto;
+	left: auto;
+}
+
+.validators .disclosure-toggle {
+  background: #1d243a;
+  border-radius: 0.5em;
+  width: 3rem;
+  text-align: center;
+  padding: 0.5rem 0;
+ 
+}
+
+[curr-mode='light'] .validators .disclosure-toggle {
+  background: inherit;
+}
+
+.validators .disclosure-toggle svg {
+  transform: rotate(90deg);
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+
+/************************************************/
+/************** Button Bar Layout *********************/
+/************************************************/
+.button-bar {display:block;}
+.button-bar.right {text-align:right}
+.button-bar.center {text-align:center}
+.button-bar.left {text-align:left}

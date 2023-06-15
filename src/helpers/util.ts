@@ -1,12 +1,19 @@
 /**
  * Misc
  */
-export function truncate (str: string, chars = 20): string {
-  return (str.length > chars) ? `${str.substring(0, chars)} ...` : str
+export function truncate(str: string, chars = 20): string {
+  return str.length > chars ? `${str.substring(0, chars)} ...` : str
 }
-export function standardizeName (name: string): string {
-  return (name.length > 25) ? `${name.substring(0, 12)}...${name.substring(name.length, name.length - 12)}` : name
+
+export function standardizeName(name: string): string {
+  return name.length > 25
+    ? `${name.substring(0, 12)}...${name.substring(
+        name.length,
+        name.length - 12
+      )}`
+    : name
 }
+
 export function sortStandard(a: string, b: string): -1 | 0 | 1 {
   const A = a.toLowerCase()
   const B = b.toLowerCase()
@@ -18,48 +25,68 @@ export function sortStandard(a: string, b: string): -1 | 0 | 1 {
     return 0
   }
 }
+
 export function sortReversed(a: string, b: string): -1 | 0 | 1 {
   return sortStandard(b, a)
 }
-export function formatFileSize (size: number): string {
+
+export function formatFileSize(size: number): string {
   // raw size is in Bytes
-  let fileSize
-  let fileUnit
-  if (size > 1073741824) {
-    fileSize = size / 1073741824
-    fileUnit = 'GB'
-  } else if (size > 1048576) {
-    fileSize = size / 1048576
-    fileUnit = 'MB'
-  } else if (size > 1024) {
-    fileSize = size / 1024
-    fileUnit = 'KB'
-  } else {
-    fileSize = size
-    fileUnit = 'B'
+  let fileSize: number
+  let fileUnit: string
+  switch (true) {
+    case size >= 1000000000000:
+      fileSize = size / 1000000000000
+      fileUnit = 'TB'
+      break
+    case size >= 1000000000:
+      fileSize = size / 1000000000
+      fileUnit = 'GB'
+      break
+    case size >= 1000000:
+      fileSize = size / 1000000
+      fileUnit = 'MB'
+      break
+    case size >= 1000:
+      fileSize = size / 1000
+      fileUnit = 'KB'
+      break
+    default:
+      fileSize = size
+      fileUnit = 'B'
   }
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
-export function parseExpiration (blockCount: number, ): string {
-  // TODO
-  return ''
-}
-export async function setDelay (amt: number): Promise<void> {
+
+export async function setDelay(amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
 
-export function toggleAriaExpanded (dataElement: Element, target: Element): boolean {
+export function downloadAsFile(file: File) {
+  const aTag: any = document.createElement('a')
+  aTag.href = URL.createObjectURL(file)
+  aTag.download = file.name
+  aTag.target = 'download-shell'
+  aTag.click()
+  URL.revokeObjectURL(aTag.href)
+}
+
+export function toggleAriaExpanded(
+  dataElement: Element,
+  target: Element
+): boolean {
   if (target.getAttribute('aria-expanded') === 'true') {
     target.setAttribute('aria-expanded', 'false')
-    dataElement.setAttribute('data-options','')
+    dataElement.setAttribute('data-options', '')
     return false
   } else {
     target.setAttribute('aria-expanded', 'true')
-    dataElement.setAttribute('data-options','active')
+    dataElement.setAttribute('data-options', 'active')
     return true
   }
 }
-export function toggleAriaSelected (target: HTMLElement): boolean {
+
+export function toggleAriaSelected(target: HTMLElement): boolean {
   if (target.getAttribute('aria-selected') === 'true') {
     target.setAttribute('aria-selected', 'false')
     return false
@@ -68,12 +95,82 @@ export function toggleAriaSelected (target: HTMLElement): boolean {
     return true
   }
 }
-export function readLocalStorage (tag: string): string | null {
+
+export function readLocalStorage(tag: string): string | null {
   return localStorage.getItem(tag)
 }
-export function writeLocalStorage (tag: string, value: string): void {
+
+export function writeLocalStorage(tag: string, value: string): void {
   localStorage.setItem(tag, value)
 }
-export function resetLocalStorage (): void {
+
+export function resetLocalStorage(): void {
   localStorage.clear()
+}
+
+export function condenseStorageNumbers(rawNumber: string | number) {
+  const workingNumber = Number(rawNumber) || 0
+  let final: number
+  let denom: string
+  switch (true) {
+    case workingNumber >= 1000000000000000:
+      final = workingNumber / 1000000000000000
+      denom = 'pb'
+      break
+    case workingNumber >= 1000000000000:
+      final = workingNumber / 1000000000000
+      denom = 'tb'
+      break
+    case workingNumber >= 1000000000:
+      final = workingNumber / 1000000000
+      denom = 'gb'
+      break
+    case workingNumber >= 1000000:
+      final = workingNumber / 1000000
+      denom = 'mb'
+      break
+    case workingNumber >= 1000:
+      final = workingNumber / 1000
+      denom = 'kb'
+      break
+    default:
+      final = workingNumber
+      denom = 'b'
+      break
+  }
+  return `${final.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })}${denom}`
+}
+
+export function condenseLargeNumbers(rawNumber: string | number, base?: number) {
+  const ujkl = 1000000
+  const workingNumber = (Number(rawNumber) || 0) / (base || ujkl)
+  let final: number
+  let denom: string
+  switch (true) {
+    case workingNumber >= 1000000000000:
+      final = workingNumber / 1000000000000
+      denom = 't'
+      break
+    case workingNumber >= 1000000000:
+      final = workingNumber / 1000000000
+      denom = 'b'
+      break
+    case workingNumber >= 1000000:
+      final = workingNumber / 1000000
+      denom = 'm'
+      break
+    case workingNumber >= 1000:
+      final = workingNumber / 1000
+      denom = 'k'
+      break
+    default:
+      final = workingNumber
+      denom = ''
+      break
+  }
+  return `${final.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })}${denom}`
 }

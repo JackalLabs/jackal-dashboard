@@ -1,3 +1,3 @@
 export default interface IGenericStringsObject {
-    [key: string]: string
+  [key: string]: string
 }

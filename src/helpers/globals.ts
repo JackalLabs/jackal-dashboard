@@ -47,12 +47,34 @@ import SettingsIcon from '@/assets/svg/SettingsIcon.vue'
 import ScrtLogo from '@/assets/svg/ScrtLogo.vue'
 import MarketplaceIcon from '@/assets/svg/MarketplaceIcon.vue'
 import TokensIcon from '@/assets/svg/TokensIcon.vue'
+import VaultIcon from '@/assets/svg/VaultIcon.vue'
 
-export const providerVersions: string[] = [
-  '1.0.3', '1.0.4'
-]
+import type { Window as KeplrWindow } from '@keplr-wallet/types'
 
-export const version: string = 'RC-2.2'
+declare global {
+  interface Window extends KeplrWindow {}
+}
+
+export const providerVersions: string[] = ['1.0.x']
+
+export const version: string = '4.0.0'
+
+export const propStatusMap: { [key: string]: string } = {
+  '-1': 'UNRECOGNIZED',
+  '0': 'UNSPECIFIED',
+  '1': 'DEPOSIT',
+  '2': 'VOTING',
+  '3': 'PASSED',
+  '4': 'VETO',
+  '5': 'FAILED'
+}
+
+export const validatorStatusMap: { [key: string]: string } = {
+  '0': 'UNSPECIFIED',
+  '1': 'Inactive',
+  '2': 'Unbonding',
+  '3': 'Active'
+}
 
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
@@ -100,7 +122,8 @@ export const miscSvgList: { [name: string]: any } = {
   scrt: ScrtLogo,
   starHollow: StarHollowIcon,
   starSolid: StarSolidIcon,
-  tokens: TokensIcon
+  tokens: TokensIcon,
+  vault: VaultIcon
 }
 
 export const allSvgList: { [name: string]: any } = {

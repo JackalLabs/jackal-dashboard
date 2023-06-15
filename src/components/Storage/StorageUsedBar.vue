@@ -1,73 +1,61 @@
 <template>
-  <div
-    class="storageusedbar"
-    tabindex="0"
-  >
-    <span>Storage Used:</span>
-    <div class="outerbar mt">
-      <div class="innerbar" :style="
-      { width: Math.floor(props.activeStore.usage.spaceUsed / totalSpace * 100) + '%' }"
-      ></div>
-    </div>
-    <div>{{fileSize(props.activeStore.usage.spaceUsed)}} / {{fileSize(totalSpace)}}</div>
-    <div>{{endDate === 0 ? 'Free Trial' : `Ends in ${Math.floor(endDate / 15709)} days`}}</div>
-    <router-link
-        :to="'/billing'"
-      >
-        <button
-     class="primary-btn mt"
-     >
-     Buy Storage
-     </button>
+  <div class="box used">
+    <h2>
+      Storage Used
+      <router-link :to="'/billing'" class="tooltip-container diminutive">
+        <span aria-hidden="true" class="icon">
+          <component :is="miscSvgList.bill" />
+        </span>
+        <span class="tooltip-content">Upgrade Storage</span>
       </router-link>
+    </h2>
+
+    <div aria-hidden="true" class="outerbar mt">
+      <div
+        :style="{ width: Math.max(Math.floor(used / bought), 3) + '%' }"
+        class="innerbar"
+      />
+    </div>
+    <p class="diminutive">
+      <span>{{ formatFileSize(used) }}</span>
+      <span class="sr-only"> of </span><span aria-hidden="true">/</span>
+      <span>{{ formatFileSize(bought) }}</span>
+    </p>
+    <p>
+      <span class="expires">
+        <span>Expires - {{ endDate(props.activeStore.usage.end) }}</span>
+      </span>
+    </p>
   </div>
 </template>
 
-<script setup lang="ts">
-import { computed } from 'vue'
-import { formatFileSize } from '@/helpers/util'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+<script lang="ts" setup>
+  import { computed, onMounted } from 'vue'
+  import { formatFileSize } from '@/helpers/util'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { miscSvgList } from '@/helpers/globals'
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const totalSpace = computed(() => props.activeStore.usage.spaceUsed + props.activeStore.usage.spaceAvailable)
-const endDate = computed(() => Number(props.activeStore.usage.end) || 0)
+  const used = computed(() => props.activeStore.usage.spaceUsed / 3)
+  const bought = computed(() => props.activeStore.usage.spaceAvailable / 3)
 
-function fileSize(size: number) {
-  return formatFileSize(size)
-}
+  function endDate(end?: Date) {
+    if (end) {
+      const endStamp = new Date(end)
+      return endStamp.toLocaleString('default', {
+        year: 'numeric',
+        month: 'long',
+        day: '2-digit'
+      })
+    } else {
+      return '0000 00 00'
+    }
+  }
+
+  onMounted(() => {
+    props.activeStore.setUsage()
+  })
 </script>
 
-<style scoped lang="scss">
-.outerbar{
-  background-color: white;
-  width: 100%;
-  height: 10px;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.innerbar{
-  background-color: #078286;
-  // width: 40%;
-  height: 100%;
-}
-
-.primary-btn{
-  padding: 10px 1rem;
-  border-radius: 14px;
-  // border: 1px solid #040D21; in app.vue
-  background-color: #078286;
-  color: #FFFFFF;
-  font-weight: bold;
-}
-
-.primary-btn:hover {
-  cursor: pointer;
-  // background-color: #0B152C; in appvue
-  border: 1px solid #078286;
-}
-
-.mt {
-  margin-top: 10px;
-}
-</style>
+<style lang="scss" scoped></style>
