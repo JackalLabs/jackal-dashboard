@@ -114,4 +114,7 @@
     height: 85vh;
     width: 85vw;
   }
+  .box ul {
+    list-style-type:none;
+  }
 </style>
