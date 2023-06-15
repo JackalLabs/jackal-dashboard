@@ -93,11 +93,17 @@
       triggerAlertsEvent(errMsg, true)
       throw new Error(errMsg)
     }
+    if (props.option.storageAmount < 1) {
+      const errMsg = '2GB plan coming soon!'
+      triggerAlertsEvent(errMsg, true)
+      return false
+    }
     triggerLoadingEvent('Purchasing Space')
     await props.activeStore
       .purchaseStorage(props.annual ? 12 : 1, props.option.storageAmount)
       .catch((err) => {
         console.warn(err)
+        triggerAlertsEvent(err, true)
         triggerLoadingEvent()
         return false
       })
