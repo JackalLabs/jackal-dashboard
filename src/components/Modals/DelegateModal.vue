@@ -9,6 +9,7 @@
         <form>
           <h2 id="delegation-modal-header">Delegate</h2>
           <p>Current delegation: {{ props.currentDelegation }} $JKL</p>
+          <p>Available to delegate: {{ props.currentAvailable }} $JKL</p>
           <div class="form-group">
             <label for="delegation-amount">How much $JKL?</label>
             <input id="delegation-amount" v-model="amount" type="text" />
@@ -31,7 +32,11 @@
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import { ref } from 'vue'
 
-  const props = defineProps<{ currentDelegation: string; func: any }>()
+  const props = defineProps<{
+    currentDelegation: string;
+    currentAvailable: string;
+    func: any
+  }>()
   const amount = ref('')
 
   function submitDelegation() {

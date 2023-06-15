@@ -24,7 +24,7 @@ import type IUploadQueue from '@/interfaces/IUploadQueue'
 
 import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 import { providerVersions } from '@/helpers/globals'
-import { readLocalStorage, writeLocalStorage } from '@/helpers/util'
+import { condenseLargeNumbers, readLocalStorage, writeLocalStorage } from '@/helpers/util'
 import config from '@/config'
 
 window.Buffer = Buffer
@@ -405,6 +405,11 @@ export default class PStore implements IPseudovuex {
     return (Number(res.amount) / 1000000).toLocaleString(undefined, {
       maximumFractionDigits: 2
     })
+  }
+
+  async getCondensedJackalBalance(): Promise<string> {
+    const res: ICoin = await this.globalWallet.getJackalBalance()
+    return condenseLargeNumbers(Number(res.amount) || 0)
   }
 
   async rnsToBech32(rns: string): Promise<string> {

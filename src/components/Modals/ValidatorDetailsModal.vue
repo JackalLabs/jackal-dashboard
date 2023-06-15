@@ -27,10 +27,10 @@
         <p>About: {{ props.validator.description.details }}</p>
         <ul>
           <li>
-            Status: {{ props.validator.status
+            Status: {{ validatorStatusMap[props.validator.status]
             }}<span v-if="props.validator.jailed"> (JAILED)</span>
           </li>
-          <template v-if="props.validator.unbondingHeight > 0">
+          <template v-if="props.validator.status !== 3">
             <li>Unbond Height: {{ props.validator.unbondingHeight }}</li>
             <li>
               Unbond Time:
@@ -50,6 +50,7 @@
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import type { IStakingValidatorStaked } from 'jackal.js'
   import { condenseLargeNumbers } from '@/helpers/util'
+  import { validatorStatusMap } from '@/helpers/globals'
 
   const props = defineProps<{
     validator: IStakingValidatorStaked

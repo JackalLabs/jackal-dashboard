@@ -64,6 +64,7 @@
     <DelegateModal
       v-if="data.viewStake.value"
       :currentDelegation="data.delegation"
+      :currentAvailable="data.wrappedAvailable"
       :func="stakeToVal"
     />
     <UndelegateModal
@@ -108,6 +109,7 @@
     dropdownOpen: Ref<boolean>
     pendingRewards: number
     delegation: string
+    wrappedAvailable: string
     viewDetails: Ref<boolean>
     viewStake: Ref<boolean>
     viewUnstake: Ref<boolean>
@@ -146,6 +148,7 @@
     delegation: condenseLargeNumbers(
       props.validator.stakedDetails?.balance.amount || 0
     ),
+    wrappedAvailable: await props.activeStore.getCondensedJackalBalance(),
     viewDetails: ref(false),
     viewStake: ref(false),
     viewUnstake: ref(false),
