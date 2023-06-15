@@ -1,180 +1,251 @@
 <template>
   <div class="template-container">
-    <TopInfoBar :activeStore="props.activeStore" :components="data.topBarElements" />
+    <TopInfoBar :activeStore="props.activeStore" :components="[]" />
 
     <div class="main-container tabs">
       <main>
         <h1 id="tablabel">Staking</h1>
-        <div role="tablist" aria-labelledby="tablabel" class="automatic">
-          <button
-            id="staked-tab"
-            class="primary-btn"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            aria-controls="stakedtabpanel"
-            @click="changeActiveTab($event.currentTarget)"
-          >
-            <h2>My Staked Validators</h2>
-          </button>
-          <button
-            id="all-active-tab"
-            class="primary-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="allactivetabpanel"
-            tabindex="-1"
-            @click="changeActiveTab($event.currentTarget)"
-          >
-            <h2>All Active Validators</h2>
-          </button>
-          <button
-            id="all-inactive-tab"
-            class="primary-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="allinactivetabpanel"
-            tabindex="-1"
-            @click="changeActiveTab($event.currentTarget)"
-          >
-            <h2>All Inactive Validators</h2>
-          </button>
-        </div>
-        <div
-          id="stakedtabpanel"
-          role="tabpanel"
-          tabindex="0"
-          aria-labelledby="staked-tab"
-          v-if="data.currentTab.value === 'stakedtabpanel'"
+        <ul
+          v-if="props.activeStore.selectedWallet !== ''"
+          class="tiles staking"
         >
-          <table class="files-table">
-            <thead>
-            <tr>
-              <th scop="col">
-                <!--                  Blank space for validator icon-->
-              </th>
-              <th scop="col">
-                <span>Validator</span>
-              </th>
-              <th scop="col" aria-sort="descending">
-                <span>Voting Power</span>
-              </th>
-              <th scop="col">
-                <span>My Delegation (Rewards)</span>
-              </th>
-              <th scop="col">
-                Options
-              </th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr
-              v-for="(val, index) of data.allValidators"
-              :key="index"
+          <li class="tile">
+            <StakingPanel
+              :jklAmount="data.stakedTotal.value"
+              :jklPrice="data.jklPrice"
+              :panelLabel="'Total Staked'"
+            />
+          </li>
+          <li class="tile">
+            <StakingPanel
+              :buttonLabel="'Claim'"
+              :func="claimAllRewards"
+              :jklAmount="rewardsTotal"
+              :jklPrice="data.jklPrice"
+              :panelLabel="'Claimable Rewards'"
+            />
+          </li>
+        </ul>
+        <ul aria-labelledby="tablabel" class="automatic" role="tablist">
+          <li>
+            <button
+              id="all-active-tab"
+              aria-controls="allactivetabpanel"
+              aria-selected="true"
+              class="primary-btn"
+              role="tab"
+              tabindex="-1"
+              type="button"
+              @click="changeActiveTab($event.currentTarget)"
             >
-              <ValidatorSummary
-                :govStuffs="props.activeStore.globalGov"
-                :validator="val"
-              />
-            </tr>
-            </tbody>
-          </table>
-        </div>
-
+              <h2>All Active Validators</h2>
+            </button>
+          </li>
+          <li v-if="props.activeStore.globalWallet.traits">
+            <button
+              id="staked-tab"
+              aria-controls="stakedtabpanel"
+              aria-selected="false"
+              class="primary-btn"
+              role="tab"
+              type="button"
+              @click="changeActiveTab($event.currentTarget)"
+            >
+              <h2>My Staked Validators</h2>
+            </button>
+          </li>
+          <li>
+            <button
+              id="all-inactive-tab"
+              aria-controls="allinactivetabpanel"
+              aria-selected="false"
+              class="primary-btn"
+              role="tab"
+              tabindex="-1"
+              type="button"
+              @click="changeActiveTab($event.currentTarget)"
+            >
+              <h2>All Inactive Validators</h2>
+            </button>
+          </li>
+<!--          <li aria-hidden="true" class="spacer" role="presentation">-->
+<!--            &lt;!&ndash; leave empty as last item&ndash;&gt;-->
+<!--          </li>-->
+        </ul>
         <div
-          id="allactivetabpanel"
-          role="tabpanel"
-          tabindex="0"
-          aria-labelledby="all-active-tab"
           v-if="data.currentTab.value === 'allactivetabpanel'"
-        >
-        </div>
-
-        <div
-          id="allinactivetabpanel"
+          id="allactivetabpanel"
+          aria-labelledby="all-active-tab"
+          class="validators"
           role="tabpanel"
           tabindex="0"
-          aria-labelledby="all-inactive-tab"
-          v-if="data.currentTab.value === 'allinactivetabpanel'"
         >
+          <ul v-if="data.loadDone.value" class="tiles all-active-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(
+                props.activeStore.getActiveValidators()
+              )"
+              :key="index"
+              :activeStore="props.activeStore"
+              :row="index + 1"
+              :validator="val"
+            />
+          </ul>
+        </div>
+        <div
+          v-if="data.currentTab.value === 'stakedtabpanel'"
+          id="stakedtabpanel"
+          aria-labelledby="staked-tab"
+          class="validators"
+          role="tabpanel"
+          tabindex="0"
+        >
+          <p
+            v-if="data.loadDone.value && !Object.keys(props.activeStore.getDelegatorValidators()).length"
+          >
+            No currently staked validators to display!
+      </p>
+          <ul v-if="data.loadDone.value" class="tiles staked-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(
+                props.activeStore.getDelegatorValidators()
+              )"
+              :key="index"
+              :activeStore="props.activeStore"
+              :row="index + 1"
+              :validator="val"
+            />
+          </ul>
+        </div>
+        <div
+          v-if="data.currentTab.value === 'allinactivetabpanel'"
+          id="allinactivetabpanel"
+          aria-labelledby="all-inactive-tab"
+          class="validators"
+          role="tabpanel"
+          tabindex="0"
+        >
+          <ul v-if="data.loadDone.value" class="tiles all-inactive-vals">
+            <ValidatorSummary
+              v-for="(val, index) of Object.values(
+                props.activeStore.getInactiveValidators()
+              )"
+              :key="index"
+              :activeStore="props.activeStore"
+              :row="index + 1"
+              :validator="val"
+            />
+          </ul>
         </div>
       </main>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
-import type { IStakingValidator } from 'jackal.js'
-import { ref } from 'vue'
-import type { Ref } from 'vue'
+<script lang="ts" setup>
+  import type { Ref } from 'vue'
+  import { computed, onBeforeMount, ref, watch } from 'vue'
+  import StakingPanel from '@/components/Governance/StakingPanel.vue'
+  import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
+  import { toggleAriaSelected } from '@/helpers/util'
+  import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
+  import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
-import ValidatorPanel from '@/components/Governance/ValidatorPanel.vue'
-import StakingPanel from '@/components/Governance/StakingPanel.vue'
-import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
-import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-import type { ICoin } from 'jackal.js/dist/interfaces'
-import { toggleAriaSelected } from '@/helpers/util'
-import ValidatorSummary from '@/components/Governance/ValidatorSummary.vue'
+  const props = defineProps<{ activeStore: IPseudovuex }>()
 
-const props = defineProps<{ activeStore: IPseudovuex }>()
-
-interface IDataStore {
-  topBarElements: string[],
-  currentTab: Ref<string>,
-  currentTabParentId: Ref<string>,
-
-  jklBalance: Ref<string>,
-  stakedTotal: Ref<string>,
-  claimableTotal: Ref<string>,
-  allDelegatorValidators: IStakingValidator[],
-  allValidators: IStakingValidator[]
-}
-
-const data: IDataStore = {
-  topBarElements: [],
-  currentTab: ref('stakedtabpanel'),
-  currentTabParentId: ref('staked-tab'),
-  jklBalance: ref(await props.activeStore.getJackalBalance()),
-  stakedTotal: ref((Number(await props.activeStore.globalGov.getTotalStaked()) / 1000000).toLocaleString()),
-  claimableTotal: ref(await props.activeStore.getTotalClaimableRewards()),
-  allDelegatorValidators: await props.activeStore.globalGov.getAllDelegatorValidatorDetails(),
-  allValidators: await props.activeStore.globalGov.getAllValidatorDetails('bonded')
-}
-
-function changeActiveTab (target: any): void {
-  if (data.currentTabParentId.value === target.id) {
-    // do nothing
-  } else {
-    toggleAriaSelected(document.getElementById(data.currentTabParentId.value) as HTMLElement)
-    toggleAriaSelected(target as HTMLElement)
-    data.currentTab.value = target.getAttribute('aria-controls')
-    data.currentTabParentId.value = target.id
+  interface IDataStore {
+    loadDone: Ref<boolean>
+    currentTab: Ref<string>
+    currentTabParentId: Ref<string>
+    jklPrice: number
+    stakedTotal: Ref<number>
+    claimableTotals: Ref<{ [key: string]: number }>
   }
-}
 
-// Async functions (without parameters) relating to govHandler
+  const data: IDataStore = {
+    loadDone: ref(false),
+    currentTab: ref('allactivetabpanel'),
+    currentTabParentId: ref('all-active-tab'),
+    jklPrice: await props.activeStore.getJklPrice(),
+    stakedTotal: ref(0),
+    claimableTotals: ref({})
+  }
 
-async function calculateClaimableTotal () {
-  const rewards = await props.activeStore.globalGov.getTotalRewards()
-  const totalRewards = rewards.total.reduce((acc: number, coin: ICoin) => {
-    acc += Number(coin.amount)
-    return acc
-  }, 0)
-  return (totalRewards / 1000000).toLocaleString()
-}
-const totalClaimable = await calculateClaimableTotal()
+  const rewardsTotal = computed(() => {
+    return Object.values({ ...data.claimableTotals.value }).reduce(
+      (acc, curr) => (acc += curr),
+      0
+    )
+  })
 
-// async function claimingDelegatorRewards (validatorAddresses: string[]) {
-//   const validatorArray = (await props.activeStore.globalGov.claimDelegatorRewards(validatorAddresses)).map((val: IStakingValidator) => val.operatorAddress)
-//   return await props.activeStore.globalGov.claimDelegatorRewards(validatorArray)
-// }
+  watch(
+    () => props.activeStore.selectedWallet,
+    (newWallet) => {
+      if (newWallet === '') {
+        withoutWallet()
+      } else {
+        withWallet()
+      }
+    }
+  )
 
+  function changeActiveTab(target: any): void {
+    if (data.currentTabParentId.value === target.id) {
+      // do nothing
+    } else {
+      toggleAriaSelected(
+        document.getElementById(data.currentTabParentId.value) as HTMLElement
+      )
+      toggleAriaSelected(target as HTMLElement)
+      data.currentTab.value = target.getAttribute('aria-controls')
+      data.currentTabParentId.value = target.id
+    }
+  }
+
+  async function claimAllRewards() {
+    try {
+      triggerLoadingEvent('Claiming All Rewards')
+      await props.activeStore.globalGov.claimDelegatorRewards(
+        Object.keys(props.activeStore.getDelegatorValidators())
+      )
+      await props.activeStore.refreshMyStakingRewards()
+      data.claimableTotals.value = props.activeStore.getAllMyRewards()
+      console.log('rewardsTotal', rewardsTotal)
+      triggerLoadingEvent()
+      triggerAlertsEvent('Claiming successful', false)
+    } catch (err) {
+      triggerLoadingEvent()
+      triggerAlertsEvent('Claiming failed', true)
+      alert(err)
+    }
+  }
+
+  async function withWallet() {
+    await props.activeStore.refreshDelegatorValidators()
+    await props.activeStore.refreshActiveValidators()
+    await props.activeStore.refreshInactiveValidators()
+
+    data.stakedTotal.value = await props.activeStore.getTotalStaked()
+    data.claimableTotals.value = props.activeStore.getAllMyRewards()
+  }
+
+  async function withoutWallet() {
+    await props.activeStore.refreshPublicActiveValidators()
+    await props.activeStore.refreshPublicInactiveValidators()
+
+    data.stakedTotal.value = 0
+    data.claimableTotals.value = {}
+  }
+
+  onBeforeMount(async () => {
+    if (props.activeStore.selectedWallet === '') {
+      await withoutWallet()
+    } else {
+      await withWallet()
+    }
+    data.loadDone.value = true
+  })
 </script>
 
-<style lang="scss">
-ul {
-  list-style-type: none;
-}
-</style>
+<style lang="scss"></style>

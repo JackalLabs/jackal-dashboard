@@ -1,11 +1,12 @@
 /* _tiles.scss
 ----------------------------------------------- */
-.tiles.scss {}
+.tiles.scss {
+}
 
 ul.tiles,
 ol.tiles {
   /* incase tiles are done using lists */
-  list-style-type:none;
+  list-style-type: none;
 }
 
 .tiles {
@@ -13,96 +14,151 @@ ol.tiles {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content:flex-start;
-  gap:2%;
-  margin:1rem 0 0 0;
-  padding:0;
+  justify-content: flex-start;
+  gap: 2%;
+  margin: 1rem 0 0 0;
+  padding: 0;
 }
 
 .tiles > * {
   /* the direct child of tiles */
-  display:block;
+  display: block;
   width: auto;
   flex: 1 1 auto;
-  min-width:200px;
-  margin-bottom:1rem;
-  padding:.5rem;
-  border:1px solid currentColor;
-  border-radius:.5rem;
-  text-align:center;
+  min-width: 200px;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  text-align: center;
 }
-
 
 .tiles.files {
-
+  justify-content: stretch;
 }
-.tiles.files li .tiles li {}
+
+.tiles.files li .tiles li {
+}
 
 .tiles.files,
 .tiles.files li,
 .tiles.files li ul,
-.tiles.files li ul li  {
-  min-width:0;
+.tiles.files li ul li {
+  min-width: 0;
 }
+
 ul.tiles.files li.box {
-  flex: 1 0 32%;
   display: flex;
+  flex: 0 0 49%;
   min-width: 186px;
+  max-width: 49%;
+  background: var(--clr-box-bg);
+  border: 1px solid var(--clr-box-border);
 }
 
-ul.tiles.files li .icon,
-ul.tiles.files li .text {
+[curr-mode='light'] ul.tiles.files li.box {
+  background: var(--clr-white);
+}
+
+ul.tiles.files li.box .icon {
   border: none;
+  padding-right: 0.5em;
 }
 
-ul.tiles.files li .icon svg {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
+ul.tiles.files li.box .icon svg {
+  width: 3em;
+  height: 3em;
+  max-width: 3em;
+  max-height: 3em;
 }
 
-@media(max-width:1024px) {}
-
-ul.tiles.files li .text {
-  border-left: thin solid gray
+ul.tiles.files li.box > .text {
+  border: none;
+  border-left: 1px solid var(--clr-box-border);
+  padding: 0 1em;
 }
 
-ul.tiles.files ul.tiles {
+ul.tiles.files li.box .text ul {
   list-style-type: none;
   padding: 0;
   text-align: left;
   width: 100%;
 }
 
-ul.tiles.files ul.tiles li {
+ul.tiles.files li.box .text ul li {
   text-align: left;
   width: 100%;
+  border: none;
+  padding-bottom: 0.5em;
 }
 
-
-ul.tiles.files ul li.bold {
-  text-transform: uppercase;
-  font-weight: bold
-}
-
-ul.tiles.files ul li button {
-  text-transform: uppercase;
+ul.tiles.files li.box .text ul li.name {
   font-weight: bold;
-  background: var(--clr-blue-cadet);
-  padding: 1rem;
-  width: 100%;
+  line-height: 1.5;
+
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+
+  -ms-word-break: break-all;
+  /* This is the dangerous one in WebKit, as it breaks things wherever */
+  word-break: break-all;
+  /* Instead use this non-standard one: */
+  word-break: break-word;
+
+  /* Adds a hyphen where the word breaks, if supported (No Blink) */
+  -ms-hyphens: auto;
+  -moz-hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+ul.tiles.files li.box .text ul li.preview button {
+  margin-top: 1em;
+  color: var(--clr-gray-lavendar);
+  background: var(--clr-app-bg);
+  transition: 0.3s ease;
+}
+
+[curr-mode='light'] ul.tiles.files li.box .text ul li.preview button {
+  background: none;
+  color: var(--clr-app-bg);
+}
+
+ul.tiles.files li.box .text ul li.preview button:hover {
   color: var(--clr-blue-royal);
-  border:2px solid var(--clr-blue-cadet);
-  transition:.3s ease;
-  font-weight:bold;
+  background: var(--clr-blue-cadet);
 }
-ul.tiles.files ul li button:hover {
-  color: var(--clr-blue-cadet);
-  background:  var(--clr-box-bg);
-}
-[curr-mode=light] ul.tiles.files ul li button:hover {
+
+[curr-mode='light'] ul.tiles.files li.box .text ul li.preview button:hover {
   color: var(--clr-blue-royal);
   border-color: var(--clr-blue-royal);
-  background:  #00000000;
+  background: #00000000;
+}
+
+ul.tiles.files li.box .disclosure-container {
+  max-height: 2em;
+}
+
+ul.tiles.files li.box .disclosure-container .disclosure-toggle {
+}
+
+ul.tiles.files li.box .disclosure-container .disclosure-toggle svg {
+  transform: rotate(90deg);
+}
+
+ul.tiles.files li.box .disclosure-container .disclosure-content {
+  border: none;
+  background: none;
+}
+
+
+
+.tiles.staking {
+  padding: 2em 0;
+}
+
+.tiles.staking > * {
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
 }

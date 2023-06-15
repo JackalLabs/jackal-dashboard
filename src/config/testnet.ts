@@ -3,13 +3,11 @@ import type IModeStructure from '@/interfaces/IModeStructure'
 const signerChain: string = 'lupulella-2'
 const testnet: IModeStructure = {
   signerChain,
-  enabledChains: [
-    signerChain
-  ],
+  enabledChains: [signerChain],
   queryAddr: 'https://testnet-grpc.jackalprotocol.com',
   txAddr: 'https://testnet-rpc.jackalprotocol.com',
-  keplrConfig: {
-    chainId: 'lupulella-2',
+  chainConfig: {
+    chainId: signerChain,
     chainName: 'Jackal Testnet II',
     rpc: 'https://testnet-rpc.jackalprotocol.com',
     rest: 'https://testnet-api.jackalprotocol.com',

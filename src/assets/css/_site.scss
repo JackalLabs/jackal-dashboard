@@ -1,123 +1,56 @@
 /******************************************/
-/********** Site Specific Reset ***********/
+/********** Site Architecture ***********/
 /******************************************/
 
-.site.scss {}
-/** archatecture **/
-.app-container * {
+.app-container {
+  background: var(--clr-app-bg);
+  color: var(--clr-app-color);
+  width: 100vw;
+  height: 100vh;
   box-sizing: border-box;
-  color: inherit;
-}
-.app-container a {
-  text-decoration: none;
-}
-
-*:not(.custom-states):focus {
-  /* https://www.w3.org/WAI/WCAG21/Techniques/css/C40 */
-  // outline: 2px transparent solid;
-  // box-shadow: 0 0 0 2px #f9f9d1, 0 0 0 4px #396196, 0 0 4px 8px #f9f9d1;
-  outline:2px solid var(--clr-white);
-}
-*.custom-state:focus {outline:none}
-
-[curr-mode="light"] *:not(.custom-states):focus {outline:2px solid var(--clr-app-bg)}
-
-.app-container h1,
-.app-container h2,
-.app-container h3,
-.app-container h4,
-.app-container h5,
-.app-container h6 {
-  padding:0;
-  margin:2rem 0 0 0;
-  line-height: .5;
-  color:inherit;
+  overflow: auto;
+  display: flex;
+  justify-content: stretch;
 }
 
-.app-container h1 {
-  font-size: 24px;
-  font-size:1.5rem;
-  margin-bottom:1.5rem;
-}
-.app-container h2 {
-  font-size:18px;
-  font-size:1.125rem;
-  padding-bottom:.5rem;
-}
-[curr-mode="light"] .app-container h2 {
-  border-bottom-color:var(--clr-gray-med);
-}
-.app-container h3 {
-  text-transform: uppercase;
-}
-[curr-mode="light"] .app-container h3 {
-  text-transform: uppercase;
+.app-body {
+  flex: 1 1 calc(100% - 256px);
+  height: 100%;
+  color:#e6e6e6;
 }
 
-.main-container {margin-top:48px;}
-.infobar + .main-container {margin-top:0;}
-body main p,
-body main ul,
-body main ol {
-  line-height: 1.5;
-}
-body * {
-  box-sizing: border-box;
-  font-family: "Poppins";
-  font-size: 16px;
-  font-size: 1rem;
-  line-height: 1;
-  text-decoration: none;
-  color: inherit;
+[curr-mode='light'] .app-body {
+  color: var(--clr-app-bg);
 }
 
-/******************************************/
-/************** UTILS *********************/
-/******************************************/
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+.app-nav {
+  flex: 0 0 256px;
+  display: flex;
+  height: 100vh;
+  z-index: 9;
+  font-family: 'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
 }
 
-.box {
-  background: var(--clr-box-bg);
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-}
-[curr-mode="light"] .box {
-  background: #fafafa;
-  color: inherit;
+
+
+[curr-mode='light'] .app-container {
+  background: var(--clr-app-color);
+  color: var(--clr-app-bg);
 }
 
-/* general cta - first implemented on storage billing and airdrop claim pages*/
-.cta {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--clr-teal);
-  background: var(--clr-teal);
-  padding: 1rem .5rem;
-  border-radius: .5rem;
-  transition: .3s;
+.main-container {
+  display: flex;
+  flex-wrap: nowrap;
+  margin-top: 48px;
 }
-[curr-mode="light"] .cta {
-  color:var(--clr-white);
+
+main {
+  flex: 1 1 auto;
+  padding: 1rem 3rem 3rem;
 }
-.cta:hover {
-  border-color: var(--clr-white);
-  color:var(--clr-white);
-}
-[curr-mode="light"] .cta:hover {
-  border-color: var(--clr-teal);
-  color:var(--clr-teal);
-  background-color: var(--clr-white);
-}
-.cta[disabled]{
-  opacity:.3;
+
+main + aside {padding-top:1rem;}
+
+.infobar + .main-container {
+  margin-top: 0;
 }

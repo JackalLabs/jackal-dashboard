@@ -1,0 +1,305 @@
+form .box {
+  border: 1px solid hsla(0, 0%, 25%, 1);
+}
+
+form .required-note {
+  display: block;
+  text-align: right;
+  padding: 0 1rem .25rem 0
+}
+form fieldset {
+  margin-bottom: 2rem;
+}
+.app-container form fieldset legend h2,
+.app-container form fieldset legend h3,
+.app-container form fieldset legend h4{
+  padding: 0 .5rem;
+  margin: 0;
+}
+
+
+form label {
+  display: block;
+  padding: 1.5rem 0 .5rem 0;
+}
+
+
+form input[type="text"],
+form textarea,
+form select {
+  background: var(--clr-independence);
+  border-radius: .25rem;
+  outline: 1px solid hsla(0,0%,50%,1);
+  border:none;
+  width:100%;
+}
+
+[curr-mode="light"] form select{
+  background:inherit;
+}
+
+form select {
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+}
+
+
+
+form input[type="checkbox"],
+form input[type="radio"] {
+  appearance: none;
+}
+
+form input[type="checkbox"]::before,
+form input[type="radio"]::before {
+  content: "";
+  display: inline-block;
+  height: 1rem;
+  width: 1rem;
+  border-radius: .25rem;
+  position: relative;
+  top: 2px;
+  background-color: var(--clr-app-bg);
+  outline: 1px solid var(--clr-blue-tiffany);
+}
+form input[type="radio"]::before {
+  border-radius: 50%;
+  position: relative;
+  top: 3px;
+  left: 3px;
+}
+
+
+form input[type="checkbox"]:checked::before,
+form input[type="checkbox"]:checked::after,
+form input[type="radio"]:checked::before,
+form input[type="radio"]:checked::after{
+  background-color: hsla(0, 0%, 95%, 1);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 50% auto;
+  background-image: url('data:image/svg+xml,<svg fill="black" height="49" viewBox="0 0 39 49" width="39" xmlns="http://www.w3.org/2000/svg"> <path clip-rule="evenodd" d="M0.850582 0.688232C0.850582 0.688232 12.0063 7.38028 15.6478 14.9995C16.9714 14.6238 18.3624 14.4194 19.7807 14.4194C21.2256 14.4194 22.6422 14.6316 23.988 15.0209C27.6189 7.39277 38.7955 0.688232 38.7955 0.688232C39.1908 5.03664 38.8211 15.474 34.4109 24.2045C34.1557 23.7521 33.9098 23.3293 33.6639 22.9242C35.1303 19.7945 35.5583 17.7772 35.5942 13.9291C34.7486 17.422 34.255 19.3882 32.7088 21.4417C31.7578 20.0558 30.652 18.7023 28.9433 16.7983L28.945 16.7482C29.5128 13.1874 30.3845 11.0429 32.2031 7.14752C28.6481 11.4548 26.9496 14.9496 27.0004 18.064L26.9717 18.0351C26.9944 19.7994 27.5777 21.4414 28.7023 23.0395L28.9168 21.3645L29.887 21.9773C29.7664 21.5994 29.6459 21.2846 29.5325 20.9887L29.5325 20.9887C29.4101 20.6688 29.2961 20.3712 29.1997 20.04C29.2123 20.0508 29.2248 20.0616 29.2374 20.0724C29.2342 20.0615 29.2309 20.0505 29.2277 20.0395C30.6219 21.2359 31.8756 22.6025 33.9822 25.0239L33.9545 25.075L33.9268 25.0471C34.0273 25.6088 34.0796 26.18 34.0796 26.7572C34.0796 27.6883 33.9436 28.8549 33.6887 30.1713C34.0881 30.4101 34.4818 30.7375 34.7378 31.2512C34.1979 31.2606 33.8253 31.307 33.4137 31.4539C33.3991 31.5162 33.3843 31.5787 33.3693 31.6415C34.8317 33.1006 35.4951 34.1355 36.4492 36.0719C34.9485 34.782 33.9995 33.9846 32.9289 33.3248C32.8806 33.4952 32.831 33.6667 32.78 33.8392C33.6024 35.3419 33.7615 36.4496 33.385 38.3599C32.6779 37.7275 32.169 37.2834 31.7167 37.0367C31.3845 37.9363 31.0222 38.8416 30.6329 39.7369C30.3715 39.9979 30.1617 40.281 29.9543 40.561C29.399 41.3104 28.8609 42.0367 27.3974 42.2509C27.476 44.3216 27.0328 45.2289 26.5615 46.1939C26.3254 46.6773 26.0822 47.1753 25.894 47.8413C25.5228 48.2893 25.1439 48.7065 24.7582 49.0878C22.3732 50.3209 22.249 50.2601 20.0215 49.169L19.743 49.0326C17.2453 50.2531 17.0656 50.3182 14.9472 49.2281C14.4409 48.7416 13.946 48.1926 13.4648 47.5928C13.2894 47.0477 13.0782 46.6153 12.8724 46.1939C12.4011 45.229 11.9579 44.3216 12.0365 42.251C10.573 42.0367 10.0349 41.3105 9.47962 40.5611C9.34056 40.3734 9.20042 40.1843 9.0444 40.0013C8.6159 39.0314 8.21884 38.0477 7.8573 37.0706C7.40182 37.316 6.88996 37.7624 6.17631 38.4007C5.79862 36.4843 5.95988 35.3756 6.78919 33.8656C6.73893 33.6959 6.69 33.5272 6.64239 33.3596C5.56768 34.0206 4.61746 34.819 3.11212 36.1129C4.06794 34.1729 4.73198 33.1377 6.19998 31.6745C6.18586 31.6157 6.17194 31.5571 6.15821 31.4987C5.7423 31.3488 5.36789 31.3016 4.82324 31.2921C5.08083 30.7753 5.47781 30.447 5.87982 30.2078C5.62034 28.8764 5.48182 27.6969 5.48182 26.7572C5.48182 26.1844 5.5333 25.6177 5.63226 25.0603C7.75793 22.6163 9.01721 21.242 10.4183 20.0397C10.3219 20.3709 10.2079 20.6686 10.0854 20.9885L10.0854 20.9885L10.0854 20.9885L10.0853 20.9886L10.0853 20.9886L10.0853 20.9887L10.0853 20.9887L10.0853 20.9887L10.0853 20.9888L10.0853 20.9888C9.97196 21.2847 9.85139 21.5995 9.73077 21.9774L10.7011 21.3646L10.9155 23.0396C14.0204 18.6274 12.9996 13.8799 7.44295 7.14746C9.26153 11.0429 10.1332 13.1873 10.7011 16.7481L10.7027 16.7983C8.99413 18.7023 7.88833 20.0558 6.93732 21.4417C5.39102 19.3882 4.89747 17.422 4.0519 13.929C4.08775 17.7772 4.51573 19.7945 5.9822 22.9242C5.73633 23.3294 5.49037 23.7521 5.23512 24.2046C0.824978 15.4741 0.455264 5.03664 0.850582 0.688232ZM15.8586 33.2122L14.5922 30.7609L11.0379 30.1073C11.1929 32.7027 12.8763 33.7024 15.8586 33.2122ZM25.4594 30.7609L24.1929 33.2121C27.1753 33.7024 28.8587 32.7026 29.0137 30.1072L25.4594 30.7609ZM17.506 43.5363C16.9534 43.9272 16.6124 44.4639 16.6124 45.0562C16.6124 46.2521 18.0025 47.2215 19.7173 47.2215C21.4321 47.2215 22.8222 46.2521 22.8222 45.0562C22.8222 44.4331 22.4448 43.8715 21.8407 43.4765C21.2285 43.7234 20.4466 43.8715 19.5948 43.8715C18.8142 43.8715 18.0923 43.7471 17.506 43.5363Z" fill-rule="evenodd"></path> </svg>');
+}
+
+
+form input[type="checkbox"]:hover,
+form input[type="checkbox"]:focus,
+form input[type="radio"]:hover,
+form input[type="radio"]:focus {
+  outline: none;
+  border: none;
+}
+form input[type="checkbox"]:hover::before,
+form input[type="checkbox"]:focus::before,
+form input[type="radio"]:hover::before,
+form input[type="radio"]:focus::before{
+ outline: 1px solid var(--clr-white);
+ margin-left:.5rem;
+}
+
+
+form select[multiple] option {border-radius:.25rem;padding:.125rem;margin:2px}
+form select[multiple] option:checked{color:var(--clr-app-bg);}
+
+
+form .button-bar {
+  display: block;
+  margin-top: 2rem;
+  border-radius: .25rem;
+  text-align: right;
+}
+
+form .button-bar button,
+form .button-bar input,
+form [type="button"],
+form [role="button"] {
+  display: inline-block;
+  padding: .5rem 1rem;
+  margin: 2px;
+  background: var(--clr-independence);
+  border-radius: .25rem;
+  border:none;
+  border: 1px solid hsla(0,0%,50%,1);
+  position:relative;
+  
+}
+
+
+[curr-mode="light"] form .button-bar button,
+[curr-mode="light"] form .button-bar input,
+[curr-mode="light"] form [type="button"],
+[curr-mode="light"] form [role="button"] {background:inherit;}
+
+form .button-bar button.submit-btn,
+form .button-bar input.submit-btn {background:var(--clr-apple-granny-smith);color:var(--clr-app-bg)}
+
+form .button-bar button.cancel-btn,
+form .button-bar input.cancel-btn {background:var(--clr-gray-lavendar); color:var(--clr-app-bg)}
+
+form .button-bar button[disabled],
+form .button-bar input[disabled]{opacity:.5}
+
+form .button-bar button.primary-btn,
+form .button-bar input.primary-btn {background:var(--clr-blue-tiffany)}
+
+
+
+// form span.required-note {
+//   display: block;
+//   text-align: right;
+// }
+
+// /***************************************/
+// /***************************************/
+// /******           form headers     *****/
+// /***************************************/
+// /***************************************/
+// form h2,
+// form h3,
+// form h4 {
+//   padding: 2em 0 1em;
+//   margin: 0;
+// }
+
+// form fieldset legend h2,
+// form fieldset legend h3,
+// form fieldset legend h4,
+// form fieldset legend h5 {
+//   font-size: inherit;
+//   color: inherit;
+//   margin: 0;
+//   padding: 0;
+//   line-height: 1;
+// }
+
+// /***************************************/
+// /***************************************/
+// /******    fieldset and legend     *****/
+// /***************************************/
+// /***************************************/
+// form fieldset,
+// form fieldset.box {
+//   display: block;
+//   width: 100%;
+//   text-align: left;
+//   color: inherit;
+//   margin-bottom: 2em;
+//   padding-top:2rem;
+//   border: 1px solid #242A40;
+	
+// }
+
+// form fieldset legend {
+//   display: inline-block;
+//   width: auto;
+//   padding: 0 1em;
+//   color: inherit;
+//   background: none;
+// }
+
+// /***************************************/
+// /***************************************/
+// /******           labels           *****/
+// /***************************************/
+// /***************************************/
+
+// form label {
+//   display: block;
+//   width: 100%;
+//   text-align: left;
+//   border: none;
+//   color: inherit;
+//   background: none;
+//   margin: 0 0 .5em;
+//   /* small imputs like middle initial cause issues that require junk like this */
+//   max-width: calc(100% - 1em);
+//   margin-left: 1em;
+//   position: relative;
+//   left: -1em;
+// }
+
+// /***************************************/
+// /***************************************/
+// /******         controls           *****/
+// /***************************************/
+// /***************************************/
+
+// form input[type="text"],
+// form select,
+// form textarea {
+//   display: block;
+//   width: 100%;
+//   text-align: left;
+//   border: none;
+//   background: none;
+//   background: var(--clr-independence);
+//   color: var(--clr-white);
+//   border-radius: .5em;
+//   padding: .5em;
+//   margin-bottom: 1em;
+//   /* small imputs like middle initial cause issues that require junk like this */
+//   max-width: calc(100% - 1em);
+//   margin-left: 1em;
+//   position: relative;
+//   left: -1em;
+// }
+
+// /***************************************/
+// /***************************************/
+// /******         checkbox           *****/
+// /***************************************/
+// /***************************************/
+// form input[type="checkbox"],
+// form input[type="checkbox"] label {
+//   display: inline-block
+// }
+
+
+
+// /***************************************/
+// /***************************************/
+// /******    button-bar and buttons  *****/
+// /***************************************/
+// /***************************************/
+// form .button-bar {
+//   display: block;
+//   padding: 1em 2em;
+//   text-align: right;
+// }
+
+// form .button-bar button,
+// form .button-bar input {
+//   border: none;
+// }
+
+// form .button-bar button:not(.primary-btn),
+// form .button-bar input:not(.primary-btn) {
+//   border: 0px solid transparent !important;
+//   box-shadow: 0 0 0 #0000;
+//   padding: 0.5em 1em;
+//   border-radius: 0.25em;
+//   background: var(--clr-blue-cadet);
+//   color: var(--clr-blue-royal);
+// }
+
+// form .button-bar button.submit-btn,
+// form .button-bar input.submit-btn {
+//   background: var(--clr-apple-granny-smith);
+// }
+
+// form .button-bar button.cancel-btn,
+// form .button-bar input.cancel-btn {
+//   background: var(--clr-blue-cadet);
+//   color: var(--clr-blue-royal);
+// }
+
+// form .button-bar button.reset-btn,
+// form .button-bar input.reset-btn {
+//   background: var(--clr-blue-cerulean);
+//   color: var(--clr-white);
+// }
+
+// form .button-bar button[disabled],
+// form .button-bar input[disabled] {
+//   opacity: .5
+// }

@@ -1,4 +1,4 @@
 export default interface ILoadingEvent {
-  message: string,
+  message: string
   runRight: boolean
 }
