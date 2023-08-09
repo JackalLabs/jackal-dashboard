@@ -55,7 +55,7 @@ declare global {
   interface Window extends KeplrWindow {}
 }
 
-export const providerVersions: string[] = ['1.0.x']
+export const providerVersions: string[] = ['1.1.x']
 
 export const version: string = '4.0.0'
 
