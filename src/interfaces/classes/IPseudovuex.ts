@@ -93,6 +93,8 @@ export default interface IPseudovuex {
 
   getJackalBalance(): Promise<string>
 
+  getCondensedJackalBalance(): Promise<string>
+
   rnsToBech32(rns: string): Promise<string>
 
   getJklPrice(): Promise<number>

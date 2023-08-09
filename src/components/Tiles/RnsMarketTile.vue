@@ -41,6 +41,11 @@
         </template>
       </div>
     </div>
+    <RnsViewDetailsModal
+      v-if="data.viewOpen.value"
+      :meta="data.rnsProperties"
+      @dismiss="() => {data.viewOpen.value = false}"
+    />
   </li>
 </template>
 
@@ -52,8 +57,9 @@
   import { miscSvgList } from '@/helpers/globals'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import OptionsMenu from '@/components/OptionsMenu.vue'
-  import type { IRnsExpandedForSaleItem } from 'jackal.js'
+  import type { IRnsExpandedForSaleItem, IRnsItem } from 'jackal.js'
   import { condenseLargeNumbers } from '@/helpers/util'
+  import RnsViewDetailsModal from '@/components/Modals/RnsViewDetailsModal.vue'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -65,8 +71,9 @@
   interface IDataStore {
     menuItems: IOptionsMenuItem[]
     dropdownOpen: Ref<boolean>
-    cleanName: string
-    // expiration: string
+    viewOpen: Ref<boolean>
+    cleanName: string,
+    rnsProperties: IRnsItem
   }
 
   const data: IDataStore = {
@@ -77,8 +84,9 @@
       }
     ],
     dropdownOpen: ref(false),
-    cleanName: props.meta.name.replace('.jkl', '')
-    // expiration: await formatRnsExpiration(props.meta.expires)
+    viewOpen: ref(false),
+    cleanName: props.meta.name.replace('.jkl', ''),
+    rnsProperties: await props.activeStore.globalRns.findSingleRns(props.meta.name)
   }
 
   function activeMenuItems() {
@@ -90,13 +98,12 @@
   }
 
   async function callMenuFunc(funcName: string) {
-    console.log('hit')
     switch (funcName) {
       case 'delistRns':
         await delistRns()
         break
       case 'showDetails':
-        await showDetails()
+        data.viewOpen.value = true
         break
       default:
         console.error('Function Selection Error')

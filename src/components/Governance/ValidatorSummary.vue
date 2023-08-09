@@ -1,11 +1,10 @@
 <template>
   <li class="box">
-    <span class="rank">{{ props.row }}</span>
-    <span aria-hidden="true" class="header-icon">
-      <component :is="allSvgList.defaultValidator"/>
-    </span>
+<!--    <span class="rank">{{ props.row }}</span>-->
+<!--    <span aria-hidden="true" class="header-icon">-->
+<!--      <component :is="allSvgList.defaultValidator"/>-->
+<!--    </span>-->
     <h3>
-
       <span class="header-text">{{ props.validator.description.moniker }}</span>
     </h3>
 
@@ -65,6 +64,7 @@
     <DelegateModal
       v-if="data.viewStake.value"
       :currentDelegation="data.delegation"
+      :currentAvailable="data.wrappedAvailable"
       :func="stakeToVal"
     />
     <UndelegateModal
@@ -109,6 +109,7 @@
     dropdownOpen: Ref<boolean>
     pendingRewards: number
     delegation: string
+    wrappedAvailable: string
     viewDetails: Ref<boolean>
     viewStake: Ref<boolean>
     viewUnstake: Ref<boolean>
@@ -147,6 +148,7 @@
     delegation: condenseLargeNumbers(
       props.validator.stakedDetails?.balance.amount || 0
     ),
+    wrappedAvailable: await props.activeStore.getCondensedJackalBalance(),
     viewDetails: ref(false),
     viewStake: ref(false),
     viewUnstake: ref(false),

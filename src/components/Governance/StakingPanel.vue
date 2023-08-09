@@ -29,10 +29,9 @@
   }>()
 
   function jklToUsd() {
-    return (((props.jklAmount || 0) / 1000000) * props.jklPrice).toLocaleString(
-      undefined,
-      { maximumFractionDigits: 2 }
-    )
+    const nPrice = (Number(props.jklAmount) || 0) / 1000000
+    const usd = nPrice * props.jklPrice
+    return condenseLargeNumbers(usd, 1)
   }
 </script>
 

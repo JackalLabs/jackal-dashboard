@@ -21,7 +21,7 @@
           aria-expanded="false"
           class="disclosure-toggle menu"
           type="button"
-          @click="openOptions($event.currentTarget)"
+          @click="openOptions"
         >
           <component :is="miscSvgList['options']" class="optionIcon" />
         </button>
@@ -34,8 +34,17 @@
       <!--      End Top Line-->
       <!--      TODO - Roy this should be an h3, but that forces it to all caps-->
 
-      <p>Expires: {{ props.meta.expireDate }}</p>
+      <p>Expires: {{ data.expires.value }}</p>
     </div>
+    <RnsRenewalModal
+      v-if="data.renewalOpen.value"
+      :func="renewRns"
+    />
+    <RnsManageDetailsModal
+      v-if="data.manageOpen.value"
+      :meta="props.meta"
+      :func="manageRnsMeta"
+    />
   </li>
 </template>
 
@@ -48,6 +57,9 @@
   import { miscSvgList } from '@/helpers/globals'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import OptionsMenu from '@/components/OptionsMenu.vue'
+  import RnsRenewalModal from '@/components/Modals/RnsRenewalModal.vue'
+  import RnsManageDetailsModal from '@/components/Modals/RnsManageDetailsModal.vue'
+  import type IRnsContents from '@/interfaces/IRnsContents'
 
   const props = defineProps<{
     activeStore: IPseudovuex
@@ -60,7 +72,9 @@
     menuItems: IOptionsMenuItem[]
     sharedMenuItems: IOptionsMenuItem[]
     dropdownOpen: Ref<boolean>
-    // expires: string
+    renewalOpen: Ref<boolean>
+    manageOpen: Ref<boolean>
+    expires: Ref<string>
   }
 
   const data: IDataStore = {
@@ -77,15 +91,17 @@
     sharedMenuItems: [
       {
         label: 'Renew',
-        func: 'renewRns'
+        func: 'openRenewRns'
       },
       {
         label: 'Manage',
-        func: 'manageRnsMeta'
+        func: 'openManageRnsMeta'
       }
     ],
-    dropdownOpen: ref(false)
-    // expires: await formatRnsExpiration(props.meta.expires)
+    dropdownOpen: ref(false),
+    renewalOpen: ref(false),
+    manageOpen: ref(false),
+    expires: ref(props.meta.expireDate)
   }
 
   function activeMenuItems() {
@@ -101,8 +117,9 @@
     }
   }
 
-  async function callMenuFunc(funcName: string) {
+  async function callMenuFunc(funcName: string, cap?: any) {
     console.log('hit')
+    console.log('cap', cap)
     switch (funcName) {
       case 'listRns':
         await listRns()
@@ -110,11 +127,11 @@
       case 'delistRns':
         await delistRns()
         break
-      case 'renewRns':
-        await renewRns()
+      case 'openRenewRns':
+        await openModal('renew')
         break
-      case 'manageRnsMeta':
-        await manageRnsMeta()
+      case 'openManageRnsMeta':
+        await openModal('manage')
         break
       case 'transferRns':
         await transferRns()
@@ -165,8 +182,32 @@
     await props.build()
   }
 
-  async function renewRns() {
-    triggerAlertsEvent('Renewals Coming Soon', false)
+  async function renewRns(duration: string) {
+    closeModal('renew')
+    if (!duration) {
+      triggerAlertsEvent('RNS Renewal Cancelled', true)
+      return
+    } else {
+      const renewBundle = {
+        nameToRegister: props.meta.name,
+        yearsToRegister: Number(duration) || 1,
+        data: props.meta.data
+      }
+      const flexibleYear = (renewBundle.yearsToRegister > 1) ? 'years' : 'year'
+      triggerLoadingEvent(`Renewing ${props.meta.name} for ${renewBundle.yearsToRegister} ${flexibleYear}`)
+      const msg = props.activeStore.globalRns.makeNewRegistrationMsg(renewBundle)
+      await props.activeStore.globalWallet
+        .getProtoHandler()
+        .debugBroadcaster([msg], {})
+        .catch((err) => {
+          alert(err)
+          triggerLoadingEvent()
+        })
+      const record = (await props.activeStore.getAllOwnedRnsNames())[props.meta.name]
+      data.expires.value = record.expireDate
+      triggerLoadingEvent()
+      triggerAlertsEvent('RNS Renewal Successful', false)
+    }
   }
 
   async function transferRns() {
@@ -219,7 +260,26 @@
     await props.build()
   }
 
-  function openOptions(target: any) {
+  async function manageRnsMeta(recordValues: IRnsContents) {
+    closeModal('manage')
+    if (!recordValues) {
+      triggerAlertsEvent('RNS Content Update Cancelled', true)
+      return
+    } else {
+      triggerLoadingEvent(`Updating Content for ${props.meta.name}`)
+      const msg = props.activeStore.globalRns.makeUpdateMsg(props.meta.name, JSON.stringify(recordValues))
+      await props.activeStore.globalWallet
+        .getProtoHandler()
+        .debugBroadcaster([msg], {})
+        .catch((err) => {
+          alert(err)
+          triggerLoadingEvent()
+        })
+      triggerLoadingEvent()
+    }
+  }
+
+  function openOptions() {
     // toggleAriaExpanded(filesTable, target as Element)
     data.dropdownOpen.value = true
   }
@@ -228,7 +288,33 @@
     data.dropdownOpen.value = false
   }
 
-  function manageRnsMeta() {}
+  function openModal(target: 'renew' | 'manage') {
+    switch (target) {
+      case 'renew':
+        data.renewalOpen.value = true
+        break
+      case 'manage':
+        triggerAlertsEvent('RNS Content Updates Coming Soon', true)
+        break
+        // data.manageOpen.value = true
+        // break
+      default:
+        console.warn('Invalid openModal() target')
+    }
+  }
+
+  function closeModal(target: 'renew' | 'manage') {
+    switch (target) {
+      case 'renew':
+        data.renewalOpen.value = false
+        break
+      case 'manage':
+        data.manageOpen.value = false
+        break
+      default:
+        console.warn('Invalid closeModal() target')
+    }
+  }
 
   function viewMarketDetails() {}
 

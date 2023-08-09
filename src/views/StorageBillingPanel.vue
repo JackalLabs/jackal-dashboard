@@ -73,6 +73,7 @@
       )
       .catch((err) => {
         console.warn(err)
+        triggerAlertsEvent(err, true)
         triggerLoadingEvent()
         return false
       })

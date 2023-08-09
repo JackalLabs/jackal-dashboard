@@ -15,12 +15,18 @@
           </p>
           <div class="form-group">
             <label for="registration-name">What Name?</label>
-            <input type="text" id="registration-name" v-model="rnsValues.name" />
+            <input type="text" id="registration-name" v-model="rnsValues.name.value" />
           </div>
           <div class="form-group">
             <label for="registration-years">For How Many Years?</label>
-            <input type="text" id="registration-years" v-model="rnsValues.years" />
+            <input type="text" id="registration-years" v-model="rnsValues.years.value" />
           </div>
+          <p>
+            Cost of name per year: {{ price }} $JKL
+          </p>
+          <p>
+            Total cost today: {{ Number(price) * (Number(rnsValues.years.value) || 0)}} $JKL
+          </p>
           <div class="button-bar">
             <button
               class="primary-btn"
@@ -42,23 +48,45 @@
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import type { IRnsRegistrationItem } from 'jackal.js'
+  import { computed, ref } from 'vue'
+  import type { Ref } from 'vue'
+  import { condenseLargeNumbers } from '@/helpers/util'
 
   const props = defineProps<{ func: any }>()
 
   interface IRnsValuesData {
-    name: string
-    years: string
+    name: Ref<string>
+    years: Ref<string>
   }
 
   const rnsValues: IRnsValuesData = {
-    name: '',
-    years: ''
+    name: ref(''),
+    years: ref('')
   }
+
+  const price = computed(() => {
+    const base = 7500000 /* ujkl */
+    let modifier
+    switch (rnsValues.name.value.length) {
+      case 0:
+        return 0
+      case 1:
+      case 2:
+      case 3:
+      case 4:
+      case 5:
+        modifier = 2 ** (6 - rnsValues.name.value.length)
+        break
+      default:
+        modifier = 1
+    }
+    return condenseLargeNumbers(base * modifier)
+  })
 
   function submitRegistration() {
     const final: IRnsRegistrationItem = {
-      nameToRegister: sanitizeRnsPurchase(rnsValues.name),
-      yearsToRegister: Number(rnsValues.years) || 1,
+      nameToRegister: sanitizeRnsPurchase(rnsValues.name.value),
+      yearsToRegister: Number(rnsValues.years.value) || 1,
       data: '{}'
     }
     props.func(final)

@@ -69,6 +69,13 @@ export const propStatusMap: { [key: string]: string } = {
   '5': 'FAILED'
 }
 
+export const validatorStatusMap: { [key: string]: string } = {
+  '0': 'UNSPECIFIED',
+  '1': 'Inactive',
+  '2': 'Unbonding',
+  '3': 'Active'
+}
+
 export const fileSvgList: { [name: string]: any } = {
   pdf: PdfIconSvg,
   plain: TxtIconSvg,

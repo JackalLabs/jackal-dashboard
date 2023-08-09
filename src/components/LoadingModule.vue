@@ -7,7 +7,7 @@
         src="../assets/images/jackal_loader_light.gif"
       />
     </div>
-    <h2>{{ props.message }}</h2>
+    <h2 style="color: #e6e6e6;">{{ props.message }}</h2>
   </div>
   </div>
 </template>

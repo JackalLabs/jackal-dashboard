@@ -22,10 +22,9 @@
       <span>{{ formatFileSize(bought) }}</span>
     </p>
     <p>
-      <span class="expires"
-        ><span>Expires</span>
-        <span>{{ endDate(props.activeStore.usage.end) }}</span></span
-      >
+      <span class="expires">
+        <span>Expires - {{ endDate(props.activeStore.usage.end) }}</span>
+      </span>
     </p>
   </div>
 </template>

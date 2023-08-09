@@ -17,9 +17,10 @@
                 value="keplr"
               />
               <label for="radio-keplr">
-              <span aria-hidden="true" class="icon">
-                <KeplrLogo />
-              </span>
+                <span aria-hidden="true" class="icon">
+                  <KeplrLogo v-if="props.activeStore.darkMode"/>
+                  <KeplrDarkLogo v-else />
+                </span>
                 <span class="sr-only"> Keplr </span>
               </label>
             </div>
@@ -30,9 +31,11 @@
                 href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
                 target="_blank"
               >
-              <span aria-hidden="true" class="icon">
-                <KeplrLogo />
-              </span>
+                <span aria-hidden="true" class="icon">
+                  <KeplrLogo v-if="props.activeStore.darkMode"/>
+                  <KeplrDarkLogo v-else />
+                </span>
+                <span class="sr-only"> Keplr </span>
                 (Install)
               </a>
             </div>
@@ -46,9 +49,10 @@
                 value="leap"
               />
               <label for="radio-leap">
-              <span aria-hidden="true" class="icon">
-                <LeapLogo />
-              </span>
+                <span aria-hidden="true" class="icon">
+                  <LeapLogo v-if="props.activeStore.darkMode"/>
+                  <LeapDarkLogo v-else />
+                </span>
                 <span class="sr-only"> Leap </span>
               </label>
             </div>
@@ -59,9 +63,11 @@
                 href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
                 target="_blank"
               >
-              <span aria-hidden="true" class="icon">
-                <LeapLogo />
-              </span>
+                <span aria-hidden="true" class="icon">
+                  <LeapLogo v-if="props.activeStore.darkMode"/>
+                  <LeapDarkLogo v-else />
+                </span>
+                <span class="sr-only"> Leap </span>
                 (Install)
               </a>
             </div>
@@ -88,8 +94,14 @@
   import { ref } from 'vue'
   import KeplrLogo from '@/assets/svg/external/KeplrLogo.vue'
   import LeapLogo from '@/assets/svg/external/LeapLogo.vue'
+  import KeplrDarkLogo from '@/assets/svg/external/KeplrDarkLogo.vue'
+  import LeapDarkLogo from '@/assets/svg/external/LeapDarkLogo.vue'
+  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 
-  const props = defineProps<{ func: any }>()
+  const props = defineProps<{
+    activeStore: IPseudovuex
+    func: any
+  }>()
 
   const availableWallets: ISupportedWallets =
     WalletHandler.detectAvailableWallets()

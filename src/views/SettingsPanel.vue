@@ -16,9 +16,7 @@
             <div class="jkl-grid-group">
               <div class="jkl-grid-half">
                 <fieldset class="box">
-                  <legend>
-                    <h1>Persistent Dashboard Settings</h1>
-                  </legend>
+                  <h1>Persistent Dashboard Settings</h1>
 
                   <label for="rns"> Display Address </label>
                   <select id="rns" v-model="data.rns">
