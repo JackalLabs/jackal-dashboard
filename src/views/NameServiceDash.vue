@@ -115,7 +115,7 @@
     IRnsExpandedItem,
     IRnsOwnedHashMap,
     IRnsRegistrationItem
-  } from 'jackal.js'
+  } from '@jackallabs/jackal.js'
   import {
     sortReversed,
     sortStandard,

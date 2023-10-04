@@ -57,7 +57,7 @@
   import { truncate } from '@/helpers/util'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import UploadIcon from '@/assets/svg/UploadIcon.vue'
-  import type { IStaggeredTracker, IUploadList } from 'jackal.js'
+  import type { IStaggeredTracker, IUploadList } from '@jackallabs/jackal.js'
 
   const props = defineProps<{
     activeStore: IPseudovuex

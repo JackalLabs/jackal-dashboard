@@ -14,7 +14,7 @@ import type {
   IStorageHandler,
   IStoragePaymentInfo,
   IWalletHandler
-} from 'jackal.js'
+} from '@jackallabs/jackal.js'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'
 import type IRnsForSaleItem from '@/interfaces/IRnsForSaleItem'
 import type IUploadQueue from '@/interfaces/IUploadQueue'

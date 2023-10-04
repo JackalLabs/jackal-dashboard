@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { IRnsItem } from 'jackal.js'
+  import type { IRnsItem } from '@jackallabs/jackal.js'
   import type IRnsContents from '@/interfaces/IRnsContents'
 
   const props = defineProps<{

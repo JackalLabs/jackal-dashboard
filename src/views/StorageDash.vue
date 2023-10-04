@@ -223,7 +223,7 @@
   import DownloadMenu from '@/components/Storage/DownloadMenu.vue'
   import { isOfflineDirectSigner } from '@cosmjs/proto-signing'
   import type IUploadQueue from '@/interfaces/IUploadQueue'
-  import { FileUploadHandler } from 'jackal.js'
+  import { FileUploadHandler } from '@jackallabs/jackal.js'
   import { toggleAriaSelected } from '@/helpers/util'
 
   const props = defineProps<{ activeStore: IPseudovuex }>()

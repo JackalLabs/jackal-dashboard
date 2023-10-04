@@ -62,8 +62,8 @@
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
-  import type { IMiner, IRnsOwnedHashMap } from 'jackal.js'
-  import { FileIo } from 'jackal.js'
+  import type { IMiner, IRnsOwnedHashMap } from '@jackallabs/jackal.js'
+  import { FileIo } from '@jackallabs/jackal.js'
   import { providerVersions } from '@/helpers/globals'
   import {
     readLocalStorage,
