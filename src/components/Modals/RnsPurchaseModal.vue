@@ -47,7 +47,7 @@
 
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { IRnsRegistrationItem } from 'jackal.js'
+  import type { IRnsRegistrationItem } from '@jackallabs/jackal.js'
   import { computed, ref } from 'vue'
   import type { Ref } from 'vue'
   import { condenseLargeNumbers } from '@/helpers/util'

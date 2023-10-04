@@ -35,7 +35,7 @@
 </template>
 
 <script lang="ts" setup>
-  import type { IPropDetails } from 'jackal.js'
+  import type { IPropDetails } from '@jackallabs/jackal.js'
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import { miscSvgList, propStatusMap } from '@/helpers/globals'
 

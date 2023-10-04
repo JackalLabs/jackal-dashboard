@@ -1,4 +1,4 @@
-import type { TFileOrFFile } from 'jackal.js'
+import type { TFileOrFFile } from '@jackallabs/jackal.js'
 
 export default interface IUploadListItem {
   data: null

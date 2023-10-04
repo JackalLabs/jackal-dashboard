@@ -44,7 +44,7 @@
   import { computed, onMounted, ref, type Ref, watch } from 'vue'
   import type { IStoragePricingOption } from '@/helpers/listOptions'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IOracleFeed } from 'jackal.js'
+  import type { IOracleFeed } from '@jackallabs/jackal.js'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{

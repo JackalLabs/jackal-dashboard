@@ -51,7 +51,7 @@
 <script lang="ts" setup>
   import type { Ref } from 'vue'
   import { ref } from 'vue'
-  import type { IRnsExpandedItem } from 'jackal.js'
+  import type { IRnsExpandedItem } from '@jackallabs/jackal.js'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import type IOptionsMenuItem from '@/interfaces/IOptionsMenuItem'
   import { miscSvgList } from '@/helpers/globals'

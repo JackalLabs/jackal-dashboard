@@ -103,7 +103,7 @@
 
   import type { Ref } from 'vue'
   import { onMounted, ref } from 'vue'
-  import type { IFileDownloadHandler, IFileMeta } from 'jackal.js'
+  import type { IFileDownloadHandler, IFileMeta } from '@jackallabs/jackal.js'
   import { fileSvgList, miscSvgList } from '@/helpers/globals'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
