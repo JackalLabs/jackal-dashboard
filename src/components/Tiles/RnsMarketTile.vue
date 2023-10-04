@@ -57,7 +57,7 @@
   import { miscSvgList } from '@/helpers/globals'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
   import OptionsMenu from '@/components/OptionsMenu.vue'
-  import type { IRnsExpandedForSaleItem, IRnsItem } from 'jackal.js'
+  import type { IRnsExpandedForSaleItem, IRnsItem } from '@jackallabs/jackal.js'
   import { condenseLargeNumbers } from '@/helpers/util'
   import RnsViewDetailsModal from '@/components/Modals/RnsViewDetailsModal.vue'
 

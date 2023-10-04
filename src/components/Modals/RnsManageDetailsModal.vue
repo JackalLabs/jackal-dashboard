@@ -65,7 +65,7 @@
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
   import type IRnsContents from '@/interfaces/IRnsContents'
-  import type { IRnsExpandedItem } from 'jackal.js'
+  import type { IRnsExpandedItem } from '@jackallabs/jackal.js'
   import type { Ref } from 'vue'
   import { ref } from 'vue'
 

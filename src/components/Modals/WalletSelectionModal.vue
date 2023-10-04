@@ -88,8 +88,8 @@
 
 <script lang="ts" setup>
   import PopupModal from '@/components/Modals/PopupModal.vue'
-  import type { ISupportedWallets } from 'jackal.js'
-  import { WalletHandler } from 'jackal.js'
+  import type { ISupportedWallets } from '@jackallabs/jackal.js'
+  import { WalletHandler } from '@jackallabs/jackal.js'
   import type { Ref } from 'vue'
   import { ref } from 'vue'
   import KeplrLogo from '@/assets/svg/external/KeplrLogo.vue'

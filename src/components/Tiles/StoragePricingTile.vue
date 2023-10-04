@@ -44,7 +44,7 @@
   import { computed, onMounted, ref, type Ref, watch } from 'vue'
   import type { IStoragePricingOption } from '@/helpers/listOptions'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IOracleFeed } from 'jackal.js'
+  import type { IOracleFeed } from '@jackallabs/jackal.js'
   import { triggerAlertsEvent, triggerLoadingEvent } from '@/helpers/eventBus'
 
   const props = defineProps<{
@@ -93,11 +93,11 @@
       triggerAlertsEvent(errMsg, true)
       throw new Error(errMsg)
     }
-    if (props.option.storageAmount < 1) {
-      const errMsg = '2GB plan coming soon!'
-      triggerAlertsEvent(errMsg, true)
-      return false
-    }
+    // if (props.option.storageAmount < 1) {
+    //   const errMsg = '2GB plan coming soon!'
+    //   triggerAlertsEvent(errMsg, true)
+    //   return false
+    // }
     triggerLoadingEvent('Purchasing Space')
     await props.activeStore
       .purchaseStorage(props.annual ? 12 : 1, props.option.storageAmount)
