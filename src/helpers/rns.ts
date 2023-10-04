@@ -1,5 +1,5 @@
-import type { IRnsRecordItem } from 'jackal.js'
-import { blockToDateFixed } from 'jackal.js'
+import type { IRnsRecordItem } from '@jackallabs/jackal.js'
+import { blockToDateFixed } from '@jackallabs/jackal.js'
 import { triggerLoadingEvent } from '@/helpers/eventBus'
 import { activeStore } from '@/pseudovuex'
 

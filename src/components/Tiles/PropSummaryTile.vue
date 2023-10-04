@@ -44,7 +44,7 @@
 <script lang="ts" setup>
   import type { Ref } from 'vue'
   import { onMounted, ref } from 'vue'
-  import type { IPropDetails } from 'jackal.js'
+  import type { IPropDetails } from '@jackallabs/jackal.js'
   import PropDetailsModal from '@/components/Modals/PropDetailsModal.vue'
   import { miscSvgList, propStatusMap } from '@/helpers/globals'
 

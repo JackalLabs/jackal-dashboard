@@ -14,8 +14,8 @@ import type {
   IStorageHandler,
   IStoragePaymentInfo,
   IWalletHandler
-} from 'jackal.js'
-import { getAverageBlockTime, WalletHandler } from 'jackal.js'
+} from '@jackallabs/jackal.js'
+import { getAverageBlockTime, WalletHandler } from '@jackallabs/jackal.js'
 import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
 import type ICoin from '@/interfaces/ICoin'
 import type IRnsBidItem from '@/interfaces/IRnsBidItem'

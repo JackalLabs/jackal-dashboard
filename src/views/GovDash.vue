@@ -83,7 +83,7 @@
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type { Ref } from 'vue'
   import { onMounted, ref } from 'vue'
-  import type { IPropDetailsMap } from 'jackal.js'
+  import type { IPropDetailsMap } from '@jackallabs/jackal.js'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
   import { toggleAriaSelected } from '@/helpers/util'
   import PropSummaryTile from '@/components/Tiles/PropSummaryTile.vue'
@@ -138,7 +138,7 @@
     background: var(--clr-box-bg);
     border: 1px solid #242a40;
     position:relative;
-    
+
     flex: 0 0 48.5%;
     color: #c0c5ce;
   }

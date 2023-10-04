@@ -82,8 +82,8 @@
 <script lang="ts" setup>
   import TopInfoBar from '@/components/TopBar/TopInfoBar.vue'
   import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import type { IMiner } from 'jackal.js'
-  import { FileIo } from 'jackal.js'
+  import type { IMiner } from '@jackallabs/jackal.js'
+  import { FileIo } from '@jackallabs/jackal.js'
   import type { Ref } from 'vue'
   import { ref } from 'vue'
   import { triggerLoadingEvent } from '@/helpers/eventBus'
