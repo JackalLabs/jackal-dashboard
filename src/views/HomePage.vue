@@ -41,12 +41,12 @@
       label: 'Settings',
       desc: '',
       path: '/settings'
-    },
-    {
-      icon: 'scrt',
-      label: 'SCRT Airdrop',
-      desc: '',
-      path: '/airdrop'
+    // },
+    // {
+    //   icon: 'scrt',
+    //   label: 'SCRT Airdrop',
+    //   desc: '',
+    //   path: '/airdrop'
     }
   ]
 </script>
