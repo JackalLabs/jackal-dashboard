@@ -407,6 +407,7 @@
       data.topBarElements.value = ['breadcrumbs']
       triggerLoadingEvent()
       data.isStorageInit.value = true
+      props.activeStore.globalWallet.setStorageInitStatus(true)
       data.bootDone.value = true
     } else {
       console.log('no has storage')
