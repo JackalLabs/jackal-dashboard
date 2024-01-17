@@ -17,21 +17,15 @@
           <p>A wallet must be connected first.</p>
         </template>
         <template v-else>
-          <template v-if="data.isLedger.value">
-            <p>
-              We apologize, Ledger is not supported for storage at this time.
-            </p>
-          </template>
-          <template v-else>
             <template
-              v-if="!props.activeStore.globalWallet.getStorageInitStatus()"
+              v-if="!data.isStorageInit.value"
             >
               <div>
                 <p>Initialize Service?</p>
                 <button class="primary-btn" @click="initStorage">Run</button>
               </div>
             </template>
-            <template v-else-if="props.activeStore.globalWallet.getStorageInitStatus() && props.activeStore.currDir">
+            <template v-else-if="data.isStorageInit.value && props.activeStore.currDir">
               <ul aria-labelledby="tablabel" class="automatic" role="tablist">
                 <li>
                   <button
@@ -180,7 +174,6 @@
 
               </div>
             </template>
-          </template>
         </template>
       </main>
       <template
@@ -243,6 +236,7 @@
     bootDone: Ref<boolean>
     dragging: Ref<boolean>
     isLedger: Ref<boolean>
+    isStorageInit: Ref<boolean>
   }
 
   const data: IDataStore = {
@@ -254,7 +248,8 @@
     firstToLast: ref(true),
     bootDone: ref(false),
     dragging: ref(false),
-    isLedger: ref(false)
+    isLedger: ref(false),
+    isStorageInit: ref(props.activeStore.globalWallet.getStorageInitStatus())
   }
 
   const downloadCount = computed(
@@ -358,7 +353,6 @@
     const notiStatus = await props.activeStore.notificationEnabled()
     triggerLoadingEvent('Readying The Den')
     if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
-      console.log('ledger')
       data.isLedger.value = true
     }
     if (await hasStorage()) {
@@ -412,6 +406,7 @@
       console.log(props.activeStore.globalWallet.getStorageInitStatus())
       data.topBarElements.value = ['breadcrumbs']
       triggerLoadingEvent()
+      data.isStorageInit.value = true
       data.bootDone.value = true
     } else {
       console.log('no has storage')

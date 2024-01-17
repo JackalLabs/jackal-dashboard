@@ -5,33 +5,27 @@
       :components="data.topBarElements"
     />
 
-    <template v-if="data.isLedger.value">
-      We apologize, Ledger is not supported for storage at this time.
-    </template>
-
-    <template v-else>
-      <div class="main-container">
-        <main>
-          <h1>Billing</h1>
-          <h2>
-            Current Storage:
-            {{ formatFileSize(props.activeStore.usage.spaceAvailable / 3) }}
-          </h2>
-          <button class="renew" type="button" @click="renewPlan">Renew</button>
-          <div class="pricing-container">
-            <div class="price-options tiles">
-              <StoragePricingTile
-                v-for="(option, index) in storagePricingOptions"
-                :key="index"
-                :activeStore="props.activeStore"
-                :annual="props.activeStore.getStorageBilling()"
-                :option="option"
-              />
-            </div>
+    <div class="main-container">
+      <main>
+        <h1>Billing</h1>
+        <h2>
+          Current Storage:
+          {{ formatFileSize(props.activeStore.usage.spaceAvailable / 3) }}
+        </h2>
+        <button class="renew" type="button" @click="renewPlan">Renew</button>
+        <div class="pricing-container">
+          <div class="price-options tiles">
+            <StoragePricingTile
+              v-for="(option, index) in storagePricingOptions"
+              :key="index"
+              :activeStore="props.activeStore"
+              :annual="props.activeStore.getStorageBilling()"
+              :option="option"
+            />
           </div>
-        </main>
-      </div>
-    </template>
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
@@ -50,12 +44,10 @@
 
   interface IDataStore {
     topBarElements: string[]
-    isLedger: Ref<boolean>
   }
 
   const data: IDataStore = {
-    topBarElements: ['storagePricing'],
-    isLedger: ref(false)
+    topBarElements: ['storagePricing']
   }
 
   async function renewPlan() {
@@ -85,9 +77,6 @@
       /** continue */
     }
     await props.activeStore.setUsage()
-    if (!isOfflineDirectSigner(props.activeStore.globalWallet.getSigner())) {
-      data.isLedger.value = true
-    }
   })
 </script>
 
