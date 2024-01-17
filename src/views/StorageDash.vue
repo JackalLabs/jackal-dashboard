@@ -179,7 +179,7 @@
       <template
         v-if="
           props.activeStore.selectedWallet &&
-          props.activeStore.globalWallet.getStorageInitStatus() &&
+          data.isStorageInit.value &&
           data.bootDone.value
         "
       >
