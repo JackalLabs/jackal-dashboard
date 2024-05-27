@@ -14,7 +14,10 @@
           </router-link>
         </li>
         <li>
-          <a href="https://app.osmosis.zone/?from=OSMO&to=JKL" target="_blank">
+          <a
+            href="https://astrovault.io/trade/?from=USDC.nobl&to=JKL"
+            target="_blank"
+          >
             <span aria-hidden="true" class="icon">
               <component :is="miscSvgList.tokens" />
             </span>
@@ -22,7 +25,7 @@
           </a>
         </li>
         <li>
-          <router-link to="/legal" class="legal">
+          <router-link class="legal" to="/legal">
             <span class="text legal">Legal</span>
           </router-link>
         </li>
@@ -38,7 +41,7 @@
             </span>
           </button>
         </li>
-        
+
         <li>
           <button id="navtoggle" aria-pressed="false" @click="toggleMenu">
             <span class="icon">
@@ -160,7 +163,6 @@
   /* LISTS AND LINKS / BUTTONS ***/
   /*******************************/
 
-  
   .app-nav ul {
     padding: 1rem 0 2rem 0;
     margin: 0;
@@ -185,16 +187,14 @@
     background: none;
     border: none;
     position: static;
-    text-decoration:none;
+    text-decoration: none;
   }
 
   .app-nav a .text,
   .app-nav button .text {
-    font-family:'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
-  
+    font-family: 'Poppins', 'Segoe UI', Frutiger, 'Frutiger Linotype',
+      'Dejavu Sans', 'Helvetica Neue', Arial, sans-serif;
   }
-
-  
 
   .app-nav a:focus,
   .app-nav button:focus {
@@ -230,13 +230,13 @@
   }
 
   .app-nav a.legal,
-  .app-nav button.legal{
-    color:#828282;
-    font-size:.8rem;
-  } 
+  .app-nav button.legal {
+    color: #828282;
+    font-size: 0.8rem;
+  }
 
   .app-nav ul {
-    padding-bottom:5rem;
+    padding-bottom: 5rem;
   }
 
   /*******************************/
@@ -334,8 +334,6 @@
     color: #333;
   }
 
- 
-
   /*******************************/
   /********* nav toggle **********/
   /*******************************/
@@ -355,8 +353,6 @@
     border-bottom-left-radius: 0;
   }
 
-  
-
   #navtoggle:hover,
   #navtoggle:focus {
     background: var(--clr-box-border);
@@ -364,7 +360,7 @@
 
   [curr-mode='light'] #navtoggle {
     background: var(--clr-white);
-    border:none;
+    border: none;
   }
 
   [curr-mode='light'] #navtoggle:hover,
