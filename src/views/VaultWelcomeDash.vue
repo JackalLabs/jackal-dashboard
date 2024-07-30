@@ -1,28 +1,31 @@
 <template>
-  <div class="left">
-    <template v-if="!jackal.ready.wallet">
-      <ConnectWallet />
-    </template>
-    <template v-if="2">
-      <PurchasePlan />
-    </template>
-    <template v-if="3">
-      <CreateVault />
-    </template>
-    <template v-if="4">
-      <UnlockVault />
-    </template>
-    <template v-else>
-      <WelcomeBack />
-    </template>
-  </div>
-  <div class="rest">
-    <template v-if="true">
-      <GetJKL />
-    </template>
-    <template v-else>
-      <DefaultRest />
-    </template>
+  <div class="welcome">
+    <div class="left">
+      <template v-if="!jackal.ready.wallet">
+        <ConnectWallet />
+      </template>
+      <template v-if="2">
+        <PurchasePlan />
+      </template>
+      <template v-if="3">
+        <CreateVault />
+      </template>
+      <template v-if="4">
+        <UnlockVault />
+      </template>
+      <template v-else>
+        <WelcomeBack />
+      </template>
+    </div>
+    <div class="rest">
+      <!-- change this v-if when done -->
+      <template v-if="false">
+        <GetJKL />
+      </template>
+      <template v-else>
+        <DefaultRest />
+      </template>
+    </div>
   </div>
 </template>
 
@@ -39,4 +42,9 @@
   const jackal = useJackalStore()
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+  .welcome {
+    display: grid;
+    grid-template-columns: 2fr 4fr;
+  }
+</style>

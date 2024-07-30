@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useLocalStore } from '@/stores'
+  import { useLocalStore } from '@/stores'
 
   const local = useLocalStore()
 
@@ -21,7 +21,6 @@ import { useLocalStore } from '@/stores'
       window.location.reload()
     }
   })
-
 </script>
 
 <style lang="scss">
