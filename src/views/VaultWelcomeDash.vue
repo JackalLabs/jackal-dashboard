@@ -1,19 +1,20 @@
 <template>
   <div class="welcome">
     <div class="left">
-      <template v-if="!jackal.ready.wallet">
+      <!-- <template v-if="jackal.ready.wallet"> -->
+      <template v-if="view == 'connectWallet'">
         <ConnectWallet />
       </template>
-      <template v-if="2">
+      <template v-else-if="view == 'purchasePlan'">
         <PurchasePlan />
       </template>
-      <template v-if="3">
+      <template v-else-if="view == 'createVault'">
         <CreateVault />
       </template>
-      <template v-if="4">
+      <template v-else-if="view == 'unlockVault'">
         <UnlockVault />
       </template>
-      <template v-else>
+      <template v-else-if="view == 'welcomeBack'">
         <WelcomeBack />
       </template>
     </div>
@@ -40,11 +41,12 @@
   import { useJackalStore } from '@/stores'
 
   const jackal = useJackalStore()
+  const view: String = 'welcomeBack'
 </script>
 
 <style lang="scss">
   .welcome {
     display: grid;
-    grid-template-columns: 2fr 4fr;
+    grid-template-columns: 3fr 5fr;
   }
 </style>
