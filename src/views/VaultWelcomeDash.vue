@@ -41,7 +41,7 @@
   import { useJackalStore } from '@/stores'
 
   const jackal = useJackalStore()
-  const view: String = 'welcomeBack'
+  const view: String = 'unlockVault'
 </script>
 
 <style lang="scss">

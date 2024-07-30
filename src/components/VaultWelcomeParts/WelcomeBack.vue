@@ -7,7 +7,7 @@
         code, there are no human emotions here. Jackal can’t “miss” anything. -
         anyways... welcome back!
       </p>
-      <button>Unlock Vault</button>
+      <button class="yellow-btn">Unlock Vault</button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -37,7 +37,7 @@
     font-size: 3rem;
     margin-bottom: 2rem;
   }
-  button {
+  .yellow-btn {
     background-color: var(--clr-yellow);
     padding: 1rem 5rem;
     margin: 3rem 0;
