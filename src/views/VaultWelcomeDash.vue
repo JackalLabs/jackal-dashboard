@@ -1,26 +1,29 @@
 <template>
   <div class="welcome">
-    <div class="left">
-      <!-- <template v-if="jackal.ready.wallet"> -->
-      <template v-if="view == 'connectWallet'">
+    <div class="left-welcome">
+      <template v-if="!jackal.ready.wallet">
         <ConnectWallet />
       </template>
-      <template v-else-if="view == 'purchasePlan'">
-        <PurchasePlan />
-      </template>
-      <template v-else-if="view == 'createVault'">
-        <CreateVault />
-      </template>
-      <template v-else-if="view == 'unlockVault'">
-        <UnlockVault />
-      </template>
-      <template v-else-if="view == 'welcomeBack'">
-        <WelcomeBack />
+      <template v-else>
+        <template v-if="jackal.ready.existingKey">
+          <WelcomeBack />
+        </template>
+        <template v-else>
+          <template v-if="!jackal.ready.storage">
+            <PurchasePlan />
+          </template>
+          <template v-if="!jackal.ready.createdKey">
+            <CreateVault />
+          </template>
+          <template v-else>
+            <UnlockVault />
+          </template>
+        </template>
       </template>
     </div>
-    <div class="rest">
-      <!-- change this v-if when done -->
-      <template v-if="false">
+
+    <div class="rest-welcome">
+      <template v-if="!jackal.ready.storage">
         <GetJKL />
       </template>
       <template v-else>
@@ -41,7 +44,6 @@
   import { useJackalStore } from '@/stores'
 
   const jackal = useJackalStore()
-  const view: String = 'unlockVault'
 </script>
 
 <style lang="scss">

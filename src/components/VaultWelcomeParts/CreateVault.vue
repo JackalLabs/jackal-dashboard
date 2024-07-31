@@ -7,7 +7,12 @@
         blockchain. Creating your vault is something that you will only have to
         do this one time.
       </p>
-      <button class="yellow-btn">Create Vault</button>
+      <button
+        class="yellow-btn"
+        @click="create"
+      >
+        Create Vault
+      </button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -15,6 +20,10 @@
 
 <script setup lang="ts">
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
+
+  async function create() {
+
+  }
 </script>
 
 <style lang="scss">
@@ -38,7 +47,7 @@
     margin-bottom: 2rem;
   }
   .yellow-btn {
-    background-color: var(--clr-yellow);
+    background-color: var(--clr-highlight-active);
     padding: 1rem 5rem;
     margin: 3rem 0;
   }

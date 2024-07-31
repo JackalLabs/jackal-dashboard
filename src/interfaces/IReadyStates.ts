@@ -1,5 +1,7 @@
 export interface IReadyStates {
   wallet?: boolean
   signer?: boolean
-  key?: boolean
+  storage?: boolean
+  existingKey?: boolean
+  createdKey?: boolean
 }

@@ -1,11 +1,5 @@
 <template>
-  <svg
-    width="549"
-    height="150"
-    viewBox="0 0 549 150"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
+  <svg width="150" height="45" viewBox="0 0 549 150" fill="none" xmlns="http://www.w3.org/2000/svg">
     <g clip-path="url(#clip0_823_33972)">
       <path
         d="M233.16 95.528H266.28V111.512H213V11H233.16V95.528Z"

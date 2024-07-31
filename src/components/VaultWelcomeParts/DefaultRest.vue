@@ -1,11 +1,11 @@
 <template>
   <div class="default-rest">
-    <JackalPattern class="pattern" />
+    <FullLight class="pattern" />
   </div>
 </template>
 
 <script setup lang="ts">
-  import JackalPattern from '@/assets/svg/external/JackalPattern.vue'
+import FullLight from '@/assets/svg/Tiles/FullLight.vue'
 </script>
 
 <style lang="scss">
@@ -18,6 +18,5 @@
     left: 0;
     width: fit-content;
     height: 100vh;
-    // overflow: hidden;
   }
 </style>

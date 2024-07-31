@@ -1,3 +1,5 @@
+/* Colors.css
+----------------------------------------------- */
 .colors.scss {
 }
 
@@ -14,6 +16,9 @@
   --clr-app-bg: var(--clr-cream);
   --clr-box-bg: var(--clr-off-black);
   --clr-nav-bg: var(--clr-off-cream-dark);
+
+  --clr-text-primary: var(--clr-off-black);
+  --clr-text-offset: var(--clr-cream);
 
   --clr-alert: var(--clr-yellow);
 

@@ -5,11 +5,16 @@
       <p>
         You're almost there! You connected your wallet, you purchased a storage
         plan, you created your vault... Now it's time to unlock your vault!
-        <br />
-        <br />
-        Youwill have to do this transaction each time you access Jackal Vault
       </p>
-      <button class="yellow-btn">Unlock Vault</button>
+      <p>
+        You will have to do this transaction each time you access Jackal Vault
+      </p>
+      <button
+        class="yellow-btn"
+        @click="unlock"
+      >
+        Unlock vault
+      </button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -17,6 +22,17 @@
 
 <script setup lang="ts">
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
+  import router from '@/router'
+  import { useJackalStore } from '@/stores'
+
+  const jackal = useJackalStore()
+
+  async function unlock() {
+    await jackal.upgradeStorageHandler()
+    if (jackal.ready.signer) {
+      await router.push({ name: 'Vault' })
+    }
+  }
 </script>
 
 <style lang="scss">
@@ -40,7 +56,7 @@
     margin-bottom: 2rem;
   }
   .yellow-btn {
-    background-color: var(--clr-yellow);
+    background-color: var(--clr-highlight-active);
     padding: 1rem 5rem;
     margin: 3rem 0;
   }

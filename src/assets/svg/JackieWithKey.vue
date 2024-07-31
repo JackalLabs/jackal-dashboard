@@ -1,9 +1,9 @@
 <template>
   <svg
-    width="182"
+    fill="none"
     height="257"
     viewBox="0 0 182 257"
-    fill="none"
+    width="182"
     xmlns="http://www.w3.org/2000/svg"
   >
     <path
@@ -17,14 +17,14 @@
     <path
       d="M103.451 163.935L160.655 106.165"
       stroke="#1B1C16"
-      stroke-width="6.8238"
       stroke-miterlimit="10"
+      stroke-width="6.8238"
     />
     <path
       d="M167.349 110.577C173.318 110.577 178.156 105.746 178.156 99.7859C178.156 93.826 173.318 88.9945 167.349 88.9945C161.381 88.9945 156.543 93.826 156.543 99.7859C156.543 105.746 161.381 110.577 167.349 110.577Z"
       stroke="#1B1C16"
-      stroke-width="6.8238"
       stroke-miterlimit="10"
+      stroke-width="6.8238"
     />
   </svg>
 </template>
