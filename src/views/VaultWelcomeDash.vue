@@ -23,7 +23,10 @@
     </div>
 
     <div class="rest-welcome">
-      <template v-if="!jackal.ready.storage">
+      <p>
+        {{ jackal.ready.storage }}
+      </p>
+      <template v-if="jackal.ready.storage == false">
         <GetJKL />
       </template>
       <template v-else>
