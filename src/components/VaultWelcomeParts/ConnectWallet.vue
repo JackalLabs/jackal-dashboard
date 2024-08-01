@@ -5,9 +5,9 @@
     <div class="wallets">
       <template v-if="jackal.availableWallets.keplr">
         <button @click="walletSelect('keplr')">
-        <span aria-hidden="true" class="icon">
-          <KeplrDarkLogo />
-        </span>
+          <span aria-hidden="true" class="icon">
+            <KeplrDarkLogo />
+          </span>
           <span class="sr-only">Keplr</span>
         </button>
       </template>
@@ -17,9 +17,9 @@
           href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
           target="_blank"
         >
-        <span aria-hidden="true" class="icon">
-          <KeplrDarkLogo />
-        </span>
+          <span aria-hidden="true" class="icon">
+            <KeplrDarkLogo />
+          </span>
           <span class="sr-only">Keplr</span>
           (Install)
         </a>
@@ -27,9 +27,9 @@
 
       <template v-if="jackal.availableWallets.leap">
         <button @click="walletSelect('leap')">
-        <span aria-hidden="true" class="icon">
-          <LeapDarkLogo />
-        </span>
+          <span aria-hidden="true" class="icon">
+            <LeapDarkLogo />
+          </span>
           <span class="sr-only">Leap</span>
         </button>
       </template>
@@ -39,22 +39,18 @@
           href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
           target="_blank"
         >
-        <span aria-hidden="true" class="icon">
-          <LeapDarkLogo />
-        </span>
+          <span aria-hidden="true" class="icon">
+            <LeapDarkLogo />
+          </span>
           <span class="sr-only">Leap</span>
           (Install)
         </a>
       </template>
     </div>
 
-    <div class="lower">
-      <div class="jackie">
-        <JackieWithKey id="jackal-key" />
-      </div>
-      <div class="jkl-url">
-        <span>jackalprotocol.com</span>
-      </div>
+    <div class="bottom">
+      <JackieWithKey id="jackal-key" />
+      <p>jackalprotocol.com</p>
     </div>
   </div>
 </template>
@@ -79,25 +75,38 @@
 
 <style lang="scss">
   .connect-wallet {
+    height: 80vh;
     margin: 5rem 3rem;
+    display: flex;
+    flex-direction: column;
   }
 
   .wallets {
     display: flex;
     align-items: flex-start;
     flex-direction: column;
+    gap: 2rem;
   }
 
-  //.icon svg {
-  //  max-width: 145px;
-  //  max-height: 3rem;
-  //  margin: 0.5rem 0;
-  //}
+  .install {
+    display: flex;
+    gap: 0.5rem;
+  }
 
   #jackal-key {
-    margin-top: 2rem;
+    // margin-top: 2rem;
     position: absolute;
     left: 0;
-    width: 100px;
+    width: 150px;
+  }
+
+  .connect-wallet .bottom {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+  .connect-wallet .bottom p {
+    margin-bottom: 2rem;
   }
 </style>
