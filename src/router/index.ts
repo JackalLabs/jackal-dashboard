@@ -5,8 +5,8 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/vault',
     name: 'Vault',
-    component: () => import('@/views/VaultActivityDash.vue'),
-    beforeEnter: [ checkVaultIsUnlocked ]
+    component: () => import('@/views/MainVaultDashboard.vue')
+    // beforeEnter: [ checkVaultIsUnlocked ]
   },
   {
     path: '/:pathMatch(.*)*',
