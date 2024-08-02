@@ -1,5 +1,4 @@
 <template>
-
   <div class="welcome-back">
     <div class="top">
       <h1>Welcome back, {{ jackal.address }}.</h1>
@@ -8,12 +7,7 @@
         code, there are no human emotions here. Jackal can’t “miss” anything. -
         anyways... welcome back!
       </p>
-      <button
-        class="yellow-btn"
-        @click="unlock"
-      >
-        Unlock vault
-      </button>
+      <button class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -48,6 +42,11 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+  }
+
+  .welcome-back h1 {
+    display: inline-block;
+    word-break: break-word;
   }
 
   h1 {

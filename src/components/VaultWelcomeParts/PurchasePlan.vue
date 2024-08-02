@@ -1,5 +1,5 @@
 <template>
-  <div class="wrapper">
+  <div class="purchase-plan">
     <div class="top">
       <h1>Purchase a storageplan</h1>
       <p>
@@ -16,34 +16,56 @@
       <div class="form">
         <div class="input">
           <h2>Years</h2>
-          <input />
+          <input v-model="inputYear" placeholder="5" type="number" />
         </div>
         <div class="input">
           <h2>Terabytes</h2>
-          <input />
+          <input v-model="inputTb" placeholder="10" type="number" />
         </div>
         <hr />
         <div class="input">
           <h2>Total</h2>
-          <h2 class="price">2165 JKL</h2>
+          <h2 class="price">{{ inputYear * inputTb * 180 }}</h2>
         </div>
-        <span>$96</span>
+        <span>${{ inputYear * inputTb * 180 * jklPrice }}</span>
       </div>
-      <button class="yellow-btn">Purchase</button>
+      <button class="yellow-btn" @click="purchase">Purchase</button>
     </div>
     <WalletInfoBottom />
   </div>
 </template>
 
 <script setup lang="ts">
+  import { ref, onMounted } from 'vue'
   import { useJackalStore } from '@/stores'
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
 
   const jackal = useJackalStore()
+  const inputYear = ref<number>(0)
+  const inputTb = ref<number>(0)
+  const jklPrice = ref<number>(0)
+
+  async function fetchPrice() {
+    let url =
+      'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
+    let res = await fetch(url)
+    let data = await res.json()
+    jklPrice.value = data['jackal-protocol'].usd
+  }
+
+  function purchase() {
+    let gbs = inputTb.value * 1000
+    let days = inputYear.value * 365
+    jackal.buyStorage(gbs, days)
+  }
+
+  onMounted(() => {
+    fetchPrice()
+  })
 </script>
 
 <style lang="scss">
-  .wrapper {
+  .purchase-plan {
     height: 85vh;
     margin: 5rem 3rem;
     display: flex;
@@ -65,11 +87,21 @@
   .form {
     min-width: 350px;
   }
-  .input {
+  .purchase-plan .input {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    text-align: center;
   }
+  .purchase-plan input::-webkit-outer-spin-button,
+  .purchase-plan input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .purchase-plan [type='number'] {
+    text-align: center;
+  }
+
   hr {
     width: 100%;
     height: 2px;
