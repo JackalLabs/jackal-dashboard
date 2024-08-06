@@ -1,15 +1,98 @@
 <template>
-  <div class="utility"></div>
+  <div class="utility">
+    <div v-if="!somethingSelected" class="wrapper">
+      <div>
+        <p>Nothing Selected</p>
+        <p>File size: --</p>
+      </div>
+      <DisabledActionButtons />
+    </div>
+
+    <div v-else class="wrapper">
+      <div class="top" v-if="somethingSelected === 'folder'">
+        <FolderIcon />
+        <p>Folder Name</p>
+        <p>Estimated folder size: 163.62 GB</p>
+      </div>
+      <div class="top" v-if="somethingSelected === 'file'">
+        <div>[Preview IMG]</div>
+        <p>FileName.mp4</p>
+        <p>File size: 123.21 MB</p>
+      </div>
+      <div class="action-panel">
+        <div @click="download">
+          Download
+          <DownloadIcon />
+        </div>
+        <div @click="share">
+          Share
+          <ShareIcon />
+        </div>
+        <div @click="rename">
+          Rename
+          <RenameIcon />
+        </div>
+        <div @click="organize">
+          Organize
+          <OrganizeIcon />
+        </div>
+        <div @click="delete">
+          Delete
+          <DeleteIcon />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+  import DisabledActionButtons from '@/assets/svg/DisabledActionButtons.vue'
+  import FolderIcon from '@/assets/svg/vault-icons/FolderIcon.vue'
+  import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
+  import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
+  import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
+  import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
+  import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
+
+  let somethingSelected = 'folder'
+</script>
 
 <style lang="scss">
   .utility {
     height: 100vh;
-    background-color: var(--clr-off-cream-dark);
+    background-color: var(--clr-off-cream-light);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    padding: 1rem;
+  }
+  .utility .wrapper {
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+
+  .utility .wrapper .top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .action-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .action-panel > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 150px;
+    margin: 1rem;
+    padding: 10px;
+    background: var(--clr-cream);
+    font-size: 1rem;
   }
 </style>

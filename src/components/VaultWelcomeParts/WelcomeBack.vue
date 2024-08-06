@@ -22,8 +22,9 @@
 
   async function unlock() {
     await jackal.upgradeStorageHandler()
+
     if (jackal.ready.signer) {
-      await router.push({ name: 'Vault' })
+      router.push({ name: 'Vault' })
     }
   }
 </script>

@@ -9,12 +9,7 @@
       <p>
         You will have to do this transaction each time you access Jackal Vault
       </p>
-      <button
-        class="yellow-btn"
-        @click="unlock"
-      >
-        Unlock vault
-      </button>
+      <button class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -28,7 +23,8 @@
   const jackal = useJackalStore()
 
   async function unlock() {
-    await jackal.upgradeStorageHandler()
+    jackal.unlockVaultAndGetContents()
+
     if (jackal.ready.signer) {
       await router.push({ name: 'Vault' })
     }

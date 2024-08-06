@@ -7,11 +7,11 @@
         below. Jackal can also be traded on Osmosis or Astrovault.
       </p>
       <div class="iframe-wrapper">
-        <iframe
+        <!-- <iframe
           src="https://coinhall.org/swap?fromChain=osmosis-1&fromAsset=ibc%2F498A0751C798A0D9A389AA3691123DADA57DAA4FE165D5C75894505B876BA6E4&toChain=jackal-1&toAsset=ujkl"
           scrolling="no"
           frameborder="no"
-        ></iframe>
+        ></iframe> -->
       </div>
     </div>
     <ThinDark />

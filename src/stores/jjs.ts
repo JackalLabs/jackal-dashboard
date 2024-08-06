@@ -7,21 +7,30 @@ import {
   IClientSetup,
   IStorageHandler,
   IRnsHandler,
-  TWalletExtensionNames
+  TWalletExtensionNames,
+  TSharedRootMetaDataMap,
+  IFileMetaData
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
-import { mainnet } from '@/stores/configs.ts'
+import { mainnet, testnet } from '@/stores/configs.ts'
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
   const displayName = ref('')
   const ready = ref<IReadyStates>({})
+  const queue = ref<string[]>([])
+  const currDir = ref('')
   const availableWallets = ref<IAvailableWallets>(
     ClientHandler.detectAvailableWallets()
   )
   const client = ref<IClientHandler | null>(null)
   const storage = ref<IStorageHandler | null>(null)
+
+  const childFolders = ref<string[]>([])
+  const childFiles = ref<IFileMetaData[]>([])
+  const waitingToShare = ref(0)
+  const sharing = ref<TSharedRootMetaDataMap>({})
 
   const rns = ref<IRnsHandler | null>(null)
 
@@ -32,7 +41,8 @@ export const useJackalStore = defineStore('jackal', () => {
       console.log('init-ing...')
 
       const details: IClientSetup = {
-        ...mainnet,
+        // ...mainnet,
+        ...testnet,
         selectedWallet: wallet as TWalletExtensionNames
       }
 
@@ -83,10 +93,6 @@ export const useJackalStore = defineStore('jackal', () => {
       // }
 
       // // await checkForPublishedKey()
-
-      // currDir.value = storage.value.readActivePath()
-      // ready.value = true
-      // buildChildren()
     }
   }
 
@@ -112,9 +118,20 @@ export const useJackalStore = defineStore('jackal', () => {
     }
   }
 
+  async function buildChildren() {
+    if (!storage.value) {
+      throw new Error('Storage must be connected first')
+    }
+    await storage.value.loadDirectory()
+    childFolders.value = storage.value.listChildFolders()
+    childFiles.value = storage.value.listChildFileMetas()
+    sharing.value = storage.value.readSharing()
+  }
+
   return {
     init,
     upgradeStorageHandler,
+    buildChildren,
     buyStorage,
 
     address,
