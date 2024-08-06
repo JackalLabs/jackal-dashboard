@@ -98,12 +98,8 @@ export const useJackalStore = defineStore('jackal', () => {
 
   async function upgradeStorageHandler() {
     if (storage.value) {
-      try {
-        await storage.value.upgradeSigner()
-        ready.value.signer = true
-      } catch (error: any) {
-        return error
-      }
+      await storage.value.upgradeSigner()
+      ready.value.signer = true
     }
   }
 

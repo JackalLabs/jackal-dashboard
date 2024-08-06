@@ -1,8 +1,9 @@
 <template>
   <svg
-    width="1080"
-    viewBox="0 0 1080 180"
     fill="none"
+    height="180"
+    viewBox="0 0 1080 180"
+    width="1080"
     xmlns="http://www.w3.org/2000/svg"
   >
     <g clip-path="url(#clip0_2175_7865)">
@@ -27,7 +28,7 @@
     </g>
     <defs>
       <clipPath id="clip0_2175_7865">
-        <rect width="1080" height="180" fill="white" />
+        <rect fill="white" height="180" width="1080" />
       </clipPath>
     </defs>
   </svg>

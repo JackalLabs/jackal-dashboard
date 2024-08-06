@@ -5,8 +5,8 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/vault',
     name: 'Vault',
-    component: () => import('@/views/MainVaultDashboard.vue')
-    // beforeEnter: [checkVaultIsUnlocked]
+    component: () => import('@/views/VaultMainDash.vue'),
+    beforeEnter: [checkVaultIsUnlocked]
   },
   {
     path: '/:pathMatch(.*)*',
@@ -16,7 +16,8 @@ const routes: Array<RouteRecordRaw> = [
 ]
 
 function checkVaultIsUnlocked() {
-  const unlocked = false
+  const unlocked = true
+  // const unlocked = false
   if (!unlocked) {
     return { name: 'Welcome' }
   }

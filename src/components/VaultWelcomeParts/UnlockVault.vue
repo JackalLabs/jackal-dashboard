@@ -23,8 +23,7 @@
   const jackal = useJackalStore()
 
   async function unlock() {
-    jackal.unlockVaultAndGetContents()
-
+    await jackal.upgradeStorageHandler()
     if (jackal.ready.signer) {
       await router.push({ name: 'Vault' })
     }
