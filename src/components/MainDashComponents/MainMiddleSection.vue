@@ -11,18 +11,24 @@
         <AppsIcon />
       </div>
     </div>
-    <div>
-      <p>[Files]</p>
-      <p>[Files]</p>
-      <p>[Files]</p>
-      <p>[Files]</p>
-      <p>[Files]</p>
+    <div class="files-list">
+      <div class="info-line">
+        <p>Name</p>
+        <p>Last Modified</p>
+        <p>File Size</p>
+      </div>
+      <hr />
+
+      <SingleFile />
+      <SingleFile />
+      <SingleFile />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
   import NavigationBar from './NavigationBar.vue'
+  import SingleFile from './SingleFile.vue'
   import UploadIcon from '../../assets/svg/vault-icons/UploadIcon.vue'
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
@@ -56,5 +62,25 @@
   }
   .main-middle .top .right svg:first-child {
     height: 30px;
+  }
+
+  .files-list {
+    margin: 2rem auto;
+    padding: 0 2rem;
+    max-width: 1000px;
+  }
+
+  .files-list .info-line {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 6fr 2fr 2fr;
+    align-items: center;
+    font-weight: bold;
+  }
+  .files-list hr {
+    width: 100%;
+    height: 2px;
+    background: var(--clr-off-black);
+    border: none;
   }
 </style>

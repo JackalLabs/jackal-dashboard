@@ -20,23 +20,23 @@
         <p>File size: 123.21 MB</p>
       </div>
       <div class="action-panel">
-        <div @click="download">
+        <div class="btn" @click="download">
           Download
           <DownloadIcon />
         </div>
-        <div @click="share">
+        <div class="btn" @click="share">
           Share
           <ShareIcon />
         </div>
-        <div @click="rename">
+        <div class="btn" @click="rename">
           Rename
           <RenameIcon />
         </div>
-        <div @click="organize">
+        <div class="btn" @click="organize">
           Organize
           <OrganizeIcon />
         </div>
-        <div @click="delete">
+        <div class="btn" @click="delete">
           Delete
           <DeleteIcon />
         </div>
@@ -85,14 +85,22 @@
     flex-direction: column;
     justify-content: center;
   }
-  .action-panel > * {
+  .action-panel .btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 150px;
+    width: 200px;
     margin: 1rem;
     padding: 10px;
     background: var(--clr-cream);
     font-size: 1rem;
+  }
+
+  .action-panel .btn:hover {
+    cursor: pointer;
+    background: var(--clr-yellow);
+  }
+  .action-panel .btn:last-child:hover {
+    background: var(--clr-red);
   }
 </style>
