@@ -11,6 +11,7 @@
         <AppsIcon />
       </div>
     </div>
+
     <div class="files-list">
       <div class="info-line">
         <p>Name</p>
@@ -22,6 +23,20 @@
       <SingleFile />
       <SingleFile />
       <SingleFile />
+    </div>
+
+    <!-- Empty Folder -->
+    <div class="empty-folder">
+      <UploadIcon class="btn" />
+      <p>
+        Drag & drop files here to upload
+        <center>
+          <br />
+          or
+        </center>
+      </p>
+
+      <div class="yellow-btn">Browse for files to upload</div>
     </div>
   </div>
 </template>
@@ -64,23 +79,35 @@
     height: 30px;
   }
 
-  .files-list {
+  .main-middle .files-list {
     margin: 2rem auto;
     padding: 0 2rem;
     max-width: 1000px;
   }
 
-  .files-list .info-line {
+  .main-middle .files-list .info-line {
     display: grid;
     gap: 10px;
     grid-template-columns: 6fr 2fr 2fr;
     align-items: center;
     font-weight: bold;
   }
-  .files-list hr {
+  .main-middle .files-list hr {
     width: 100%;
     height: 2px;
     background: var(--clr-off-black);
     border: none;
+  }
+
+  .main-middle .empty-folder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .main-middle .empty-folder svg {
+    width: 50px;
+    height: 50px;
   }
 </style>
