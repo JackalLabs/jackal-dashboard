@@ -3,13 +3,20 @@
     <div class="left">
       <FileTree />
     </div>
-    <div class="mid">
-      <MainMiddleSection />
-      <ThinLight class="thin-light" />
-    </div>
-    <div class="right">
-      <UtilityColumn />
-    </div>
+
+    <template v-if="toggleWalletInfo">
+      <WalletInfo />
+      <div class="right-empty"></div>
+    </template>
+    <template v-else>
+      <div class="mid">
+        <MainMiddleSection />
+        <ThinLight class="thin-light" />
+      </div>
+      <div class="right">
+        <UtilityColumn />
+      </div>
+    </template>
   </div>
 </template>
 
@@ -17,11 +24,13 @@
   import MainMiddleSection from '../components/MainDashComponents/MainMiddleSection.vue'
   import FileTree from '../components/MainDashComponents/FileTree.vue'
   import UtilityColumn from '../components/MainDashComponents/UtilityColumn.vue'
+  import WalletInfo from '../components/MainDashComponents/WalletInfo.vue'
   import ThinLight from '@/assets/svg/Tiles/ThinLight.vue'
   import { useJackalStore } from '@/stores'
 
   console.log('welcome to vault')
 
+  let toggleWalletInfo = !true
   const jackal = useJackalStore()
 </script>
 
@@ -44,5 +53,8 @@
     bottom: -5px;
     z-index: -1;
     width: 60vw;
+  }
+  .main .right-empty {
+    background: var(--clr-off-black);
   }
 </style>
