@@ -7,8 +7,8 @@
         <NewFolderIcon class="btn" />
       </div>
       <div class="right">
-        <KeplrIcon />
-        <AppsIcon />
+        <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
+        <AppsIcon class="clickable" />
       </div>
     </div>
 
@@ -42,12 +42,16 @@
 </template>
 
 <script setup lang="ts">
+  import { useLocalStore } from '@/stores'
+
   import NavigationBar from './NavigationBar.vue'
   import SingleFile from './SingleFile.vue'
   import UploadIcon from '../../assets/svg/vault-icons/UploadIcon.vue'
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
+
+  const local = useLocalStore()
 </script>
 
 <style lang="scss">
@@ -77,6 +81,9 @@
   }
   .main-middle .top .right svg:first-child {
     height: 30px;
+  }
+  .main-middle .top .right .clickable:hover {
+    cursor: pointer;
   }
 
   .main-middle .files-list {

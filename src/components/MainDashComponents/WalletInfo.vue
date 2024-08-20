@@ -1,5 +1,8 @@
 <template>
   <div class="wallet-info">
+    <div>
+      <XIcon id="x-icon" @click="local.toggleWalletInfo" />
+    </div>
     <div class="each">
       <div class="text-wrapper">
         <p>Coney'sWallet</p>
@@ -29,11 +32,13 @@
 </template>
 
 <script setup lang="ts">
-  import { useJackalStore } from '@/stores'
+  import { useLocalStore } from '@/stores'
   import CopyIcon from '../../assets/svg/vault-icons/CopyIcon.vue'
   import DisconnectIcon from '../../assets/svg/vault-icons/DisconnectIcon.vue'
   import ExternalLinkIcon from '../../assets/svg/vault-icons/ExternalLinkIcon.vue'
-  const jackal = useJackalStore()
+  import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
+
+  const local = useLocalStore()
 </script>
 
 <style lang="scss">
@@ -44,6 +49,14 @@
     display: flex;
     flex-direction: column;
     justify-content: space-around;
+  }
+  #x-icon {
+    float: right;
+  }
+  #x-icon:hover {
+    transform: scale(1.2);
+    transition: 0.2s ease-in-out;
+    cursor: pointer;
   }
   .wallet-info .each {
     display: flex;
@@ -79,5 +92,8 @@
   .wallet-info .btn-wrapper > * {
     background: var(--clr-cream);
     padding: 10px;
+    height: 30px;
+    width: 30px;
+    cursor: pointer;
   }
 </style>

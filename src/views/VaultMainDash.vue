@@ -4,7 +4,7 @@
       <FileTree />
     </div>
 
-    <template v-if="toggleWalletInfo">
+    <template v-if="local.walletInfoVisibility">
       <WalletInfo />
       <div class="right-empty"></div>
     </template>
@@ -26,12 +26,11 @@
   import UtilityColumn from '../components/MainDashComponents/UtilityColumn.vue'
   import WalletInfo from '../components/MainDashComponents/WalletInfo.vue'
   import ThinLight from '@/assets/svg/Tiles/ThinLight.vue'
-  import { useJackalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
 
-  console.log('welcome to vault')
-
-  let toggleWalletInfo = !true
   const jackal = useJackalStore()
+  const local = useLocalStore()
+  console.log('welcome to vault')
 </script>
 
 <style lang="scss">
