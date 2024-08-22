@@ -53,10 +53,15 @@
     jklPrice.value = data['jackal-protocol'].usd
   }
 
-  function purchase() {
+  async function purchase() {
     let gbs = inputTb.value * 1000
     let days = inputYear.value * 365
-    jackal.buyStorage(gbs, days)
+    try {
+      await jackal.buyStorage(gbs, days)
+      jackal.ready.storage = true
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   onMounted(() => {

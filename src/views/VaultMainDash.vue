@@ -27,10 +27,15 @@
   import WalletInfo from '../components/MainDashComponents/WalletInfo.vue'
   import ThinLight from '@/assets/svg/Tiles/ThinLight.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
+  import { onMounted } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
-  console.log('welcome to vault')
+
+  onMounted(() => {
+    console.log('onMounted...')
+    jackal.buildChildren()
+  })
 </script>
 
 <style lang="scss">

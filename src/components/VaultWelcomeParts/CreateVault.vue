@@ -7,12 +7,7 @@
         blockchain. Creating your vault is something that you will only have to
         do this one time.
       </p>
-      <button
-        class="yellow-btn"
-        @click="create"
-      >
-        Create Vault
-      </button>
+      <button class="yellow-btn" @click="create">Create Vault</button>
     </div>
     <WalletInfoBottom />
   </div>
@@ -20,9 +15,18 @@
 
 <script setup lang="ts">
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
+  import { useJackalStore } from '@/stores'
 
+  const jackal = useJackalStore()
   async function create() {
-
+    try {
+      // await jackal.storage?.initStorage()
+      // jackal.ready.createdKey = true
+      let storagePlan = await jackal.storage?.planStatus()
+      console.log(storagePlan)
+    } catch (error) {
+      console.error(error)
+    }
   }
 </script>
 

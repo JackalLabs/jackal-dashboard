@@ -18,6 +18,7 @@ import { mainnet, testnet } from '@/stores/configs.ts'
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
   const displayName = ref('')
+  const storagePlanStatus = ref({})
   const ready = ref<IReadyStates>({})
   const queue = ref<string[]>([])
   const currDir = ref('')
@@ -73,7 +74,15 @@ export const useJackalStore = defineStore('jackal', () => {
         return error
       }
 
+      // !todo
+      // try {
+      //   ready.value.createdKey = await
+      // } catch (error: any) {
+      //   return error
+      // }
+
       try {
+        storagePlanStatus.value = await storage.value.planStatus()
         ready.value.storage = (await storage.value.planStatus()).active
       } catch (error: any) {
         return error
@@ -118,20 +127,25 @@ export const useJackalStore = defineStore('jackal', () => {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
     }
-    await storage.value.loadDirectory()
+    await storage.value.loadDirectory('Home')
     childFolders.value = storage.value.listChildFolders()
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
   }
+
+  async function testFunction() {}
 
   return {
     init,
     upgradeStorageHandler,
     buildChildren,
     buyStorage,
+    testFunction,
 
     address,
     ready,
-    availableWallets
+    storagePlanStatus,
+    availableWallets,
+    storage
   }
 })

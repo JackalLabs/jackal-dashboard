@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import FullLight from '@/assets/svg/Tiles/FullLight.vue'
+  import FullLight from '@/assets/svg/Tiles/FullLight.vue'
 </script>
 
 <style lang="scss">
