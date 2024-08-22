@@ -65,10 +65,10 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-  function walletSelect(wallet: TSelectedWallet) {
+  async function walletSelect(wallet: TSelectedWallet) {
     local.saveSelectedWallet(wallet)
 
-    jackal.init(wallet)
+    await jackal.init(wallet)
     jackal.ready.wallet = true
   }
 </script>

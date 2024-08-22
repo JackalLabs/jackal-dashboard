@@ -174,3 +174,39 @@ export function condenseLargeNumbers(rawNumber: string | number, base?: number) 
     maximumFractionDigits: 2
   })}${denom}`
 }
+
+export function storageAsRawUsd(years: number, tb: number): number {
+  if (years >= 1) {
+    switch (true) {
+      case tb >= 20:
+        return years * tb * 150
+      case tb >= 5:
+        return years * tb * 168
+      default:
+        return years * tb * 180
+    }
+  } else {
+    switch (true) {
+      case tb >= 20:
+        return years * tb * 125
+      case tb >= 5:
+        return years * tb * 140
+      default:
+        return years * tb * 150
+    }
+  }
+}
+
+export function storageAsUsd(years: number, tb: number): string {
+  const usd = storageAsRawUsd(years, tb)
+  return usd.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })
+}
+
+export function storageAsJkl(years: number, tb: number, jklPrice: number): string {
+  const usd = storageAsRawUsd(years, tb)
+  return `${(usd / jklPrice).toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })}~ JKL`
+}
