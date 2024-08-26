@@ -3,7 +3,15 @@
     <div class="top">
       <div class="left">
         <NavigationBar />
-        <UploadIcon class="btn" />
+        <UploadIcon class="btn" @click="triggerPicker" />
+        <input
+          id="fileUpload"
+          ref="selectedFiles"
+          hidden
+          multiple
+          type="file"
+          @change="startUploadingProcess"
+        />
         <NewFolderIcon class="btn" />
       </div>
       <div class="right">
@@ -36,13 +44,16 @@
         </center>
       </p>
 
-      <div class="yellow-btn">Browse for files to upload</div>
+      <div class="yellow-btn" @click="triggerPicker">
+        Browse for files to upload
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { useLocalStore } from '@/stores'
+  import { ref } from 'vue'
+  import { useLocalStore, useJackalStore } from '@/stores'
 
   import NavigationBar from './NavigationBar.vue'
   import SingleFile from './SingleFile.vue'
@@ -52,6 +63,25 @@
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
 
   const local = useLocalStore()
+  const jackal = useJackalStore()
+
+  const selectedFiles = ref<HTMLElement | null>(null)
+
+  function triggerPicker() {
+    selectedFiles.value?.click()
+  }
+
+  async function startUploadingProcess(e: any) {
+    const { files } = e.target
+
+    console.log(files)
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    await jackal.storage.queuePrivate(files)
+    await jackal.storage.processAllQueues()
+  }
 </script>
 
 <style lang="scss">
@@ -72,6 +102,7 @@
     height: 1.5rem;
     width: 1.5rem;
     padding: 10px;
+    cursor: pointer;
   }
 
   .main-middle .top .right {

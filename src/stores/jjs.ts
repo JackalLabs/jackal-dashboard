@@ -128,6 +128,7 @@ export const useJackalStore = defineStore('jackal', () => {
       throw new Error('Storage must be connected first')
     }
     await storage.value.loadDirectory('Home')
+    console.log('buildChildren...')
     childFolders.value = storage.value.listChildFolders()
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
@@ -143,6 +144,8 @@ export const useJackalStore = defineStore('jackal', () => {
     testFunction,
 
     address,
+    childFolders,
+    childFiles,
     ready,
     storagePlanStatus,
     availableWallets,

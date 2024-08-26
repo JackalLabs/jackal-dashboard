@@ -34,8 +34,14 @@
 
   onMounted(() => {
     console.log('onMounted...')
-    jackal.buildChildren()
+    runThis()
   })
+
+  async function runThis() {
+    await jackal.buildChildren()
+    console.log(jackal.childFiles)
+    console.log(jackal.childFolders)
+  }
 </script>
 
 <style lang="scss">
