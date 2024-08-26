@@ -48,7 +48,7 @@
   import { useJackalStore } from '@/stores'
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
   import { storageAsJkl, storageAsUsd } from '@/helpers/util.ts'
-  import { useRoute } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
   const jackal = useJackalStore()
   const router = useRouter()
