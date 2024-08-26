@@ -44,32 +44,43 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, onBeforeMount } from 'vue'
+  import { ref, onMounted } from 'vue'
   import { useJackalStore } from '@/stores'
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
   import { storageAsJkl, storageAsUsd } from '@/helpers/util.ts'
+  import { useRoute } from 'vue-router'
 
   const jackal = useJackalStore()
+  const router = useRouter()
+  const route = useRoute()
+
   const inputYear = ref<number>(5)
   const inputTb = ref<number>(10)
   const jklPrice = ref<number>(0)
 
   async function purchase() {
-    const gbs = inputTb.value * 1000
+    const { r } = route.query
+    const gb = inputTb.value * 1000
     const days = inputYear.value * 365
     try {
-      await jackal.buyStorage(gbs, days)
+      await jackal.storage?.purchaseStoragePlan({
+        gb,
+        days,
+        referrer: r
+      })
       jackal.ready.storage = true
     } catch (err) {
       console.error(err)
     }
   }
 
-  onBeforeMount(async () => {
+  onMounted(async () => {
     const url = 'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
     jklPrice.value = await fetch(url)
       .then(res => res.json())
       .then(res => res['jackal-protocol'].usd)
+
+    await router.isReady()
   })
 </script>
 

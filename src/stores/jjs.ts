@@ -112,17 +112,6 @@ export const useJackalStore = defineStore('jackal', () => {
     }
   }
 
-  async function buyStorage(gbs: number, days: number) {
-    if (!storage.value) {
-      throw new Error('Storage must be connected first')
-    }
-    try {
-      await storage.value.buyMyStoragePlan(gbs, days)
-    } catch (err: any) {
-      console.error(err)
-    }
-  }
-
   async function buildChildren() {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
@@ -140,7 +129,6 @@ export const useJackalStore = defineStore('jackal', () => {
     init,
     upgradeStorageHandler,
     buildChildren,
-    buyStorage,
     testFunction,
 
     address,
