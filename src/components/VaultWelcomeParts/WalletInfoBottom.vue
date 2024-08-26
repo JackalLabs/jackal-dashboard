@@ -3,7 +3,7 @@
     <div class="wallet">
       <!-- not sure why this local.selectedWallet returns nil -->
       <!-- <template v-if="local.selectedWallet === 'keplr'"> -->
-      <template v-if="selectedWallet === 'keplr'">
+      <template v-if="walletIsKeplr">
         <KeplrIcon />
       </template>
       <template v-else>
@@ -11,11 +11,11 @@
       </template>
       <div class="text">
         <p>
-          Coney's Wallet
-          <!-- {{ standardizeName() }} -->
+<!--          Coney's Wallet-->
+           {{ standardizeName(jackal.client.getWalletDetails().name) }}
         </p>
-        <p>jkl256...444</p>
-        <p>1,234 JKL</p>
+        <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
+        <p>{{ jklBalance }} JKL</p>
       </div>
     </div>
     <p>jackalprotocol.com</p>
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+  import { computed, onMounted, ref } from 'vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
@@ -31,7 +32,26 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-  let selectedWallet = localStorage.getItem('selectedWallet')
+  const jklBalance = ref<string>('0')
+
+  const walletIsKeplr = computed(() => {
+    const selectedWallet = localStorage.getItem('selectedWallet')
+    return selectedWallet === 'keplr'
+  })
+
+  async function formatJklAmount(): Promise<void> {
+    if (!jackal.client) {
+      return
+    }
+    const coin = await jackal.client.getJklBalance()
+    jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    })
+  }
+
+  onMounted(() => {
+    formatJklAmount()
+  })
 </script>
 
 <style lang="scss">

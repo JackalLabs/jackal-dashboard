@@ -131,12 +131,14 @@ export const useJackalStore = defineStore('jackal', () => {
     buildChildren,
     testFunction,
 
+    storage,
+    client,
+
     address,
     childFolders,
     childFiles,
     ready,
     storagePlanStatus,
     availableWallets,
-    storage
   }
 })
