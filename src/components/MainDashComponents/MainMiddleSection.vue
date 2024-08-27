@@ -1,5 +1,11 @@
 <template>
-  <div class="main-middle">
+  <div
+    class="main-middle"
+    @dragenter.prevent="dragOn"
+    @dragover.prevent="dragOn"
+    @dragleave.prevent="dragOff"
+    @drop.prevent="doDrop"
+  >
     <div class="top">
       <div class="left">
         <NavigationBar />
@@ -79,8 +85,56 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
+    console.log('uploading... ' + files)
+
     await jackal.storage.queuePrivate(files)
     await jackal.storage.processAllQueues()
+  }
+
+  // Drag n Drop
+  function dragOn() {
+    local.dragAndDrop = true
+  }
+
+  function dragOff() {
+    local.dragAndDrop = false
+  }
+
+  async function doDrop(e: DragEvent) {
+    local.dragAndDrop = false
+    e.preventDefault()
+
+    const files = await processQueuePrep(e.dataTransfer as DataTransfer)
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    console.log('uploading... ' + files)
+    await jackal.storage.queuePrivate(files)
+    await jackal.storage.processAllQueues()
+  }
+
+  interface IProcessable {
+    items: DataTransferItemList
+    files: FileList
+  }
+
+  async function processQueuePrep(toQueue: IProcessable): Promise<File[] | []> {
+    const preQueue: File[] = []
+    if (toQueue.items?.length && toQueue.items[0].kind === 'file') {
+      const { items } = toQueue
+      preQueue.push(
+        ...[...items]
+          .filter((file) => file.kind === 'file')
+          .map((item) => item.getAsFile() as File)
+      )
+    } else if (toQueue.files?.length) {
+      const { files } = toQueue
+      preQueue.push(...[...files])
+    } else {
+      console.warn('is something wrong in processQueuePrep ???')
+      return []
+    }
+    return preQueue
   }
 </script>
 

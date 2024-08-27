@@ -25,11 +25,17 @@ export const useLocalStore = defineStore('local', () => {
   function toggleWalletInfo(): void {
     walletInfoVisibility.value = !walletInfoVisibility.value
   }
+
+  //
+  const dragAndDrop = ref()
+  dragAndDrop.value = false
+
   return {
     selectedWallet,
     readSelectedWallet,
     saveSelectedWallet,
     walletInfoVisibility,
-    toggleWalletInfo
+    toggleWalletInfo,
+    dragAndDrop
   }
 })

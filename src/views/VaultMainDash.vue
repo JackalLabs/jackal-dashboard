@@ -9,13 +9,19 @@
       <div class="right-empty"></div>
     </template>
     <template v-else>
-      <div class="mid">
+      <div class="mid" :class="{ dropzone: local.dragAndDrop }">
         <MainMiddleSection />
         <ThinLight class="thin-light" />
       </div>
       <div class="right">
         <UtilityColumn />
       </div>
+      <template v-if="local.dragAndDrop">
+        <div class="float-bottom">
+          <UploadIcon class="btn" />
+          <p>Drag & drop files here to upload</p>
+        </div>
+      </template>
     </template>
   </div>
 </template>
@@ -26,6 +32,7 @@
   import UtilityColumn from '../components/MainDashComponents/UtilityColumn.vue'
   import WalletInfo from '../components/MainDashComponents/WalletInfo.vue'
   import ThinLight from '@/assets/svg/Tiles/ThinLight.vue'
+  import UploadIcon from '@/assets/svg/vault-icons/UploadIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
 
@@ -66,5 +73,23 @@
   }
   .main .right-empty {
     background: var(--clr-off-black);
+  }
+  .dropzone {
+    outline: 5px solid var(--clr-highlight-active);
+    opacity: 40%;
+  }
+  .float-bottom {
+    position: absolute;
+    bottom: 50px;
+    left: 43%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--clr-highlight-active);
+    border-radius: 20px;
+    padding: 10px 15px;
   }
 </style>
