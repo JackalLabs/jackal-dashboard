@@ -7,16 +7,12 @@
           To get started using Jackal Vault you will need to purchase a storage
           plan.
         </p>
-        <p>
-          Storage plans can be purchased with JKL.
-        </p>
+        <p>Storage plans can be purchased with JKL.</p>
         <p>
           You can purchase storage plans up to 25,620,477,900,000,000 years into
           the future.
         </p>
-        <p>
-          You’ll probably be dead by then!
-        </p>
+        <p>You’ll probably be dead by then!</p>
       </div>
 
       <form>
@@ -31,9 +27,11 @@
         <hr />
         <div class="form-group">
           <h2>Total</h2>
-          <h2 class="price">${{ storageAsUsd(inputYear, inputTb) }}</h2>
+          <h2 class="price">
+            {{ storageAsJkl(inputYear, inputTb, jklPrice) }}
+          </h2>
         </div>
-        <span>{{ storageAsJkl(inputYear, inputTb, jklPrice) }}</span>
+        <span>${{ storageAsUsd(inputYear, inputTb) }}</span>
         <div class="button-bar">
           <button class="yellow-btn" @click="purchase">Purchase</button>
         </div>
@@ -75,10 +73,11 @@
   }
 
   onMounted(async () => {
-    const url = 'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
+    const url =
+      'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
     jklPrice.value = await fetch(url)
-      .then(res => res.json())
-      .then(res => res['jackal-protocol'].usd)
+      .then((res) => res.json())
+      .then((res) => res['jackal-protocol'].usd)
 
     await router.isReady()
   })
@@ -93,25 +92,31 @@
     align-items: center;
     justify-content: space-between;
   }
-  .top {
+  .purchase-plan .top {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    padding: 3rem;
+    gap: 2rem;
   }
 
-  h1 {
-    font-size: 3rem;
-    margin-bottom: 2rem;
+  .purchase-plan h1 {
+    font-size: 4rem;
+    margin-bottom: 0;
   }
-  .form {
+  .purchase-plan form {
     min-width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
   .purchase-plan .form-group {
     display: flex;
     align-items: center;
     justify-content: space-between;
     text-align: center;
+    gap: 2rem;
   }
   .purchase-plan input::-webkit-outer-spin-button,
   .purchase-plan input::-webkit-inner-spin-button {
@@ -119,7 +124,18 @@
     margin: 0;
   }
   .purchase-plan [type='number'] {
-    text-align: center;
+    text-align: right;
+  }
+
+  .purchase-plan label {
+    font-size: 2rem;
+  }
+
+  .purchase-plan input {
+    font-size: 1.8rem;
+    width: 120px;
+    border: none;
+    background: #c6c5ad;
   }
 
   hr {
@@ -128,9 +144,10 @@
     background: var(--clr-off-black);
     border: none;
   }
-  span {
-    margin-top: -1rem;
-    float: right;
+  .purchase-plan span {
+    margin-top: -2rem;
+    text-align: right;
     color: #6b6b6b;
+    font-size: 18px;
   }
 </style>

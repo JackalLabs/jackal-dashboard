@@ -81,6 +81,11 @@
     flex-direction: column;
   }
 
+  .connect-wallet h1 {
+    font-size: 4rem;
+    margin-bottom: 5rem;
+  }
+
   .wallets {
     display: flex;
     align-items: flex-start;
