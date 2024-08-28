@@ -11,14 +11,14 @@
       </template>
       <div class="text">
         <p>
-<!--          Coney's Wallet-->
-           {{ standardizeName(jackal.client.getWalletDetails().name) }}
+          <!--          Coney's Wallet-->
+          {{ standardizeName(jackal.client.getWalletDetails().name) }}
         </p>
         <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
         <p>{{ jklBalance }} JKL</p>
       </div>
     </div>
-    <p>jackalprotocol.com</p>
+    <p id="website">jackalprotocol.com</p>
   </div>
 </template>
 
@@ -59,22 +59,31 @@
     display: grid;
     grid-template-columns: 3fr 1fr;
   }
-  .wallet {
+  .bottom .wallet {
     display: flex;
     align-items: center;
     justify-content: flex-start;
   }
-  .text {
+  .bottom .wallet .text {
     margin-left: 1rem;
     width: fit-content;
   }
-  .text p {
+  .bottom .wallet .text p {
     font-size: 12px;
     color: #6a6a6a;
     margin: 4px auto;
   }
-  .text p:first-child {
+
+  .bottom .wallet .text p:first-child {
     color: var(--clr-off-black);
     font-size: 1.2rem;
+  }
+
+  .wallet-invert .wallet .text p:first-child {
+    color: white;
+  }
+
+  .wallet-invert #website {
+    display: none;
   }
 </style>

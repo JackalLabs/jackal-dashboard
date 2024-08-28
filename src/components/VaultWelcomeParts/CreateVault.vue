@@ -1,5 +1,5 @@
 <template>
-  <div class="wrapper invert">
+  <div class="create-vault invert">
     <div class="top">
       <h1>Create your Jackal Vault.</h1>
       <div class="steps">
@@ -62,7 +62,7 @@
         </div>
       </div>
     </div>
-    <WalletInfoBottom />
+    <WalletInfoBottom class="wallet-invert" />
   </div>
 </template>
 
@@ -113,20 +113,40 @@
     color: var(--clr-text-offset);
   }
 
-  .wrapper {
+  .create-vault {
     height: 85vh;
     margin: 5rem 3rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: space-between;
   }
 
-  .top {
+  .create-vault h1 {
+    font-size: 4rem;
+  }
+
+  .create-vault .top {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    padding: 3rem;
+  }
+
+  .create-vault .top .steps {
+    display: flex;
+    justify-content: center;
+
+    padding: 3rem;
+    gap: 3rem;
+  }
+
+  .create-vault .top .steps .nodule {
+    width: 250px;
+  }
+
+  .create-vault .top .steps .nodule h2 {
+    font-size: 2.5rem;
   }
 
   h1 {

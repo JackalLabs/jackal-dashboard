@@ -1,5 +1,8 @@
 <template>
-  <div class="welcome" :class="[ (stage === 'create') ? 'welcome-override' : 'welcome' ]">
+  <div
+    class="welcome"
+    :class="[stage === 'create' ? 'welcome-override' : 'welcome']"
+  >
     <div class="left-welcome">
       <template v-if="stage === 'wallet'">
         <ConnectWallet />
@@ -56,7 +59,6 @@
         return ''
     }
   })
-
 </script>
 
 <style lang="scss">
@@ -66,6 +68,7 @@
   }
   .welcome-override {
     display: grid;
-    grid-template-columns: 6fr 2fr;
+    grid-template-columns: 6fr 1fr;
+    background-color: var(--clr-box-bg);
   }
 </style>
