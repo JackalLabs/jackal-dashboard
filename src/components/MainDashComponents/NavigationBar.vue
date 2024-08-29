@@ -1,8 +1,14 @@
 <template>
-  <div class="navigation">My Vault\Memories\2024\Rome</div>
+  <div class="navigation">{{ jackal.currDir }}</div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+  import { useJackalStore } from '@/stores'
+
+  const jackal = useJackalStore()
+
+  console.log(jackal.currDir)
+</script>
 
 <style lang="scss">
   .navigation {

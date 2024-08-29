@@ -93,8 +93,10 @@ export const fileSvgList: { [name: string]: any } = {
   mp4: VideoIcon,
   html: DocumentIcon,
   sh: DocumentIcon,
+  txt: DocumentIcon,
+  doc: DocumentIcon,
   // zip: ZipIcon,
-  // fallback: FallBackIcon,
+  fallback: DocumentIcon,
   folder: FolderIcon
 }
 // export const navSvgList: { [name: string]: any } = {

@@ -21,7 +21,7 @@ export const useJackalStore = defineStore('jackal', () => {
   const storagePlanStatus = ref({})
   const ready = ref<IReadyStates>({})
   const queue = ref<string[]>([])
-  const currDir = ref('')
+  const currDir = ref<string>('')
   const availableWallets = ref<IAvailableWallets>(
     ClientHandler.detectAvailableWallets()
   )
@@ -54,7 +54,7 @@ export const useJackalStore = defineStore('jackal', () => {
       }
 
       address.value = client.value.getJackalAddress()
-      // displayName.value =
+      currDir.value = 'Home'
 
       try {
         rns.value = await client.value.createRnsHandler()
@@ -116,7 +116,7 @@ export const useJackalStore = defineStore('jackal', () => {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
     }
-    await storage.value.loadDirectory('Home')
+    await storage.value.loadDirectory(currDir.value)
     console.log('buildChildren...')
     childFolders.value = storage.value.listChildFolders()
     childFiles.value = storage.value.listChildFileMetas()
@@ -140,5 +140,6 @@ export const useJackalStore = defineStore('jackal', () => {
     ready,
     storagePlanStatus,
     availableWallets,
+    currDir
   }
 })

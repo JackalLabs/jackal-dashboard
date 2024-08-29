@@ -34,9 +34,10 @@
       </div>
       <hr />
 
-      <SingleFile />
-      <SingleFile />
-      <SingleFile />
+      <SingleFolder />
+      <template v-for="(fileMeta, index) in mockFiles" :key="index">
+        <SingleFile :meta="fileMeta" />
+      </template>
     </div>
 
     <!-- Empty Folder -->
@@ -63,13 +64,66 @@
 
   import NavigationBar from './NavigationBar.vue'
   import SingleFile from './SingleFile.vue'
+  import SingleFolder from './SingleFolder.vue'
   import UploadIcon from '../../assets/svg/vault-icons/UploadIcon.vue'
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
+
+  const mockFiles: IFileMetaData[] = [
+    {
+      fileMeta: {
+        lastModified: 0,
+        name: 'Frog.png',
+        size: 100000,
+        type: 'png'
+      },
+      description: '',
+      metaDataType: 'file',
+      merkleMem: '',
+      merkleRoot: new Uint8Array(),
+      thumbnail: '',
+      ulid: '',
+      location: '',
+      merkleHex: ''
+    },
+    {
+      fileMeta: {
+        lastModified: 0,
+        name: 'Kungfu Panda 3',
+        size: 200000000,
+        type: 'mp4'
+      },
+      description: '',
+      metaDataType: 'file',
+      merkleMem: '',
+      merkleRoot: new Uint8Array(),
+      thumbnail: '',
+      ulid: '',
+      location: '',
+      merkleHex: ''
+    },
+    {
+      fileMeta: {
+        lastModified: 0,
+        name: 'Jackal Whitepaper',
+        size: 100000,
+        type: 'doc'
+      },
+      description: '',
+      metaDataType: 'file',
+      merkleMem: '',
+      merkleRoot: new Uint8Array(),
+      thumbnail: '',
+      ulid: '',
+      location: '',
+      merkleHex: ''
+    }
+  ]
 
   const selectedFiles = ref<HTMLElement | null>(null)
 
