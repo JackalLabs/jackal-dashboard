@@ -10,8 +10,9 @@
       <div class="each-row"><TrashIcon />Trash</div>
     </div>
     <div class="bottom">
-      <p>268.52GB of 400GB used</p>
-      <p>Storage plan expires in 99.2</p>
+      <p>{{ gbUsed }} GB of {{ gbAvailable }} GB used</p>
+      <p>Storage plan expires in {{ timeLeft }}</p>
+      <a href="https://www.jackalprotocol.com/">Refer friends to Jackal!</a>
     </div>
   </div>
 </template>
@@ -22,6 +23,28 @@
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import FolderOpenIcon from '@/assets/svg/vault-icons/FolderOpenIcon.vue'
   import FolderCloseIcon from '@/assets/svg/vault-icons/FolderCloseIcon.vue'
+
+  import { useJackalStore } from '@/stores'
+  import { ref } from 'vue'
+
+  const jackal = useJackalStore()
+  const gbUsed = ref<any>()
+  const gbAvailable = ref<any>()
+  const timeLeft = ref<string>()
+
+  const { spaceAvailable, spaceUsed, end } = jackal.storagePlanStatus.info
+  gbUsed.value = (spaceUsed / Math.pow(10, 9)).toFixed(2)
+  gbAvailable.value = spaceAvailable / Math.pow(10, 9)
+
+  const diffTime = Math.abs(end - new Date())
+  const timeLeftInDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
+  const timeLeftInYears = timeLeftInDays / 365
+
+  if (timeLeftInYears < 1) {
+    timeLeft.value = `${timeLeftInDays} Days`
+  } else {
+    timeLeft.value = `${timeLeftInYears} Years`
+  }
 </script>
 
 <style lang="scss">
@@ -41,18 +64,25 @@
     align-items: flex-end;
   }
 
+  .file-tree .top svg {
+    max-width: 100%;
+  }
+
   .file-tree .bottom {
     height: 10vh;
     background-color: var(--clr-off-black);
-    color: var(--clr-cream);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 5px 0;
   }
 
-  .file-tree .bottom p {
-    margin: 10px auto;
+  .file-tree .bottom > p,
+  a {
+    color: var(--clr-cream);
+    font-size: 15px;
+    margin: 4px auto;
   }
 
   .file-tree .each-row {
