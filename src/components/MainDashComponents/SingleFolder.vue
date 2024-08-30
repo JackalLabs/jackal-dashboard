@@ -1,14 +1,26 @@
 <template>
   <div class="single-folder">
     <FolderIcon />
-    <p>This is a Folder</p>
-    <p>01.01.2025</p>
-    <p>10.68GB</p>
+    <p>{{ props.info.info.name }}</p>
+    <p>{{ props.info.info.lastModified }}</p>
+    <p>{{ props.info.info.size }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
   import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
+
+  const props = defineProps<{
+    info: {
+      info: {
+        name: string
+        lastModified: string
+        size: 'string'
+      }
+    }
+  }>()
+
+  console.log(props.info)
 </script>
 
 <style lang="scss">

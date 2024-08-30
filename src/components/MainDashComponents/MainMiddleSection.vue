@@ -18,7 +18,7 @@
           type="file"
           @change="startUploadingProcess"
         />
-        <NewFolderIcon class="btn" />
+        <NewFolderIcon class="btn" @click="createNewFolder" />
       </div>
       <div class="right">
         <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
@@ -34,8 +34,13 @@
       </div>
       <hr />
 
-      <SingleFolder />
-      <template v-for="(fileMeta, index) in mockFiles" :key="index">
+      <!-- <template v-for="(folder, index) of jackal.childFolders" :key="index"> -->
+      <template v-for="(folder, index) of mockFolders" :key="index">
+        <SingleFolder :info="folder" />
+      </template>
+
+      <!-- <template v-for="(fileMeta, index) of jackal.childFiles" :key="index"> -->
+      <template v-for="(fileMeta, index) of mockFiles" :key="index">
         <SingleFile :meta="fileMeta" />
       </template>
     </div>
@@ -125,6 +130,23 @@
     }
   ]
 
+  const mockFolders = [
+    {
+      info: {
+        name: 'folder 1',
+        lastModified: 'xxxx',
+        size: '99999'
+      }
+    },
+    {
+      info: {
+        name: 'folder 2',
+        lastModified: 'xxxx',
+        size: '99999'
+      }
+    }
+  ]
+
   const selectedFiles = ref<HTMLElement | null>(null)
 
   function triggerPicker() {
@@ -189,6 +211,16 @@
       return []
     }
     return preQueue
+  }
+
+  async function createNewFolder() {
+    console.log('creating new folder...')
+    //new folder icon shows up
+    // user type in folder name
+    // hit enter
+    // sign tx
+    // jackal.addFolder()
+    //refresh page
   }
 </script>
 
