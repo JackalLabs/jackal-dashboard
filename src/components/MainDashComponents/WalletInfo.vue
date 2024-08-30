@@ -5,8 +5,8 @@
     </div>
     <div class="each">
       <div class="text-wrapper">
-        <p>Coney'sWallet</p>
-        <span>jkl12...565</span>
+        <p>{{ standardizeName(jackal.client.getWalletDetails().name) }}</p>
+        <span>{{ standardizeName(jackal.client.getJackalAddress()) }}</span>
       </div>
       <div class="btn-wrapper">
         <CopyIcon />
@@ -16,8 +16,8 @@
     </div>
     <div class="each">
       <div class="text-wrapper">
-        <p>1280.23JKL</p>
-        <span>$95,025 USD</span>
+        <p>{{ jklBalance }}</p>
+        <span>${{ (Number(jklBalance) * jklPrice).toFixed(2) }} USD</span>
       </div>
       <div class="btn">Get JKL</div>
     </div>
@@ -32,13 +32,40 @@
 </template>
 
 <script setup lang="ts">
-  import { useLocalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
+  import { standardizeName } from '@/helpers/util.ts'
+
   import CopyIcon from '../../assets/svg/vault-icons/CopyIcon.vue'
   import DisconnectIcon from '../../assets/svg/vault-icons/DisconnectIcon.vue'
   import ExternalLinkIcon from '../../assets/svg/vault-icons/ExternalLinkIcon.vue'
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
+  import { onMounted, ref } from 'vue'
 
+  const jackal = useJackalStore()
   const local = useLocalStore()
+
+  const jklBalance = ref<string>('0')
+  const jklPrice = ref<number>(0)
+
+  async function formatJklAmount(): Promise<void> {
+    if (!jackal.client) {
+      return
+    }
+    const coin = await jackal.client.getJklBalance()
+    jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    })
+  }
+
+  onMounted(async () => {
+    formatJklAmount()
+
+    const url =
+      'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
+    jklPrice.value = await fetch(url)
+      .then((res) => res.json())
+      .then((res) => res['jackal-protocol'].usd)
+  })
 </script>
 
 <style lang="scss">

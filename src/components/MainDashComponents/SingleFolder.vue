@@ -19,8 +19,6 @@
       }
     }
   }>()
-
-  console.log(props.info)
 </script>
 
 <style lang="scss">
