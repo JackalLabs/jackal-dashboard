@@ -30,12 +30,16 @@ export const useLocalStore = defineStore('local', () => {
   const dragAndDrop = ref()
   dragAndDrop.value = false
 
+  // User Clicks on File/Folder
+  const userSelected = ref()
+
   return {
     selectedWallet,
     readSelectedWallet,
     saveSelectedWallet,
     walletInfoVisibility,
     toggleWalletInfo,
-    dragAndDrop
+    dragAndDrop,
+    userSelected
   }
 })

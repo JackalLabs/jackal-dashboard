@@ -1,6 +1,6 @@
 <template>
   <div class="utility">
-    <div v-if="!somethingSelected" class="wrapper">
+    <div v-if="!local.userSelected" class="wrapper">
       <div>
         <p>Nothing Selected</p>
         <p>File size: --</p>
@@ -15,9 +15,11 @@
         <p>Estimated folder size: 163.62 GB</p>
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
-        <div>[Preview IMG]</div>
-        <p>FileName.mp4</p>
-        <p>File size: 123.21 MB</p>
+        <div>
+          <p>[Preview IMG]</p>
+        </div>
+        <p>{{ local.userSelected.fileMeta.name }}</p>
+        <p>File size: {{ local.userSelected.fileMeta.size }}</p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -53,8 +55,11 @@
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
+  import { useLocalStore } from '@/stores'
 
-  let somethingSelected = 'folder'
+  const local = useLocalStore()
+
+  let somethingSelected = 'file'
 </script>
 
 <style lang="scss">

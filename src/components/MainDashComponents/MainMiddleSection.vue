@@ -41,7 +41,10 @@
 
       <!-- <template v-for="(fileMeta, index) of jackal.childFiles" :key="index"> -->
       <template v-for="(fileMeta, index) of mockFiles" :key="index">
-        <SingleFile :meta="fileMeta" />
+        <SingleFile
+          :meta="fileMeta"
+          @click="userSingleClick(fileMeta, index)"
+        />
       </template>
     </div>
 
@@ -221,6 +224,13 @@
     // sign tx
     // jackal.addFolder()
     //refresh page
+  }
+
+  // Single Click to select and view info
+  // Double Click to open a folder || preview a file
+  async function userSingleClick(value: any, index: number) {
+    local.userSelected = value
+    console.log(index)
   }
 </script>
 
