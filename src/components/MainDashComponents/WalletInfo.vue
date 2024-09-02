@@ -23,8 +23,8 @@
     </div>
     <div class="each">
       <div class="text-wrapper">
-        <p>268.52 GB of 400 GB used</p>
-        <span>Storage plan expires in 99 years</span>
+        <p>{{ gbUsed }} GB of {{ gbAvailable }} GB used</p>
+        <span>Storage plan expires in {{ timeLeft }}</span>
       </div>
       <div class="btn">Purchase Storage</div>
     </div>
@@ -47,6 +47,10 @@
   const jklBalance = ref<string>('0')
   const jklPrice = ref<number>(0)
 
+  const gbUsed = ref<any>()
+  const gbAvailable = ref<any>()
+  const timeLeft = ref<any>()
+
   async function formatJklAmount(): Promise<void> {
     if (!jackal.client) {
       return
@@ -65,6 +69,11 @@
     jklPrice.value = await fetch(url)
       .then((res) => res.json())
       .then((res) => res['jackal-protocol'].usd)
+
+    const data = await jackal.getStoragePlanInfo()
+    gbUsed.value = data.gbUsed
+    gbAvailable.value = data.gbAvailable
+    timeLeft.value = data.timeLeft
   })
 </script>
 

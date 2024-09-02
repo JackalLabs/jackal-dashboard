@@ -19,6 +19,7 @@ export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
   const displayName = ref('')
   const storagePlanStatus = ref({})
+  const storagePlanInfo = ref({})
   const ready = ref<IReadyStates>({})
   const queue = ref<string[]>([])
   const currDir = ref<string>('')
@@ -123,13 +124,32 @@ export const useJackalStore = defineStore('jackal', () => {
     sharing.value = storage.value.readSharing()
   }
 
-  async function testFunction() {}
+  async function getStoragePlanInfo() {
+    let timeLeft
+
+    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value
+      .info
+    const gbUsed = (spaceUsed / Math.pow(10, 9)).toFixed(2)
+    const gbAvailable = spaceAvailable / Math.pow(10, 9)
+
+    const diffTime = Math.abs(end - (new Date() as any))
+    const timeLeftInDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
+    const timeLeftInYears = timeLeftInDays / 365
+
+    if (timeLeftInYears < 1) {
+      timeLeft = `${timeLeftInDays} Days`
+    } else {
+      timeLeft = `${timeLeftInYears} Years`
+    }
+
+    return { gbUsed, gbAvailable, timeLeft }
+  }
 
   return {
     init,
     upgradeStorageHandler,
     buildChildren,
-    testFunction,
+    getStoragePlanInfo,
 
     storage,
     client,

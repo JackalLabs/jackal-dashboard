@@ -25,26 +25,10 @@
   import FolderCloseIcon from '@/assets/svg/vault-icons/FolderCloseIcon.vue'
 
   import { useJackalStore } from '@/stores'
-  import { ref } from 'vue'
 
   const jackal = useJackalStore()
-  const gbUsed = ref<any>()
-  const gbAvailable = ref<any>()
-  const timeLeft = ref<string>()
 
-  const { spaceAvailable, spaceUsed, end } = jackal.storagePlanStatus.info
-  gbUsed.value = (spaceUsed / Math.pow(10, 9)).toFixed(2)
-  gbAvailable.value = spaceAvailable / Math.pow(10, 9)
-
-  const diffTime = Math.abs(end - new Date())
-  const timeLeftInDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
-  const timeLeftInYears = timeLeftInDays / 365
-
-  if (timeLeftInYears < 1) {
-    timeLeft.value = `${timeLeftInDays} Days`
-  } else {
-    timeLeft.value = `${timeLeftInYears} Years`
-  }
+  const { gbUsed, gbAvailable, timeLeft } = await jackal.getStoragePlanInfo()
 </script>
 
 <style lang="scss">
