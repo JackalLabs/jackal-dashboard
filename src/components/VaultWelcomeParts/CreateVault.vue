@@ -89,8 +89,13 @@
 
   async function link() {
     try {
-      await jackal.storage?.registerPubKey()
-      step.value++
+
+      jackal.client?.findPubKey(jackal.client?.getJackalAddress()).catch(async () => {
+        await jackal.storage?.registerPubKey()
+      }).finally(() => {
+        step.value++
+      })
+
     } catch (err) {
       console.error(err)
     }
