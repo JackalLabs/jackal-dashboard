@@ -5,6 +5,7 @@
     @dragover.prevent="dragOn"
     @dragleave.prevent="dragOff"
     @drop.prevent="doDrop"
+    @click="clickEmptyArea"
   >
     <div class="top">
       <div class="left">
@@ -26,7 +27,7 @@
       </div>
     </div>
 
-    <div class="files-list">
+    <div class="files-n-folders">
       <div class="info-line">
         <p>Name</p>
         <p>Last Modified</p>
@@ -39,13 +40,15 @@
         <SingleFolder :info="folder" />
       </template>
 
-      <!-- <template v-for="(fileMeta, index) of jackal.childFiles" :key="index"> -->
-      <template v-for="(fileMeta, index) of mockFiles" :key="index">
-        <SingleFile
-          :meta="fileMeta"
-          @click="userSingleClick(fileMeta, index)"
-        />
-      </template>
+      <div class="files-area">
+        <!-- <template v-for="(fileMeta, index) of jackal.childFiles" :key="index"> -->
+        <template v-for="(fileMeta, index) of mockFiles" :key="index">
+          <SingleFile
+            :meta="fileMeta"
+            @click="userSingleClick(fileMeta, index)"
+          />
+        </template>
+      </div>
     </div>
 
     <!-- Empty Folder -->
@@ -81,6 +84,8 @@
 
   const local = useLocalStore()
   const jackal = useJackalStore()
+
+  const hightlighed = ref<boolean>(false)
 
   const mockFiles: IFileMetaData[] = [
     {
@@ -228,9 +233,32 @@
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  async function userSingleClick(value: any, index: number) {
+  function userSingleClick(value: any, index: number) {
     local.userSelected = value
-    console.log(index)
+
+    const filesArea = document.querySelector('.files-area')?.children
+    const selected = filesArea?.[index]
+    selected.className = 'single-file single-file-active'
+    for (const each of filesArea) {
+      if (each != selected) {
+        each.className = 'single-file'
+      }
+    }
+  }
+
+  function clickEmptyArea(e) {
+    if (
+      document.getElementsByClassName('files-n-folders')[0].contains(e.target)
+    ) {
+      // click inside
+    } else {
+      // click outside
+      local.userSelected = null
+      const filesArea = document.querySelector('.files-area')?.children
+      for (const each of filesArea) {
+        each.className = 'single-file'
+      }
+    }
   }
 </script>
 
@@ -267,20 +295,20 @@
     cursor: pointer;
   }
 
-  .main-middle .files-list {
+  .main-middle .files-n-folders {
     margin: 2rem auto;
     padding: 0 2rem;
     max-width: 1000px;
   }
 
-  .main-middle .files-list .info-line {
+  .main-middle .files-n-folders .info-line {
     display: grid;
     gap: 10px;
     grid-template-columns: 6fr 2fr 2fr;
     align-items: center;
     font-weight: bold;
   }
-  .main-middle .files-list hr {
+  .main-middle .files-n-folders hr {
     width: 100%;
     height: 2px;
     background: var(--clr-off-black);

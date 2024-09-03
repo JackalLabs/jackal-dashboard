@@ -27,7 +27,8 @@
     align-items: center;
   }
 
-  .single-file:hover {
+  .single-file:hover,
+  .single-file-active {
     cursor: pointer;
     background: var(--clr-yellow);
   }
