@@ -28,18 +28,20 @@
       </div>
       <div class="btn">Purchase Storage</div>
     </div>
+    <ThinDarkHorizontal class="thin-dark" />
   </div>
 </template>
 
 <script setup lang="ts">
   import { useJackalStore, useLocalStore } from '@/stores'
   import { standardizeName } from '@/helpers/util.ts'
+  import { onMounted, ref } from 'vue'
 
   import CopyIcon from '../../assets/svg/vault-icons/CopyIcon.vue'
   import DisconnectIcon from '../../assets/svg/vault-icons/DisconnectIcon.vue'
   import ExternalLinkIcon from '../../assets/svg/vault-icons/ExternalLinkIcon.vue'
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
-  import { onMounted, ref } from 'vue'
+  import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -81,10 +83,12 @@
   .wallet-info {
     background: var(--clr-off-black);
     color: var(--clr-cream);
-    padding: 20% 15%;
+    padding: 50% 15%;
+    margin-top: -35%;
     display: flex;
     flex-direction: column;
     justify-content: space-around;
+    position: relative;
   }
   #x-icon {
     float: right;
@@ -131,5 +135,13 @@
     height: 30px;
     width: 30px;
     cursor: pointer;
+  }
+
+  .wallet-info .thin-dark {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    // width: 70vw;
   }
 </style>
