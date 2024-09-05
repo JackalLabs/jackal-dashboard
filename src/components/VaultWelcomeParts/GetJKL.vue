@@ -39,7 +39,7 @@
   }
 
   .get-jkl h1 {
-    font-size: 5rem;
+    font-size: 4rem;
   }
 
   .get-jkl h1,
@@ -53,7 +53,7 @@
     flex-direction: column;
     // align-items: center;
     gap: 1rem;
-    padding: 1rem 5rem;
+    padding: 1rem 3rem;
     padding-top: 3rem;
   }
 
@@ -61,7 +61,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2rem;
   }
   .iframe-wrapper {
     position: relative;

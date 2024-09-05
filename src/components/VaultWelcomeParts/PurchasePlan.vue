@@ -86,7 +86,8 @@
 <style lang="scss">
   .purchase-plan {
     height: 85vh;
-    margin: 5rem 3rem;
+    margin: 0rem;
+    margin-right: 2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -97,8 +98,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 3rem;
-    gap: 2rem;
+    padding: 1rem;
+    gap: 10px;
   }
 
   .purchase-plan h1 {

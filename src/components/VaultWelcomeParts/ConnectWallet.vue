@@ -58,18 +58,24 @@
 <script lang="ts" setup>
   import LeapDarkLogo from '@/assets/svg/external/LeapDarkLogo.vue'
   import KeplrDarkLogo from '@/assets/svg/external/KeplrDarkLogo.vue'
+  import JackieWithKey from '@/assets/svg/JackieWithKey.vue'
+
   import { useJackalStore, useLocalStore } from '@/stores'
   import { TSelectedWallet } from '@/types/misc.ts'
-  import JackieWithKey from '@/assets/svg/JackieWithKey.vue'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
   async function walletSelect(wallet: TSelectedWallet) {
+    toast.loading('Connecting Wallet')
+
     local.saveSelectedWallet(wallet)
 
     await jackal.init(wallet)
     jackal.ready.wallet = true
+
+    toast.clearAll()
   }
 </script>
 
