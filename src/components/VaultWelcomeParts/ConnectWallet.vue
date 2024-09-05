@@ -102,7 +102,8 @@
     // margin-top: 2rem;
     position: absolute;
     left: 0;
-    width: 150px;
+    bottom: 3vh;
+    width: 14vh;
   }
 
   .connect-wallet .bottom {

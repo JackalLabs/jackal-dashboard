@@ -3,12 +3,12 @@
 /******************************************/
 
 body{
-  // border:1px solid;
   background: var(--clr-cream);
   width: 100vw;
-  height: fit-content
-  // margin:  0 auto;
-  // max-width: 1500px;
+  height: fit-content;
+  margin:  0 auto;
+  max-width: 1500px;
+  overflow: hidden;
 }
 
 // .app-container {
