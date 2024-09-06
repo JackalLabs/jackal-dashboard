@@ -35,6 +35,7 @@
   import UploadIcon from '@/assets/svg/vault-icons/UploadIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -42,12 +43,26 @@
   onMounted(() => {
     console.log('onMounted...')
     runThis()
+
+    loadProviderPool()
   })
 
   async function runThis() {
     await jackal.buildChildren()
     console.log(jackal.childFiles)
     console.log(jackal.childFolders)
+  }
+
+  async function loadProviderPool() {
+    const loading = toast.loading('Loading Provider Pool...')
+    try {
+      await jackal.storage.loadProviderPool()
+      toast.remove(loading)
+    } catch (error: any) {
+      console.error(error)
+      toast.remove(loading)
+      toast.error(error)
+    }
   }
 </script>
 
