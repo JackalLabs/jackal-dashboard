@@ -49,12 +49,12 @@
     switch (true) {
       case !jackal.ready.wallet:
         return 'wallet'
+      case jackal.ready.existingKey:
+        return 'welcome'
       case !jackal.ready.storage:
         return 'purchase'
       case !jackal.ready.createdKey:
         return 'create'
-      case jackal.ready.existingKey:
-        return 'welcome'
       default:
         return ''
     }

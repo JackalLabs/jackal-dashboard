@@ -50,8 +50,8 @@ export const useJackalStore = defineStore('jackal', () => {
 
       try {
         client.value = await ClientHandler.connect(details)
-      } catch (error: any) {
-        return error
+      } catch (err: any) {
+        return err
       }
 
       address.value = client.value.getJackalAddress()
@@ -59,20 +59,20 @@ export const useJackalStore = defineStore('jackal', () => {
 
       try {
         rns.value = await client.value.createRnsHandler()
-      } catch (error: any) {
-        return error
+      } catch (err: any) {
+        return err
       }
 
       try {
         storage.value = await client.value.createStorageHandler()
-      } catch (error: any) {
-        return error
+      } catch (err: any) {
+        return err
       }
 
       try {
         ready.value.existingKey = await client.value.myPubKeyIsPublished()
-      } catch (error: any) {
-        return error
+      } catch (err: any) {
+        console.warn(err)
       }
 
       // !todo
@@ -84,9 +84,9 @@ export const useJackalStore = defineStore('jackal', () => {
 
       try {
         storagePlanStatus.value = await storage.value.planStatus()
-        ready.value.storage = (await storage.value.planStatus()).active
-      } catch (error: any) {
-        return error
+        ready.value.storage = storagePlanStatus.value.active
+      } catch (err: any) {
+        console.warn(err)
       }
 
       // try {
