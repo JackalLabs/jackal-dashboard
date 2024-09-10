@@ -35,14 +35,14 @@
       </div>
       <hr />
 
-      <!-- <template v-for="(folder, index) of jackal.childFolders" :key="index"> -->
-      <template v-for="(folder, index) of mockFolders" :key="index">
+      <template v-for="(folder, index) of jackal.childFolders" :key="index">
+        <!-- <template v-for="(folder, index) of mockFolders" :key="index"> -->
         <SingleFolder :info="folder" />
       </template>
 
       <div class="files-area">
-        <!-- <template v-for="(fileMeta, index) of jackal.childFiles" :key="index"> -->
-        <template v-for="(fileMeta, index) of mockFiles" :key="index">
+        <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
+          <!-- <template v-for="(fileMeta, index) of mockFiles" :key="index"> -->
           <SingleFile
             :meta="fileMeta"
             @click="userSingleClick(fileMeta, index)"
@@ -51,21 +51,23 @@
       </div>
     </div>
 
-    <!-- Empty Folder -->
-    <div class="empty-folder">
-      <UploadIcon class="btn" />
-      <p>
-        Drag & drop files here to upload
-        <center>
-          <br />
-          or
-        </center>
-      </p>
+    <template v-if="jackal.childFiles.length == 0">
+      <!-- Empty Folder -->
+      <div class="empty-folder">
+        <UploadIcon class="btn" />
+        <p>
+          Drag & drop files here to upload
+          <center>
+            <br />
+            or
+          </center>
+        </p>
 
-      <div class="yellow-btn" @click="triggerPicker">
-        Browse for files to upload
+        <div class="yellow-btn" @click="triggerPicker">
+          Browse for files to upload
+        </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -84,59 +86,6 @@
 
   const local = useLocalStore()
   const jackal = useJackalStore()
-
-  const hightlighed = ref<boolean>(false)
-
-  const mockFiles: IFileMetaData[] = [
-    {
-      fileMeta: {
-        lastModified: 0,
-        name: 'Frog.png',
-        size: 100000,
-        type: 'png'
-      },
-      description: '',
-      metaDataType: 'file',
-      merkleMem: '',
-      merkleRoot: new Uint8Array(),
-      thumbnail: '',
-      ulid: '',
-      location: '',
-      merkleHex: ''
-    },
-    {
-      fileMeta: {
-        lastModified: 0,
-        name: 'Kungfu Panda 3',
-        size: 200000000,
-        type: 'mp4'
-      },
-      description: '',
-      metaDataType: 'file',
-      merkleMem: '',
-      merkleRoot: new Uint8Array(),
-      thumbnail: '',
-      ulid: '',
-      location: '',
-      merkleHex: ''
-    },
-    {
-      fileMeta: {
-        lastModified: 0,
-        name: 'Jackal Whitepaper',
-        size: 100000,
-        type: 'doc'
-      },
-      description: '',
-      metaDataType: 'file',
-      merkleMem: '',
-      merkleRoot: new Uint8Array(),
-      thumbnail: '',
-      ulid: '',
-      location: '',
-      merkleHex: ''
-    }
-  ]
 
   const mockFolders = [
     {
@@ -157,11 +106,11 @@
 
   const selectedFiles = ref<HTMLElement | null>(null)
 
+  let uploadTheseFiles: Array<File> = []
+
   function triggerPicker() {
     selectedFiles.value?.click()
   }
-
-  let uploadTheseFiles: Array<File> = []
 
   async function startUploadingProcess(e: any) {
     const { files } = e.target
@@ -175,10 +124,11 @@
     }
     console.log(uploadTheseFiles)
 
-    await jackal.storage.loadDirectory('Home')
-    await jackal.storage.queuePrivate(uploadTheseFiles)
-    await jackal.storage.processAllQueues({ monitorTimeout: 90 })
+    // await jackal.storage.loadDirectory('Home')
+    // await jackal.storage.queuePrivate(uploadTheseFiles)
+    // await jackal.storage.processAllQueues({ monitorTimeout: 90 })
     uploadTheseFiles = []
+    await jackal.buildChildren()
   }
 
   // Drag n Drop
@@ -195,12 +145,18 @@
     e.preventDefault()
 
     const files = await processQueuePrep(e.dataTransfer as DataTransfer)
+    for (const file of files) {
+      uploadTheseFiles.push(file)
+    }
+
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    console.log(files)
-    await jackal.storage.queuePrivate(files)
-    await jackal.storage.processAllQueues({ monitorTimeout: 90 })
+    console.log(uploadTheseFiles)
+    await jackal.storage.queuePrivate(uploadTheseFiles)
+    await jackal.storage.processAllQueues({ monitorTimeout: 10 })
+    uploadTheseFiles = []
+    await jackal.buildChildren()
   }
 
   interface IProcessable {

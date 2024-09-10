@@ -69,7 +69,7 @@
 <style lang="scss">
   .main {
     margin: 0 auto;
-    width: 100vw;
+    // width: 100vw;
     height: 100vh;
     overflow: hidden;
     // max-width: 1400px;
