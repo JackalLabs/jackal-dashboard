@@ -161,18 +161,24 @@
     selectedFiles.value?.click()
   }
 
+  let uploadTheseFiles: Array<File> = []
+
   async function startUploadingProcess(e: any) {
     const { files } = e.target
 
-    console.log(files)
+    for (const file of files) {
+      uploadTheseFiles.push(file)
+    }
 
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    console.log('uploading... ' + files)
+    console.log(uploadTheseFiles)
 
-    await jackal.storage.queuePrivate(files)
-    await jackal.storage.processAllQueues()
+    await jackal.storage.loadDirectory('Home')
+    await jackal.storage.queuePrivate(uploadTheseFiles)
+    await jackal.storage.processAllQueues({ monitorTimeout: 90 })
+    uploadTheseFiles = []
   }
 
   // Drag n Drop
@@ -192,9 +198,9 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    console.log('uploading... ' + files)
+    console.log(files)
     await jackal.storage.queuePrivate(files)
-    await jackal.storage.processAllQueues()
+    await jackal.storage.processAllQueues({ monitorTimeout: 90 })
   }
 
   interface IProcessable {
