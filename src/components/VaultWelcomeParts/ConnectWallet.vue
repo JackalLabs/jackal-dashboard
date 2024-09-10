@@ -91,37 +91,23 @@
     padding-top: 5rem;
   }
 
-  .connect-wallet > h1, .connect-wallet > .wallets {
-    margin: 0rem 3rem;
-  }
-
   .wallets {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
     gap: 1rem;
     flex-grow: 1;
+    margin: 3rem 3rem 0rem;
   }
 
-  .wallets > button:hover {
-    border-style: solid;
-    border-width: 2px;
-    border-color: var(--clr-off-black);
-    padding-left: 4px;
-
+  .connect-wallet > h1 {
+    margin: 0rem 3rem;
   }
+
 
   .wallets > button {
-    display: flex;
-    justify-content: flex-start;
-    padding-left: 6px;
-    align-items: center;
-    box-sizing: border-box;
-    height: 70px;
-    width: 200px;
+    min-height: 72px;
   }
-
-
 
 
 
@@ -133,7 +119,6 @@
   #jackal-key {
     min-width: 180px;
   }
-
 
   .connect-wallet > .bottom > p  {
     text-align: right;

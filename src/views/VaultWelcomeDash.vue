@@ -103,6 +103,17 @@
     margin-bottom: 2rem;
   }
 
+  button:hover {
+    background-color: var(--clr-yellow);
+  }
+
+  button {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    background-color: var(--clr-off-cream-dark);
+  }
+
+
   .bottom > p {
     height: min-content;
   }
@@ -114,7 +125,7 @@
     align-items: flex-end;
     justify-items: flex-end;
     justify-content: flex-end;
-    padding-right: 2rem;
+    padding-right: 3rem;
   }
 
   .top {
