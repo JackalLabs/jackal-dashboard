@@ -38,10 +38,6 @@
     grid-template-columns: 3fr 1fr;
   }
 
-  .get-jkl h1 {
-    font-size: 4rem;
-  }
-
   .get-jkl h1,
   .get-jkl p {
     margin: 0 2rem;

@@ -33,14 +33,15 @@
     color: var(--clr-off-cream-light);
 
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: flex-end;
   }
 
   .black-top > .vault-logo {
     width: 90%;
     height: auto;   /* Ensure the height respects the aspect ratio */
-    padding-bottom: 3vh;
+    padding-bottom: 2.5rem;
+    padding-left: 2rem;
   }
 
   .default-rest .pattern-bottom {

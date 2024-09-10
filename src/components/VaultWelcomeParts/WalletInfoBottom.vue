@@ -1,28 +1,27 @@
 <template>
-  <div class="bottom">
-    <div class="wallet">
-      <!-- not sure why this local.selectedWallet returns nil -->
-      <!-- <template v-if="local.selectedWallet === 'keplr'"> -->
-      <template v-if="walletIsKeplr">
-        <KeplrIcon />
-      </template>
-      <template v-else>
-        <LeapIcon />
-      </template>
-      <div class="text">
-        <p>
-          <!--          Coney's Wallet-->
-          {{ standardizeName(jackal.client.getWalletDetails().name) }}
-        </p>
-        <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
-        <p>{{ jklBalance }} JKL</p>
+  <div class="bottom mb2">
+      <div class="wallet">
+        <!-- not sure why this local.selectedWallet returns nil -->
+        <!-- <template v-if="local.selectedWallet === 'keplr'"> -->
+        <template v-if="walletIsKeplr">
+          <KeplrIcon />
+        </template>
+        <template v-else>
+          <LeapIcon />
+        </template>
+        <div class="text">
+          <p>
+            <!--          Coney's Wallet-->
+            {{ standardizeName(jackal.client.getWalletDetails().name) }}
+          </p>
+          <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
+          <p>{{ jklBalance }} JKL</p>
+        </div>
+      </div>
+      <div class="flex-down">
+        <p id="website">jackalprotocol.com</p>
       </div>
     </div>
-    <div class="flex-down">
-      <p id="website">jackalprotocol.com</p>
-    </div>
-
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -67,7 +66,6 @@
     align-items: center;
     justify-content: flex-start;
     margin-left: 3rem;
-    margin-bottom: 1rem;
   }
   .bottom .wallet .text {
     margin-left: 1rem;
@@ -92,17 +90,5 @@
     display: none;
   }
 
-  .bottom > p {
-    height: min-content;
-  }
 
-  .flex-down {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-items: flex-end;
-    justify-content: flex-end;
-    padding-right: 2rem;
-  }
 </style>

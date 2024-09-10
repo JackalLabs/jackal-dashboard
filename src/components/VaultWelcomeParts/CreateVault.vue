@@ -122,10 +122,6 @@
     justify-content: space-between;
   }
 
-  .create-vault h1 {
-    font-size: 4rem;
-  }
-
   .create-vault .top {
     display: flex;
     flex-direction: column;
@@ -152,10 +148,7 @@
     font-size: 2.5rem;
   }
 
-  h1 {
-    font-size: 3rem;
-    margin-bottom: 2rem;
-  }
+
 
   .yellow-btn {
     background-color: var(--clr-highlight-active);
