@@ -82,7 +82,7 @@
 <style lang="scss">
   .connect-wallet {
     height: 80vh;
-    margin: 5rem 3rem;
+    padding: 10% 5%;
     display: flex;
     flex-direction: column;
   }
@@ -108,8 +108,8 @@
     // margin-top: 2rem;
     position: absolute;
     left: 0;
-    bottom: 3vh;
-    width: 14vh;
+    bottom: -3vh;
+    width: 10vh;
   }
 
   .connect-wallet .bottom {

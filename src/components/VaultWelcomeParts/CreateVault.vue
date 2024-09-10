@@ -114,11 +114,11 @@
   }
 
   .create-vault {
-    height: 85vh;
-    margin: 5rem 3rem;
+    height: 100vh;
+    // margin: 5rem 3rem;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: space-evenly;
   }
 
   .create-vault h1 {
@@ -130,14 +130,14 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 3rem;
+    // padding: 3rem;
   }
 
   .create-vault .top .steps {
     display: flex;
     justify-content: center;
 
-    padding: 3rem;
+    padding: 1rem;
     gap: 3rem;
   }
 
