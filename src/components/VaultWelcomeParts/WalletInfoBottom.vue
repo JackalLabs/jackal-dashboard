@@ -63,6 +63,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    margin-left: 5vw;
   }
   .bottom .wallet .text {
     margin-left: 1rem;

@@ -18,7 +18,7 @@
 <style lang="scss">
   .default-rest {
     position: relative;
-    border: 5px solid red;
+    // border: 5px solid red;
     height: 100vh;
     overflow: hidden;
 

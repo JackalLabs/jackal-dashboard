@@ -63,6 +63,7 @@
       </div>
     </div>
     <WalletInfoBottom class="wallet-invert" />
+    <div class="black-bg"></div>
   </div>
 </template>
 
@@ -162,5 +163,15 @@
 
   .focus-highlight {
     color: var(--clr-text-focus);
+  }
+
+  .create-vault .black-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--clr-off-black);
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
   }
 </style>
