@@ -9,8 +9,9 @@
       </p>
       <button class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
-    <WalletInfoBottom />
   </div>
+  <WalletInfoBottom />
+
 </template>
 
 <script setup lang="ts">

@@ -5,9 +5,9 @@
 body{
   background: var(--clr-cream);
   width: 100vw;
-  height: fit-content;
+  max-height: 100vh;
+  height: 100vh;
   margin:  0 auto;
-  max-width: 1500px;
   overflow: hidden;
 }
 

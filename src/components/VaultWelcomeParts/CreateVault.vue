@@ -62,9 +62,8 @@
         </div>
       </div>
     </div>
-    <WalletInfoBottom class="wallet-invert" />
-    <div class="black-bg"></div>
   </div>
+  <WalletInfoBottom id="create-page-wallet" class="wallet-invert" />
 </template>
 
 <script lang="ts" setup>
@@ -115,11 +114,12 @@
   }
 
   .create-vault {
-    height: 100vh;
-    // margin: 5rem 3rem;
+    height: 85vh;
+    margin: auto 0 auto 3rem;
+
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
+    justify-content: space-between;
   }
 
   .create-vault h1 {
@@ -131,14 +131,16 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    // padding: 3rem;
+    flex-grow: 1;
+    padding: 3rem;
+    box-sizing: border-box;
   }
 
   .create-vault .top .steps {
     display: flex;
     justify-content: center;
 
-    padding: 1rem;
+    padding: 3rem;
     gap: 3rem;
   }
 
@@ -165,13 +167,8 @@
     color: var(--clr-text-focus);
   }
 
-  .create-vault .black-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    background: var(--clr-off-black);
-    width: 100vw;
-    height: 100vh;
-    z-index: -1;
+  #create-page-wallet {
+    margin-left: 3rem;
+    margin-bottom: 3rem;
   }
 </style>

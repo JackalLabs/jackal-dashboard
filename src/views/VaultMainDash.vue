@@ -67,6 +67,12 @@
 </script>
 
 <style lang="scss">
+
+  html {
+    max-height: 100vh;
+    overflow: hidden;
+  }
+
   .main {
     margin: 0 auto;
     // width: 100vw;

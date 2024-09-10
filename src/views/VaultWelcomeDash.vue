@@ -63,12 +63,26 @@
 
 <style lang="scss">
   .welcome {
-    display: grid;
-    grid-template-columns: 3fr 5fr;
+    display: flex;
+    flex-direction: row;
+    max-height: 100vh;
+    height: 100vh;
   }
   .welcome-override {
     display: grid;
     grid-template-columns: 6fr 1fr;
     background-color: var(--clr-box-bg);
   }
+  .welcome > div {
+    max-height: 100vh;
+  }
+
+  .left-welcome {
+    display: inline-flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+  }
+
+
 </style>

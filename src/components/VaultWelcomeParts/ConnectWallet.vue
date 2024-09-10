@@ -81,10 +81,16 @@
 
 <style lang="scss">
   .connect-wallet {
-    height: 80vh;
-    padding: 10% 5%;
+    max-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
+    padding-top: 5rem;
+  }
+
+  .connect-wallet > * {
+    margin: 0rem 3rem;
   }
 
   .connect-wallet h1 {
@@ -97,6 +103,7 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 2rem;
+    flex-grow: 1;
   }
 
   .install {
@@ -105,20 +112,21 @@
   }
 
   #jackal-key {
-    // margin-top: 2rem;
-    position: absolute;
-    left: 0;
-    bottom: -3vh;
-    width: 10vh;
+    min-width: 180px;
   }
 
-  .connect-wallet .bottom {
-    margin-top: auto;
-    display: flex;
+
+  .connect-wallet > .bottom {
+    justify-content: space-between;
+    margin: 0px 1rem 0 0;
+    display: inline-flex;
     align-items: flex-end;
-    justify-content: flex-end;
+    height: min-content;
   }
-  .connect-wallet .bottom p {
-    margin-bottom: 2rem;
+
+  .connect-wallet > .bottom > p  {
+    text-align: right;
   }
+
+
 </style>
