@@ -90,11 +90,11 @@
   }
 
   .connect-wallet > * {
-    margin: 0rem 3rem;
+    margin: 0rem 5rem;
   }
 
   .connect-wallet h1 {
-    font-size: 4rem;
+    font-size: 5rem;
     margin-bottom: 5rem;
   }
 
@@ -102,9 +102,31 @@
     display: flex;
     align-items: flex-start;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1rem;
     flex-grow: 1;
   }
+
+  .wallets > button:hover {
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--clr-off-black);
+    padding-left: 0px;
+
+  }
+
+  .wallets > button {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 2px;
+    align-items: center;
+    box-sizing: border-box;
+    height: 70px;
+    width: 200px;
+  }
+
+
+
+
 
   .install {
     display: flex;
