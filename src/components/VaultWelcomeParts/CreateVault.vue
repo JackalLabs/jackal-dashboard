@@ -92,6 +92,8 @@
       await jackal.storage?.registerPubKey()
       step.value++
     } catch (err) {
+      //!todo
+      // Prompt user to try again, because if page is refreshed, user won't be able to see this CreateVault screen again.
       console.error(err)
     }
   }
@@ -147,8 +149,6 @@
   .create-vault .top .steps .nodule h2 {
     font-size: 2.5rem;
   }
-
-
 
   .yellow-btn {
     background-color: var(--clr-highlight-active);

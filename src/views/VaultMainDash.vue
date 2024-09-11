@@ -42,32 +42,39 @@
 
   onMounted(() => {
     console.log('onMounted...')
-    runThis()
+
+    getFilesFolders()
 
     loadProviderPool()
   })
 
-  async function runThis() {
-    await jackal.buildChildren()
-    console.log(jackal.childFiles)
-    console.log(jackal.childFolders)
+  async function getFilesFolders() {
+    const loading = toast.loading('Entering the Vault, please hold...')
+    try {
+      await jackal.buildChildren()
+      console.log(jackal.childFiles)
+      toast.remove(loading)
+    } catch (err: any) {
+      console.error(err)
+      toast.remove(loading)
+      toast.error('Failed to load Files and Folders')
+    }
   }
 
   async function loadProviderPool() {
     const loading = toast.loading('Loading Provider Pool...')
     try {
-      await jackal.storage.loadProviderPool()
+      await jackal.storage?.loadProviderPool()
       toast.remove(loading)
-    } catch (error: any) {
-      console.error(error)
+    } catch (err: any) {
+      console.error(err)
       toast.remove(loading)
-      toast.error(error)
+      toast.error('Failed to load provider pool')
     }
   }
 </script>
 
 <style lang="scss">
-
   html {
     max-height: 100vh;
     overflow: hidden;

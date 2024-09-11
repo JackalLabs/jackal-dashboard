@@ -40,9 +40,10 @@
         <SingleFolder :info="folder" />
       </template>
 
+      <button @click="testFunction">REFRESH FILE LIST</button>
+      <p>File Counter: {{ jackal.childFiles.length }}</p>
       <div class="files-area">
         <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
-          <!-- <template v-for="(fileMeta, index) of mockFiles" :key="index"> -->
           <SingleFile
             :meta="fileMeta"
             @click="userSingleClick(fileMeta, index)"
@@ -74,6 +75,7 @@
 <script setup lang="ts">
   import { ref } from 'vue'
   import { useLocalStore, useJackalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
 
   import NavigationBar from './NavigationBar.vue'
   import SingleFile from './SingleFile.vue'
@@ -82,34 +84,46 @@
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
-  import { IFileMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
-
-  const mockFolders = [
-    {
-      info: {
-        name: 'folder 1',
-        lastModified: 'xxxx',
-        size: '99999'
-      }
-    },
-    {
-      info: {
-        name: 'folder 2',
-        lastModified: 'xxxx',
-        size: '99999'
-      }
-    }
-  ]
 
   const selectedFiles = ref<HTMLElement | null>(null)
 
   let uploadTheseFiles: Array<File> = []
 
+  async function testFunction() {
+    await jackal.buildChildren()
+    const children = jackal.storage?.listChildFiles()
+    console.log(children)
+  }
+
   function triggerPicker() {
     selectedFiles.value?.click()
+  }
+
+  async function letsUpload() {
+    const loading = toast.loading(
+      `Uploading ${uploadTheseFiles.length} file(s)`
+    )
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    await jackal.storage.queuePrivate(uploadTheseFiles)
+
+    try {
+      await jackal.storage.processAllQueues({ monitorTimeout: 10 })
+      await jackal.buildChildren()
+      toast.success('Uploaded!')
+      toast.remove(loading)
+    } catch (err) {
+      console.error(err)
+      toast.error('Failed')
+      toast.remove(loading)
+    }
+    uploadTheseFiles = []
   }
 
   async function startUploadingProcess(e: any) {
@@ -119,23 +133,13 @@
       uploadTheseFiles.push(file)
     }
 
-    if (!jackal.storage) {
-      throw new Error('Storage must be connected first')
-    }
-    console.log(uploadTheseFiles)
-
-    // await jackal.storage.loadDirectory('Home')
-    // await jackal.storage.queuePrivate(uploadTheseFiles)
-    // await jackal.storage.processAllQueues({ monitorTimeout: 90 })
-    uploadTheseFiles = []
-    await jackal.buildChildren()
+    letsUpload()
   }
 
   // Drag n Drop
   function dragOn() {
     local.dragAndDrop = true
   }
-
   function dragOff() {
     local.dragAndDrop = false
   }
@@ -149,14 +153,7 @@
       uploadTheseFiles.push(file)
     }
 
-    if (!jackal.storage) {
-      throw new Error('Storage must be connected first')
-    }
-    console.log(uploadTheseFiles)
-    await jackal.storage.queuePrivate(uploadTheseFiles)
-    await jackal.storage.processAllQueues({ monitorTimeout: 10 })
-    uploadTheseFiles = []
-    await jackal.buildChildren()
+    letsUpload()
   }
 
   interface IProcessable {
