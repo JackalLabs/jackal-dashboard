@@ -47,6 +47,7 @@
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
   import { storageAsJkl, storageAsUsd } from '@/helpers/util.ts'
   import { useRoute, useRouter } from 'vue-router'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
   const router = useRouter()
@@ -57,9 +58,12 @@
   const jklPrice = ref<number>(0)
 
   async function purchase() {
+    const loading = toast.loading('Purchasing...')
+
     const { r } = route.query
     const gb = inputTb.value * 1000
     const days = inputYear.value * 365
+    jackal.ready.storage = false
     try {
       await jackal.storage?.purchaseStoragePlan({
         gb,
@@ -67,8 +71,12 @@
         referrer: r
       })
       jackal.ready.storage = true
+      toast.remove(loading)
+      toast.success('Purchase completed!')
     } catch (err) {
       console.error(err)
+      toast.remove(loading)
+      toast.error(err.txResponse.rawLog)
     }
   }
 
@@ -101,7 +109,6 @@
     padding: 1rem;
     gap: 10px;
   }
-
 
   .purchase-plan form {
     min-width: 350px;
