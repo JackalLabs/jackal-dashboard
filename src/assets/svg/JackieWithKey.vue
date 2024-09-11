@@ -2,7 +2,7 @@
   <svg
     fill="none"
     height="257"
-    viewBox="0 0 182 257"
+    viewBox="0 -40 182 257"
     width="182"
     xmlns="http://www.w3.org/2000/svg"
   >

@@ -9,8 +9,9 @@
       </p>
       <button class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
-    <WalletInfoBottom />
   </div>
+  <WalletInfoBottom />
+
 </template>
 
 <script setup lang="ts">
@@ -32,19 +33,15 @@
 
 <style lang="scss">
   .welcome-back {
-    height: 85vh;
-    margin: 5rem 3rem;
     display: flex;
     min-width: 30vw;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
   }
-  .top {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  .welcome-back > .top {
+    margin-left: 3rem;
+    margin-right: 3rem;
   }
 
   .welcome-back h1 {
@@ -52,13 +49,14 @@
     word-break: break-word;
   }
 
-  h1 {
-    font-size: 3rem;
-    margin-bottom: 2rem;
-  }
   .yellow-btn {
     background-color: var(--clr-highlight-active);
     padding: 1rem 5rem;
     margin: 3rem 0;
+  }
+
+  .yellow-btn:hover {
+    color: var(--clr-cream);
+    background-color: var(--clr-off-black);
   }
 </style>

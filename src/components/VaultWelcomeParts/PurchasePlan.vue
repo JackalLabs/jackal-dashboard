@@ -102,10 +102,7 @@
     gap: 10px;
   }
 
-  .purchase-plan h1 {
-    font-size: 4rem;
-    margin-bottom: 0;
-  }
+
   .purchase-plan form {
     min-width: 350px;
     display: flex;

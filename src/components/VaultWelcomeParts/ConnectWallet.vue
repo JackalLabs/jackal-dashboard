@@ -48,12 +48,14 @@
       </template>
     </div>
 
-    <div class="bottom">
-      <JackieWithKey id="jackal-key" />
-      <p>jackalprotocol.com</p>
+    <div class="bottom mb2">
+        <JackieWithKey id="jackal-key" />
+        <div class="flex-down">
+          <p id="website">jackalprotocol.com</p>
+        </div>
+      </div>
     </div>
-  </div>
-</template>
+ </template>
 
 <script lang="ts" setup>
   import LeapDarkLogo from '@/assets/svg/external/LeapDarkLogo.vue'
@@ -81,23 +83,33 @@
 
 <style lang="scss">
   .connect-wallet {
-    height: 80vh;
-    padding: 10% 5%;
+    max-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
-  }
-
-  .connect-wallet h1 {
-    font-size: 4rem;
-    margin-bottom: 5rem;
+    box-sizing: border-box;
+    padding-top: 5rem;
   }
 
   .wallets {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1rem;
+    flex-grow: 1;
+    margin: 3rem 3rem 0rem;
   }
+
+  .connect-wallet > h1 {
+    margin: 0rem 3rem;
+  }
+
+
+  .wallets > button {
+    min-height: 72px;
+  }
+
+
 
   .install {
     display: flex;
@@ -105,20 +117,12 @@
   }
 
   #jackal-key {
-    // margin-top: 2rem;
-    position: absolute;
-    left: 0;
-    bottom: -3vh;
-    width: 10vh;
+    min-width: 180px;
   }
 
-  .connect-wallet .bottom {
-    margin-top: auto;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
+  .connect-wallet > .bottom > p  {
+    text-align: right;
   }
-  .connect-wallet .bottom p {
-    margin-bottom: 2rem;
-  }
+
+
 </style>

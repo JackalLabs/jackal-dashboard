@@ -40,16 +40,18 @@
     justify-content: space-between;
   }
   .file-tree .top {
-    height: 10vh;
     max-width: 20vw;
     background-color: var(--clr-off-black);
-    padding: 20px;
+    //padding: 20px;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    justify-content: flex-end;
   }
 
   .file-tree .top svg {
-    max-width: 100%;
+    width: 90%;
+    height: auto;
+    padding-bottom: 1vh;
   }
 
   .file-tree .bottom {

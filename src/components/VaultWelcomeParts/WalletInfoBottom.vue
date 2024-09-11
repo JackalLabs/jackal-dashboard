@@ -1,25 +1,27 @@
 <template>
-  <div class="bottom">
-    <div class="wallet">
-      <!-- not sure why this local.selectedWallet returns nil -->
-      <!-- <template v-if="local.selectedWallet === 'keplr'"> -->
-      <template v-if="walletIsKeplr">
-        <KeplrIcon />
-      </template>
-      <template v-else>
-        <LeapIcon />
-      </template>
-      <div class="text">
-        <p>
-          <!--          Coney's Wallet-->
-          {{ standardizeName(jackal.client.getWalletDetails().name) }}
-        </p>
-        <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
-        <p>{{ jklBalance }} JKL</p>
+  <div class="bottom mb2">
+      <div class="wallet">
+        <!-- not sure why this local.selectedWallet returns nil -->
+        <!-- <template v-if="local.selectedWallet === 'keplr'"> -->
+        <template v-if="walletIsKeplr">
+          <KeplrIcon />
+        </template>
+        <template v-else>
+          <LeapIcon />
+        </template>
+        <div class="text">
+          <p>
+            <!--          Coney's Wallet-->
+            {{ standardizeName(jackal.client.getWalletDetails().name) }}
+          </p>
+          <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
+          <p>{{ jklBalance }} JKL</p>
+        </div>
+      </div>
+      <div class="flex-down">
+        <p id="website">jackalprotocol.com</p>
       </div>
     </div>
-    <p id="website">jackalprotocol.com</p>
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -63,7 +65,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    margin-left: 5vw;
+    margin-left: 3rem;
   }
   .bottom .wallet .text {
     margin-left: 1rem;
@@ -87,4 +89,6 @@
   .wallet-invert #website {
     display: none;
   }
+
+
 </style>

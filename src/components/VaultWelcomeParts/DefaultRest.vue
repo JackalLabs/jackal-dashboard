@@ -17,39 +17,39 @@
 
 <style lang="scss">
   .default-rest {
-    position: relative;
-    // border: 5px solid red;
+    display: flex;
+    flex-direction: column;
     height: 100vh;
-    overflow: hidden;
-
-    display: grid;
-    grid-template-rows: 40fr 70fr;
+    position: relative;
+    width: 60vw;
+    max-width: 1200px;
   }
 
-  .default-rest .black-top {
+  .black-top {
+    display: flex;
+    height: 40vh;
+    width: 100%;
     background-color: var(--clr-off-black);
     color: var(--clr-off-cream-light);
-    position: relative;
+
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
   }
 
-  .default-rest .black-top .vault-logo {
-    position: absolute;
-    bottom: 10%;
-    left: 5%;
-    max-width: 600px;
-    height: 32%;
-    width: fit-content;
+  .black-top > .vault-logo {
+    width: 90%;
+    height: auto;   /* Ensure the height respects the aspect ratio */
+    padding-bottom: 2.5rem;
+    padding-left: 2rem;
   }
 
   .default-rest .pattern-bottom {
     background: url('@/assets/svg/Tiles/DefaultRestPattern.svg');
+    flex-grow: 1;
+    display: inline-flex;
+    width: 100%;
   }
 
-  .pattern {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: fit-content;
-    height: 100vh;
-  }
+
 </style>
