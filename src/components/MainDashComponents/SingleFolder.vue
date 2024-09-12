@@ -1,9 +1,9 @@
 <template>
   <div class="single-folder">
     <FolderIcon />
-    <p>{{ props.info.info.name }}</p>
-    <p>{{ props.info.info.lastModified }}</p>
-    <p>{{ props.info.info.size }}</p>
+    <p>{{ props.info }}</p>
+    <!-- <p>{{ props.info.info.lastModified }}</p>
+    <p>{{ props.info.info.size }}</p> -->
   </div>
 </template>
 
@@ -11,13 +11,7 @@
   import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
 
   const props = defineProps<{
-    info: {
-      info: {
-        name: string
-        lastModified: string
-        size: 'string'
-      }
-    }
+    info: String
   }>()
 </script>
 

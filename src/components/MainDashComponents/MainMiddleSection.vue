@@ -19,7 +19,7 @@
           type="file"
           @change="startUploadingProcess"
         />
-        <NewFolderIcon class="btn" @click="createNewFolder" />
+        <NewFolderIcon class="btn" @click="addFolder" />
       </div>
       <div class="right">
         <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
@@ -35,13 +35,14 @@
       </div>
       <hr />
 
+      <button @click="testFunction">REFRESH FILE LIST</button>
+      <p>Folder Counter: {{ jackal.childFolders.length }}</p>
+      <p>File Counter: {{ jackal.childFiles.length }}</p>
+
       <template v-for="(folder, index) of jackal.childFolders" :key="index">
-        <!-- <template v-for="(folder, index) of mockFolders" :key="index"> -->
         <SingleFolder :info="folder" />
       </template>
 
-      <button @click="testFunction">REFRESH FILE LIST</button>
-      <p>File Counter: {{ jackal.childFiles.length }}</p>
       <div class="files-area">
         <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
           <SingleFile
@@ -94,8 +95,11 @@
 
   async function testFunction() {
     await jackal.buildChildren()
-    const children = jackal.storage?.listChildFiles()
-    console.log(children)
+    // const files = jackal.storage?.listChildFiles()
+    // const folders = jackal.storage?.listChildFolders()
+    // console.log(files)
+    // console.log(folders)
+    console.log(jackal.childFolders)
   }
 
   function triggerPicker() {
@@ -126,6 +130,7 @@
     uploadTheseFiles = []
   }
 
+  // For the 2 Upload Buttons
   async function startUploadingProcess(e: any) {
     const { files } = e.target
 
@@ -136,14 +141,13 @@
     letsUpload()
   }
 
-  // Drag n Drop
+  // For DragnDrop Upload
   function dragOn() {
     local.dragAndDrop = true
   }
   function dragOff() {
     local.dragAndDrop = false
   }
-
   async function doDrop(e: DragEvent) {
     local.dragAndDrop = false
     e.preventDefault()
@@ -161,6 +165,7 @@
     files: FileList
   }
 
+  // Process files for DragnDrop Upload
   async function processQueuePrep(toQueue: IProcessable): Promise<File[] | []> {
     const preQueue: File[] = []
     if (toQueue.items?.length && toQueue.items[0].kind === 'file') {
@@ -180,14 +185,25 @@
     return preQueue
   }
 
-  async function createNewFolder() {
-    console.log('creating new folder...')
-    //new folder icon shows up
-    // user type in folder name
-    // hit enter
-    // sign tx
-    // jackal.addFolder()
-    //refresh page
+  async function addFolder() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const name = (prompt('Enter New Folder Name') as string) || ''
+    if (!name) {
+      toast.error('Folder Creation Cancelled')
+      return
+    }
+
+    const loading = toast.loading('Creating Folder ' + name)
+    await jackal.storage.createFolders(name).catch((err) => {
+      console.error(err)
+      toast.error('Failed to create folder')
+      toast.remove(loading)
+    })
+    await jackal.buildChildren()
+    toast.success('Folder Created')
+    toast.remove(loading)
   }
 
   // Single Click to select and view info
@@ -205,17 +221,16 @@
     }
   }
 
-  function clickEmptyArea(e) {
-    if (
-      document.getElementsByClassName('files-n-folders')[0].contains(e.target)
-    ) {
-      // click inside
-    } else {
-      // click outside
+  function clickEmptyArea(e: PointerEvent) {
+    const filesArea = document.querySelector('.files-area')
+
+    if (!filesArea?.contains(e.target)) {
       local.userSelected = null
-      const filesArea = document.querySelector('.files-area')?.children
-      for (const each of filesArea) {
-        each.className = 'single-file'
+      const children = document.querySelector('.files-area')?.children
+      if (children) {
+        for (const child of children) {
+          child.className = 'single-file'
+        }
       }
     }
   }
