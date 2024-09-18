@@ -29,19 +29,15 @@
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
   function formatBytes(bytes: number): string {
-    const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
-    let unitIndex = 0;
-
-    while (bytes >= 1024 && unitIndex < units.length - 1) {
+    while (bytes >= 1024) {
       bytes /= 1024;
-      unitIndex++;
     }
 
     return `${bytes.toFixed(1)}`;
   }
 
   function formatBytesUnits(bytes: number): string {
-    const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+    const units = ['bytes', 'kb', 'mb', 'gb', 'tb'];
     let unitIndex = 0;
 
     while (bytes >= 1024 && unitIndex < units.length - 1) {
