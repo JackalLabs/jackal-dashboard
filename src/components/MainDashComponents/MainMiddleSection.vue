@@ -52,6 +52,7 @@
              is-line/>
           </template>
         </div>
+        <div style="height: 4rem"></div>
       </div>
     </div>
 
@@ -274,7 +275,7 @@
     display: flex;
     flex-direction: column;
 
-    padding: 0 2rem 3rem;
+    padding: 0 2rem;
 
   }
 

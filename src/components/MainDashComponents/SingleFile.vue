@@ -7,7 +7,10 @@
     <p>
       {{ `${lm.getUTCMonth()}/${lm.getUTCDate()}/${lm.getUTCFullYear()} ` }}
     </p>
-    <p>{{ formatBytes(props.meta.fileMeta.size) }}</p>
+    <p class="units">
+      <span>{{ formatBytes(props.meta.fileMeta.size) }}</span>
+      <span>{{ formatBytesUnits(props.meta.fileMeta.size) }}</span>
+    </p>
   </div>
 </template>
 
@@ -34,7 +37,19 @@
       unitIndex++;
     }
 
-    return `${bytes.toFixed(1)}${units[unitIndex]}`;
+    return `${bytes.toFixed(1)}`;
+  }
+
+  function formatBytesUnits(bytes: number): string {
+    const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+    let unitIndex = 0;
+
+    while (bytes >= 1024 && unitIndex < units.length - 1) {
+      bytes /= 1024;
+      unitIndex++;
+    }
+
+    return `${units[unitIndex]}`;
   }
 </script>
 
@@ -51,4 +66,16 @@
     cursor: pointer;
     background: var(--clr-yellow);
   }
+
+  .units {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    max-width: 4rem;
+  }
+
+  .units > *:last-child {
+    margin-left: 6px;
+  }
+
 </style>
