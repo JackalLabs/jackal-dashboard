@@ -1,5 +1,5 @@
 <template>
-  <div v-if="local.modalOpen" class="modal-background">
+  <div v-if="(local.modalOpen > 0)" class="modal-background">
     <div class="modal">
       <button id="closebtn" @click="close"><XIcon /></button>
 
@@ -10,6 +10,14 @@
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="confirmDelete" class="btn red-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 2">
+          <input v-model="folderName">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="addFolder" class="btn">Create Folder</button>
           </div>
 
 
@@ -25,13 +33,37 @@
   import { toast } from 'vue3-toastify'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
+  import { ref } from 'vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
 
+  const folderName = ref("")
+
   function close() {
     console.log("closing modal")
+    folderName.value = ""
     local.closeModal()
+  }
+
+  async function addFolder() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = folderName.value
+    close()
+
+    const loading = toast.loading('Creating Folder ' + n)
+    await jackal.storage.createFolders({names: n}).catch((err) => {
+      console.error(err)
+      toast.error('Failed to create folder')
+      toast.remove(loading)
+    })
+    await jackal.buildChildren()
+    toast.success('Folder Created')
+    toast.remove(loading)
+
   }
 
   async function confirmDelete() {
@@ -58,7 +90,7 @@
 <style lang="scss">
   .modal {
     min-width: 582px;
-    min-height: 200px;
+    min-height: 140px;
     max-height: 60vh;
     max-width: 30vw;
     background-color: var(--clr-off-black);
@@ -73,6 +105,10 @@
 
     padding-top: 2rem;
     padding-bottom: 2rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .modal-background {
@@ -91,6 +127,24 @@
    display: inline-flex;
     flex-direction: column;
     align-items: center;
+  }
+
+  .modal-input {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 80%;
+
+    gap: 1.5rem;
+  }
+
+  input {
+    width: 100%;
+    height: 1.5rem;
+    padding: 0.5rem;
+    background-color: var(--clr-off-cream-dark);
+    border: none;
   }
 
   #closebtn {

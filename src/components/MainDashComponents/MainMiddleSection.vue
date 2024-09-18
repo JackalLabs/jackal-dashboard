@@ -35,21 +35,23 @@
       </div>
       <hr />
 
-      <button @click="testFunction">REFRESH FILE LIST</button>
-      <p>Folder Counter: {{ jackal.childFolders.length }}</p>
-      <p>File Counter: {{ jackal.childFiles.length }}</p>
+<!--      <button @click="testFunction">REFRESH FILE LIST</button>-->
+<!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
+<!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <template v-for="(folder, ) of jackal.childFolders" :key="index">
-        <SingleFolder :info=folder />
-      </template>
-
-      <div class="files-area">
-        <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
-          <SingleFile
-            :meta="fileMeta"
-            @click="userSingleClick(fileMeta, index)"
-           is-line/>
+      <div class="scrollable">
+        <template v-for="(folder, ) of jackal.childFolders" :key="index">
+          <SingleFolder :info=folder />
         </template>
+
+        <div class="files-area">
+          <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
+            <SingleFile
+              :meta="fileMeta"
+              @click="userSingleClick(fileMeta, index)"
+             is-line/>
+          </template>
+        </div>
       </div>
     </div>
 
@@ -190,21 +192,9 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const name = (prompt('Enter New Folder Name') as string) || ''
-    if (!name) {
-      toast.error('Folder Creation Cancelled')
-      return
-    }
 
-    const loading = toast.loading('Creating Folder ' + name)
-    await jackal.storage.createFolders({names: name}).catch((err) => {
-      console.error(err)
-      toast.error('Failed to create folder')
-      toast.remove(loading)
-    })
-    await jackal.buildChildren()
-    toast.success('Folder Created')
-    toast.remove(loading)
+    local.modalOpen = 2
+
   }
 
   // Single Click to select and view info
@@ -238,6 +228,12 @@
 </script>
 
 <style lang="scss">
+  .main-middle {
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+  }
+
   .main-middle .top {
     padding: 2rem;
     display: grid;
@@ -271,9 +267,15 @@
   }
 
   .main-middle .files-n-folders {
-    margin: 2rem auto;
-    padding: 0 2rem;
-    max-width: 1000px;
+
+    flex-grow: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 0 2rem 3rem;
+
   }
 
   .main-middle .files-n-folders .info-line {
@@ -300,5 +302,9 @@
   .main-middle .empty-folder svg {
     width: 50px;
     height: 50px;
+  }
+
+  .scrollable {
+    overflow-y: scroll;
   }
 </style>
