@@ -3,7 +3,6 @@
     <div v-if="!local.userSelected" class="wrapper">
       <div>
         <p>Nothing Selected</p>
-        <p>File size: --</p>
       </div>
       <DisabledActionButtons />
     </div>
@@ -15,11 +14,11 @@
         <p>Estimated folder size: 163.62 GB</p>
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
-        <div>
-          <p>[Preview IMG]</p>
+        <div v-if="local.userSelected">
+          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />
         </div>
         <p id="util-filename">{{ local.userSelected?.fileMeta.name }}</p>
-        <p>File size: {{ local.userSelected?.fileMeta.size }}</p>
+        <p>File size: {{ bytesString(local.userSelected?.fileMeta.size) }}</p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -57,11 +56,20 @@
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
+  import { bytesString } from '@/helpers/util.ts'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
   let somethingSelected = 'file'
+
+  function getThumbnail() {
+    if (!local.userSelected) {
+      return ""
+    }
+
+    return local.userSelected.thumbnail
+  }
 
   async function download() {
     if (!local.userSelected) {
@@ -99,6 +107,19 @@
     }
 
     local.modalOpen = 1
+
+  }
+
+  async function rename() {
+    if (!local.userSelected) {
+      toast('Can\'t rename "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 3
 
   }
 </script>

@@ -18,6 +18,7 @@
   import { fileSvgList } from '@/helpers/globals'
   import type { IFileMetaData } from '@jackallabs/jackal.js'
   import { ref } from 'vue'
+  import { formatBytes, formatBytesUnits } from '../../helpers/util.ts'
 
   const lm = ref<any>('')
 
@@ -28,25 +29,7 @@
 
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
-  function formatBytes(bytes: number): string {
-    while (bytes >= 1024) {
-      bytes /= 1024;
-    }
 
-    return `${bytes.toFixed(1)}`;
-  }
-
-  function formatBytesUnits(bytes: number): string {
-    const units = ['bytes', 'kb', 'mb', 'gb', 'tb'];
-    let unitIndex = 0;
-
-    while (bytes >= 1024 && unitIndex < units.length - 1) {
-      bytes /= 1024;
-      unitIndex++;
-    }
-
-    return `${units[unitIndex]}`;
-  }
 </script>
 
 <style lang="scss">

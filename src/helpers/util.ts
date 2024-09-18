@@ -210,3 +210,27 @@ export function storageAsJkl(years: number, tb: number, jklPrice: number): strin
     maximumFractionDigits: 2
   })}~ JKL`
 }
+
+export function formatBytes(bytes: number): string {
+  while (bytes >= 1024) {
+    bytes /= 1024;
+  }
+
+  return `${bytes.toFixed(1)}`;
+}
+
+export function formatBytesUnits(bytes: number): string {
+  const units = ['bytes', 'kb', 'mb', 'gb', 'tb'];
+  let unitIndex = 0;
+
+  while (bytes >= 1024 && unitIndex < units.length - 1) {
+    bytes /= 1024;
+    unitIndex++;
+  }
+
+  return `${units[unitIndex]}`;
+}
+
+export function bytesString(bytes: number) {
+  return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
+}

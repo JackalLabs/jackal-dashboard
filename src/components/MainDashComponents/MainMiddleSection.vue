@@ -49,10 +49,10 @@
             <SingleFile
               :meta="fileMeta"
               @click="userSingleClick(fileMeta, index)"
+              @dblclick="userDoubleClick(fileMeta, index)"
              is-line/>
           </template>
         </div>
-        <div style="height: 4rem"></div>
       </div>
     </div>
 
@@ -203,14 +203,59 @@
   function userSingleClick(value: IFileMetaData, index: number) {
     local.userSelected = value
 
+    console.log("thumbnail: ", value.thumbnail)
+
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
+    if (!selected) {
+      toast("failed to select file")
+      return
+    }
     selected.className = 'single-file single-file-active'
     for (const each of filesArea) {
       if (each != selected) {
         each.className = 'single-file'
       }
     }
+  }
+
+  async function userDoubleClick(value: IFileMetaData, index: number) {
+    local.userSelected = value
+
+    const filesArea = document.querySelector('.files-area')?.children
+    const selected = filesArea?.[index]
+
+    if (!selected) {
+      throw new Error ("failed to select file")
+    }
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    selected.className = 'single-file single-file-active'
+    for (const each of filesArea) {
+      if (each != selected) {
+        each.className = 'single-file'
+      }
+    }
+
+    const ulid = local.userSelected.ulid
+    const file: File = await toast.promise(
+      jackal.storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
+
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
   }
 
   function clickEmptyArea(e: PointerEvent) {
@@ -277,6 +322,10 @@
 
     padding: 0 2rem;
 
+  }
+
+  .files-area {
+    padding-bottom: 4rem;
   }
 
   .main-middle .files-n-folders .info-line {

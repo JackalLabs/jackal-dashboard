@@ -14,14 +14,21 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 2">
-          <input v-model="folderName" placeholder="Folder Name">
+          <input v-model="nameInput" placeholder="Folder Name">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="addFolder" class="btn">Create Folder</button>
           </div>
-
-
         </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 3">
+          <input v-model="nameInput" placeholder="New Name">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="renameFile" class="btn">Rename</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -38,11 +45,11 @@
   const local = useLocalStore()
   const jackal = useJackalStore()
 
-  const folderName = ref("")
+  const nameInput = ref("")
 
   function close() {
     console.log("closing modal")
-    folderName.value = ""
+    nameInput.value = ""
     local.closeModal()
   }
 
@@ -51,10 +58,10 @@
       throw new Error('Storage must be connected first')
     }
 
-    const n = folderName.value
+    const n = nameInput.value
     close()
 
-    const loading = toast.loading('Creating Folder ' + n)
+    const loading = toast.loading('Creating Folder: ' + n)
     await jackal.storage.createFolders({names: n}).catch((err) => {
       console.error(err)
       toast.error('Failed to create folder')
@@ -62,6 +69,26 @@
     })
     await jackal.buildChildren()
     toast.success('Folder Created')
+    toast.remove(loading)
+
+  }
+
+  async function renameFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = nameInput.value
+    close()
+
+    const loading = toast.loading('Renaming File: ' + n)
+    await jackal.storage.createFolders({names: n}).catch((err) => {
+      console.error(err)
+      toast.error('Failed to rename file')
+      toast.remove(loading)
+    })
+    await jackal.buildChildren()
+    toast.success('File Renamed')
     toast.remove(loading)
 
   }
