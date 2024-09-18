@@ -39,7 +39,7 @@
       <p>Folder Counter: {{ jackal.childFolders.length }}</p>
       <p>File Counter: {{ jackal.childFiles.length }}</p>
 
-      <template v-for="(folder, index) of jackal.childFolders" :key="index">
+      <template v-for="(folder, ) of jackal.childFolders" :key="index">
         <SingleFolder :info="folder" />
       </template>
 
@@ -48,7 +48,7 @@
           <SingleFile
             :meta="fileMeta"
             @click="userSingleClick(fileMeta, index)"
-          />
+           is-line/>
         </template>
       </div>
     </div>
@@ -85,6 +85,7 @@
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -208,7 +209,7 @@
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  function userSingleClick(value: any, index: number) {
+  function userSingleClick(value: IFileMetaData, index: number) {
     local.userSelected = value
 
     const filesArea = document.querySelector('.files-area')?.children

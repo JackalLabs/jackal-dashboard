@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { Ref, ref } from 'vue'
 import type { TSelectedWallet } from '@/types/misc.ts'
+import { IFileMetaData } from '@jackallabs/jackal.js'
 
 export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
@@ -31,7 +32,7 @@ export const useLocalStore = defineStore('local', () => {
   dragAndDrop.value = false
 
   // User Clicks on File/Folder
-  const userSelected = ref()
+  const userSelected: Ref<IFileMetaData | undefined> = ref()
 
   return {
     selectedWallet,

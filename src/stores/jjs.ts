@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { Ref, ref } from 'vue'
 import {
   ClientHandler,
   IAvailableWallets,
@@ -9,16 +9,17 @@ import {
   IRnsHandler,
   TWalletExtensionNames,
   TSharedRootMetaDataMap,
-  IFileMetaData
+  IFileMetaData, IStorageStatus
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
 import { mainnet, testnet } from '@/stores/configs.ts'
+import { toast } from 'vue3-toastify'
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
   const displayName = ref('')
-  const storagePlanStatus = ref({})
+  const storagePlanStatus: Ref<IStorageStatus | undefined> = ref()
   const storagePlanInfo = ref({})
   const ready = ref<IReadyStates>({})
   const queue = ref<string[]>([])
@@ -127,8 +128,7 @@ export const useJackalStore = defineStore('jackal', () => {
   async function getStoragePlanInfo() {
     let timeLeft
 
-    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value
-      .info
+    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value?.info
     const gbUsed = (spaceUsed / Math.pow(10, 9)).toFixed(2)
     const gbAvailable = spaceAvailable / Math.pow(10, 9)
 
@@ -143,6 +143,19 @@ export const useJackalStore = defineStore('jackal', () => {
     }
 
     return { gbUsed, gbAvailable, timeLeft }
+  }
+
+  async function downloadFile(meta: IFileMetaData) {
+    if (!storage.value) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const location = storage.value.readCurrentLocation()
+    console.log(location)
+
+    console.log(meta)
+
+    await toast.promise(storage.value?.downloadFile(meta.location, { progress: 0, chunks: [] }), {pending: "Downloading file...", error: "Could not download file", success: "Downloaded file!"})
   }
 
   return {
@@ -160,6 +173,7 @@ export const useJackalStore = defineStore('jackal', () => {
     ready,
     storagePlanStatus,
     availableWallets,
-    currDir
+    currDir,
+    downloadFile
   }
 })

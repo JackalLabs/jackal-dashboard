@@ -2,7 +2,7 @@
   <div class="utility">
     <div v-if="!local.userSelected" class="wrapper">
       <div>
-        <p>Nothing Selected</p>
+        <p >Nothing Selected</p>
         <p>File size: --</p>
       </div>
       <DisabledActionButtons />
@@ -18,8 +18,8 @@
         <div>
           <p>[Preview IMG]</p>
         </div>
-        <p>{{ local.userSelected.fileMeta.name }}</p>
-        <p>File size: {{ local.userSelected.fileMeta.size }}</p>
+        <p id="util-filename">{{ local.userSelected?.fileMeta.name }}</p>
+        <p>File size: {{ local.userSelected?.fileMeta.size }}</p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -55,11 +55,25 @@
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
-  import { useLocalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
 
+  const jackal = useJackalStore()
   const local = useLocalStore()
 
   let somethingSelected = 'file'
+
+  function download() {
+    if (!local.userSelected) {
+      toast("Can't download \"nothing\"")
+      return
+    }
+
+    console.log(`Downloading : ${local.userSelected?.fileMeta.name}`)
+    jackal.downloadFile(local.userSelected?.fileMeta)
+  }
+
+
 </script>
 
 <style lang="scss">
@@ -107,5 +121,11 @@
   }
   .action-panel .btn:last-child:hover {
     background: var(--clr-red);
+  }
+
+  #util-filename {
+    max-width: 280px;
+    word-wrap: break-word;
+    text-align: center;
   }
 </style>

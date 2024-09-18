@@ -36,12 +36,18 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
   import { toast } from 'vue3-toastify'
+  import router from '@/router'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
   onMounted(() => {
     console.log('onMounted...')
+    console.log(jackal.ready.signer)
+    if (!jackal.ready.signer) {
+      router.push({path : "/"})
+      return
+    }
 
     getFilesFolders()
 

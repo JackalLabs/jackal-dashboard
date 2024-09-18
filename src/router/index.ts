@@ -1,6 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { createRouter, createWebHistory } from 'vue-router'
-
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/vault',
@@ -16,7 +15,9 @@ const routes: Array<RouteRecordRaw> = [
 ]
 
 function checkVaultIsUnlocked() {
-  const unlocked = true
+
+
+  const unlocked =  true
   // const unlocked = false
   if (!unlocked) {
     return { name: 'Welcome' }
