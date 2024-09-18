@@ -9,7 +9,7 @@ import {
   IRnsHandler,
   TWalletExtensionNames,
   TSharedRootMetaDataMap,
-  IFileMetaData, IStorageStatus
+  IFileMetaData, IStorageStatus, IFolderMetaData
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
@@ -30,7 +30,7 @@ export const useJackalStore = defineStore('jackal', () => {
   const client = ref<IClientHandler | null>(null)
   const storage = ref<IStorageHandler | null>(null)
 
-  const childFolders = ref<string[]>([])
+  const childFolders = ref<IFolderMetaData[]>([])
   const childFiles = ref<IFileMetaData[]>([])
   const waitingToShare = ref(0)
   const sharing = ref<TSharedRootMetaDataMap>({})
@@ -120,7 +120,7 @@ export const useJackalStore = defineStore('jackal', () => {
     }
     await storage.value.loadDirectory(currDir.value)
     console.log('buildChildren...')
-    childFolders.value = storage.value.listChildFolders()
+    childFolders.value = storage.value.listChildFolderMetas()
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
   }

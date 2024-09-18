@@ -40,7 +40,7 @@
       <p>File Counter: {{ jackal.childFiles.length }}</p>
 
       <template v-for="(folder, ) of jackal.childFolders" :key="index">
-        <SingleFolder :info="folder" />
+        <SingleFolder :info=folder />
       </template>
 
       <div class="files-area">
@@ -197,7 +197,7 @@
     }
 
     const loading = toast.loading('Creating Folder ' + name)
-    await jackal.storage.createFolders(name).catch((err) => {
+    await jackal.storage.createFolders({names: name}).catch((err) => {
       console.error(err)
       toast.error('Failed to create folder')
       toast.remove(loading)
