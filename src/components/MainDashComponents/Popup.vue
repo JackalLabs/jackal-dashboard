@@ -14,7 +14,7 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 2">
-          <input v-model="folderName">
+          <input v-model="folderName" placeholder="Folder Name">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="addFolder" class="btn">Create Folder</button>

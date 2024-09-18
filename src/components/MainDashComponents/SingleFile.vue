@@ -7,7 +7,7 @@
     <p>
       {{ `${lm.getUTCMonth()}/${lm.getUTCDate()}/${lm.getUTCFullYear()} ` }}
     </p>
-    <p>{{ props.meta.fileMeta.size }}</p>
+    <p>{{ formatBytes(props.meta.fileMeta.size) }}</p>
   </div>
 </template>
 
@@ -24,6 +24,18 @@
   }>()
 
   lm.value = new Date(props.meta.fileMeta.lastModified)
+
+  function formatBytes(bytes: number): string {
+    const units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+    let unitIndex = 0;
+
+    while (bytes >= 1024 && unitIndex < units.length - 1) {
+      bytes /= 1024;
+      unitIndex++;
+    }
+
+    return `${bytes.toFixed(1)}${units[unitIndex]}`;
+  }
 </script>
 
 <style lang="scss">
