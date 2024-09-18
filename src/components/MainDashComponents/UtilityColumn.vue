@@ -2,7 +2,7 @@
   <div class="utility">
     <div v-if="!local.userSelected" class="wrapper">
       <div>
-        <p >Nothing Selected</p>
+        <p>Nothing Selected</p>
         <p>File size: --</p>
       </div>
       <DisabledActionButtons />
@@ -63,17 +63,31 @@
 
   let somethingSelected = 'file'
 
-  function download() {
+  async function download() {
     if (!local.userSelected) {
-      toast("Can't download \"nothing\"")
+      toast('Can\'t download "nothing"')
       return
     }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const ulid = local.userSelected.ulid
+    const file = await toast.promise(
+      jackal.storage?.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
 
-    console.log(`Downloading : ${local.userSelected?.fileMeta.name}`)
-    jackal.downloadFile(local.userSelected?.fileMeta)
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
   }
-
-
 </script>
 
 <style lang="scss">
