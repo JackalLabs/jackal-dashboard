@@ -38,7 +38,7 @@
           Organize
           <OrganizeIcon />
         </div>
-        <div class="btn" @click="delete">
+        <div class="btn red-btn" @click="deleteFile">
           Delete
           <DeleteIcon />
         </div>
@@ -72,7 +72,7 @@
       throw new Error('Storage must be connected first')
     }
     const ulid = local.userSelected.ulid
-    const file = await toast.promise(
+    const file: File = await toast.promise(
       jackal.storage?.downloadFile(ulid, { progress: 0, chunks: [] }),
       {
         pending: 'Downloading file...',
@@ -87,6 +87,19 @@
     aTag.target = 'download-shell'
     aTag.click()
     URL.revokeObjectURL(aTag.href)
+  }
+
+  async function deleteFile() {
+    if (!local.userSelected) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 1
+
   }
 </script>
 
@@ -129,13 +142,8 @@
     font-size: 1rem;
   }
 
-  .action-panel .btn:hover {
-    cursor: pointer;
-    background: var(--clr-yellow);
-  }
-  .action-panel .btn:last-child:hover {
-    background: var(--clr-red);
-  }
+
+
 
   #util-filename {
     max-width: 280px;

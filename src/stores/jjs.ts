@@ -9,7 +9,7 @@ import {
   IRnsHandler,
   TWalletExtensionNames,
   TSharedRootMetaDataMap,
-  IFileMetaData, IStorageStatus, IFolderMetaData
+  IFileMetaData, IStorageStatus, IFolderMetaData, IDeleteTargetOptions
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
@@ -158,6 +158,8 @@ export const useJackalStore = defineStore('jackal', () => {
     await toast.promise(storage.value?.downloadFile(meta.location, { progress: 0, chunks: [] }), {pending: "Downloading file...", error: "Could not download file", success: "Downloaded file!"})
   }
 
+
+
   return {
     init,
     upgradeStorageHandler,
@@ -174,6 +176,6 @@ export const useJackalStore = defineStore('jackal', () => {
     storagePlanStatus,
     availableWallets,
     currDir,
-    downloadFile
+    downloadFile,
   }
 })

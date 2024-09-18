@@ -1,5 +1,7 @@
 <template>
+  <Popup></Popup>
   <div class="main">
+
     <div class="left">
       <FileTree />
     </div>
@@ -37,6 +39,7 @@
   import { onMounted } from 'vue'
   import { toast } from 'vue3-toastify'
   import router from '@/router'
+  import Popup from '@/components/MainDashComponents/Popup.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
