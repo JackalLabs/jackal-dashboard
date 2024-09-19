@@ -90,6 +90,8 @@ export const useJackalStore = defineStore('jackal', () => {
         console.warn(err)
       }
 
+
+
       // try {
       //   await storage.value.convert()
       // } catch (error: any) {
@@ -118,7 +120,19 @@ export const useJackalStore = defineStore('jackal', () => {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
     }
-    await storage.value.loadDirectory(currDir.value)
+
+
+    if (currDir.value == "Home") {
+      try {
+        await storage.value.loadDirectory(currDir.value)
+      } catch (e) {
+        await storage.value.initStorage()
+        await storage.value.loadDirectory(currDir.value)
+      }
+
+    } else {
+      await storage.value.loadDirectory(currDir.value)
+    }
     console.log('buildChildren...')
     childFolders.value = storage.value.listChildFolderMetas()
     childFiles.value = storage.value.listChildFileMetas()

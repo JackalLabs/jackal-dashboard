@@ -47,18 +47,24 @@
   const jackal = useJackalStore()
 
   const stage = computed(() => {
-    switch (true) {
-      case !jackal.ready.wallet:
-        return 'wallet'
-      case jackal.ready.existingKey:
-        return 'welcome'
-      case !jackal.ready.storage:
-        return 'purchase'
-      case !jackal.ready.createdKey:
-        return 'create'
-      default:
-        return ''
+
+    if (!jackal.ready.wallet) {
+      return 'wallet'
     }
+
+    if (jackal.ready.existingKey) {
+      return 'welcome'
+    }
+
+    if (!jackal.ready.storage) {
+      return 'purchase'
+    }
+
+    if (!jackal.ready.createdKey) {
+      return 'create'
+    }
+
+    return ''
   })
 </script>
 
