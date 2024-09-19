@@ -1,7 +1,7 @@
 <template>
   <svg
-    width="50"
-    height="31"
+    width="45"
+    height="auto"
     viewBox="0 0 50 31"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"

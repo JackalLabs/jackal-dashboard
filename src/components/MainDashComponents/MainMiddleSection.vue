@@ -35,13 +35,13 @@
       </div>
       <hr />
 
-<!--      <button @click="testFunction">REFRESH FILE LIST</button>-->
-<!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
-<!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
+      <!--      <button @click="testFunction">REFRESH FILE LIST</button>-->
+      <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
+      <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
       <div class="scrollable">
-        <template v-for="(folder, ) of jackal.childFolders" :key="index">
-          <SingleFolder :info=folder />
+        <template v-for="folder of jackal.childFolders" :key="index">
+          <SingleFolder :info="folder" />
         </template>
 
         <div class="files-area">
@@ -50,7 +50,8 @@
               :meta="fileMeta"
               @click="userSingleClick(fileMeta, index)"
               @dblclick="userDoubleClick(fileMeta, index)"
-             is-line/>
+              is-line
+            />
           </template>
         </div>
       </div>
@@ -195,7 +196,6 @@
     }
 
     local.modalOpen = 2
-
   }
 
   // Single Click to select and view info
@@ -203,12 +203,12 @@
   function userSingleClick(value: IFileMetaData, index: number) {
     local.userSelected = value
 
-    console.log("thumbnail: ", value.thumbnail)
+    console.log('thumbnail: ', value.thumbnail)
 
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
     if (!selected) {
-      toast("failed to select file")
+      toast('failed to select file')
       return
     }
     selected.className = 'single-file single-file-active'
@@ -226,7 +226,7 @@
     const selected = filesArea?.[index]
 
     if (!selected) {
-      throw new Error ("failed to select file")
+      throw new Error('failed to select file')
     }
 
     if (!jackal.storage) {
@@ -313,7 +313,6 @@
   }
 
   .main-middle .files-n-folders {
-
     flex-grow: 1;
     min-height: 0;
 
@@ -321,7 +320,6 @@
     flex-direction: column;
 
     padding: 0 2rem;
-
   }
 
   .files-area {
