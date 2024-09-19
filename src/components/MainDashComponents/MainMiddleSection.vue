@@ -23,7 +23,10 @@
       </div>
       <div class="right">
         <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
-        <AppsIcon class="clickable" />
+        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(--clr-off-cream-dark)' : 'var(--clr-cream)' }" class="clickable" @click="local.toggleApps"/>
+        <div v-if="local.appVisibility" id="app-drawer">
+
+        </div>
       </div>
     </div>
 
@@ -354,5 +357,13 @@
 
   .scrollable {
     overflow-y: scroll;
+  }
+
+  #app-drawer {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    top: 72px;
+    background-color: var(--clr-off-cream-dark);
   }
 </style>

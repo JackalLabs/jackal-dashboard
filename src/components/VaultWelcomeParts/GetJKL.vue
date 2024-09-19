@@ -18,13 +18,12 @@
         />
       </div>
     </div>
-    <ThinDark />
+<!--    <ThinDark />-->
+    <div class="pattern" background="backgroundImg"></div>
   </div>
 </template>
 
-<script setup lang="ts">
-  import ThinDark from '@/assets/svg/Tiles/ThinDark.vue'
-</script>
+
 
 <style lang="scss">
   .invert {
@@ -34,8 +33,11 @@
   }
 
   .get-jkl {
-    display: grid;
-    grid-template-columns: 3fr 1fr;
+    display: flex;
+    flex-direction: row;
+
+    width: 60vw;
+    max-width: 1200px;
   }
 
   .get-jkl h1,
@@ -49,24 +51,32 @@
     flex-direction: column;
     // align-items: center;
     gap: 1rem;
-    padding: 1rem 3rem;
-    padding-top: 3rem;
+    padding: 0 3rem;
   }
 
   .swap {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    padding-top: 5rem;
+    max-width: 640px;
   }
   .iframe-wrapper {
     position: relative;
-    height: 620px;
+    height: 520px;
     width: 420px;
     overflow: hidden;
-    margin: 0 auto;
+    margin-left: 5rem;
+    margin-top: 3rem;
   }
   iframe {
     width: 100%;
     height: 100%;
+  }
+
+  .pattern {
+    background: url('@/assets/svg/Tiles/ThinDark.svg');
+    flex-grow: 1;
+    display: inline-flex;
+    width: 200px;
   }
 </style>

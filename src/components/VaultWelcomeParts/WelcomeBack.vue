@@ -7,7 +7,7 @@
         code, there are no human emotions here. Jackal can’t “miss” anything. -
         anyways... welcome back!
       </p>
-      <button class="yellow-btn" @click="unlock">Unlock vault</button>
+      <button style="max-width: 400px;" class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
   </div>
   <WalletInfoBottom />
@@ -49,14 +49,4 @@
     word-break: break-word;
   }
 
-  .yellow-btn {
-    background-color: var(--clr-highlight-active);
-    padding: 1rem 5rem;
-    margin: 3rem 0;
-  }
-
-  .yellow-btn:hover {
-    color: var(--clr-cream);
-    background-color: var(--clr-off-black);
-  }
 </style>

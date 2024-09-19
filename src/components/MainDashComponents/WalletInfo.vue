@@ -19,7 +19,7 @@
         <p>{{ jklBalance }}</p>
         <span>${{ (Number(jklBalance) * jklPrice).toFixed(2) }} USD</span>
       </div>
-      <div class="btn">Get JKL</div>
+      <div class="btn" @click="getJKL">Get JKL</div>
     </div>
     <div class="each">
       <div class="text-wrapper">
@@ -42,6 +42,7 @@
   import ExternalLinkIcon from '../../assets/svg/vault-icons/ExternalLinkIcon.vue'
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
   import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
+  import router from '@/router'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -52,6 +53,10 @@
   const gbUsed = ref<any>()
   const gbAvailable = ref<any>()
   const timeLeft = ref<any>()
+
+  function getJKL() {
+    router.push("/plans")
+  }
 
   async function formatJklAmount(): Promise<void> {
     if (!jackal.client) {

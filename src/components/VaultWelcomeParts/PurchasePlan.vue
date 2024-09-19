@@ -1,28 +1,22 @@
 <template>
   <div class="purchase-plan">
     <div class="top">
-      <h1>Purchase a storage plan</h1>
+      <h1>Purchase a storage plan.</h1>
       <div class="summary">
         <p>
           To get started using Jackal Vault you will need to purchase a storage
-          plan.
-        </p>
-        <p>Storage plans can be purchased with JKL.</p>
-        <p>
-          You can purchase storage plans up to 25,620,477,900,000,000 years into
-          the future.
-        </p>
-        <p>You’ll probably be dead by then!</p>
+          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000 years into
+          the future. You’ll probably be dead by then!</p>
       </div>
 
-      <form>
+      <form @submit.prevent="purchase" id="buy-form">
         <div class="form-group">
           <label for="subscription-years">Years</label>
           <input id="subscription-years" v-model="inputYear" type="number" />
         </div>
         <div class="form-group">
           <label for="subscription-space">Terabytes</label>
-          <input id="subscription-space" v-model="inputTb" type="number" />
+          <input id="subscription-space" v-model="inputTb" type="number" step="0.1"/>
         </div>
         <hr />
         <div class="form-group">
@@ -32,13 +26,12 @@
           </h2>
         </div>
         <span>${{ storageAsUsd(inputYear, inputTb) }}</span>
-        <div class="button-bar">
-          <button class="yellow-btn" @click="purchase">Purchase</button>
-        </div>
+        <input type="submit" class="yellow-btn" value="Purchase"></input>
+
       </form>
     </div>
-    <WalletInfoBottom />
   </div>
+  <WalletInfoBottom />
 </template>
 
 <script setup lang="ts">
@@ -53,8 +46,8 @@
   const router = useRouter()
   const route = useRoute()
 
-  const inputYear = ref<number>(5)
-  const inputTb = ref<number>(10)
+  const inputYear = ref<number>(3)
+  const inputTb = ref<number>(2)
   const jklPrice = ref<number>(0)
 
   async function purchase() {
@@ -94,20 +87,26 @@
 <style lang="scss">
   .purchase-plan {
     height: 85vh;
-    margin: 0rem;
-    margin-right: 2rem;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-left: 3rem;
+    padding-right: 3rem;
     justify-content: space-between;
   }
   .purchase-plan .top {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-    gap: 10px;
+    flex-grow: 1;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  #buy-form {
+    width: 60%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 5rem;
   }
 
   .purchase-plan form {
@@ -137,9 +136,12 @@
   }
 
   .purchase-plan input {
+    border: none;
+  }
+
+  .purchase-plan input[type=number] {
     font-size: 1.8rem;
     width: 120px;
-    border: none;
     background: #c6c5ad;
   }
 
@@ -155,4 +157,10 @@
     color: #6b6b6b;
     font-size: 18px;
   }
+
+  .invert {
+    background-color: var(--clr-box-bg);
+    color: var(--clr-text-offset);
+  }
+
 </style>
