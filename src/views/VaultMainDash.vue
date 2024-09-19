@@ -13,7 +13,6 @@
     <template v-else>
       <div class="mid" :class="{ dropzone: local.dragAndDrop }">
         <MainMiddleSection />
-        <ThinLight class="thin-light" />
       </div>
       <div class="right">
         <UtilityColumn />

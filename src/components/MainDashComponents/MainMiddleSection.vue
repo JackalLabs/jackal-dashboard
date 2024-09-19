@@ -38,11 +38,29 @@
       </div>
       <hr />
 
+      <template v-if="jackal.childFiles.length == 0">
+        <!-- Empty Folder -->
+        <div class="empty-folder">
+          <UploadIcon class="btn" />
+          <p>
+            Drag & drop files here to upload
+            <center>
+              <br />
+              or
+            </center>
+          </p>
+
+          <div class="yellow-btn" @click="triggerPicker">
+            Browse for files to upload
+          </div>
+        </div>
+      </template>
+
       <!--      <button @click="testFunction">REFRESH FILE LIST</button>-->
       <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <div class="scrollable">
+      <div class="scrollable" v-if="jackal.childFiles.length > 0">
         <template v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="index">
           <SingleFolder :info="folder" />
         </template>
@@ -57,26 +75,12 @@
             />
           </template>
         </div>
+
+        <div id="pattern"></div>
       </div>
     </div>
 
-    <template v-if="jackal.childFiles.length == 0">
-      <!-- Empty Folder -->
-      <div class="empty-folder">
-        <UploadIcon class="btn" />
-        <p>
-          Drag & drop files here to upload
-          <center>
-            <br />
-            or
-          </center>
-        </p>
 
-        <div class="yellow-btn" @click="triggerPicker">
-          Browse for files to upload
-        </div>
-      </div>
-    </template>
   </div>
 </template>
 
@@ -126,7 +130,7 @@
     await jackal.storage.queuePrivate(uploadTheseFiles)
 
     try {
-      await jackal.storage.processAllQueues({ monitorTimeout: 10 })
+      await jackal.storage.processAllQueues({ monitorTimeout: 90 })
       await jackal.buildChildren()
       toast.success('Uploaded!')
       toast.remove(loading)
@@ -281,10 +285,11 @@
     display: flex;
     flex-direction: column;
     max-height: 100vh;
+    height: 100%;
   }
 
   .main-middle .top {
-    padding: 2rem;
+    padding: 2rem 2rem 2rem 6rem;
     display: grid;
     grid-template-columns: 3fr 1fr;
   }
@@ -322,11 +327,18 @@
     display: flex;
     flex-direction: column;
 
-    padding: 0 2rem;
+    height: 100%;
+
+    padding: 0 0;
+  }
+
+  .files-n-folders > .info-line, .files-n-folders > .scrollable > .files-area, .files-n-folders > .scrollable > .single-folder {
+    margin-left: 6rem;
+    margin-right: 6rem;
   }
 
   .files-area {
-    padding-bottom: 4rem;
+    margin-bottom: 1rem;
   }
 
   .main-middle .files-n-folders .info-line {
@@ -337,7 +349,7 @@
     font-weight: bold;
   }
   .main-middle .files-n-folders hr {
-    width: 100%;
+    width: calc(100% - 12rem);
     height: 2px;
     background: var(--clr-off-black);
     border: none;
@@ -349,6 +361,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
+    flex-grow: 1;
   }
   .main-middle .empty-folder svg {
     width: 50px;
@@ -356,7 +369,10 @@
   }
 
   .scrollable {
+    display: flex;
+    flex-direction: column;
     overflow-y: scroll;
+    height: 100%;
   }
 
   #app-drawer {
@@ -365,5 +381,12 @@
     height: 200px;
     top: 72px;
     background-color: var(--clr-off-cream-dark);
+  }
+
+  #pattern {
+    margin-top: auto;
+    height: 180px;
+    min-height: 180px;
+    background: url('@/assets/svg/Tiles/ThinLight.svg');
   }
 </style>

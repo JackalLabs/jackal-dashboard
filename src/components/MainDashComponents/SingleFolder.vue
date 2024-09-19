@@ -24,13 +24,12 @@
     console.log(props.info)
     const path = `${jackal.currDir}/${props.info.whoAmI}`
 
-    await toast.promise(jackal.storage.loadDirectory(path), {
+    jackal.currDir = path
+    await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${path}`,
-      pending: `Loading ${props.info}`
+      pending: `Loading ${props.info.whoAmI}`
     })
 
-    jackal.currDir = path
-    await jackal.buildChildren()
   }
 </script>
 
