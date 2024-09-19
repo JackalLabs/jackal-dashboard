@@ -8,6 +8,11 @@ const routes: Array<RouteRecordRaw> = [
     beforeEnter: [checkVaultIsUnlocked]
   },
   {
+    path: '/plans',
+    name: 'Plans',
+    component: () => import('@/views/PurchaseDash.vue'),
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'Welcome',
     component: () => import('@/views/VaultWelcomeDash.vue')

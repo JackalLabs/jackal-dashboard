@@ -21,10 +21,14 @@ export const useLocalStore = defineStore('local', () => {
   }
 
   //
-  const walletInfoVisibility = ref()
-  walletInfoVisibility.value = false
+  const walletInfoVisibility = ref(false)
   function toggleWalletInfo(): void {
     walletInfoVisibility.value = !walletInfoVisibility.value
+  }
+
+  const appVisibility = ref(false)
+  function toggleApps(): void {
+    appVisibility.value = !appVisibility.value
   }
 
   const modalOpen = ref(0)
@@ -47,7 +51,9 @@ export const useLocalStore = defineStore('local', () => {
     readSelectedWallet,
     saveSelectedWallet,
     walletInfoVisibility,
+    appVisibility,
     toggleWalletInfo,
+    toggleApps,
     dragAndDrop,
     userSelected,
     modalOpen,
