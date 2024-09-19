@@ -1,10 +1,35 @@
 <template>
   <div class="utility">
     <div v-if="!local.userSelected" class="wrapper">
-      <div>
-        <p>Nothing Selected</p>
+      <div class="top">
+        <div class="thumbnail-holder">
+<!--          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />-->
+        </div>
+        <p id="util-filename">Nothing Selected</p>
+        <p>Select file for info</p>
       </div>
-      <DisabledActionButtons />
+      <div class="action-panel">
+        <div class="btn" @click="download" disabled>
+          Download
+          <DownloadIcon />
+        </div>
+        <div class="btn" @click="share" disabled>
+          Share
+          <ShareIcon />
+        </div>
+        <div class="btn" @click="rename" disabled>
+          Rename
+          <RenameIcon />
+        </div>
+        <div class="btn" @click="organize" disabled>
+          Organize
+          <OrganizeIcon />
+        </div>
+        <div class="btn red-btn" @click="deleteFile" disabled>
+          Delete
+          <DeleteIcon />
+        </div>
+      </div>
     </div>
 
     <div v-else class="wrapper">
@@ -14,8 +39,8 @@
         <p>Estimated folder size: 163.62 GB</p>
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
-        <div v-if="local.userSelected">
-          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />
+        <div class="thumbnail-holder">
+          <img v-if="local.userSelected" style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />
         </div>
         <p id="util-filename">{{ local.userSelected?.fileMeta.name }}</p>
         <p>File size: {{ bytesString(local.userSelected?.fileMeta.size) }}</p>
@@ -169,5 +194,12 @@
     max-width: 280px;
     word-wrap: break-word;
     text-align: center;
+  }
+
+  .thumbnail-holder {
+    min-height: 256px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 </style>
