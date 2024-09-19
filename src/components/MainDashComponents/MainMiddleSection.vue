@@ -35,21 +35,24 @@
       </div>
       <hr />
 
-      <button @click="testFunction">REFRESH FILE LIST</button>
-      <p>Folder Counter: {{ jackal.childFolders.length }}</p>
-      <p>File Counter: {{ jackal.childFiles.length }}</p>
+<!--      <button @click="testFunction">REFRESH FILE LIST</button>-->
+<!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
+<!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <template v-for="(folder, index) of jackal.childFolders" :key="index">
-        <SingleFolder :info="folder" />
-      </template>
-
-      <div class="files-area">
-        <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
-          <SingleFile
-            :meta="fileMeta"
-            @click="userSingleClick(fileMeta, index)"
-          />
+      <div class="scrollable">
+        <template v-for="(folder, ) of jackal.childFolders" :key="index">
+          <SingleFolder :info=folder />
         </template>
+
+        <div class="files-area">
+          <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
+            <SingleFile
+              :meta="fileMeta"
+              @click="userSingleClick(fileMeta, index)"
+              @dblclick="userDoubleClick(fileMeta, index)"
+             is-line/>
+          </template>
+        </div>
       </div>
     </div>
 
@@ -85,6 +88,7 @@
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -189,36 +193,69 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const name = (prompt('Enter New Folder Name') as string) || ''
-    if (!name) {
-      toast.error('Folder Creation Cancelled')
-      return
-    }
 
-    const loading = toast.loading('Creating Folder ' + name)
-    await jackal.storage.createFolders(name).catch((err) => {
-      console.error(err)
-      toast.error('Failed to create folder')
-      toast.remove(loading)
-    })
-    await jackal.buildChildren()
-    toast.success('Folder Created')
-    toast.remove(loading)
+    local.modalOpen = 2
+
   }
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  function userSingleClick(value: any, index: number) {
+  function userSingleClick(value: IFileMetaData, index: number) {
     local.userSelected = value
+
+    console.log("thumbnail: ", value.thumbnail)
 
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
+    if (!selected) {
+      toast("failed to select file")
+      return
+    }
     selected.className = 'single-file single-file-active'
     for (const each of filesArea) {
       if (each != selected) {
         each.className = 'single-file'
       }
     }
+  }
+
+  async function userDoubleClick(value: IFileMetaData, index: number) {
+    local.userSelected = value
+
+    const filesArea = document.querySelector('.files-area')?.children
+    const selected = filesArea?.[index]
+
+    if (!selected) {
+      throw new Error ("failed to select file")
+    }
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    selected.className = 'single-file single-file-active'
+    for (const each of filesArea) {
+      if (each != selected) {
+        each.className = 'single-file'
+      }
+    }
+
+    const ulid = local.userSelected.ulid
+    const file: File = await toast.promise(
+      jackal.storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
+
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
   }
 
   function clickEmptyArea(e: PointerEvent) {
@@ -237,6 +274,12 @@
 </script>
 
 <style lang="scss">
+  .main-middle {
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+  }
+
   .main-middle .top {
     padding: 2rem;
     display: grid;
@@ -270,9 +313,19 @@
   }
 
   .main-middle .files-n-folders {
-    margin: 2rem auto;
+
+    flex-grow: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
     padding: 0 2rem;
-    max-width: 1000px;
+
+  }
+
+  .files-area {
+    padding-bottom: 4rem;
   }
 
   .main-middle .files-n-folders .info-line {
@@ -299,5 +352,9 @@
   .main-middle .empty-folder svg {
     width: 50px;
     height: 50px;
+  }
+
+  .scrollable {
+    overflow-y: scroll;
   }
 </style>

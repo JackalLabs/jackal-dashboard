@@ -3,3 +3,13 @@
     padding: 1rem 5rem;
     cursor: pointer;
   }
+
+.btn:hover {
+  cursor: pointer;
+  background: var(--clr-yellow) !important;
+}
+
+.red-btn:hover {
+  background: var(--clr-red) !important;
+}
+

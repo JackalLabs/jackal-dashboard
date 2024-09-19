@@ -1,5 +1,7 @@
 <template>
+  <Popup></Popup>
   <div class="main">
+
     <div class="left">
       <FileTree />
     </div>
@@ -36,12 +38,19 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
   import { toast } from 'vue3-toastify'
+  import router from '@/router'
+  import Popup from '@/components/MainDashComponents/Popup.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
   onMounted(() => {
     console.log('onMounted...')
+    console.log(jackal.ready.signer)
+    if (!jackal.ready.signer) {
+      router.push({path : "/"})
+      return
+    }
 
     getFilesFolders()
 

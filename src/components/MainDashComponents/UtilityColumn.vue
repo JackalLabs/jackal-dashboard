@@ -3,7 +3,6 @@
     <div v-if="!local.userSelected" class="wrapper">
       <div>
         <p>Nothing Selected</p>
-        <p>File size: --</p>
       </div>
       <DisabledActionButtons />
     </div>
@@ -15,11 +14,11 @@
         <p>Estimated folder size: 163.62 GB</p>
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
-        <div>
-          <p>[Preview IMG]</p>
+        <div v-if="local.userSelected">
+          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />
         </div>
-        <p>{{ local.userSelected.fileMeta.name }}</p>
-        <p>File size: {{ local.userSelected.fileMeta.size }}</p>
+        <p id="util-filename">{{ local.userSelected?.fileMeta.name }}</p>
+        <p>File size: {{ bytesString(local.userSelected?.fileMeta.size) }}</p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -38,7 +37,7 @@
           Organize
           <OrganizeIcon />
         </div>
-        <div class="btn" @click="delete">
+        <div class="btn red-btn" @click="deleteFile">
           Delete
           <DeleteIcon />
         </div>
@@ -55,11 +54,74 @@
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
-  import { useLocalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
+  import { bytesString } from '@/helpers/util.ts'
 
+  const jackal = useJackalStore()
   const local = useLocalStore()
 
   let somethingSelected = 'file'
+
+  function getThumbnail() {
+    if (!local.userSelected) {
+      return ""
+    }
+
+    return local.userSelected.thumbnail
+  }
+
+  async function download() {
+    if (!local.userSelected) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const ulid = local.userSelected.ulid
+    const file: File = await toast.promise(
+      jackal.storage?.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
+
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
+  }
+
+  async function deleteFile() {
+    if (!local.userSelected) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 1
+
+  }
+
+  async function rename() {
+    if (!local.userSelected) {
+      toast('Can\'t rename "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 3
+
+  }
 </script>
 
 <style lang="scss">
@@ -101,11 +163,12 @@
     font-size: 1rem;
   }
 
-  .action-panel .btn:hover {
-    cursor: pointer;
-    background: var(--clr-yellow);
-  }
-  .action-panel .btn:last-child:hover {
-    background: var(--clr-red);
+
+
+
+  #util-filename {
+    max-width: 280px;
+    word-wrap: break-word;
+    text-align: center;
   }
 </style>

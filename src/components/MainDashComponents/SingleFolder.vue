@@ -1,18 +1,34 @@
 <template>
-  <div class="single-folder">
+  <div class="single-folder" @click="openFolder">
     <FolderIcon />
-    <p>{{ props.info }}</p>
-    <!-- <p>{{ props.info.info.lastModified }}</p>
-    <p>{{ props.info.info.size }}</p> -->
+    <p>{{ props.info.whoAmI }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
   import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
+  import { toast } from 'vue3-toastify'
+  import { useJackalStore } from '@/stores'
+  import { IFolderMetaData } from '@jackallabs/jackal.js'
+
+  const jackal = useJackalStore()
 
   const props = defineProps<{
-    info: String
+    info: IFolderMetaData
   }>()
+
+  async function openFolder() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const path = `${jackal.currDir}/${props.info}`
+
+    await toast.promise(jackal.storage.loadDirectory(path), {
+      error: `Can't load ${path}`,
+      pending: `Loading ${props.info}`
+    })
+    await jackal.buildChildren()
+  }
 </script>
 
 <style lang="scss">

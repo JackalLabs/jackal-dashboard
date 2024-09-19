@@ -1,0 +1,219 @@
+<template>
+  <div v-if="(local.modalOpen > 0)" class="modal-background">
+    <div class="modal">
+      <button id="closebtn" @click="close"><XIcon /></button>
+
+      <div>
+        <div id="modal-delete" v-if="local.modalOpen == 1">
+          <DeleteIcon id="delete-icon"/>
+          <p>Are you sure you want to delete <span class="bold">{{ local.userSelected?.fileMeta.name }}</span>?</p>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="confirmDelete" class="btn red-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 2">
+          <input v-model="nameInput" placeholder="Folder Name">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="addFolder" class="btn">Create Folder</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 3">
+          <input v-model="nameInput" placeholder="New Name">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="renameFile" class="btn">Rename</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { useJackalStore, useLocalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
+  import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
+  import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
+  import { ref } from 'vue'
+
+  const local = useLocalStore()
+  const jackal = useJackalStore()
+
+  const nameInput = ref("")
+
+  function close() {
+    console.log("closing modal")
+    nameInput.value = ""
+    local.closeModal()
+  }
+
+  async function addFolder() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = nameInput.value
+    close()
+
+    const loading = toast.loading('Creating Folder: ' + n)
+    await jackal.storage.createFolders({names: n}).catch((err) => {
+      console.error(err)
+      toast.error('Failed to create folder')
+      toast.remove(loading)
+    })
+    await jackal.buildChildren()
+    toast.success('Folder Created')
+    toast.remove(loading)
+
+  }
+
+  async function renameFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = nameInput.value
+    close()
+
+    const loading = toast.loading('Renaming File: ' + n)
+    await jackal.storage.createFolders({names: n}).catch((err) => {
+      console.error(err)
+      toast.error('Failed to rename file')
+      toast.remove(loading)
+    })
+    await jackal.buildChildren()
+    toast.success('File Renamed')
+    toast.remove(loading)
+
+  }
+
+  async function confirmDelete() {
+    close()
+    if (!local.userSelected) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const ulid = local.userSelected.fileMeta.name
+    await toast.promise(
+      jackal.storage?.deleteTargets({targets: ulid}),
+      {
+        pending: 'Deleting file...',
+        error: 'Could not delete file',
+        success: 'Deleted file!'
+      }
+    )
+  }
+</script>
+
+<style lang="scss">
+  .modal {
+    min-width: 582px;
+    min-height: 140px;
+    max-height: 60vh;
+    max-width: 30vw;
+    background-color: var(--clr-off-black);
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    text-align: center;
+    color: var(--clr-cream);
+
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .modal-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+  }
+
+  #modal-delete {
+   display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .modal-input {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 80%;
+
+    gap: 1.5rem;
+  }
+
+  input {
+    width: 100%;
+    height: 1.5rem;
+    padding: 0.5rem;
+    background-color: var(--clr-off-cream-dark);
+    border: none;
+  }
+
+  #closebtn {
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    height: 24px;
+    padding: 4px;
+
+  }
+
+  #closebtn > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  #closebtn > svg > path {
+    fill: var(--clr-off-black);
+  }
+
+  #delete-icon {
+    width: 92px;
+    height: 92px;
+  }
+
+  #delete-icon > path {
+    fill: var(--clr-cream);
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  .buttons > button {
+    width: 132px;
+    padding: 10px;
+    background: var(--clr-cream);
+    font-size: 1rem;
+  }
+
+
+</style>
