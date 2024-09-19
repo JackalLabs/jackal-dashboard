@@ -5,14 +5,8 @@
       <div class="summary">
         <p>
           To get started using Jackal Vault you will need to purchase a storage
-          plan.
-        </p>
-        <p>Storage plans can be purchased with JKL.</p>
-        <p>
-          You can purchase storage plans up to 25,620,477,900,000,000 years into
-          the future.
-        </p>
-        <p>You’ll probably be dead by then!</p>
+          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000 years into
+          the future. You’ll probably be dead by then!</p>
       </div>
 
       <form id="buy-form">
