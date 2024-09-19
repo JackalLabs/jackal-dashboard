@@ -25,15 +25,15 @@
           Download
           <DownloadIcon />
         </div>
-        <div class="btn" @click="share">
+        <div class="btn" @click="share" disabled>
           Share
           <ShareIcon />
         </div>
-        <div class="btn" @click="rename">
+        <div class="btn" @click="rename" disabled>
           Rename
           <RenameIcon />
         </div>
-        <div class="btn" @click="organize">
+        <div class="btn" @click="organize" disabled>
           Organize
           <OrganizeIcon />
         </div>
@@ -132,9 +132,10 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 1rem;
+    overflow-y: scroll;
   }
   .utility .wrapper {
-    height: 80vh;
+    height: min-content;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -151,6 +152,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    padding-bottom: 3rem;
   }
   .action-panel .btn {
     display: flex;
@@ -162,9 +164,6 @@
     background: var(--clr-cream);
     font-size: 1rem;
   }
-
-
-
 
   #util-filename {
     max-width: 280px;

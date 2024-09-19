@@ -4,12 +4,23 @@
     cursor: pointer;
   }
 
-.btn:hover {
+.btn {
+  -webkit-user-select: none; /* Safari */
+  -ms-user-select: none; /* IE 10 and IE 11 */
+  user-select: none; /* Standard syntax */
+}
+
+.btn:hover:not([disabled]) {
   cursor: pointer;
   background: var(--clr-yellow) !important;
 }
 
-.red-btn:hover {
+.red-btn:hover:not([disabled]) {
   background: var(--clr-red) !important;
+}
+
+.btn[disabled] {
+  opacity: 40%;
+  cursor: default;
 }
 

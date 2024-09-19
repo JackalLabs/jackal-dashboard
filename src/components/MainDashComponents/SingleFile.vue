@@ -43,6 +43,10 @@
   .single-file:hover,
   .single-file-active {
     cursor: pointer;
+    background: var(--clr-off-cream-dark);
+  }
+
+  .single-file-active {
     background: var(--clr-yellow);
   }
 

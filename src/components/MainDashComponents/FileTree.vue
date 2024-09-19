@@ -4,7 +4,7 @@
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
-      <FileTreeFolder :path="`Home`" />
+      <FileTreeFolder :path="`Home`" :name="`Home`" />
 
       <div class="each-row"><SharedWithMeIcon />Shared with me</div>
       <div class="each-row"><TrashIcon />Trash</div>
