@@ -67,11 +67,6 @@
     }
     console.log(props.path)
 
-    await toast.promise(jackal.storage.loadDirectory(props.path), {
-      error: `Can't load ${props.path}`,
-      pending: `Loading ${props.name}`
-    })
-
     jackal.currDir = props.path
     await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${props.path}`,

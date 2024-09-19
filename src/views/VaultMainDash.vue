@@ -58,28 +58,20 @@
   })
 
   async function getFilesFolders() {
-    const loading = toast.loading('Entering the Vault, please hold...')
-    try {
-      await jackal.buildChildren()
-      console.log(jackal.childFiles)
-      toast.remove(loading)
-    } catch (err: any) {
-      console.error(err)
-      toast.remove(loading)
-      toast.error('Failed to load Files and Folders')
-    }
+      await toast.promise(jackal.buildChildren(), {
+        pending: 'Entering the Vault, please hold...',
+        error: 'Failed to load Files and Folders'
+      })
   }
 
   async function loadProviderPool() {
-    const loading = toast.loading('Loading Provider Pool...')
-    try {
-      await jackal.storage?.loadProviderPool()
-      toast.remove(loading)
-    } catch (err: any) {
-      console.error(err)
-      toast.remove(loading)
-      toast.error('Failed to load provider pool')
+    if (!jackal.storage){
+      return
     }
+    await toast.promise(jackal.storage.loadProviderPool(), {
+      pending: 'Loading Provider Pool...',
+      error: 'Failed to load provider pool'
+    })
   }
 </script>
 

@@ -40,10 +40,10 @@
     gap: 10px;
     grid-template-columns: 1fr 5fr 2fr 2fr;
     align-items: center;
+    cursor: pointer;
   }
 
   .single-folder:hover {
-    cursor: pointer;
     background: var(--clr-off-cream-dark);
   }
 

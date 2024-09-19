@@ -48,7 +48,7 @@
       </template>
     </div>
 
-    <div class="bottom mb2">
+    <div class="bottom">
         <JackieWithKey id="jackal-key" />
         <div class="flex-down">
           <p id="website">jackalprotocol.com</p>
