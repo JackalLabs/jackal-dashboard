@@ -57,6 +57,8 @@
     flex-direction: column;
     justify-content: flex-start;
     overflow-y: scroll;
+    padding-top: 1rem;
+    padding-left: 1rem;
   }
   .file-tree .mid-section::-webkit-scrollbar {
     width: 0px;
@@ -78,5 +80,9 @@
     color: var(--clr-cream);
     font-size: 15px;
     margin: 4px auto;
+  }
+
+  .mid-section > div:last-child {
+    margin-bottom: 24px;
   }
 </style>

@@ -1,9 +1,11 @@
 <template>
   <div class="each-row" @click="toggleOpenClose">
     <template v-if="toggleOpen">
+      <ArrowOpen />
       <FolderOpenIcon />
     </template>
     <template v-else>
+      <ArrowClosed />
       <FolderCloseIcon />
     </template>
     {{ props.path }}
@@ -24,6 +26,8 @@
   import { useJackalStore } from '@/stores'
   import { ref } from 'vue'
   import { toast } from 'vue3-toastify'
+  import ArrowClosed from '@/assets/svg/vault-icons/ArrowClosed.vue'
+  import ArrowOpen from '@/assets/svg/vault-icons/ArrowOpen.vue'
 
   const jackal = useJackalStore()
 
@@ -62,8 +66,6 @@
 
 <style lang="scss">
   .file-tree .each-row {
-    margin: 0.5rem 1rem;
-    padding: 5px 10px;
     display: flex;
     justify-content: flex-start;
     align-items: center;
