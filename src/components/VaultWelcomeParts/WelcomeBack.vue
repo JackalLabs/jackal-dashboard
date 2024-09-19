@@ -7,7 +7,7 @@
         code, there are no human emotions here. Jackal can’t “miss” anything. -
         anyways... welcome back!
       </p>
-      <button class="yellow-btn" @click="unlock">Unlock vault</button>
+      <button style="max-width: 400px;" class="yellow-btn" @click="unlock">Unlock vault</button>
     </div>
   </div>
   <WalletInfoBottom />
