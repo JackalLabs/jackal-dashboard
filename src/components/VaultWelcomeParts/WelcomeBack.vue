@@ -49,14 +49,4 @@
     word-break: break-word;
   }
 
-  .yellow-btn {
-    background-color: var(--clr-highlight-active);
-    padding: 1rem 5rem;
-    margin: 3rem 0;
-  }
-
-  .yellow-btn:hover {
-    color: var(--clr-cream);
-    background-color: var(--clr-off-black);
-  }
 </style>

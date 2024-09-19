@@ -150,12 +150,6 @@
     font-size: 2.5rem;
   }
 
-  .yellow-btn {
-    background-color: var(--clr-highlight-active);
-    padding: 1rem 5rem;
-    margin: 3rem 0;
-  }
-
   .focus-highlight {
     color: var(--clr-text-focus);
   }

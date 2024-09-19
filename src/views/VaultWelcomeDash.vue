@@ -21,6 +21,7 @@
     <div class="rest-welcome">
       <template v-if="stage === 'purchase'">
         <GetJKL />
+<!--        <DefaultRest />-->
       </template>
       <template v-else-if="stage === 'create'">
         <SmallRest />
@@ -131,10 +132,7 @@
   .top {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
     padding-top: 5rem;
-
   }
 
 </style>

@@ -4,6 +4,11 @@
     cursor: pointer;
   }
 
+.yellow-btn:hover {
+  color: var(--clr-cream);
+  background-color: var(--clr-off-black);
+}
+
 .btn:hover {
   cursor: pointer;
   background: var(--clr-yellow) !important;
