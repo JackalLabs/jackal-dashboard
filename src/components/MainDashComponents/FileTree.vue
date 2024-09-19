@@ -4,8 +4,8 @@
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
-      <div class="each-row"><FolderOpenIcon />Opened Folder</div>
-      <div class="each-row"><FolderCloseIcon />Closed Folder</div>
+      <FileTreeFolder :path="`Home`" :name="`Home`" />
+
       <div class="each-row"><SharedWithMeIcon />Shared with me</div>
       <div class="each-row"><TrashIcon />Trash</div>
     </div>
@@ -18,16 +18,13 @@
 </template>
 
 <script setup lang="ts">
+  import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import JackalVaultLogo from '../../assets/svg/JackalVaultLogo.vue'
   import TrashIcon from '@/assets/svg/vault-icons/TrashIcon.vue'
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
-  import FolderOpenIcon from '@/assets/svg/vault-icons/FolderOpenIcon.vue'
-  import FolderCloseIcon from '@/assets/svg/vault-icons/FolderCloseIcon.vue'
-
   import { useJackalStore } from '@/stores'
 
   const jackal = useJackalStore()
-
   const { gbUsed, gbAvailable, timeLeft } = await jackal.getStoragePlanInfo()
 </script>
 
@@ -54,6 +51,19 @@
     padding-bottom: 1vh;
   }
 
+  .file-tree .mid-section {
+    display: flex;
+    height: 70vh;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: scroll;
+    padding-top: 1rem;
+    padding-left: 1rem;
+  }
+  .file-tree .mid-section::-webkit-scrollbar {
+    width: 0px;
+  }
+
   .file-tree .bottom {
     height: 10vh;
     background-color: var(--clr-off-black);
@@ -62,6 +72,7 @@
     align-items: center;
     justify-content: center;
     padding: 5px 0;
+    z-index: 1;
   }
 
   .file-tree .bottom > p,
@@ -71,18 +82,7 @@
     margin: 4px auto;
   }
 
-  .file-tree .each-row {
-    margin: 0.5rem 1rem;
-    padding: 5px 10px;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-  }
-  .file-tree .each-row:hover {
-    background: var(--clr-yellow);
-    cursor: pointer;
-  }
-  .file-tree .each-row svg {
-    margin-right: 10px;
+  .mid-section > div:last-child {
+    margin-bottom: 24px;
   }
 </style>

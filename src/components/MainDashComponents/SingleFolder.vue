@@ -21,12 +21,15 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const path = `${jackal.currDir}/${props.info}`
+    console.log(props.info)
+    const path = `${jackal.currDir}/${props.info.whoAmI}`
 
     await toast.promise(jackal.storage.loadDirectory(path), {
       error: `Can't load ${path}`,
       pending: `Loading ${props.info}`
     })
+
+    jackal.currDir = path
     await jackal.buildChildren()
   }
 </script>
@@ -37,10 +40,12 @@
     gap: 10px;
     grid-template-columns: 1fr 5fr 2fr 2fr;
     align-items: center;
+    cursor: pointer;
   }
 
   .single-folder:hover {
-    cursor: pointer;
-    background: var(--clr-yellow);
+    background: var(--clr-off-cream-dark);
   }
+
+
 </style>

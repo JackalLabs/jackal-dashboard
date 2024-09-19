@@ -137,9 +137,9 @@ export const useJackalStore = defineStore('jackal', () => {
     const timeLeftInYears = timeLeftInDays / 365
 
     if (timeLeftInYears < 1) {
-      timeLeft = `${timeLeftInDays} Days`
+      timeLeft = `${timeLeftInDays} days`
     } else {
-      timeLeft = `${timeLeftInYears} Years`
+      timeLeft = `${timeLeftInYears} years`
     }
 
     return { gbUsed, gbAvailable, timeLeft }
