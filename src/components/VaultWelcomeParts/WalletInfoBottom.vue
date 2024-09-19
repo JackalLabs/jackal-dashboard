@@ -1,5 +1,5 @@
 <template>
-  <div class="bottom mb2">
+  <div class="bottom">
       <div class="wallet">
         <!-- not sure why this local.selectedWallet returns nil -->
         <!-- <template v-if="local.selectedWallet === 'keplr'"> -->

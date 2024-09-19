@@ -73,6 +73,7 @@
   import { ref } from 'vue'
   import CheckBox from '@/assets/svg/vault-icons/CheckBox.vue'
   import CheckMark from '@/assets/svg/vault-icons/CheckMark.vue'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
 
@@ -88,8 +89,16 @@
   }
 
   async function link() {
+    if (!jackal.storage) {
+      toast("Could not link key", {type: 'error'})
+      return
+    }
     try {
-      await jackal.storage?.registerPubKey()
+      await toast.promise(jackal.storage.registerPubKey(), {
+        pending: "Linking Public Key",
+        error: "Could not link key",
+        success: "Linked Public Key!"
+      })
       step.value++
     } catch (err) {
       //!todo
@@ -117,7 +126,6 @@
 
   .create-vault {
     height: 85vh;
-    margin: auto 0 auto 3rem;
 
     display: flex;
     flex-direction: column;
@@ -127,23 +135,35 @@
   .create-vault .top {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
     flex-grow: 1;
-    padding: 3rem;
+    padding-top: 5rem;
+    padding-left: 3rem;
     box-sizing: border-box;
   }
 
   .create-vault .top .steps {
     display: flex;
     justify-content: center;
-
-    padding: 3rem;
+    align-items: center;
     gap: 3rem;
+    height: 100%;
   }
 
   .create-vault .top .steps .nodule {
     width: 250px;
+    height: 30rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nodule > button {
+    margin-top: auto;
+    max-width: 80%;
+  }
+
+  .nodule > button:hover {
+    background-color: var(--clr-off-cream-dark);
+    color: var(--clr-off-black);
   }
 
   .create-vault .top .steps .nodule h2 {
@@ -155,7 +175,6 @@
   }
 
   #create-page-wallet {
-    margin-left: 3rem;
     margin-bottom: 3rem;
   }
 

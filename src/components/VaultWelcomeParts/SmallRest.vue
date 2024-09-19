@@ -1,16 +1,19 @@
 <template>
   <div class="small-rest">
-    <ThinDark class="pattern"/>
   </div>
 </template>
 
-<script setup lang="ts">
-  import ThinDark from '@/assets/svg/Tiles/ThinDark.vue'
-</script>
 
 <style lang="scss">
+
+
   .small-rest {
-    min-width: min-content;
+    background: url('@/assets/svg/Tiles/ThinDark.svg');
+    flex-grow: 1;
+    display: inline-flex;
+    min-width: 200px;
+    height: 100vh;
+    width: 100%;
   }
 
 </style>

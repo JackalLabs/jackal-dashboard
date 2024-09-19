@@ -9,14 +9,14 @@
           the future. You’ll probably be dead by then!</p>
       </div>
 
-      <form id="buy-form">
+      <form @submit.prevent="purchase" id="buy-form">
         <div class="form-group">
           <label for="subscription-years">Years</label>
           <input id="subscription-years" v-model="inputYear" type="number" />
         </div>
         <div class="form-group">
           <label for="subscription-space">Terabytes</label>
-          <input id="subscription-space" v-model="inputTb" type="number" />
+          <input id="subscription-space" v-model="inputTb" type="number" step="0.1"/>
         </div>
         <hr />
         <div class="form-group">
@@ -26,7 +26,7 @@
           </h2>
         </div>
         <span>${{ storageAsUsd(inputYear, inputTb) }}</span>
-        <button class="yellow-btn" @click="purchase">Purchase</button>
+        <input type="submit" class="yellow-btn" value="Purchase"></input>
 
       </form>
     </div>
@@ -46,8 +46,8 @@
   const router = useRouter()
   const route = useRoute()
 
-  const inputYear = ref<number>(5)
-  const inputTb = ref<number>(10)
+  const inputYear = ref<number>(3)
+  const inputTb = ref<number>(2)
   const jklPrice = ref<number>(0)
 
   async function purchase() {
@@ -136,9 +136,12 @@
   }
 
   .purchase-plan input {
+    border: none;
+  }
+
+  .purchase-plan input[type=number] {
     font-size: 1.8rem;
     width: 120px;
-    border: none;
     background: #c6c5ad;
   }
 
