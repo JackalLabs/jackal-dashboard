@@ -40,12 +40,12 @@
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
       <div class="scrollable">
-        <template v-for="folder of jackal.childFolders" :key="index">
+        <template v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="index">
           <SingleFolder :info="folder" />
         </template>
 
         <div class="files-area">
-          <template v-for="(fileMeta, index) of jackal.childFiles" :key="index">
+          <template v-for="(fileMeta, index) of [...jackal.childFiles].sort((a, b) => a.fileMeta.name > b.fileMeta.name ? 1 : -1)" :key="index">
             <SingleFile
               :meta="fileMeta"
               @click="userSingleClick(fileMeta, index)"

@@ -73,7 +73,11 @@
     })
 
     jackal.currDir = props.path
-    await jackal.buildChildren()
+    await toast.promise(jackal.buildChildren(), {
+      error: `Can't load ${props.path}`,
+      pending: `Building ${props.name}`
+    })
+
   }
 
   async function clickOnce() {
