@@ -9,8 +9,8 @@
         <span>{{ standardizeName(jackal.client.getJackalAddress()) }}</span>
       </div>
       <div class="btn-wrapper">
-        <CopyIcon />
-        <ExternalLinkIcon />
+        <CopyIcon @click="copyAddress"/>
+        <a :href="`https://ping.pub/jackal/account/${jackal.address}`" target="_blank"><ExternalLinkIcon /></a>
         <DisconnectIcon />
       </div>
     </div>
@@ -26,7 +26,7 @@
         <p>{{ gbUsed }} GB of {{ gbAvailable }} GB used</p>
         <span>Storage plan expires in {{ timeLeft }}</span>
       </div>
-      <div class="btn">Purchase Storage</div>
+      <div class="btn" @click="getJKL">Purchase Storage</div>
     </div>
     <ThinDarkHorizontal class="thin-dark" />
   </div>
@@ -43,6 +43,7 @@
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
   import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
   import router from '@/router'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -56,6 +57,11 @@
 
   function getJKL() {
     router.push("/plans")
+  }
+
+  function copyAddress() {
+    navigator.clipboard.writeText(jackal.address);
+    toast("Address copied")
   }
 
   async function formatJklAmount(): Promise<void> {
@@ -149,4 +155,9 @@
     z-index: 2;
     // width: 70vw;
   }
+
+  a {
+    margin: 0;
+  }
+
 </style>
