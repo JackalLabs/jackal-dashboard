@@ -37,7 +37,6 @@
     justify-content: space-between;
   }
   .file-tree .top {
-    max-width: 20vw;
     background-color: var(--clr-off-black);
     //padding: 20px;
     display: flex;

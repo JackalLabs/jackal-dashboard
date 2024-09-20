@@ -23,10 +23,8 @@
       </div>
       <div class="right">
         <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
-        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(--clr-off-cream-dark)' : 'var(--clr-cream)' }" class="clickable" @click="local.toggleApps"/>
-        <div v-if="local.appVisibility" id="app-drawer">
-
-        </div>
+<!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.toggleApps"/>-->
+<!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
       </div>
     </div>
 
