@@ -9,13 +9,6 @@
   </div>
 </template>
 
-<script lang="ts" setup>
-  import GetJKL from '@/components/VaultWelcomeParts/GetJKL.vue'
-  import PurchasePlan from '@/components/VaultWelcomeParts/PurchasePlan.vue'
-  import { useJackalStore } from '@/stores'
-
-  const jackal = useJackalStore()
-</script>
 
 <style lang="scss">
   .welcome {
@@ -42,9 +35,8 @@
 
   h1 {
     font-size: 3rem;
-    margin-bottom: 2rem;
-    margin-top: 0rem;
-    margin-bottom: 0rem;
+    margin-top: 0;
+    margin-bottom: 0;
   }
 
   .bottom {
@@ -87,3 +79,7 @@
 
 
 </style>
+<script setup lang="ts">
+  import PurchasePlan from '@/components/VaultWelcomeParts/PurchasePlan.vue'
+  import GetJKL from '@/components/VaultWelcomeParts/GetJKL.vue'
+</script>

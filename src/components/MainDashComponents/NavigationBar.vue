@@ -10,15 +10,6 @@
   import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
-
-  function buildName(index: string | number, name: string) {
-    console.log(index, name)
-    if (index == 0) {
-      return name
-    }
-    return `\\${name}`
-  }
-  
   function getItems() {
     const folderNames = jackal.currDir.split("/")
 

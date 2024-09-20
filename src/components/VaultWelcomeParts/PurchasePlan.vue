@@ -26,7 +26,7 @@
           </h2>
         </div>
         <span>${{ storageAsUsd(inputYear, inputTb) }}</span>
-        <input type="submit" class="yellow-btn" value="Purchase"></input>
+        <input type="submit" class="yellow-btn" value="Purchase" />
 
       </form>
     </div>
@@ -54,6 +54,7 @@
     const loading = toast.loading('Purchasing...')
 
     const { r } = route.query
+    console.log(r)
     const gb = inputTb.value * 1000
     const days = inputYear.value * 365
     jackal.ready.storage = false
@@ -61,12 +62,12 @@
       await jackal.storage?.purchaseStoragePlan({
         gb,
         days,
-        referrer: r
+        // referrer: r
       })
       jackal.ready.storage = true
       toast.remove(loading)
       toast.success('Purchase completed!')
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
       toast.remove(loading)
       toast.error(err.txResponse.rawLog)

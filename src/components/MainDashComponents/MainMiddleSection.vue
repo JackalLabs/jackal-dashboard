@@ -59,7 +59,7 @@
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
       <div class="scrollable" v-if="jackal.childFiles.length > 0">
-        <template v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="index">
+        <template v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="folder.whoAmI">
           <SingleFolder :info="folder" />
         </template>
 
@@ -92,7 +92,7 @@
   import SingleFolder from './SingleFolder.vue'
   import UploadIcon from '../../assets/svg/vault-icons/UploadIcon.vue'
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
-  import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
+  // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData } from '@jackallabs/jackal.js'
 
@@ -102,15 +102,6 @@
   const selectedFiles = ref<HTMLElement | null>(null)
 
   let uploadTheseFiles: Array<File> = []
-
-  async function testFunction() {
-    await jackal.buildChildren()
-    // const files = jackal.storage?.listChildFiles()
-    // const folders = jackal.storage?.listChildFolders()
-    // console.log(files)
-    // console.log(folders)
-    console.log(jackal.childFolders)
-  }
 
   function triggerPicker() {
     selectedFiles.value?.click()
@@ -263,11 +254,11 @@
     URL.revokeObjectURL(aTag.href)
   }
 
-  function clickEmptyArea(e: PointerEvent) {
+  function clickEmptyArea(e: MouseEvent) {
     const filesArea = document.querySelector('.files-area')
 
-    if (!filesArea?.contains(e.target)) {
-      local.userSelected = null
+    if (!filesArea?.contains(e.target as HTMLElement)) {
+      local.userSelected = undefined
       const children = document.querySelector('.files-area')?.children
       if (children) {
         for (const child of children) {

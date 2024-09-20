@@ -6,7 +6,7 @@
       <div>
         <div id="modal-delete" v-if="local.modalOpen == 1">
           <DeleteIcon id="delete-icon"/>
-          <p>Are you sure you want to delete <span class="bold">{{ local.userSelected?.fileMeta.name }}</span>?</p>
+          <p>Are you sure you want to delete <span class="bold">{{ getSelectedName() }}</span>?</p>
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="confirmDelete" class="btn red-btn">Delete</button>
@@ -51,6 +51,13 @@
     console.log("closing modal")
     nameInput.value = ""
     local.closeModal()
+  }
+
+  function getSelectedName() : string {
+    if (!local.userSelected) {
+      return ""
+    }
+    return local.userSelected.fileMeta.name
   }
 
   async function addFolder() {

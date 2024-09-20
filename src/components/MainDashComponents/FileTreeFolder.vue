@@ -14,7 +14,7 @@
   <div class="left-indent">
     <template v-if="Object.keys(childFolders).length > 0">
       <template v-for="folder of childFolders">
-        <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" />
+        <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" />
       </template>
     </template>
   </div>

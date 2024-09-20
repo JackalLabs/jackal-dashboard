@@ -40,10 +40,10 @@
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
-          <img v-if="local.userSelected" style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />
+          <img v-if="local.userSelected" style="max-width: 256px; max-height: 256px" :src="getThumbnail()"  alt="Thumbnail"/>
         </div>
-        <p id="util-filename">{{ local.userSelected?.fileMeta.name }}</p>
-        <p>File size: {{ bytesString(local.userSelected?.fileMeta.size) }}</p>
+        <p id="util-filename">{{ getFileName() }}</p>
+        <p>File size: {{ bytesString(getFileSize()) }}</p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -72,7 +72,6 @@
 </template>
 
 <script setup lang="ts">
-  import DisabledActionButtons from '@/assets/svg/DisabledActionButtons.vue'
   import FolderIcon from '@/assets/svg/vault-icons/FolderIcon.vue'
   import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
   import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
@@ -88,12 +87,34 @@
 
   let somethingSelected = 'file'
 
+  function getFileName(): string {
+    if (!local.userSelected) {
+      return "N/A"
+    }
+    return local.userSelected.fileMeta.name
+  }
+
+  function getFileSize(): number {
+    if (!local.userSelected) {
+      return 0
+    }
+    return local.userSelected.fileMeta.size
+  }
+
   function getThumbnail() {
     if (!local.userSelected) {
       return ""
     }
 
     return local.userSelected.thumbnail
+  }
+
+  async function organize() {
+    //TODO: add move
+  }
+
+  async function share() {
+    //TODO: add share
   }
 
   async function download() {

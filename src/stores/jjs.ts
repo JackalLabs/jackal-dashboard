@@ -9,20 +9,19 @@ import {
   IRnsHandler,
   TWalletExtensionNames,
   TSharedRootMetaDataMap,
-  IFileMetaData, IStorageStatus, IFolderMetaData, IDeleteTargetOptions
+  IFileMetaData, IStorageStatus, IFolderMetaData,
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
-import { mainnet, testnet } from '@/stores/configs.ts'
+// import { mainnet } from '@/stores/configs.ts'
+import { testnet } from '@/stores/configs.ts'
+
 import { toast } from 'vue3-toastify'
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
-  const displayName = ref('')
   const storagePlanStatus: Ref<IStorageStatus | undefined> = ref()
-  const storagePlanInfo = ref({})
   const ready = ref<IReadyStates>({})
-  const queue = ref<string[]>([])
   const currDir = ref<string>('')
   const availableWallets = ref<IAvailableWallets>(
     ClientHandler.detectAvailableWallets()
@@ -32,7 +31,6 @@ export const useJackalStore = defineStore('jackal', () => {
 
   const childFolders = ref<IFolderMetaData[]>([])
   const childFiles = ref<IFileMetaData[]>([])
-  const waitingToShare = ref(0)
   const sharing = ref<TSharedRootMetaDataMap>({})
 
   const rns = ref<IRnsHandler | null>(null)
@@ -142,7 +140,11 @@ export const useJackalStore = defineStore('jackal', () => {
   async function getStoragePlanInfo() {
     let timeLeft
 
-    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value?.info
+    if (!storagePlanStatus.value) {
+      return
+    }
+
+    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value.info
     const gbUsed = (spaceUsed / Math.pow(10, 9)).toFixed(2)
     const gbAvailable = spaceAvailable / Math.pow(10, 9)
 

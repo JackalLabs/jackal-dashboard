@@ -32,13 +32,12 @@
   import FileTree from '../components/MainDashComponents/FileTree.vue'
   import UtilityColumn from '../components/MainDashComponents/UtilityColumn.vue'
   import WalletInfo from '../components/MainDashComponents/WalletInfo.vue'
-  import ThinLight from '@/assets/svg/Tiles/ThinLight.vue'
   import UploadIcon from '@/assets/svg/vault-icons/UploadIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
   import { toast } from 'vue3-toastify'
   import router from '@/router'
-  import Popup from '@/components/MainDashComponents/Popup.vue'
+  import Popup from '@/components/MainDashComponents/UtilityPopup.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()

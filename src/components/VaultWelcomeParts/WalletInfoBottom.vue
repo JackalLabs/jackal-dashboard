@@ -12,9 +12,9 @@
         <div class="text">
           <p>
             <!--          Coney's Wallet-->
-            {{ standardizeName(jackal.client.getWalletDetails().name) }}
+            {{ standardizeName(getWalletName()) }}
           </p>
-          <p>{{ standardizeName(jackal.client.getJackalAddress()) }}</p>
+          <p>{{ standardizeName(getAddress()) }}</p>
           <p>{{ jklBalance }} JKL</p>
         </div>
       </div>
@@ -26,13 +26,12 @@
 
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue'
-  import { useJackalStore, useLocalStore } from '@/stores'
+  import { useJackalStore } from '@/stores'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import { standardizeName } from '@/helpers/util.ts'
 
   const jackal = useJackalStore()
-  const local = useLocalStore()
 
   const jklBalance = ref<string>('0')
 
@@ -40,6 +39,20 @@
     const selectedWallet = localStorage.getItem('selectedWallet')
     return selectedWallet === 'keplr'
   })
+
+  function getWalletName():string {
+    if (!jackal.client) {
+      return ""
+    }
+    return jackal.client.getWalletDetails().name
+  }
+
+  function getAddress():string {
+    if (!jackal.client) {
+      return ""
+    }
+    return jackal.client.getJackalAddress()
+  }
 
   async function formatJklAmount(): Promise<void> {
     if (!jackal.client) {

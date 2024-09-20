@@ -5,8 +5,8 @@
     </div>
     <div class="each">
       <div class="text-wrapper">
-        <p>{{ standardizeName(jackal.client.getWalletDetails().name) }}</p>
-        <span>{{ standardizeName(jackal.client.getJackalAddress()) }}</span>
+        <p>{{ standardizeName(getWalletName()) }}</p>
+        <span>{{ standardizeName(getAddress()) }}</span>
       </div>
       <div class="btn-wrapper">
         <CopyIcon @click="copyAddress"/>
@@ -57,6 +57,19 @@
 
   function getJKL() {
     router.push("/plans")
+  }
+
+  function getWalletName(): string {
+    if (!jackal.client) {
+      return ""
+    }
+    return jackal.client.getWalletDetails().name
+  }
+  function getAddress() : string {
+    if (!jackal.client) {
+      return ""
+    }
+    return jackal.client.getJackalAddress()
   }
 
   function copyAddress() {
