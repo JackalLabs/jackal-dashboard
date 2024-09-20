@@ -39,11 +39,6 @@
 
     jackal.currDir = path
 
-    await toast.promise(jackal.storage.loadDirectory(), {
-      error: `Can't load ${path}`,
-      pending: `Loading ${name}`
-    })
-
     await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${path}`,
       pending: `Loading ${name}`
