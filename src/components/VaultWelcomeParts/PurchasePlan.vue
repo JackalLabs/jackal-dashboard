@@ -18,6 +18,9 @@
           <label for="subscription-space">Terabytes</label>
           <input id="subscription-space" v-model="inputTb" type="number" step="0.1"/>
         </div>
+        <div class="form-group">
+          <input id="referral-code" v-model="inputRef" type="text" placeholder="Discount Code"/>
+        </div>
         <hr />
         <div class="form-group">
           <h2>Total</h2>
@@ -48,13 +51,24 @@
 
   const inputYear = ref<number>(3)
   const inputTb = ref<number>(2)
+  const inputRef = ref<string>(getReferral())
+
   const jklPrice = ref<number>(0)
 
+  function getReferral() {
+    const { r } = route.query
+    if (!r) {
+      return ""
+    }
+
+    if (typeof r === "string") {
+      return r
+    }
+
+    return r.toString()
+  }
   async function purchase() {
     const loading = toast.loading('Purchasing...')
-
-    const { r } = route.query
-    console.log(r)
     const gb = inputTb.value * 1000
     const days = inputYear.value * 365
     jackal.ready.storage = false
@@ -62,7 +76,7 @@
       await jackal.storage?.purchaseStoragePlan({
         gb,
         days,
-        // referrer: r
+        referrer: inputRef.value,
       })
       jackal.ready.storage = true
       toast.remove(loading)
@@ -140,10 +154,16 @@
     border: none;
   }
 
-  .purchase-plan input[type=number] {
+  .purchase-plan input[type=number], #referral-code {
     font-size: 1.8rem;
     width: 120px;
     background: #c6c5ad;
+  }
+
+  #referral-code {
+    font-size: 1.5rem;
+    padding: 0.5rem;
+    width: 100%;
   }
 
   hr {
