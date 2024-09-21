@@ -34,6 +34,7 @@ export const useJackalStore = defineStore('jackal', () => {
   const sharing = ref<TSharedRootMetaDataMap>({})
 
   const rns = ref<IRnsHandler | null>(null)
+  const building = ref<boolean>(false)
 
   async function init(wallet: TSelectedWallet): Promise<void> {
     if (client.value) {
@@ -114,11 +115,16 @@ export const useJackalStore = defineStore('jackal', () => {
     }
   }
 
+  function isBuilding(): boolean {
+    return building.value
+  }
+
   async function buildChildren() {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
     }
 
+    building.value = true
 
     if (currDir.value == "Home") {
       try {
@@ -135,6 +141,7 @@ export const useJackalStore = defineStore('jackal', () => {
     childFolders.value = storage.value.listChildFolderMetas()
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
+    building.value = false
   }
 
   async function getStoragePlanInfo() {
@@ -193,5 +200,6 @@ export const useJackalStore = defineStore('jackal', () => {
     availableWallets,
     currDir,
     downloadFile,
+    isBuilding,
   }
 })

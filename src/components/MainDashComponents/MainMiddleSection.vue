@@ -58,12 +58,12 @@
       <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <div class="scrollable" v-if="jackal.childFiles.length > 0">
-        <template v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="folder.whoAmI">
-          <SingleFolder :info="folder" />
+      <div class="scrollable" v-if="jackal.childFiles.length > 0 ">
+        <template  v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="folder.whoAmI">
+          <SingleFolder :info="folder" v-if="!jackal.isBuilding()" />
         </template>
 
-        <div class="files-area">
+        <div class="files-area" v-if="!jackal.isBuilding()">
           <template v-for="(fileMeta, index) of [...jackal.childFiles].sort((a, b) => a.fileMeta.name > b.fileMeta.name ? 1 : -1)" :key="index">
             <SingleFile
               :meta="fileMeta"
