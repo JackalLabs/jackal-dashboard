@@ -12,7 +12,7 @@
         </p>
       </div>
       <div class="iframe-wrapper">
-        <iframe
+        <iframe id="swap"
           allow="clipboard-read; clipboard-write"
           src="https://swapfast.app/embed/swaps?destinationAsset=ujkl&destinationChainId=jackal-1"
         />
@@ -78,5 +78,10 @@
     flex-grow: 1;
     display: inline-flex;
     width: 200px;
+  }
+
+  #swap {
+    border: none;
+    border-radius: calc(0.75rem + 4px);
   }
 </style>
