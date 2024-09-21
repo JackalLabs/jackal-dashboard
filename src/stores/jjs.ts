@@ -122,14 +122,14 @@ export const useJackalStore = defineStore('jackal', () => {
 
     if (currDir.value == "Home") {
       try {
-        await storage.value.loadDirectory(currDir.value)
+        await storage.value.loadDirectory({path: currDir.value})
       } catch (e) {
         await storage.value.initStorage()
-        await storage.value.loadDirectory(currDir.value)
+        await storage.value.loadDirectory({path: currDir.value})
       }
 
     } else {
-      await storage.value.loadDirectory(currDir.value)
+      await storage.value.loadDirectory({path: currDir.value})
     }
     console.log('buildChildren...')
     childFolders.value = storage.value.listChildFolderMetas()
