@@ -28,7 +28,7 @@
       <template v-if="jackal.availableWallets.leap">
         <button @click="walletSelect('leap')">
           <span aria-hidden="true" class="icon">
-            <LeapDarkLogo />
+            <LeapLogo />
           </span>
           <span class="sr-only">Leap</span>
         </button>
@@ -40,7 +40,7 @@
           target="_blank"
         >
           <span aria-hidden="true" class="icon">
-            <LeapDarkLogo />
+            <LeapLogo />
           </span>
           <span class="sr-only">Leap</span>
           (Install)
@@ -58,7 +58,7 @@
  </template>
 
 <script lang="ts" setup>
-  import LeapDarkLogo from '@/assets/svg/external/LeapDarkLogo.vue'
+  import LeapLogo from '@/assets/svg/external/LeapLogo.vue'
   import KeplrDarkLogo from '@/assets/svg/external/KeplrDarkLogo.vue'
   import JackieWithKey from '@/assets/svg/JackieWithKey.vue'
 

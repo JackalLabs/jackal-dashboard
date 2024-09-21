@@ -173,7 +173,7 @@
     gap: 1.5rem;
   }
 
-  input {
+  .modal input {
     width: 100%;
     height: 1.5rem;
     padding: 0.5rem;
