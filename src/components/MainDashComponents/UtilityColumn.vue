@@ -50,7 +50,7 @@
           Download
           <DownloadIcon />
         </div>
-        <div class="btn" @click="share" disabled>
+        <div class="btn" @click="share">
           Share
           <ShareIcon />
         </div>
@@ -114,7 +114,15 @@
   }
 
   async function share() {
-    //TODO: add share
+    if (!local.userSelected) {
+      toast('Can\'t share "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 4
   }
 
   async function download() {
