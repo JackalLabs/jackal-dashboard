@@ -29,6 +29,14 @@
           </div>
         </div>
 
+        <div class="modal-input" v-if="local.modalOpen == 4">
+          <input v-model="nameInput" placeholder="Jackal Address">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="shareFile" class="btn">Share</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -41,6 +49,7 @@
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { ref } from 'vue'
+  import { join } from 'path'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -97,6 +106,32 @@
     await jackal.buildChildren()
     toast.success('File Renamed')
     toast.remove(loading)
+
+  }
+
+  async function shareFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (!local.userSelected) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+    const n = nameInput.value
+    close()
+
+    const p = join(jackal.currDir, local.userSelected.fileMeta.name)
+
+    await toast.promise(jackal.storage.share({
+      paths: p,
+      receiver: n,
+    }), {
+      pending: "Sharing file...",
+      error: "Could not share file",
+      success: "File has been shared!"
+    })
+
 
   }
 

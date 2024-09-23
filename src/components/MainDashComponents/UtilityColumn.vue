@@ -40,7 +40,8 @@
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
-          <img v-if="local.userSelected" style="max-width: 256px; max-height: 256px" :src="getThumbnail()"  alt="Thumbnail"/>
+          <img v-if="local.userSelected && getThumbnail().length > 0" style="max-width: 256px; max-height: 256px" :src="getThumbnail()"  alt="Thumbnail"/>
+          <ThumbnailIcon v-else style="max-width: 256px; max-height: 256px" />
         </div>
         <p id="util-filename">{{ getFileName() }}</p>
         <p>File size: {{ bytesString(getFileSize()) }}</p>
@@ -50,7 +51,7 @@
           Download
           <DownloadIcon />
         </div>
-        <div class="btn" @click="share" disabled>
+        <div class="btn" @click="share">
           Share
           <ShareIcon />
         </div>
@@ -81,6 +82,8 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
   import { bytesString } from '@/helpers/util.ts'
+  import NewFolderIcon from '@/assets/svg/vault-icons/NewFolderIcon.vue'
+  import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -114,7 +117,15 @@
   }
 
   async function share() {
-    //TODO: add share
+    if (!local.userSelected) {
+      toast('Can\'t share "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 4
   }
 
   async function download() {

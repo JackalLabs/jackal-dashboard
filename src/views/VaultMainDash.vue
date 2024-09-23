@@ -37,7 +37,7 @@
   import { onMounted } from 'vue'
   import { toast } from 'vue3-toastify'
   import router from '@/router'
-  import Popup from '@/components/MainDashComponents/UtilityPopup.vue'
+  import Popup from '@/components/Modals/UtilityPopup.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
