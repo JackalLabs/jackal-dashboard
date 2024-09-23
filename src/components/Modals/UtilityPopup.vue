@@ -144,15 +144,24 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const ulid = local.userSelected.fileMeta.name
-    await toast.promise(
-      jackal.storage?.deleteTargets({targets: ulid}),
+    const name = local.userSelected.fileMeta.name
+
+    toast.promise(
+      jackal.storage?.deleteTargets({targets: name}),
       {
         pending: 'Deleting file...',
         error: 'Could not delete file',
         success: 'Deleted file!'
       }
-    )
+    ).then(() => {
+      toast.promise(
+        jackal.buildChildren(),
+        {
+          pending: 'Rebuilding folder...',
+          error: 'Could not rebuild folder',
+        }
+      )
+    })
   }
 </script>
 
