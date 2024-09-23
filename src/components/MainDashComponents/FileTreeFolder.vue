@@ -14,7 +14,7 @@
   <div class="left-indent">
     <template v-if="Object.keys(childFolders).length > 0">
       <template v-for="folder of childFolders">
-        <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" />
+        <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" :invert="props.invert"/>
       </template>
     </template>
   </div>
@@ -23,7 +23,7 @@
 <script setup lang="ts">
   import FolderOpenIcon from '@/assets/svg/vault-icons/FolderOpenIcon.vue'
   import FolderCloseIcon from '@/assets/svg/vault-icons/FolderCloseIcon.vue'
-  import { useJackalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
   import { ref } from 'vue'
   import { toast } from 'vue3-toastify'
   import ArrowClosed from '@/assets/svg/vault-icons/ArrowClosed.vue'
@@ -32,6 +32,7 @@
   import { IChildMetaDataMap, IFolderMetaData, TChildFolderMetaDataMap } from '@jackallabs/jackal.js'
 
   const jackal = useJackalStore()
+  const local = useLocalStore()
 
   let loading = ref<boolean>(false)
   let toggleOpen = ref<boolean>(false)
@@ -41,6 +42,7 @@
   const props = defineProps<{
     path: string
     name: string
+    invert: boolean
   }>()
 
   function makePath(folder: IFolderMetaData): string {
@@ -55,17 +57,32 @@
   }
 
   function isSelected(p: string) {
-    console.log(p, jackal.currDir)
+    if (props.invert) {
+      return p === local.selectedFolder
+    }
     return p === jackal.currDir
   }
 
+
+
+  async function expand() {
+    setTimeout(() => {
+      console.log(timeout.value)
+      toggleOpenClose()
+    }, 200); // Delay to differentiate between click and double-click
+  }
+
   async function openFolder() {
+    if (props.invert) {
+      await expand()
+      return
+    }
+
     timeout.value += 2
 
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    console.log(props.path)
 
     jackal.currDir = props.path
     await toast.promise(jackal.buildChildren(), {
@@ -76,10 +93,13 @@
   }
 
   async function clickOnce() {
-    setTimeout(() => {
-      console.log(timeout.value)
-      toggleOpenClose()
-    }, 200); // Delay to differentiate between click and double-click
+    if (!props.invert) {
+      await expand()
+      return
+    }
+
+    local.selectedFolder = props.path
+
   }
 
   async function toggleOpenClose() {
@@ -114,7 +134,7 @@
 </script>
 
 <style lang="scss">
-  .file-tree .each-row {
+  .each-row {
     display: flex;
     justify-content: flex-start;
     align-items: center;
@@ -126,11 +146,11 @@
     width: min-content;
     min-width: 20rem;
   }
-  .file-tree .each-row:hover {
+  .each-row:hover {
     background: var(--clr-yellow);
     cursor: pointer;
   }
-  .file-tree .each-row svg {
+  .each-row svg {
     margin-right: 10px;
   }
 

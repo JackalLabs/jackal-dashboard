@@ -55,11 +55,11 @@
           Share
           <ShareIcon />
         </div>
-        <div class="btn" @click="rename" disabled>
+        <div class="btn" @click="rename">
           Rename
           <RenameIcon />
         </div>
-        <div class="btn" @click="organize" disabled>
+        <div class="btn" @click="organize">
           Organize
           <OrganizeIcon />
         </div>
@@ -82,7 +82,6 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
   import { bytesString } from '@/helpers/util.ts'
-  import NewFolderIcon from '@/assets/svg/vault-icons/NewFolderIcon.vue'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
 
   const jackal = useJackalStore()
@@ -113,7 +112,15 @@
   }
 
   async function organize() {
-    //TODO: add move
+    if (!local.userSelected) {
+      toast('Can\'t organize "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 5
   }
 
   async function share() {

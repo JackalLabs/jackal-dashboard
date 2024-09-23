@@ -35,6 +35,7 @@ export const useLocalStore = defineStore('local', () => {
 
   function closeModal() {
     modalOpen.value = 0
+    selectedFolder.value = ""
   }
 
 
@@ -45,6 +46,7 @@ export const useLocalStore = defineStore('local', () => {
 
   // User Clicks on File/Folder
   const userSelected: Ref<IFileMetaData | undefined> = ref()
+  const selectedFolder: Ref<string> = ref("")
 
   return {
     selectedWallet,
@@ -58,5 +60,6 @@ export const useLocalStore = defineStore('local', () => {
     userSelected,
     modalOpen,
     closeModal,
+    selectedFolder,
   }
 })

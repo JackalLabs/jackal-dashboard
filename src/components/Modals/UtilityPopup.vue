@@ -30,10 +30,22 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 4">
+          <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
           <input v-model="nameInput" placeholder="Jackal Address">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="shareFile" class="btn">Share</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 5">
+          <span class="left-text">Move <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <div class="mid-section">
+          <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="renameFile" class="btn">Move</button>
+            <button @click="renameFile" class="btn">Copy</button>
           </div>
         </div>
 
@@ -50,6 +62,7 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { ref } from 'vue'
   import { join } from 'path'
+  import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -266,5 +279,35 @@
     font-size: 1rem;
   }
 
+  .modal .mid-section {
+    display: flex;
+    height: 100%;
+    min-height: 200px;
+    min-width: 400px;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: scroll;
+    padding: 1rem;
 
+    background-color: var(--clr-cream);
+    color: var(--clr-off-black);
+  }
+
+  .modal .mid-section > div:last-child {
+    margin-bottom: 24px;
+  }
+
+
+  .modal .each-row:hover {
+    background-color: var(--clr-off-cream-dark);
+  }
+
+  .modal .selected {
+    background-color: var(--clr-yellow)!important;
+  }
+
+.left-text {
+  min-width: calc(400px + 2rem);
+  text-align: left;
+}
 </style>
