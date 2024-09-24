@@ -55,8 +55,8 @@ export const testnet: IClientSetup = {
   chainConfig: {
     chainId: testnetChainID,
     chainName: 'Jackal Testnet',
-    rpc: 'https://jackal-testnet-rpc.polkachu.com',
-    rest: 'https://jackal-testnet-api.polkachu.com',
+    rpc: 'https://testnet-rpc.jackalprotocol.com',
+    rest: 'https://testnet-api.jackalprotocol.com',
     bip44: {
       coinType: 118
     },
@@ -95,7 +95,7 @@ export const testnet: IClientSetup = {
     features: []
   },
   chainId: testnetChainID,
-  endpoint: 'https://jackal-testnet-rpc.polkachu.com',
+  endpoint: 'https://testnet-rpc.jackalprotocol.com',
   options: {},
   networks: ['jackaltest']
 }

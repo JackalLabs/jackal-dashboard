@@ -126,6 +126,8 @@ export const useJackalStore = defineStore('jackal', () => {
 
     building.value = true
 
+    const t = toast.loading(`Building ${currDir.value}`)
+
     if (currDir.value == "Home") {
       try {
         await storage.value.loadDirectory({path: currDir.value})
@@ -142,6 +144,8 @@ export const useJackalStore = defineStore('jackal', () => {
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
     building.value = false
+
+    toast.remove(t)
   }
 
   async function getStoragePlanInfo() {

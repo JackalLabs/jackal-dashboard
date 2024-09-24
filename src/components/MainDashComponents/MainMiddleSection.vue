@@ -278,7 +278,7 @@
   }
 
   .main-middle .top {
-    padding: 2rem 2rem 2rem 6rem;
+    padding: 2rem 2rem 1.75rem 6rem;
     display: grid;
     grid-template-columns: 3fr 1fr;
   }
@@ -377,5 +377,13 @@
     height: 180px;
     min-height: 180px;
     background: url('@/assets/svg/Tiles/ThinLight.svg');
+  }
+
+  .info-line > p {
+    margin: 0;
+  }
+
+  .files-n-folders > hr {
+    margin-block-start: 0.25em;
   }
 </style>

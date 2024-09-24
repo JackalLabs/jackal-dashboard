@@ -57,7 +57,6 @@
 
   async function getFilesFolders() {
       await toast.promise(jackal.buildChildren(), {
-        pending: 'Entering the Vault, please hold...',
         error: 'Failed to load Files and Folders'
       })
   }

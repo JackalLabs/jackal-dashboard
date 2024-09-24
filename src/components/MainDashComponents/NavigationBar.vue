@@ -1,6 +1,6 @@
 <template>
   <div class="navigation">
-    <span v-for="(item, index) in getItems()" :key="index" class="item-span" @click="goToFolder(item.name, item.path)"><span class="slash" v-if="(index>0)">\</span><span class="nav-name">{{ item.name }}</span></span>
+    <span v-for="(item, index) in getItems()" :key="index" class="item-span" @click="goToFolder(item.path)"><span class="slash" v-if="(index>0)">\</span><span class="nav-name">{{ item.name }}</span></span>
   </div>
   
 </template>
@@ -23,7 +23,7 @@
     return folders
   }
 
-  async function goToFolder(name: string, path: string) {
+  async function goToFolder(path: string) {
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
@@ -32,7 +32,6 @@
 
     await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${path}`,
-      pending: `Loading ${name}`
     })
   }
 

@@ -27,7 +27,6 @@
     jackal.currDir = path
     await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${path}`,
-      pending: `Loading ${props.info.whoAmI}`
     })
 
   }

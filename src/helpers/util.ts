@@ -206,9 +206,9 @@ export function storageAsUsd(years: number, tb: number): string {
 
 export function storageAsJkl(years: number, tb: number, jklPrice: number): string {
   const usd = storageAsRawUsd(years, tb)
-  return `${(usd / jklPrice).toLocaleString(undefined, {
+  return `~${(usd / jklPrice).toLocaleString(undefined, {
     maximumFractionDigits: 2
-  })}~ JKL`
+  })} JKL`
 }
 
 export function formatBytes(bytes: number): string {

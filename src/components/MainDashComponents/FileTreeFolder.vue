@@ -87,12 +87,13 @@
     jackal.currDir = props.path
     await toast.promise(jackal.buildChildren(), {
       error: `Can't load ${props.path}`,
-      pending: `Building ${props.name}`
     })
 
   }
 
   async function clickOnce() {
+    local.walletInfoVisibility = false // close wallet info all the time
+
     if (!props.invert) {
       await expand()
       return
@@ -103,6 +104,7 @@
   }
 
   async function toggleOpenClose() {
+    local.walletInfoVisibility = false // close wallet info all the time
 
     if (timeout.value > 0) {
       timeout.value --
