@@ -217,13 +217,13 @@
     flex-direction: column;
     justify-content: center;
     padding-bottom: 3rem;
+    gap: 1rem;
   }
   .action-panel .btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 200px;
-    margin: 1rem;
     padding: 10px;
     background: var(--clr-cream);
     font-size: 1rem;
