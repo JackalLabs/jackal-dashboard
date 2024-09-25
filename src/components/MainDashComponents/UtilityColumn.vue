@@ -3,7 +3,7 @@
     <div v-if="!local.userSelected" class="wrapper">
       <div class="top">
         <div class="thumbnail-holder">
-<!--          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />-->
+          <!--          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />-->
         </div>
         <p id="util-filename">Nothing Selected</p>
         <p>Select file for info</p>
@@ -40,7 +40,12 @@
       </div>
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
-          <img v-if="local.userSelected && getThumbnail().length > 0" style="max-width: 256px; max-height: 256px" :src="getThumbnail()"  alt="Thumbnail"/>
+          <img
+            v-if="local.userSelected && getThumbnail().length > 0"
+            style="max-width: 256px; max-height: 256px"
+            :src="getThumbnail()"
+            alt="Thumbnail"
+          />
           <ThumbnailIcon v-else style="max-width: 256px; max-height: 256px" />
         </div>
         <p id="util-filename">{{ getFileName() }}</p>
@@ -69,6 +74,9 @@
         </div>
       </div>
     </div>
+    <p v-if="local.multiSelected.length > 0">
+      {{ local.multiSelected.length }} file(s) selected
+    </p>
   </div>
 </template>
 
@@ -91,7 +99,7 @@
 
   function getFileName(): string {
     if (!local.userSelected) {
-      return "N/A"
+      return 'N/A'
     }
     return local.userSelected.fileMeta.name
   }
@@ -105,7 +113,7 @@
 
   function getThumbnail() {
     if (!local.userSelected) {
-      return ""
+      return ''
     }
 
     return local.userSelected.thumbnail
@@ -171,7 +179,6 @@
     }
 
     local.modalOpen = 1
-
   }
 
   async function rename() {
@@ -184,7 +191,6 @@
     }
 
     local.modalOpen = 3
-
   }
 </script>
 

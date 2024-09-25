@@ -9,7 +9,9 @@ import {
   IRnsHandler,
   TWalletExtensionNames,
   TSharedRootMetaDataMap,
-  IFileMetaData, IStorageStatus, IFolderMetaData,
+  IFileMetaData,
+  IStorageStatus,
+  IFolderMetaData
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
@@ -17,6 +19,7 @@ import { TSelectedWallet } from '@/types/misc.ts'
 import { testnet } from '@/stores/configs.ts'
 
 import { toast } from 'vue3-toastify'
+import { useLocalStore } from './local'
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
@@ -89,8 +92,6 @@ export const useJackalStore = defineStore('jackal', () => {
         console.warn(err)
       }
 
-
-
       // try {
       //   await storage.value.convert()
       // } catch (error: any) {
@@ -124,22 +125,21 @@ export const useJackalStore = defineStore('jackal', () => {
       throw new Error('Storage must be connected first')
     }
 
+    useLocalStore().multiSelected = []
     building.value = true
 
     const t = toast.loading(`Building ${currDir.value}`)
 
-    if (currDir.value == "Home") {
+    if (currDir.value == 'Home') {
       try {
-        await storage.value.loadDirectory({path: currDir.value})
+        await storage.value.loadDirectory({ path: currDir.value })
       } catch (e) {
         await storage.value.initStorage()
-        await storage.value.loadDirectory({path: currDir.value})
+        await storage.value.loadDirectory({ path: currDir.value })
       }
-
     } else {
-      await storage.value.loadDirectory({path: currDir.value})
+      await storage.value.loadDirectory({ path: currDir.value })
     }
-    console.log('buildChildren...')
     childFolders.value = storage.value.listChildFolderMetas()
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
@@ -155,7 +155,8 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     }
 
-    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value.info
+    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value
+      .info
     const gbUsed = (spaceUsed / Math.pow(10, 9)).toFixed(2)
     const gbAvailable = spaceAvailable / Math.pow(10, 9)
 
@@ -182,10 +183,15 @@ export const useJackalStore = defineStore('jackal', () => {
 
     console.log(meta)
 
-    await toast.promise(storage.value?.downloadFile(meta.location, { progress: 0, chunks: [] }), {pending: "Downloading file...", error: "Could not download file", success: "Downloaded file!"})
+    await toast.promise(
+      storage.value?.downloadFile(meta.location, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
   }
-
-
 
   return {
     init,
@@ -204,6 +210,6 @@ export const useJackalStore = defineStore('jackal', () => {
     availableWallets,
     currDir,
     downloadFile,
-    isBuilding,
+    isBuilding
   }
 })
