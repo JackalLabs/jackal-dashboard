@@ -89,7 +89,7 @@ export const fileSvgList: { [name: string]: any } = {
   svg: ImgIcon,
   webp: ImgIcon,
   jpeg: ImgIcon,
-  // gif: GIFIconSvg,
+  gif: ImgIcon,
   mp4: VideoIcon,
   html: DocumentIcon,
   sh: DocumentIcon,

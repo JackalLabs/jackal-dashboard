@@ -1,7 +1,10 @@
 <template>
-  <div class="single-file">
+  <div class="single-file" @click="testFunc">
     <component
-      :is="fileSvgList[meta.fileMeta.type] || fileSvgList['fallback']"
+      :is="
+        fileSvgList[props.meta.fileMeta.type.split('/')[1]] ||
+        fileSvgList['fallback']
+      "
     />
     <p>{{ props.meta.fileMeta.name }}</p>
     <p>
@@ -29,7 +32,9 @@
 
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
-
+  function testFunc() {
+    console.log(props.meta.fileMeta.type.split('/')[1])
+  }
 </script>
 
 <style lang="scss">
@@ -60,5 +65,4 @@
   .units > *:last-child {
     margin-left: 6px;
   }
-
 </style>
