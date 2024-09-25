@@ -1,5 +1,6 @@
 <template>
-  <div class="single-file" @click="testFunc">
+  <div class="single-file">
+    <input type="checkbox" @change="addToMultiSelect" />
     <component
       :is="
         fileSvgList[props.meta.fileMeta.type.split('/')[1]] ||
@@ -22,7 +23,9 @@
   import type { IFileMetaData } from '@jackallabs/jackal.js'
   import { ref } from 'vue'
   import { formatBytes, formatBytesUnits } from '../../helpers/util.ts'
+  import { useLocalStore } from '@/stores/local.ts'
 
+  const local = useLocalStore()
   const lm = ref<any>('')
 
   const props = defineProps<{
@@ -32,16 +35,38 @@
 
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
-  function testFunc() {
-    console.log(props.meta.fileMeta.type.split('/')[1])
+  function addToMultiSelect(e) {
+    let checked = e.target.checked
+    if (checked) {
+      local.multiSelected.push(props.meta)
+    } else {
+      local.multiSelected.forEach((e, i) => {
+        if (props.meta.fileMeta == e.fileMeta) local.multiSelected.splice(i, 1)
+      })
+      // local.multiSelected = []
+    }
   }
 </script>
 
 <style lang="scss">
+  .single-file input {
+    opacity: 0;
+    margin-left: 10px;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+  }
+  .single-file input:checked {
+    opacity: 100;
+  }
+  .single-file:hover input {
+    opacity: 100;
+  }
+
   .single-file {
     display: grid;
     gap: 10px;
-    grid-template-columns: 1fr 5fr 2fr 2fr;
+    grid-template-columns: 0fr 1fr 5fr 2fr 2fr;
     align-items: center;
     cursor: pointer;
   }

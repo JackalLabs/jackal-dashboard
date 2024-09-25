@@ -35,10 +35,8 @@ export const useLocalStore = defineStore('local', () => {
 
   function closeModal() {
     modalOpen.value = 0
-    selectedFolder.value = ""
+    selectedFolder.value = ''
   }
-
-
 
   //
   const dragAndDrop = ref()
@@ -46,7 +44,10 @@ export const useLocalStore = defineStore('local', () => {
 
   // User Clicks on File/Folder
   const userSelected: Ref<IFileMetaData | undefined> = ref()
-  const selectedFolder: Ref<string> = ref("")
+  const selectedFolder: Ref<string> = ref('')
+
+  // Multiselect with checkbox
+  const multiSelected: Ref<Array<IFileMetaData>> = ref([])
 
   return {
     selectedWallet,
@@ -61,5 +62,6 @@ export const useLocalStore = defineStore('local', () => {
     modalOpen,
     closeModal,
     selectedFolder,
+    multiSelected
   }
 })

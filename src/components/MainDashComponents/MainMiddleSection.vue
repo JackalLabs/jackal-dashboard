@@ -23,8 +23,8 @@
       </div>
       <div class="right">
         <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
-<!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.toggleApps"/>-->
-<!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
+        <!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.toggleApps"/>-->
+        <!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
       </div>
     </div>
 
@@ -58,13 +58,23 @@
       <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <div class="scrollable" v-if="jackal.childFiles.length > 0 ">
-        <template  v-for="folder of [...jackal.childFolders].sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1)" :key="folder.whoAmI">
+      <div class="scrollable" v-if="jackal.childFiles.length > 0">
+        <template
+          v-for="folder of [...jackal.childFolders].sort((a, b) =>
+            a.whoAmI > b.whoAmI ? 1 : -1
+          )"
+          :key="folder.whoAmI"
+        >
           <SingleFolder :info="folder" v-if="!jackal.isBuilding()" />
         </template>
 
         <div class="files-area" v-if="!jackal.isBuilding()">
-          <template v-for="(fileMeta, index) of [...jackal.childFiles].sort((a, b) => a.fileMeta.name > b.fileMeta.name ? 1 : -1)" :key="index">
+          <template
+            v-for="(fileMeta, index) of [...jackal.childFiles].sort((a, b) =>
+              a.fileMeta.name > b.fileMeta.name ? 1 : -1
+            )"
+            :key="index"
+          >
             <SingleFile
               :meta="fileMeta"
               @click="userSingleClick(fileMeta, index)"
@@ -77,8 +87,6 @@
         <div id="pattern"></div>
       </div>
     </div>
-
-
   </div>
 </template>
 
@@ -199,8 +207,6 @@
   function userSingleClick(value: IFileMetaData, index: number) {
     local.userSelected = value
 
-    console.log('thumbnail: ', value.thumbnail)
-
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
     if (!selected) {
@@ -236,22 +242,23 @@
       }
     }
 
-    const ulid = local.userSelected.ulid
-    const file: File = await toast.promise(
-      jackal.storage.downloadFile(ulid, { progress: 0, chunks: [] }),
-      {
-        pending: 'Downloading file...',
-        error: 'Could not download file',
-        success: 'Downloaded file!'
-      }
-    )
+    // Double click to download gets kinda annoying,but what do you think?
+    // const ulid = local.userSelected.ulid
+    // const file: File = await toast.promise(
+    //   jackal.storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+    //   {
+    //     pending: 'Downloading file...',
+    //     error: 'Could not download file',
+    //     success: 'Downloaded file!'
+    //   }
+    // )
 
-    const aTag: any = document.createElement('a')
-    aTag.href = URL.createObjectURL(file)
-    aTag.download = file.name
-    aTag.target = 'download-shell'
-    aTag.click()
-    URL.revokeObjectURL(aTag.href)
+    // const aTag: any = document.createElement('a')
+    // aTag.href = URL.createObjectURL(file)
+    // aTag.download = file.name
+    // aTag.target = 'download-shell'
+    // aTag.click()
+    // URL.revokeObjectURL(aTag.href)
   }
 
   function clickEmptyArea(e: MouseEvent) {
@@ -321,7 +328,9 @@
     padding: 0 0;
   }
 
-  .files-n-folders > .info-line, .files-n-folders > .scrollable > .files-area, .files-n-folders > .scrollable > .single-folder {
+  .files-n-folders > .info-line,
+  .files-n-folders > .scrollable > .files-area,
+  .files-n-folders > .scrollable > .single-folder {
     margin-left: 6rem;
     margin-right: 6rem;
   }
