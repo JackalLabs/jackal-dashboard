@@ -1,3 +1,7 @@
+import { toast } from 'vue3-toastify'
+import * as JSZip from 'jszip'
+import { IFileMetaData, IStorageHandler } from '@jackallabs/jackal.js'
+
 /**
  * Misc
  */
@@ -233,4 +237,64 @@ export function formatBytesUnits(bytes: number): string {
 
 export function bytesString(bytes: number) {
   return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
+}
+
+export async function DownloadFile(multiSelected: Array<IFileMetaData>, storage: IStorageHandler) {
+  if (multiSelected.length == 0) {
+    toast('Can\'t download "nothing"')
+    return
+  }
+
+  if (multiSelected.length == 1) {
+    const ulid = multiSelected[0].ulid
+    const file: File = await toast.promise(
+      storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
+
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
+    return
+  }
+
+  if (multiSelected.length > 1) {
+    // Zip multiple files
+    const zip = new JSZip(); // Assuming JSZip is available
+    const filePromises = multiSelected.map(async (item) => {
+
+      const ulid = item.ulid;
+      const file: File = await toast.promise(
+        storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+        {
+          pending: `Downloading ${item.fileMeta.name}...`,
+          error: `Could not download ${item.fileMeta.name}`,
+          success: `Downloaded ${item.fileMeta.name}!`
+        }
+      );
+
+      // Add file to zip
+      zip.file(file.name, file);
+    });
+
+    // Wait for all files to be downloaded and added to the zip
+    await Promise.all(filePromises);
+
+    // Generate the zip file
+    const content = await zip.generateAsync({ type: "blob" });
+
+    const aTag: HTMLAnchorElement = document.createElement('a');
+    aTag.href = URL.createObjectURL(content);
+    aTag.download = 'files.zip'; // Name of the zip file
+    aTag.target = 'download-shell';
+    aTag.click();
+    URL.revokeObjectURL(aTag.href);
+  }
 }

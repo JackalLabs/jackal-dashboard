@@ -76,10 +76,18 @@
   }
 
   function getSelectedName() : string {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       return ""
     }
-    return local.userSelected.fileMeta.name
+
+    if (local.multiSelected.length == 1) {
+      return local.multiSelected[0].fileMeta.name
+    }
+
+    const fileNames = local.multiSelected.map(file => file.fileMeta.name).join(', ');
+    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
+
+    return cappedFileNames
   }
 
   async function addFolder() {
@@ -127,40 +135,42 @@
       throw new Error('Storage must be connected first')
     }
 
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       throw new Error('Cannot share "nothing"')
     }
+
+
 
     const n = nameInput.value
     close()
 
-    const p = join(jackal.currDir, local.userSelected.fileMeta.name)
+    const paths = local.multiSelected.map(file => join(jackal.currDir, file.fileMeta.name));
 
     await toast.promise(jackal.storage.share({
-      paths: p,
+      paths: paths,
       receiver: n,
     }), {
-      pending: "Sharing file...",
-      error: "Could not share file",
-      success: "File has been shared!"
-    })
+      pending: "Sharing files...",
+      error: "Could not share files",
+      success: "Files have been shared!"
+    });
 
 
   }
 
   async function confirmDelete() {
     close()
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       toast('Can\'t download "nothing"')
       return
     }
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const name = local.userSelected.fileMeta.name
+    const paths = local.multiSelected.map(file => file.fileMeta.name);
 
     toast.promise(
-      jackal.storage?.deleteTargets({targets: name}),
+      jackal.storage?.deleteTargets({targets: paths}),
       {
         pending: 'Deleting file...',
         error: 'Could not delete file',

@@ -1,6 +1,6 @@
 <template>
   <div class="utility">
-    <div v-if="!local.userSelected" class="wrapper">
+    <div v-if="local.multiSelected.length == 0" class="wrapper">
       <div class="top">
         <div class="thumbnail-holder">
           <!--          <img style="max-width: 256px; max-height: 256px" :src="getThumbnail()" />-->
@@ -41,7 +41,7 @@
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
           <img
-            v-if="local.userSelected && getThumbnail().length > 0"
+            v-if="local.multiSelected.length == 1 && getThumbnail().length > 0"
             style="max-width: 256px; max-height: 256px"
             :src="getThumbnail()"
             alt="Thumbnail"
@@ -89,7 +89,7 @@
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
-  import { bytesString } from '@/helpers/util.ts'
+  import { bytesString, DownloadFile } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
 
   const jackal = useJackalStore()
@@ -98,29 +98,44 @@
   let somethingSelected = 'file'
 
   function getFileName(): string {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       return 'N/A'
     }
-    return local.userSelected.fileMeta.name
+
+    if (local.multiSelected.length == 1) {
+      return local.multiSelected[0].fileMeta.name
+    }
+
+    const fileNames = local.multiSelected.map(file => file.fileMeta.name).join(', ');
+    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
+
+    return cappedFileNames
   }
 
   function getFileSize(): number {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       return 0
     }
-    return local.userSelected.fileMeta.size
+    if (local.multiSelected.length == 1) {
+      return local.multiSelected[0].fileMeta.size
+    }
+
+    const totalSize = local.multiSelected
+      .reduce((acc, file) => acc + file.fileMeta.size, 0);
+
+    return totalSize
   }
 
   function getThumbnail() {
-    if (!local.userSelected) {
-      return ''
+    if (local.multiSelected.length == 1) {
+      return local.multiSelected[0].thumbnail
     }
 
-    return local.userSelected.thumbnail
+    return ''
   }
 
   async function organize() {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       toast('Can\'t organize "nothing"')
       return
     }
@@ -132,7 +147,7 @@
   }
 
   async function share() {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       toast('Can\'t share "nothing"')
       return
     }
@@ -144,33 +159,20 @@
   }
 
   async function download() {
-    if (!local.userSelected) {
-      toast('Can\'t download "nothing"')
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t share "nothing"')
       return
     }
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const ulid = local.userSelected.ulid
-    const file: File = await toast.promise(
-      jackal.storage?.downloadFile(ulid, { progress: 0, chunks: [] }),
-      {
-        pending: 'Downloading file...',
-        error: 'Could not download file',
-        success: 'Downloaded file!'
-      }
-    )
 
-    const aTag: any = document.createElement('a')
-    aTag.href = URL.createObjectURL(file)
-    aTag.download = file.name
-    aTag.target = 'download-shell'
-    aTag.click()
-    URL.revokeObjectURL(aTag.href)
+    await DownloadFile(local.multiSelected, jackal.storage)
   }
 
+
   async function deleteFile() {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       toast('Can\'t download "nothing"')
       return
     }
@@ -182,7 +184,7 @@
   }
 
   async function rename() {
-    if (!local.userSelected) {
+    if (local.multiSelected.length == 0) {
       toast('Can\'t rename "nothing"')
       return
     }

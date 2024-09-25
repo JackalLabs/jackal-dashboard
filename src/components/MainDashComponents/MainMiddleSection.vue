@@ -36,7 +36,7 @@
       </div>
       <hr />
 
-      <template v-if="jackal.childFiles.length == 0">
+      <template v-if="jackal.childFiles.length == 0 && jackal.childFolders.length == 0">
         <!-- Empty Folder -->
         <div class="empty-folder">
           <UploadIcon class="btn" />
@@ -58,7 +58,7 @@
       <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <div class="scrollable" v-if="jackal.childFiles.length > 0">
+      <div class="scrollable" v-if="jackal.childFiles.length > 0 || jackal.childFolders.length > 0">
         <template
           v-for="folder of [...jackal.childFolders].sort((a, b) =>
             a.whoAmI > b.whoAmI ? 1 : -1
@@ -103,6 +103,7 @@
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData } from '@jackallabs/jackal.js'
+  import { DownloadFile } from '@/helpers/util.ts'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -205,7 +206,20 @@
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
   function userSingleClick(value: IFileMetaData, index: number) {
-    local.userSelected = value
+
+    if (!local.isShiftPressed) {
+      local.multiSelected.length = 0
+    }
+
+    const itemExists = local.multiSelected.some(file => file.ulid === value.ulid);
+
+    if (itemExists) {
+      local.multiSelected = local.multiSelected.filter(file => file.ulid !== value.ulid);
+      return
+    }
+
+
+    local.multiSelected.push(value)
 
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
@@ -213,59 +227,21 @@
       toast('failed to select file')
       return
     }
-    selected.className = 'single-file single-file-active'
-    for (const each of filesArea) {
-      if (each != selected) {
-        each.className = 'single-file'
-      }
-    }
   }
 
   async function userDoubleClick(value: IFileMetaData, index: number) {
-    local.userSelected = value
-
-    const filesArea = document.querySelector('.files-area')?.children
-    const selected = filesArea?.[index]
-
-    if (!selected) {
-      throw new Error('failed to select file')
-    }
-
     if (!jackal.storage) {
-      throw new Error('Storage must be connected first')
+      throw("Storage not connected")
     }
-
-    selected.className = 'single-file single-file-active'
-    for (const each of filesArea) {
-      if (each != selected) {
-        each.className = 'single-file'
-      }
-    }
-
-    // Double click to download gets kinda annoying,but what do you think?
-    // const ulid = local.userSelected.ulid
-    // const file: File = await toast.promise(
-    //   jackal.storage.downloadFile(ulid, { progress: 0, chunks: [] }),
-    //   {
-    //     pending: 'Downloading file...',
-    //     error: 'Could not download file',
-    //     success: 'Downloaded file!'
-    //   }
-    // )
-
-    // const aTag: any = document.createElement('a')
-    // aTag.href = URL.createObjectURL(file)
-    // aTag.download = file.name
-    // aTag.target = 'download-shell'
-    // aTag.click()
-    // URL.revokeObjectURL(aTag.href)
+    userSingleClick(value, index)
+    await DownloadFile(local.multiSelected, jackal.storage)
   }
 
   function clickEmptyArea(e: MouseEvent) {
     const filesArea = document.querySelector('.files-area')
 
     if (!filesArea?.contains(e.target as HTMLElement)) {
-      local.userSelected = undefined
+      local.multiSelected.length = 0
       const children = document.querySelector('.files-area')?.children
       if (children) {
         for (const child of children) {
@@ -393,6 +369,6 @@
   }
 
   .files-n-folders > hr {
-    margin-block-start: 0.25em;
+    margin-block-start: 0.4em;
   }
 </style>

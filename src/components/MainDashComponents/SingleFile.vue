@@ -1,6 +1,5 @@
 <template>
-  <div class="single-file">
-    <input type="checkbox" @change="addToMultiSelect" />
+  <div class="single-file" :class="{active: isSelected()}">
     <component
       :is="
         fileSvgList[props.meta.fileMeta.type.split('/')[1]] ||
@@ -35,16 +34,9 @@
 
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
-  function addToMultiSelect(e) {
-    let checked = e.target.checked
-    if (checked) {
-      local.multiSelected.push(props.meta)
-    } else {
-      local.multiSelected.forEach((e, i) => {
-        if (props.meta.fileMeta == e.fileMeta) local.multiSelected.splice(i, 1)
-      })
-      // local.multiSelected = []
-    }
+  function isSelected(): boolean {
+    const itemExists = local.multiSelected.some(file => file.ulid === props.meta.ulid);
+    return itemExists
   }
 </script>
 
@@ -66,7 +58,7 @@
   .single-file {
     display: grid;
     gap: 10px;
-    grid-template-columns: 0fr 1fr 5fr 2fr 2fr;
+    grid-template-columns: 1fr 5fr 2fr 2fr;
     align-items: center;
     cursor: pointer;
   }
@@ -76,8 +68,8 @@
     background: var(--clr-off-cream-dark);
   }
 
-  .single-file-active {
-    background: var(--clr-yellow);
+  .active {
+    background: var(--clr-yellow) !important;
   }
 
   .units {
