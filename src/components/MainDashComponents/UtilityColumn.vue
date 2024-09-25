@@ -41,7 +41,7 @@
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
           <img
-            v-if="local.multiSelected.length == 1 && getThumbnail().length > 0"
+            v-if="local.multiSelected.length == 1 && getThumbnail() !== ''"
             style="max-width: 256px; max-height: 256px"
             :src="getThumbnail()"
             alt="Thumbnail"
@@ -60,7 +60,7 @@
           Share
           <ShareIcon />
         </div>
-        <div class="btn" @click="rename">
+        <div class="btn" @click="rename" :class="{ disabled: renameDisabled }">
           Rename
           <RenameIcon />
         </div>
@@ -89,13 +89,20 @@
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
-  import { bytesString, DownloadFile } from '@/helpers/util.ts'
+  import { bytesString, DownloadFile, getMetaName, getMetaSize, isFileMetaData } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
+  import { computed } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+
+
   let somethingSelected = 'file'
+
+  const renameDisabled = computed(() => {
+    return local.multiSelected.length > 1
+  })
 
   function getFileName(): string {
     if (local.multiSelected.length == 0) {
@@ -103,10 +110,10 @@
     }
 
     if (local.multiSelected.length == 1) {
-      return local.multiSelected[0].fileMeta.name
+      return getMetaName(local.multiSelected[0])
     }
 
-    const fileNames = local.multiSelected.map(file => file.fileMeta.name).join(', ');
+    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
     const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
 
     return cappedFileNames
@@ -117,20 +124,23 @@
       return 0
     }
     if (local.multiSelected.length == 1) {
-      return local.multiSelected[0].fileMeta.size
+      return getMetaSize(local.multiSelected[0])
     }
 
     const totalSize = local.multiSelected
-      .reduce((acc, file) => acc + file.fileMeta.size, 0);
+      .reduce((acc, file) => acc + getMetaSize(file), 0);
 
     return totalSize
   }
 
-  function getThumbnail() {
+  function getThumbnail(): string {
     if (local.multiSelected.length == 1) {
-      return local.multiSelected[0].thumbnail
+      if (isFileMetaData(local.multiSelected[0])) {
+        const thumb = local.multiSelected[0].thumbnail
+        return thumb
+      }
+      return ''
     }
-
     return ''
   }
 
@@ -248,5 +258,10 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  .disabled {
+    pointer-events: none;
+    opacity: 0.5;
   }
 </style>

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { Ref, ref } from 'vue'
 import type { TSelectedWallet } from '@/types/misc.ts'
-import { IFileMetaData } from '@jackallabs/jackal.js'
+import { IBaseMetaData } from '@jackallabs/jackal.js'
 
 export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
@@ -46,7 +46,7 @@ export const useLocalStore = defineStore('local', () => {
   const selectedFolder: Ref<string> = ref('')
 
   // Multiselect with checkbox
-  const multiSelected: Ref<Array<IFileMetaData>> = ref([])
+  const multiSelected: Ref<Array<IBaseMetaData>> = ref([])
 
   const isShiftPressed: Ref<boolean> = ref(false)
 

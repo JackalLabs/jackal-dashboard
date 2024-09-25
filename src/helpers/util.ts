@@ -1,6 +1,6 @@
 import { toast } from 'vue3-toastify'
 import * as JSZip from 'jszip'
-import { IFileMetaData, IStorageHandler } from '@jackallabs/jackal.js'
+import { IBaseMetaData, IFileMetaData, IFolderMetaData, IStorageHandler } from '@jackallabs/jackal.js'
 
 /**
  * Misc
@@ -239,14 +239,19 @@ export function bytesString(bytes: number) {
   return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
 }
 
-export async function DownloadFile(multiSelected: Array<IFileMetaData>, storage: IStorageHandler) {
-  if (multiSelected.length == 0) {
+export async function DownloadFile(selected: Array<IBaseMetaData>, storage: IStorageHandler) {
+
+  const onlyFiles: IFileMetaData[] = selected.filter((item): item is IFileMetaData => {
+    return !(item as IFolderMetaData).whoAmI !== undefined;
+  });
+
+  if (onlyFiles.length == 0) {
     toast('Can\'t download "nothing"')
     return
   }
 
-  if (multiSelected.length == 1) {
-    const ulid = multiSelected[0].ulid
+  if (onlyFiles.length == 1) {
+    const ulid = onlyFiles[0].ulid
     const file: File = await toast.promise(
       storage.downloadFile(ulid, { progress: 0, chunks: [] }),
       {
@@ -265,10 +270,10 @@ export async function DownloadFile(multiSelected: Array<IFileMetaData>, storage:
     return
   }
 
-  if (multiSelected.length > 1) {
+  if (onlyFiles.length > 1) {
     // Zip multiple files
     const zip = new JSZip(); // Assuming JSZip is available
-    const filePromises = multiSelected.map(async (item) => {
+    const filePromises = onlyFiles.map(async (item) => {
 
       const ulid = item.ulid;
       const file: File = await toast.promise(
@@ -297,4 +302,33 @@ export async function DownloadFile(multiSelected: Array<IFileMetaData>, storage:
     aTag.click();
     URL.revokeObjectURL(aTag.href);
   }
+}
+
+
+export function isFolderMetaData(item: IBaseMetaData): item is IFolderMetaData {
+  return "whoAmI" in item;
+}
+
+export function isFileMetaData(item: IBaseMetaData): item is IFileMetaData {
+  return "ulid" in item;
+}
+
+export function getMetaName(item: IBaseMetaData): string {
+  if (isFileMetaData(item)) {
+    return item.fileMeta.name
+  }
+
+  if (isFolderMetaData(item)) {
+    return item.whoAmI
+  }
+
+  return ''
+}
+
+export function getMetaSize(item: IBaseMetaData): number {
+  if (isFileMetaData(item)) {
+    return item.fileMeta.size
+  }
+
+  return 0
 }

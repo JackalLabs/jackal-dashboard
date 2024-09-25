@@ -94,7 +94,7 @@
       return
     }
     try {
-      await toast.promise(jackal.storage.registerPubKey(), {
+      await toast.promise(jackal.storage.registerPubKey({ broadcastOptions: {monitorTimeout: 120}}), {
         pending: "Linking Public Key",
         error: "Could not link key",
         success: "Linked Public Key!"

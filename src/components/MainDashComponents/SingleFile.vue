@@ -21,7 +21,7 @@
   import { fileSvgList } from '@/helpers/globals'
   import type { IFileMetaData } from '@jackallabs/jackal.js'
   import { ref } from 'vue'
-  import { formatBytes, formatBytesUnits } from '../../helpers/util.ts'
+  import { formatBytes, formatBytesUnits, isFileMetaData } from '../../helpers/util.ts'
   import { useLocalStore } from '@/stores/local.ts'
 
   const local = useLocalStore()
@@ -35,9 +35,17 @@
   lm.value = new Date(props.meta.fileMeta.lastModified)
 
   function isSelected(): boolean {
-    const itemExists = local.multiSelected.some(file => file.ulid === props.meta.ulid);
+    const itemExists = local.multiSelected.some((file) => {
+      if (isFileMetaData(file)) {
+        return file.ulid === props.meta.ulid
+      }
+      return false
+    })
     return itemExists
   }
+
+
+
 </script>
 
 <style lang="scss">

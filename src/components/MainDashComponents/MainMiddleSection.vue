@@ -65,7 +65,11 @@
           )"
           :key="folder.whoAmI"
         >
-          <SingleFolder :info="folder" v-if="!jackal.isBuilding()" />
+          <SingleFolder
+            :info="folder"
+            :key="folder.whoAmI"
+            v-if="!jackal.isBuilding()"
+          />
         </template>
 
         <div class="files-area" v-if="!jackal.isBuilding()">
@@ -103,7 +107,7 @@
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData } from '@jackallabs/jackal.js'
-  import { DownloadFile } from '@/helpers/util.ts'
+  import { DownloadFile, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -203,23 +207,37 @@
     local.modalOpen = 2
   }
 
+
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
   function userSingleClick(value: IFileMetaData, index: number) {
 
+
     if (!local.isShiftPressed) {
       local.multiSelected.length = 0
-    }
+    } else {
+      const itemExists = local.multiSelected.some((file) => {
+        if (isFileMetaData(file)) {
+          return file.ulid === value.ulid
+        }
+        return false
+      });
+      console.log("already in list?", itemExists)
 
-    const itemExists = local.multiSelected.some(file => file.ulid === value.ulid);
-
-    if (itemExists) {
-      local.multiSelected = local.multiSelected.filter(file => file.ulid !== value.ulid);
-      return
+      if (itemExists) {
+        local.multiSelected = local.multiSelected.filter((file) => {
+          if (isFileMetaData(file)) {
+            return file.ulid !== value.ulid
+          }
+          return true
+        });
+        return
+      }
     }
 
 
     local.multiSelected.push(value)
+    console.log(local.multiSelected)
 
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]
@@ -239,15 +257,10 @@
 
   function clickEmptyArea(e: MouseEvent) {
     const filesArea = document.querySelector('.files-area')
+    const scrollable = document.querySelector('.scrollable')
 
-    if (!filesArea?.contains(e.target as HTMLElement)) {
+    if (!filesArea?.contains(e.target as HTMLElement) && !scrollable?.contains(e.target as HTMLElement)) {
       local.multiSelected.length = 0
-      const children = document.querySelector('.files-area')?.children
-      if (children) {
-        for (const child of children) {
-          child.className = 'single-file'
-        }
-      }
     }
   }
 </script>
