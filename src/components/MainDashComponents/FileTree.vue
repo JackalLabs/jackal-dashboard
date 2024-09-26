@@ -12,7 +12,7 @@
     <div class="bottom">
       <p>{{ gbUsed }} GB of {{ gbAvailable }} GB used</p>
       <p>Storage plan expires in {{ timeLeft }}</p>
-      <a href="https://www.jackalprotocol.com/">Refer friends to Jackal!</a>
+      <a href="#" @click="local.bigPopup = 2">Refer friends to Jackal!</a>
     </div>
   </div>
 </template>
@@ -22,10 +22,12 @@
   import JackalVaultLogo from '../../assets/svg/JackalVaultLogo.vue'
   import TrashIcon from '@/assets/svg/vault-icons/TrashIcon.vue'
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
-  import { useJackalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
 
   const jackal = useJackalStore()
-  const { gbUsed, gbAvailable, timeLeft } = await jackal.getStoragePlanInfo()
+  const local = useLocalStore()
+  const { gbUsed, gbAvailable, timeLeft }: any =
+    await jackal.getStoragePlanInfo()
 </script>
 
 <style lang="scss">

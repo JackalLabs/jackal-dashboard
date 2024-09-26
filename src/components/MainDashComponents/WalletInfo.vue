@@ -1,7 +1,7 @@
 <template>
   <div class="wallet-info">
     <div>
-      <XIcon id="x-icon" @click="local.toggleWalletInfo" />
+      <XIcon id="x-icon" @click="local.closePopup" />
     </div>
     <div class="each">
       <div class="text-wrapper">
@@ -9,8 +9,12 @@
         <span>{{ standardizeName(getAddress()) }}</span>
       </div>
       <div class="btn-wrapper">
-        <CopyIcon @click="copyAddress"/>
-        <a :href="`https://ping.pub/jackal/account/${jackal.address}`" target="_blank"><ExternalLinkIcon /></a>
+        <CopyIcon @click="copyAddress" />
+        <a
+          :href="`https://ping.pub/jackal/account/${jackal.address}`"
+          target="_blank"
+          ><ExternalLinkIcon
+        /></a>
         <DisconnectIcon />
       </div>
     </div>
@@ -56,25 +60,25 @@
   const timeLeft = ref<any>()
 
   function getJKL() {
-    router.push("/plans")
+    router.push('/plans')
   }
 
   function getWalletName(): string {
     if (!jackal.client) {
-      return ""
+      return ''
     }
     return jackal.client.getWalletDetails().name
   }
-  function getAddress() : string {
+  function getAddress(): string {
     if (!jackal.client) {
-      return ""
+      return ''
     }
     return jackal.client.getJackalAddress()
   }
 
   function copyAddress() {
-    navigator.clipboard.writeText(jackal.address);
-    toast("Address copied")
+    navigator.clipboard.writeText(jackal.address)
+    toast('Address copied')
   }
 
   async function formatJklAmount(): Promise<void> {
@@ -172,5 +176,4 @@
   a {
     margin: 0;
   }
-
 </style>

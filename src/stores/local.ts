@@ -20,15 +20,10 @@ export const useLocalStore = defineStore('local', () => {
     localStorage.setItem(tag, value)
   }
 
-  //
-  const walletInfoVisibility = ref(false)
-  function toggleWalletInfo(): void {
-    walletInfoVisibility.value = !walletInfoVisibility.value
-  }
-
-  const appVisibility = ref(false)
-  function toggleApps(): void {
-    appVisibility.value = !appVisibility.value
+  //WalletInfo, Referral, App
+  const bigPopup = ref(0)
+  function closePopup() {
+    bigPopup.value = 0
   }
 
   const modalOpen = ref(0)
@@ -51,29 +46,27 @@ export const useLocalStore = defineStore('local', () => {
   const isShiftPressed: Ref<boolean> = ref(false)
 
   function handleKeyDown(event: KeyboardEvent) {
-    console.log(event.key, "is down")
+    console.log(event.key, 'is down')
 
     if (event.key === 'Meta') {
-      isShiftPressed.value = true;
+      isShiftPressed.value = true
     }
   }
   function handleKeyUp(event: KeyboardEvent) {
-    console.log(event.key, "is up")
+    console.log(event.key, 'is up')
     if (event.key === 'Meta') {
-      isShiftPressed.value = false;
+      isShiftPressed.value = false
     }
   }
-  window.addEventListener('keydown', handleKeyDown);
-  window.addEventListener('keyup', handleKeyUp);
+  window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('keyup', handleKeyUp)
 
   return {
     selectedWallet,
     readSelectedWallet,
     saveSelectedWallet,
-    walletInfoVisibility,
-    appVisibility,
-    toggleWalletInfo,
-    toggleApps,
+    bigPopup,
+    closePopup,
     dragAndDrop,
     modalOpen,
     closeModal,

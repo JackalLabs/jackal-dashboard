@@ -1,15 +1,23 @@
 <template>
   <Popup></Popup>
-  <div class="main">
 
+  <div class="main">
     <div class="left">
       <FileTree />
     </div>
 
-    <template v-if="local.walletInfoVisibility">
-      <WalletInfo />
+    <template v-if="local.bigPopup > 0">
+      <template v-if="local.bigPopup == 1">
+        <WalletInfo />
+      </template>
+
+      <template v-if="local.bigPopup == 2">
+        <ReferralPopup />
+      </template>
+
       <div class="right-empty"></div>
     </template>
+
     <template v-else>
       <div class="mid" :class="{ dropzone: local.dragAndDrop }">
         <MainMiddleSection />
@@ -38,6 +46,7 @@
   import { toast } from 'vue3-toastify'
   import router from '@/router'
   import Popup from '@/components/Modals/UtilityPopup.vue'
+  import ReferralPopup from '@/components/MainDashComponents/ReferralPopup.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -46,7 +55,7 @@
     console.log('onMounted...')
     console.log(jackal.ready.signer)
     if (!jackal.ready.signer) {
-      router.push({path : "/"})
+      router.push({ path: '/' })
       return
     }
 
@@ -56,13 +65,13 @@
   })
 
   async function getFilesFolders() {
-      await toast.promise(jackal.buildChildren(), {
-        error: 'Failed to load Files and Folders'
-      })
+    await toast.promise(jackal.buildChildren(), {
+      error: 'Failed to load Files and Folders'
+    })
   }
 
   async function loadProviderPool() {
-    if (!jackal.storage){
+    if (!jackal.storage) {
       return
     }
     await toast.promise(jackal.storage.loadProviderPool(), {

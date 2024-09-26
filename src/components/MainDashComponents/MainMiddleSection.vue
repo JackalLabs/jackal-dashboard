@@ -22,8 +22,8 @@
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
       <div class="right">
-        <KeplrIcon class="clickable" @click="local.toggleWalletInfo" />
-        <!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.toggleApps"/>-->
+        <KeplrIcon class="clickable" @click="local.bigPopup = 1" />
+        <!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.bigPopup = 3"/>-->
         <!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
       </div>
     </div>
@@ -36,7 +36,9 @@
       </div>
       <hr />
 
-      <template v-if="jackal.childFiles.length == 0 && jackal.childFolders.length == 0">
+      <template
+        v-if="jackal.childFiles.length == 0 && jackal.childFolders.length == 0"
+      >
         <!-- Empty Folder -->
         <div class="empty-folder">
           <UploadIcon class="btn" />
@@ -58,7 +60,10 @@
       <!--      <p>Folder Counter: {{ jackal.childFolders.length }}</p>-->
       <!--      <p>File Counter: {{ jackal.childFiles.length }}</p>-->
 
-      <div class="scrollable" v-if="jackal.childFiles.length > 0 || jackal.childFolders.length > 0">
+      <div
+        class="scrollable"
+        v-if="jackal.childFiles.length > 0 || jackal.childFolders.length > 0"
+      >
         <template
           v-for="folder of [...jackal.childFolders].sort((a, b) =>
             a.whoAmI > b.whoAmI ? 1 : -1
@@ -107,7 +112,7 @@
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData } from '@jackallabs/jackal.js'
-  import { DownloadFile, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
+  import { DownloadFile, isFileMetaData } from '@/helpers/util.ts'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -207,12 +212,9 @@
     local.modalOpen = 2
   }
 
-
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
   function userSingleClick(value: IFileMetaData, index: number) {
-
-
     if (!local.isShiftPressed) {
       local.multiSelected.length = 0
     } else {
@@ -221,8 +223,8 @@
           return file.ulid === value.ulid
         }
         return false
-      });
-      console.log("already in list?", itemExists)
+      })
+      console.log('already in list?', itemExists)
 
       if (itemExists) {
         local.multiSelected = local.multiSelected.filter((file) => {
@@ -230,11 +232,10 @@
             return file.ulid !== value.ulid
           }
           return true
-        });
+        })
         return
       }
     }
-
 
     local.multiSelected.push(value)
     console.log(local.multiSelected)
@@ -249,7 +250,7 @@
 
   async function userDoubleClick(value: IFileMetaData, index: number) {
     if (!jackal.storage) {
-      throw("Storage not connected")
+      throw 'Storage not connected'
     }
     userSingleClick(value, index)
     await DownloadFile(local.multiSelected, jackal.storage)
@@ -259,7 +260,10 @@
     const filesArea = document.querySelector('.files-area')
     const scrollable = document.querySelector('.scrollable')
 
-    if (!filesArea?.contains(e.target as HTMLElement) && !scrollable?.contains(e.target as HTMLElement)) {
+    if (
+      !filesArea?.contains(e.target as HTMLElement) &&
+      !scrollable?.contains(e.target as HTMLElement)
+    ) {
       local.multiSelected.length = 0
     }
   }
