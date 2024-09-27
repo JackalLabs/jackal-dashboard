@@ -75,7 +75,7 @@
     toast.loading('Connecting Wallet')
 
     local.saveSelectedWallet(wallet)
-
+    local.readSelectedWallet()
     await jackal.init(wallet)
     jackal.ready.wallet = true
 

@@ -74,9 +74,6 @@
         </div>
       </div>
     </div>
-    <p v-if="local.multiSelected.length > 0">
-      {{ local.multiSelected.length }} file(s) selected
-    </p>
   </div>
 </template>
 

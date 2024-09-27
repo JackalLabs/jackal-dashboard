@@ -63,6 +63,7 @@
   import { ref } from 'vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
+  import { getMetaName } from '@/helpers/util.ts'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -81,10 +82,10 @@
     }
 
     if (local.multiSelected.length == 1) {
-      return local.multiSelected[0].fileMeta.name
+      return getMetaName(local.multiSelected[0])
     }
 
-    const fileNames = local.multiSelected.map(file => file.fileMeta.name).join(', ');
+    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
     const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
 
     return cappedFileNames
@@ -144,7 +145,7 @@
     const n = nameInput.value
     close()
 
-    const paths = local.multiSelected.map(file => join(jackal.currDir, file.fileMeta.name));
+    const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
 
     await toast.promise(jackal.storage.share({
       paths: paths,
@@ -167,7 +168,7 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const paths = local.multiSelected.map(file => file.fileMeta.name);
+    const paths = local.multiSelected.map(file => getMetaName(file));
 
     toast.promise(
       jackal.storage?.deleteTargets({targets: paths}),
