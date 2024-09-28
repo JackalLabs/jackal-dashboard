@@ -14,7 +14,7 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 2">
-          <input v-model="nameInput" placeholder="Folder Name">
+          <input v-model="local.nameInput" placeholder="Folder Name">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="addFolder" class="btn">Create Folder</button>
@@ -22,7 +22,7 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 3">
-          <input v-model="nameInput" placeholder="New Name">
+          <input v-model="local.nameInput" placeholder="New Name">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="renameFile" class="btn">Rename</button>
@@ -31,7 +31,7 @@
 
         <div class="modal-input" v-if="local.modalOpen == 4">
           <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
-          <input v-model="nameInput" placeholder="Jackal Address">
+          <input v-model="local.nameInput" placeholder="Jackal Address">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="shareFile" class="btn">Share</button>
@@ -44,8 +44,8 @@
           <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
-            <button @click="renameFile" class="btn">Move</button>
-            <button @click="renameFile" class="btn">Copy</button>
+            <button @click="moveFile" class="btn">Move</button>
+<!--            <button @click="renameFile" class="btn">Copy</button>-->
           </div>
         </div>
 
@@ -60,7 +60,6 @@
   import { toast } from 'vue3-toastify'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
-  import { ref } from 'vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import { getMetaName } from '@/helpers/util.ts'
@@ -68,11 +67,10 @@
   const local = useLocalStore()
   const jackal = useJackalStore()
 
-  const nameInput = ref("")
 
   function close() {
     console.log("closing modal")
-    nameInput.value = ""
+    local.nameInput = ""
     local.closeModal()
   }
 
@@ -96,7 +94,7 @@
       throw new Error('Storage must be connected first')
     }
 
-    const n = nameInput.value
+    const n = local.nameInput
     close()
 
     const loading = toast.loading('Creating Folder: ' + n)
@@ -116,11 +114,18 @@
       throw new Error('Storage must be connected first')
     }
 
-    const n = nameInput.value
+    const n = local.nameInput
     close()
 
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't rename multiple things")
+    }
+
+    const nm = getMetaName(local.multiSelected[0])
+
+    console.log(nm, n)
     const loading = toast.loading('Renaming File: ' + n)
-    await jackal.storage.createFolders({names: n}).catch((err) => {
+    await jackal.storage.moveRenameResource({start: nm, finish: n}).catch((err) => {
       console.error(err)
       toast.error('Failed to rename file')
       toast.remove(loading)
@@ -128,6 +133,32 @@
     await jackal.buildChildren()
     toast.success('File Renamed')
     toast.remove(loading)
+
+  }
+
+  async function moveFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't move multiple things")
+    }
+    const moveTo = local.selectedFolder
+
+    const nm = getMetaName(local.multiSelected[0])
+    close()
+
+    console.log(nm, moveTo)
+    const nn = join(moveTo, nm)
+    console.log(`Moving ${nm} to ${nn}`)
+    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: nn}), {
+      pending:`Moving ${nm} to ${moveTo}`,
+      error: "Failed to move file(s)",
+      success: "Moved file!"
+    })
+    jackal.currDir = moveTo
+    await jackal.buildChildren()
 
   }
 
@@ -142,7 +173,7 @@
 
 
 
-    const n = nameInput.value
+    const n = local.nameInput
     close()
 
     const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));

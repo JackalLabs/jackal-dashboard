@@ -210,6 +210,6 @@ export const useJackalStore = defineStore('jackal', () => {
     availableWallets,
     currDir,
     downloadFile,
-    isBuilding
+    isBuilding,
   }
 })

@@ -5,6 +5,8 @@ import { IBaseMetaData } from '@jackallabs/jackal.js'
 
 export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
+  const nameInput = ref('')
+
   function readSelectedWallet(): void {
     selectedWallet.value = readLocalStorage('selectedWallet') || ''
   }
@@ -72,6 +74,7 @@ export const useLocalStore = defineStore('local', () => {
     closeModal,
     selectedFolder,
     multiSelected,
-    isShiftPressed
+    isShiftPressed,
+    nameInput
   }
 })

@@ -92,7 +92,7 @@
   }
 
   async function clickOnce() {
-    local.walletInfoVisibility = false // close wallet info all the time
+    local.closePopup()// close wallet info all the time
 
     if (!props.invert) {
       await expand()
@@ -100,11 +100,12 @@
     }
 
     local.selectedFolder = props.path
-
+    console.log(props)
+    console.log(local.selectedFolder)
   }
 
   async function toggleOpenClose() {
-    local.walletInfoVisibility = false // close wallet info all the time
+    local.closePopup() // close wallet info all the time
 
     if (timeout.value > 0) {
       timeout.value --

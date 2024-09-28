@@ -60,11 +60,11 @@
           Share
           <ShareIcon />
         </div>
-        <div class="btn" @click="rename" :class="{ disabled: renameDisabled }">
+        <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
           <RenameIcon />
         </div>
-        <div class="btn" @click="organize">
+        <div class="btn" @click="organize" :class="{ disabled: multisDisabled }">
           Organize
           <OrganizeIcon />
         </div>
@@ -97,7 +97,7 @@
 
   let somethingSelected = 'file'
 
-  const renameDisabled = computed(() => {
+  const multisDisabled = computed(() => {
     return local.multiSelected.length > 1
   })
 
@@ -198,6 +198,8 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
+
+    local.nameInput = getMetaName(local.multiSelected[0])
 
     local.modalOpen = 3
   }
