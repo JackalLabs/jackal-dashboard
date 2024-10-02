@@ -17,7 +17,7 @@
           </h2>
           <p>
             Generate a unique private and public key based on your seed phrase,
-            this insures your seed phrase will never be exposed to the web. Your
+            this ensures your seed phrase will never be exposed to the web. Your
             private key will never leave your device.
           </p>
           <template v-if="step === 0">

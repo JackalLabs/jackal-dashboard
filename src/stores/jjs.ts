@@ -155,10 +155,11 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     }
 
-    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value
-      .info
-    const gbUsed = (spaceUsed / Math.pow(10, 9)).toFixed(2)
-    const gbAvailable = spaceAvailable / Math.pow(10, 9)
+    const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value.info
+    const sp = spaceAvailable / 3
+    const sa = spaceUsed / 3
+    const gbUsed = (sa / Math.pow(10, 9)).toFixed(2)
+    const gbAvailable = sp / Math.pow(10, 9)
 
     const diffTime = Math.abs(end - (new Date() as any))
     const timeLeftInDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
