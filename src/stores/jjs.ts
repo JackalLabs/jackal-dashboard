@@ -163,7 +163,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
     const diffTime = Math.abs(end - (new Date() as any))
     const timeLeftInDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
-    const timeLeftInYears = timeLeftInDays / 365
+    const timeLeftInYears = Math.floor(timeLeftInDays / 365)
 
     if (timeLeftInYears < 1) {
       timeLeft = `${timeLeftInDays} days`
