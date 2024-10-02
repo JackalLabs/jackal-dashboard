@@ -56,13 +56,15 @@
       return 'purchase'
     }
 
+    if (jackal.ready.existingKey) {
+      return 'welcome'
+    }
+
     if (!jackal.ready.createdKey) {
       return 'create'
     }
 
-    if (jackal.ready.existingKey) {
-      return 'welcome'
-    }
+
 
 
 
