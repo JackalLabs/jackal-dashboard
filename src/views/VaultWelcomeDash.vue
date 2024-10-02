@@ -52,10 +52,6 @@
       return 'wallet'
     }
 
-    if (jackal.ready.existingKey) {
-      return 'welcome'
-    }
-
     if (!jackal.ready.storage) {
       return 'purchase'
     }
@@ -63,6 +59,12 @@
     if (!jackal.ready.createdKey) {
       return 'create'
     }
+
+    if (jackal.ready.existingKey) {
+      return 'welcome'
+    }
+
+
 
     return ''
   })
