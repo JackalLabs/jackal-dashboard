@@ -48,14 +48,11 @@ export const useLocalStore = defineStore('local', () => {
   const isShiftPressed: Ref<boolean> = ref(false)
 
   function handleKeyDown(event: KeyboardEvent) {
-    console.log(event.key, 'is down')
-
     if (event.key === 'Meta') {
       isShiftPressed.value = true
     }
   }
   function handleKeyUp(event: KeyboardEvent) {
-    console.log(event.key, 'is up')
     if (event.key === 'Meta') {
       isShiftPressed.value = false
     }
