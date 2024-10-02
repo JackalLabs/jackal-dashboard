@@ -146,6 +146,10 @@
     }
     const moveTo = local.selectedFolder
 
+    if (moveTo == jackal.currDir) {
+      throw new Error("It's already in this folder")
+    }
+
     const nm = getMetaName(local.multiSelected[0])
     close()
 
