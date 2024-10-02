@@ -1,11 +1,20 @@
 import { defineStore } from 'pinia'
-import { Ref, ref } from 'vue'
+import { Ref, ref, watch } from 'vue'
 import type { TSelectedWallet } from '@/types/misc.ts'
 import { IBaseMetaData } from '@jackallabs/jackal.js'
 
 export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
   const nameInput = ref('')
+
+  watch(nameInput, async (newName, oldName) => {
+    const isValid = /^[a-zA-Z0-9_ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
+
+    if (!isValid) {
+      // Handle invalid input, for example, reset to oldName or give feedback
+      nameInput.value = oldName;  // Reset to the old valid name
+    }
+  });
 
   function readSelectedWallet(): void {
     selectedWallet.value = readLocalStorage('selectedWallet') || ''

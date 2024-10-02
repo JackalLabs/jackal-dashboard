@@ -63,13 +63,14 @@
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import { getMetaName } from '@/helpers/util.ts'
+  import { watch } from 'vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
 
 
+
   function close() {
-    console.log("closing modal")
     local.nameInput = ""
     local.closeModal()
   }
@@ -123,7 +124,6 @@
 
     const nm = getMetaName(local.multiSelected[0])
 
-    console.log(nm, n)
     const loading = toast.loading('Renaming File: ' + n)
     await jackal.storage.moveRenameResource({start: nm, finish: n}).catch((err) => {
       console.error(err)
@@ -153,9 +153,7 @@
     const nm = getMetaName(local.multiSelected[0])
     close()
 
-    console.log(nm, moveTo)
     const nn = join(moveTo, nm)
-    console.log(`Moving ${nm} to ${nn}`)
     await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: nn}), {
       pending:`Moving ${nm} to ${moveTo}`,
       error: "Failed to move file(s)",

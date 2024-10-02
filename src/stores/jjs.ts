@@ -179,11 +179,6 @@ export const useJackalStore = defineStore('jackal', () => {
       throw new Error('Storage must be connected first')
     }
 
-    const location = storage.value.readCurrentLocation()
-    console.log(location)
-
-    console.log(meta)
-
     await toast.promise(
       storage.value?.downloadFile(meta.location, { progress: 0, chunks: [] }),
       {
