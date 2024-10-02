@@ -126,27 +126,23 @@
   }
 
   async function letsUpload() {
-    const loading = toast.loading(
-      `Uploading ${uploadTheseFiles.length} file(s)`
-    )
-
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
 
-    await jackal.storage.queuePrivate(uploadTheseFiles)
+    await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
+      pending: `Building upload queue...`,
+      error: 'Failed to build upload queue'
+    })
 
-    try {
-      await jackal.storage.processAllQueues({ monitorTimeout: 90 })
-      await jackal.buildChildren()
-      toast.success('Uploaded!')
-      toast.remove(loading)
-    } catch (err) {
-      console.error(err)
-      toast.error('Failed')
-      toast.remove(loading)
-    }
+    await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
+      pending: `Uploading ${uploadTheseFiles.length} file(s)`,
+      success: 'Uploaded!',
+      error: 'Failed to upload files'
+    })
+
     uploadTheseFiles = []
+    await jackal.buildChildren()
   }
 
   // For the 2 Upload Buttons
@@ -157,7 +153,7 @@
       uploadTheseFiles.push(file)
     }
 
-    letsUpload()
+    await letsUpload()
   }
 
   // For DragnDrop Upload
@@ -176,7 +172,7 @@
       uploadTheseFiles.push(file)
     }
 
-    letsUpload()
+    await letsUpload()
   }
 
   interface IProcessable {
