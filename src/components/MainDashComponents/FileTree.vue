@@ -23,11 +23,24 @@
   import TrashIcon from '@/assets/svg/vault-icons/TrashIcon.vue'
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
+  import { ref } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
-  const { gbUsed, gbAvailable, timeLeft }: any =
-    await jackal.getStoragePlanInfo()
+  const gbUsed = ref(0)
+  const gbAvailable = ref(0)
+  const timeLeft = ref('N/A')
+
+    const plan = await jackal.getStoragePlanInfo()
+    if (plan) {
+      gbUsed.value = parseInt(plan.gbUsed)
+      gbAvailable.value = plan.gbAvailable
+      timeLeft.value = plan.timeLeft
+    }
+
+
+
+
 </script>
 
 <style lang="scss">

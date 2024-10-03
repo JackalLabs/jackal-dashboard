@@ -16,13 +16,13 @@
     margin: 1rem;
   }
 
-  h1 {
+  .desktop-only > h1 {
     font-size: 3rem;
     margin-bottom: 2rem;
     margin-top: 0;
   }
 
-  p {
+  .desktop-only > p {
     font-size: 2rem;
     margin-bottom: 2rem;
     margin-top: 0;
