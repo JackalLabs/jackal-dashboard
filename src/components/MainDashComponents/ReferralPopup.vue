@@ -6,7 +6,7 @@
 
     <div class="each">
       <div class="text-wrapper">
-        <p>{{ standardizeName(getAddress()) }}</p>
+        <p>{{ name }}</p>
         <span>My referral code</span>
       </div>
       <div class="btn" @click="generateRefLink">Generate Referral Link</div>
@@ -46,23 +46,34 @@
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
   import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
   import { toast } from 'vue3-toastify'
+  import { onMounted, ref } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+  const name = ref(standardizeName(jackal.address))
+
   function generateRefLink() {
     const baseUrl = 'app.jackalprotocol.com'
-    const url = `https://${baseUrl}/?r=${jackal.address}`
+    const url = `https://${baseUrl}/?r=${name.value}`
     navigator.clipboard.writeText(url)
     toast('Referral Link Copied')
   }
 
-  function getAddress(): string {
-    if (!jackal.client) {
-      return ''
+  onMounted(async () => {
+    if (!jackal.rns) {
+      return
     }
-    return jackal.client.getJackalAddress()
-  }
+    try {
+      const n = await jackal.rns.getPrimaryName()
+      if (!n) {
+        return
+      }
+      name.value = n.name
+    } catch (_) {
+      return
+    }
+  })
 </script>
 
 <style lang="scss">
