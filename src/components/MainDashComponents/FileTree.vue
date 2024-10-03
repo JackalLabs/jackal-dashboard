@@ -1,6 +1,7 @@
 <template>
   <div class="file-tree">
     <div class="top">
+      <span id="version-tag">Beta - v1.0.0</span>
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
@@ -100,5 +101,12 @@
 
   .mid-section > div:last-child {
     margin-bottom: 24px;
+  }
+
+  #version-tag {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    color: var(--clr-cream);
   }
 </style>
