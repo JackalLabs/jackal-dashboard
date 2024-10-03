@@ -197,6 +197,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
     storage,
     client,
+    rns,
 
     address,
     childFolders,
@@ -207,5 +208,6 @@ export const useJackalStore = defineStore('jackal', () => {
     currDir,
     downloadFile,
     isBuilding,
+
   }
 })

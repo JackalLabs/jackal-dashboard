@@ -10,6 +10,7 @@ export function truncate(str: string, chars = 20): string {
 }
 
 export function standardizeName(name: string): string {
+
   return name.length > 20
     ? `${name.substring(0, 12)}...${name.substring(
         name.length,

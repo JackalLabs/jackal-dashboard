@@ -1,7 +1,7 @@
 <template>
   <div class="welcome-back">
     <div class="top">
-      <h1>Welcome back, {{ standardizeName(jackal.address) }}.</h1>
+      <h1>Welcome back, {{ name }}.</h1>
       <p>
         We missed you! Not really though, cause there is no “we”. Jackal is just
         code, there are no human emotions here. Jackal can’t “miss” anything. -
@@ -20,8 +20,30 @@
   import { standardizeName } from '@/helpers/util'
 
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
+  import { onMounted, ref } from 'vue'
 
   const jackal = useJackalStore()
+
+  const name = ref(standardizeName(jackal.address))
+
+
+  onMounted(async () => {
+    if (!jackal.rns) {
+      return
+    }
+
+    try {
+      const n = await jackal.rns.getPrimaryName()
+      if (!n) {
+        return
+      }
+      name.value =  n.name
+    } catch (_) {
+      return
+    }
+  })
+
+
 
   async function unlock() {
     await jackal.upgradeStorageHandler()
