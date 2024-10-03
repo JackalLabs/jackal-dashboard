@@ -121,7 +121,7 @@
     width: 60%;
     margin-left: auto;
     margin-right: auto;
-    margin-top: 5rem;
+    margin-top: 2rem;
   }
 
   .purchase-plan form {

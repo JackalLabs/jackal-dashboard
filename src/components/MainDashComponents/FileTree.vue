@@ -10,7 +10,7 @@
       <div class="each-row"><TrashIcon />Trash</div>
     </div>
     <div class="bottom">
-      <p>{{ gbUsed }} GB of {{ gbAvailable }} GB used</p>
+      <RouterLink to="/plans">{{ gbUsed }} GB of {{ gbAvailable }} GB used</RouterLink>
       <p>Storage plan expires in {{ timeLeft }}</p>
       <a href="#" @click="local.bigPopup = 2">Refer friends to Jackal!</a>
     </div>
