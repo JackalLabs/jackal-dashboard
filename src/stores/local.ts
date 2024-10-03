@@ -9,7 +9,7 @@ export const useLocalStore = defineStore('local', () => {
   const isMobile = ref(false)
 
   watch(nameInput, async (newName, oldName) => {
-    const isValid = /^[a-zA-Z0-9_ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
+    const isValid = /^[a-zA-Z0-9_\- .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
 
     if (!isValid) {
       // Handle invalid input, for example, reset to oldName or give feedback

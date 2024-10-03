@@ -174,7 +174,9 @@
       throw new Error('Storage must be connected first')
     }
 
-    await DownloadFile(local.multiSelected, jackal.storage)
+    await DownloadFile(local.multiSelected, jackal.storage).catch(() => {
+      local.modalOpen = 6 // open download failed modal
+    })
   }
 
 

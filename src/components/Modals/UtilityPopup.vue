@@ -49,6 +49,14 @@
           </div>
         </div>
 
+        <div class="modal-input" v-if="local.modalOpen == 6">
+          <span>Don't Panic</span>
+          <span>This file isn't accessible from the Vault right now, it is likely still being migrated from Jackal v3 to the new and improved Jackal v4 system. Please check back later.</span>
+          <div class="buttons">
+            <button class="btn" @click="close">Okay</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -63,7 +71,6 @@
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import { getMetaName } from '@/helpers/util.ts'
-  import { watch } from 'vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()

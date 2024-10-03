@@ -22,7 +22,9 @@
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
       <div class="right">
-        <KeplrIcon class="clickable" @click="local.bigPopup = 1" />
+        <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
+        <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
+
         <!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.bigPopup = 3"/>-->
         <!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
       </div>
@@ -113,6 +115,7 @@
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData } from '@jackallabs/jackal.js'
   import { DownloadFile, isFileMetaData } from '@/helpers/util.ts'
+  import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()

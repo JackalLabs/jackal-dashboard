@@ -9,22 +9,22 @@
         <p>{{ name }}</p>
         <span>My referral code</span>
       </div>
-      <div class="btn" @click="generateRefLink">Generate Referral Link</div>
+      <div class="btn" @click="generateRefLink" >Generate Referral Link</div>
     </div>
 
-    <div class="each">
-      <div class="text-wrapper">
-        <p>[16]</p>
-        <span>Number of users referred</span>
-      </div>
-    </div>
+<!--    <div class="each">-->
+<!--      <div class="text-wrapper">-->
+<!--        <p>[16]</p>-->
+<!--        <span>Number of users referred</span>-->
+<!--      </div>-->
+<!--    </div>-->
 
-    <div class="each">
-      <div class="text-wrapper">
-        <p>[2455] JKL</p>
-        <span>Total rewards from referrals </span>
-      </div>
-    </div>
+<!--    <div class="each">-->
+<!--      <div class="text-wrapper">-->
+<!--        <p>[2455] JKL</p>-->
+<!--        <span>Total rewards from referrals </span>-->
+<!--      </div>-->
+<!--    </div>-->
 
     <!-- Leaderboard  -->
     <!-- <div class="each">
@@ -51,9 +51,15 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-  const name = ref(standardizeName(jackal.address))
+  const name = ref("N/A")
 
   function generateRefLink() {
+
+    if (name.value === "N/A") {
+      toast.error("Cannot create a referral link with no code.")
+      return
+    }
+
     const baseUrl = 'app.jackalprotocol.com'
     const url = `https://${baseUrl}/?r=${name.value}`
     navigator.clipboard.writeText(url)
