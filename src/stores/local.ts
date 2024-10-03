@@ -6,6 +6,7 @@ import { IBaseMetaData } from '@jackallabs/jackal.js'
 export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
   const nameInput = ref('')
+  const isMobile = ref(false)
 
   watch(nameInput, async (newName, oldName) => {
     const isValid = /^[a-zA-Z0-9_ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
@@ -15,6 +16,10 @@ export const useLocalStore = defineStore('local', () => {
       nameInput.value = oldName;  // Reset to the old valid name
     }
   });
+
+  function checkScreenSize() {
+    isMobile.value = window.innerWidth < 770;
+  }
 
   function readSelectedWallet(): void {
     selectedWallet.value = readLocalStorage('selectedWallet') || ''
@@ -81,6 +86,8 @@ export const useLocalStore = defineStore('local', () => {
     selectedFolder,
     multiSelected,
     isShiftPressed,
-    nameInput
+    nameInput,
+    checkScreenSize,
+    isMobile
   }
 })

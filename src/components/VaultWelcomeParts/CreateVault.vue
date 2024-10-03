@@ -108,13 +108,18 @@
   }
 
   async function ready() {
-    try {
-      await jackal.storage?.initStorage()
+    if (!jackal.storage) {
+      throw("Jackal Storage not ready yet.")
+    }
+
+    await toast.promise(jackal.storage.initStorage(), {
+      pending: "Initializing Storage Account...",
+      error: "Failed to initialize storage account"
+    }).then(async () => {
       step.value++
       await router.push({ name: 'Vault' })
-    } catch (err) {
-      console.error(err)
-    }
+    })
+
   }
 </script>
 

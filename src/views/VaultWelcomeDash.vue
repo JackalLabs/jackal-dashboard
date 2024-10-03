@@ -64,10 +64,6 @@
       return 'create'
     }
 
-
-
-
-
     return ''
   })
 </script>

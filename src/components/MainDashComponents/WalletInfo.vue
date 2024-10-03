@@ -101,6 +101,9 @@
       .then((res) => res['jackal-protocol'].usd)
 
     const data = await jackal.getStoragePlanInfo()
+    if (!data) {
+      return
+    }
     gbUsed.value = data.gbUsed
     gbAvailable.value = data.gbAvailable
     timeLeft.value = data.timeLeft
