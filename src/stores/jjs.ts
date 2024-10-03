@@ -113,6 +113,8 @@ export const useJackalStore = defineStore('jackal', () => {
     if (storage.value) {
       await storage.value.upgradeSigner()
       ready.value.signer = true
+    } else {
+      console.warn("storage handler is not ready")
     }
   }
 

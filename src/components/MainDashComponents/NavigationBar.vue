@@ -34,8 +34,6 @@
       error: `Can't load ${path}`,
     })
   }
-
-  console.log(jackal.currDir)
 </script>
 
 <style lang="scss">

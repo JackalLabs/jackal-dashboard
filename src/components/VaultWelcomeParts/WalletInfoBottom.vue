@@ -18,9 +18,9 @@
           <p>{{ jklBalance }} JKL</p>
         </div>
       </div>
-      <div class="flex-down">
-        <p id="website">jackalprotocol.com</p>
-      </div>
+<!--      <div class="flex-down">-->
+<!--        <p id="website">jackalprotocol.com</p>-->
+<!--      </div>-->
     </div>
 </template>
 

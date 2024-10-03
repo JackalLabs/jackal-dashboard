@@ -52,16 +52,15 @@
   const local = useLocalStore()
 
   onMounted(() => {
-    console.log('onMounted...')
-    console.log(jackal.ready.signer)
-    if (!jackal.ready.signer) {
-      router.push({ path: '/' })
-      return
-    }
+    setTimeout(() => {
+      if (!jackal.ready.signer) {
+        router.push({ path: '/' })
+        return
+      }
 
-    getFilesFolders()
-
-    loadProviderPool()
+      getFilesFolders()
+      loadProviderPool()
+    }, 500)
   })
 
   async function getFilesFolders() {

@@ -4,7 +4,7 @@
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
-      <FileTreeFolder :path="`Home`" :name="`Home`" />
+      <FileTreeFolder :path="`Home`" :name="`Home`" :invert="false"/>
 
       <div class="each-row"><SharedWithMeIcon />Shared with me</div>
       <div class="each-row"><TrashIcon />Trash</div>
@@ -27,15 +27,17 @@
 
   const jackal = useJackalStore()
   const local = useLocalStore()
-  const gbUsed = ref(0)
+  const gbUsed = ref("0")
   const gbAvailable = ref(0)
   const timeLeft = ref('N/A')
 
     const plan = await jackal.getStoragePlanInfo()
     if (plan) {
-      gbUsed.value = parseInt(plan.gbUsed)
+      gbUsed.value = plan.gbUsed
       gbAvailable.value = plan.gbAvailable
       timeLeft.value = plan.timeLeft
+    } else {
+      console.warn("Failed to update storage plan")
     }
 
 
