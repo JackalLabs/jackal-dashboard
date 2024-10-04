@@ -7,8 +7,8 @@
     <div class="mid-section">
       <FileTreeFolder :path="`Home`" :name="`Home`" :invert="false"/>
 
-      <div class="each-row"><SharedWithMeIcon />Shared with me</div>
-      <div class="each-row"><TrashIcon />Trash</div>
+<!--      <div class="each-row"><SharedWithMeIcon />Shared with me</div>-->
+<!--      <div class="each-row"><TrashIcon />Trash</div>-->
     </div>
     <div class="bottom">
       <RouterLink to="/plans">{{ gbUsed }} GB of {{ gbAvailable }} GB used</RouterLink>
@@ -21,8 +21,8 @@
 <script setup lang="ts">
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import JackalVaultLogo from '../../assets/svg/JackalVaultLogo.vue'
-  import TrashIcon from '@/assets/svg/vault-icons/TrashIcon.vue'
-  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
+  // import TrashIcon from '@/assets/svg/vault-icons/TrashIcon.vue'
+  // import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { ref } from 'vue'
 

@@ -80,6 +80,11 @@
     background: var(--clr-yellow) !important;
   }
 
+  .single-file > p {
+    text-overflow: ellipsis;
+    overflow-x: hidden;
+  }
+
   .units {
     display: flex;
     flex-direction: row;

@@ -13,10 +13,10 @@
           Download
           <DownloadIcon />
         </div>
-        <div class="btn" @click="share" disabled>
-          Share
-          <ShareIcon />
-        </div>
+<!--        <div class="btn" @click="share" disabled>-->
+<!--          Share-->
+<!--          <ShareIcon />-->
+<!--        </div>-->
         <div class="btn" @click="rename" disabled>
           Rename
           <RenameIcon />
@@ -56,10 +56,10 @@
           Download
           <DownloadIcon />
         </div>
-        <div class="btn" @click="share">
-          Share
-          <ShareIcon />
-        </div>
+<!--        <div class="btn" @click="share">-->
+<!--          Share-->
+<!--          <ShareIcon />-->
+<!--        </div>-->
         <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
           <RenameIcon />

@@ -9,6 +9,7 @@
   >
     <div class="top">
       <div class="left">
+        <HomeIcon class="btn" @click="goHome" />
         <NavigationBar />
         <UploadIcon class="btn" @click="triggerPicker" />
         <input
@@ -116,6 +117,7 @@
   import { IFileMetaData } from '@jackallabs/jackal.js'
   import { DownloadFile, isFileMetaData } from '@/helpers/util.ts'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
+  import HomeIcon from '@/assets/svg/vault-icons/HomeIcon.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -214,6 +216,15 @@
     }
 
     local.modalOpen = 2
+  }
+
+  async function goHome() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    jackal.currDir = "Home"
+    await jackal.buildChildren()
   }
 
   // Single Click to select and view info

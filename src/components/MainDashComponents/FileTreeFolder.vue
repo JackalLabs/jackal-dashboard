@@ -1,11 +1,11 @@
 <template>
   <div class="each-row" :class="{ selected: isSelected(props.path) }" @click="clickOnce" @dblclick="openFolder">
     <template v-if="toggleOpen">
-      <ArrowOpen />
+      <ArrowOpen/>
       <FolderOpenIcon />
     </template>
     <template v-else>
-      <ArrowClosed />
+      <ArrowClosed/>
       <FolderCloseIcon />
     </template>
     {{ props.name }}
@@ -13,7 +13,8 @@
   <p v-if="loading" class="left-indent">Loading...</p>
   <div class="left-indent">
     <template v-if="Object.keys(childFolders).length > 0">
-      <template v-for="folder of childFolders">
+
+      <template v-for="folder of Object.values(childFolders).sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1 )" :key="folder.whoAmI">
         <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" :invert="props.invert"/>
       </template>
     </template>
@@ -148,6 +149,8 @@
 
     width: min-content;
     min-width: 20rem;
+
+    cursor: pointer;
   }
   .each-row:hover {
     background: var(--clr-yellow);
