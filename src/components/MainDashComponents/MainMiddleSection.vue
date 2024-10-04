@@ -144,18 +144,29 @@
 
     local.isUploading = true
     console.log(uploadTheseFiles)
-    await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
-      pending: `Building upload queue...`,
-      error: 'Failed to build upload queue'
-    })
+    let size = 0
+    for (const uploadThisFile of uploadTheseFiles) {
+      size += uploadThisFile.size
+      if (size > 1350000000) {
+        throw ("Can't upload files totalling more than 1.3gb in one tx.")
+      }
+    }
 
-    await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
-      pending: `Uploading ${uploadTheseFiles.length} file(s)`,
-      success: 'Uploaded!',
-      error: 'Failed to upload files'
-    })
+    try {
+      await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
+        pending: `Building upload queue...`,
+        error: 'Failed to build upload queue'
+      })
 
-    uploadTheseFiles = []
+      await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
+        pending: `Uploading ${uploadTheseFiles.length} file(s)`,
+        success: 'Uploaded!',
+        error: 'Failed to upload files'
+      })
+    } finally {
+      uploadTheseFiles = []
+    }
+
     await jackal.buildChildren()
     local.isUploading = false
   }
