@@ -146,7 +146,8 @@
     for (const uploadThisFile of uploadTheseFiles) {
       size += uploadThisFile.size
       if (size > 1350000000) {
-        throw ("Can't upload files totalling more than 1.3gb in one tx.")
+        toast.error("Can't upload files totalling more than 1.3gb in one tx.")
+        return
       }
     }
 
