@@ -7,6 +7,7 @@ export const useLocalStore = defineStore('local', () => {
   const selectedWallet = ref('')
   const nameInput = ref('')
   const isMobile = ref(false)
+  const isUploading = ref(false)
 
   watch(nameInput, async (newName, oldName) => {
     const isValid = /^[a-zA-Z0-9_\-@ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
@@ -88,6 +89,7 @@ export const useLocalStore = defineStore('local', () => {
     isShiftPressed,
     nameInput,
     checkScreenSize,
-    isMobile
+    isMobile,
+    isUploading
   }
 })

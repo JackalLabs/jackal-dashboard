@@ -11,13 +11,15 @@
       <div class="left">
         <HomeIcon class="btn" @click="goHome" />
         <NavigationBar />
-        <UploadIcon class="btn" @click="triggerPicker" />
+        <UploadIcon class="btn" @click="triggerPicker" :class="{ disabled: local.isUploading }"/>
         <input
           id="fileUpload"
           ref="selectedFiles"
           hidden
           multiple
           type="file"
+
+          :disabled="local.isUploading"
           @change="startUploadingProcess"
         />
         <NewFolderIcon class="btn" @click="addFolder" />
@@ -135,8 +137,13 @@
       throw new Error('Storage must be connected first')
     }
 
-    console.log(uploadTheseFiles)
+    if (local.isUploading) {
+      toast.warn("Please wait for the current file to finish uploading!")
+      return
+    }
 
+    local.isUploading = true
+    console.log(uploadTheseFiles)
     await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
       pending: `Building upload queue...`,
       error: 'Failed to build upload queue'
@@ -149,8 +156,8 @@
     })
 
     uploadTheseFiles = []
-
     await jackal.buildChildren()
+    local.isUploading = false
   }
 
   // For the 2 Upload Buttons
