@@ -90,6 +90,7 @@
     flex-direction: row;
     justify-content: flex-end;
     max-width: 4rem;
+    min-width: fit-content;
   }
 
   .units > *:last-child {
