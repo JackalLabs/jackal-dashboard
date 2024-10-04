@@ -105,15 +105,12 @@
     const n = local.nameInput
     close()
 
-    const loading = toast.loading('Creating Folder: ' + n)
-    await jackal.storage.createFolders({names: n}).catch((err) => {
-      console.error(err)
-      toast.error('Failed to create folder')
-      toast.remove(loading)
+    await toast.promise(jackal.storage.createFolders({names: n}), {
+      pending: `Creating ${n}`,
+      success: `Created ${n}`,
+      error: `Failed to create ${n}`
     })
     await jackal.buildChildren()
-    toast.success('Folder Created')
-    toast.remove(loading)
 
   }
 
@@ -131,15 +128,14 @@
 
     const nm = getMetaName(local.multiSelected[0])
 
-    const loading = toast.loading('Renaming File: ' + n)
-    await jackal.storage.moveRenameResource({start: nm, finish: n}).catch((err) => {
-      console.error(err)
-      toast.error('Failed to rename file')
-      toast.remove(loading)
+    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: n}), {
+      pending: `Renaming ${nm}`,
+      success: `Renamed to ${n}`,
+      error: `Failed to rename ${nm}`
     })
+
     await jackal.buildChildren()
-    toast.success('File Renamed')
-    toast.remove(loading)
+
 
   }
 
