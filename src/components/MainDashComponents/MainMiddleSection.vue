@@ -133,6 +133,8 @@
       throw new Error('Storage must be connected first')
     }
 
+    console.log(uploadTheseFiles)
+
     await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
       pending: `Building upload queue...`,
       error: 'Failed to build upload queue'
@@ -145,6 +147,7 @@
     })
 
     uploadTheseFiles = []
+
     await jackal.buildChildren()
   }
 
@@ -157,6 +160,8 @@
     }
 
     await letsUpload()
+
+
   }
 
   // For DragnDrop Upload
