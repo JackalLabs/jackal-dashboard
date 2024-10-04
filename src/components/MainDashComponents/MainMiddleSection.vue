@@ -142,8 +142,6 @@
       return
     }
 
-    local.isUploading = true
-    console.log(uploadTheseFiles)
     let size = 0
     for (const uploadThisFile of uploadTheseFiles) {
       size += uploadThisFile.size
@@ -151,6 +149,8 @@
         throw ("Can't upload files totalling more than 1.3gb in one tx.")
       }
     }
+
+    local.isUploading = true
 
     try {
       await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
@@ -163,12 +163,12 @@
         success: 'Uploaded!',
         error: 'Failed to upload files'
       })
+
+      await jackal.buildChildren()
     } finally {
       uploadTheseFiles = []
+      local.isUploading = false
     }
-
-    await jackal.buildChildren()
-    local.isUploading = false
   }
 
   // For the 2 Upload Buttons
