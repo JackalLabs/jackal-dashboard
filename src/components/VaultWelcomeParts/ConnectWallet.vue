@@ -13,7 +13,7 @@
       </template>
       <template v-else>
         <a
-          class="install"
+          class="btn install"
           href="https://chrome.google.com/webstore/detail/leap-cosmos-wallet/fcfcfllfndlomdhbehjjcoimbgofdncg"
           target="_blank"
         >
@@ -107,15 +107,25 @@
   }
 
 
-  .wallets > button {
+  .wallets > button, .wallets > a {
     min-height: 72px;
   }
 
+  .wallets > a {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    background-color: var(--clr-off-cream-dark);
+    align-items: center;
+    justify-content: center;
+  }
 
 
   .install {
     display: flex;
-    gap: 0.5rem;
+    gap: 1rem;
+    color: var(--clr-off-black);
+    font-size: 2rem;
+    text-decoration: none;
   }
 
   #jackal-key {
