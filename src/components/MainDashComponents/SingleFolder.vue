@@ -23,7 +23,6 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    console.log(props.info)
     const path = `${jackal.currDir}/${props.info.whoAmI}`
 
     jackal.currDir = path
@@ -45,7 +44,6 @@
 
 
   async function selectFolder(info: IFolderMetaData) {
-    console.log("clicked!")
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
@@ -59,7 +57,6 @@
         }
         return false
       });
-      console.log("already in list?", itemExists)
 
       if (itemExists) {
         local.multiSelected = local.multiSelected.filter((file) => {
@@ -71,9 +68,7 @@
         return
       }
     }
-    console.log(info)
     const n = local.multiSelected.push(info)
-    console.log(n , local.multiSelected)
   }
 
 

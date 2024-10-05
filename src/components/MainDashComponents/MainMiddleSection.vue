@@ -259,8 +259,6 @@
         }
         return false
       })
-      console.log('already in list?', itemExists)
-
       if (itemExists) {
         local.multiSelected = local.multiSelected.filter((file) => {
           if (isFileMetaData(file)) {
@@ -273,7 +271,6 @@
     }
 
     local.multiSelected.push(value)
-    console.log(local.multiSelected)
 
     const filesArea = document.querySelector('.files-area')?.children
     const selected = filesArea?.[index]

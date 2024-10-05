@@ -43,8 +43,6 @@ export const useJackalStore = defineStore('jackal', () => {
     if (client.value) {
       return
     } else {
-      console.log('init-ing...')
-
       const details: IClientSetup = {
         // ...mainnet,
         ...testnet,

@@ -19,7 +19,7 @@ export const useLocalStore = defineStore('local', () => {
   });
 
   function checkScreenSize() {
-    isMobile.value = window.innerWidth < 770;
+    isMobile.value = window.innerWidth < 1000;
   }
 
   function readSelectedWallet(): void {

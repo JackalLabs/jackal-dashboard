@@ -48,7 +48,7 @@
 
   function makePath(folder: IFolderMetaData): string {
     if (!folder) {
-      console.log("cannot make empty folder rep")
+      toast.error("Cannot make empty folder")
       return ""
     }
 
@@ -68,7 +68,6 @@
 
   async function expand() {
     setTimeout(() => {
-      console.log(timeout.value)
       toggleOpenClose()
     }, 200); // Delay to differentiate between click and double-click
   }
@@ -101,8 +100,6 @@
     }
 
     local.selectedFolder = props.path
-    console.log(props)
-    console.log(local.selectedFolder)
   }
 
   async function toggleOpenClose() {
@@ -118,8 +115,6 @@
 
     if (toggleOpen.value) {
       loading.value = true
-      console.log('loadDirectory: ' + props.path)
-
       try {
         const contents: IChildMetaDataMap | undefined = await jackal.storage?.readDirectoryContents(props.path)
         if (!contents ) {
@@ -132,7 +127,6 @@
       }
 
       loading.value = false
-      console.log(childFolders.value)
     }
   }
 </script>

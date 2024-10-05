@@ -13,7 +13,7 @@
     flex-direction: column;
     max-height: 100vh;
     height: 100vh;
-    margin: 1rem;
+    margin: 2rem;
   }
 
   .desktop-only > h1 {

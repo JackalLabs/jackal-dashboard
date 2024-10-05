@@ -16,7 +16,6 @@
   const emit = defineEmits(['dismiss'])
 
   function dismiss() {
-    console.log('dismiss triggered')
     emit('dismiss')
   }
 </script>
