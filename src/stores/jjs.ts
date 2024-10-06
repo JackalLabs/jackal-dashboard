@@ -15,8 +15,8 @@ import {
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
-// import { mainnet } from '@/stores/configs.ts'
-import { testnet } from '@/stores/configs.ts'
+import { mainnet } from '@/stores/configs.ts'
+// import { testnet } from '@/stores/configs.ts'
 
 import { toast } from 'vue3-toastify'
 import { useLocalStore } from './local'
@@ -44,8 +44,7 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     } else {
       const details: IClientSetup = {
-        // ...mainnet,
-        ...testnet,
+        ...mainnet,
         selectedWallet: wallet as TWalletExtensionNames
       }
 

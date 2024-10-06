@@ -4,7 +4,7 @@ export const mainnetChainID = 'jackal-1'
 export const mainnet: IClientSetup = {
   chainConfig: {
     chainId: mainnetChainID,
-    chainName: 'Jackal Mainnet',
+    chainName: 'Jackal Main Net',
     rpc: 'https://rpc.jackalprotocol.com',
     rest: 'https://api.jackalprotocol.com',
     bip44: {
