@@ -33,11 +33,6 @@
     </div>
 
     <div v-else class="wrapper">
-      <div class="top" v-if="somethingSelected === 'folder'">
-        <FolderIcon />
-        <p>Folder Name</p>
-        <p>Estimated folder size: 163.62 GB</p>
-      </div>
       <div class="top" v-if="somethingSelected === 'file'">
         <div class="thumbnail-holder">
           <img
@@ -46,10 +41,12 @@
             :src="getThumbnail()"
             alt="Thumbnail"
           />
+          <FolderIcon v-else-if="isFolder()" style="width: 256px; height: auto; max-width: 256px; max-height: 256px" />
           <ThumbnailIcon v-else style="max-width: 256px; max-height: 256px" />
         </div>
         <p id="util-filename">{{ getFileName() }}</p>
-        <p>File size: {{ bytesString(getFileSize()) }}</p>
+        <p v-if="getFileSize() > 0">File size: {{ bytesString(getFileSize()) }}</p>
+        <p v-else></p>
       </div>
       <div class="action-panel">
         <div class="btn" @click="download">
@@ -80,7 +77,6 @@
 <script setup lang="ts">
   import FolderIcon from '@/assets/svg/vault-icons/FolderIcon.vue'
   import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
-  import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
@@ -136,9 +132,18 @@
         const thumb = local.multiSelected[0].thumbnail
         return thumb
       }
-      return ''
     }
     return ''
+  }
+
+  function isFolder(): boolean {
+    if (local.multiSelected.length == 1) {
+      if (isFileMetaData(local.multiSelected[0])) {
+        return false
+      }
+      return true
+    }
+    return false
   }
 
   async function organize() {
@@ -153,17 +158,17 @@
     local.modalOpen = 5
   }
 
-  async function share() {
-    if (local.multiSelected.length == 0) {
-      toast('Can\'t share "nothing"')
-      return
-    }
-    if (!jackal.storage) {
-      throw new Error('Storage must be connected first')
-    }
-
-    local.modalOpen = 4
-  }
+  // async function share() {
+  //   if (local.multiSelected.length == 0) {
+  //     toast('Can\'t share "nothing"')
+  //     return
+  //   }
+  //   if (!jackal.storage) {
+  //     throw new Error('Storage must be connected first')
+  //   }
+  //
+  //   local.modalOpen = 4
+  // }
 
   async function download() {
     if (local.multiSelected.length == 0) {
