@@ -12,7 +12,7 @@
       <form @submit.prevent="purchase" id="buy-form">
         <div class="form-group">
           <label for="subscription-years">Years</label>
-          <input id="subscription-years" v-model="inputYear" type="number" step="0.1" min="0.1"/>
+          <input id="subscription-years" v-model="inputYear" type="number" step="0.1" min="0.5"/>
         </div>
         <div class="form-group">
           <label for="subscription-space">Terabytes</label>
