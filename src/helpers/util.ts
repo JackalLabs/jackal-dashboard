@@ -1,3 +1,7 @@
+import { toast } from 'vue3-toastify'
+import * as JSZip from 'jszip'
+import { IBaseMetaData, IFileMetaData, IFolderMetaData, IStorageHandler } from '@jackallabs/jackal.js'
+
 /**
  * Misc
  */
@@ -6,7 +10,8 @@ export function truncate(str: string, chars = 20): string {
 }
 
 export function standardizeName(name: string): string {
-  return name.length > 25
+
+  return name.length > 20
     ? `${name.substring(0, 12)}...${name.substring(
         name.length,
         name.length - 12
@@ -173,4 +178,158 @@ export function condenseLargeNumbers(rawNumber: string | number, base?: number) 
   return `${final.toLocaleString(undefined, {
     maximumFractionDigits: 2
   })}${denom}`
+}
+
+export function storageAsRawUsd(years: number, tb: number): number {
+  if (years >= 1) {
+    switch (true) {
+      case tb >= 20:
+        return years * tb * 150
+      case tb >= 5:
+        return years * tb * 168
+      default:
+        return years * tb * 180
+    }
+  } else {
+    switch (true) {
+      case tb >= 20:
+        return years * tb * 125
+      case tb >= 5:
+        return years * tb * 140
+      default:
+        return years * tb * 150
+    }
+  }
+}
+
+export function storageAsUsd(years: number, tb: number): string {
+  const usd = storageAsRawUsd(years, tb)
+  return usd.toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })
+}
+
+export function storageAsJkl(years: number, tb: number, jklPrice: number): string {
+  const usd = storageAsRawUsd(years, tb)
+  return `~${(usd / jklPrice).toLocaleString(undefined, {
+    maximumFractionDigits: 2
+  })} JKL`
+}
+
+export function formatBytes(bytes: number): string {
+  while (bytes >= 1024) {
+    bytes /= 1024;
+  }
+
+  return `${bytes.toFixed(1)}`;
+}
+
+export function formatBytesUnits(bytes: number): string {
+  const units = ['bytes', 'kb', 'mb', 'gb', 'tb'];
+  let unitIndex = 0;
+
+  while (bytes >= 1024 && unitIndex < units.length - 1) {
+    bytes /= 1024;
+    unitIndex++;
+  }
+
+  return `${units[unitIndex]}`;
+}
+
+export function bytesString(bytes: number) {
+  return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
+}
+
+export async function DownloadFile(selected: Array<IBaseMetaData>, storage: IStorageHandler) {
+
+  const onlyFiles: IFileMetaData[] = selected.filter((item): item is IFileMetaData => {
+    return !(item as IFolderMetaData).whoAmI !== undefined;
+  });
+
+  if (onlyFiles.length == 0) {
+    toast('Can\'t download "nothing"')
+    return
+  }
+
+  if (onlyFiles.length == 1) {
+    const ulid = onlyFiles[0].ulid
+    const file: File = await toast.promise(
+      storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+      {
+        pending: 'Downloading file...',
+        error: 'Could not download file',
+        success: 'Downloaded file!'
+      }
+    )
+
+    const aTag: any = document.createElement('a')
+    aTag.href = URL.createObjectURL(file)
+    aTag.download = file.name
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
+    return
+  }
+
+  if (onlyFiles.length > 1) {
+    // Zip multiple files
+    const zip = new JSZip(); // Assuming JSZip is available
+    const filePromises = onlyFiles.map(async (item) => {
+
+      const ulid = item.ulid;
+      const file: File = await toast.promise(
+        storage.downloadFile(ulid, { progress: 0, chunks: [] }),
+        {
+          pending: `Downloading ${item.fileMeta.name}...`,
+          error: `Could not download ${item.fileMeta.name}`,
+          success: `Downloaded ${item.fileMeta.name}!`
+        }
+      );
+
+      // Add file to zip
+      zip.file(file.name, file);
+    });
+
+    // Wait for all files to be downloaded and added to the zip
+    await Promise.all(filePromises);
+
+    // Generate the zip file
+    const content = await zip.generateAsync({ type: "blob" });
+
+    const aTag: HTMLAnchorElement = document.createElement('a');
+    aTag.href = URL.createObjectURL(content);
+    aTag.download = 'files.zip'; // Name of the zip file
+    aTag.target = 'download-shell';
+    aTag.click();
+    URL.revokeObjectURL(aTag.href);
+  }
+}
+
+
+export function isFolderMetaData(item: IBaseMetaData): item is IFolderMetaData {
+  return "whoAmI" in item;
+}
+
+export function isFileMetaData(item: IBaseMetaData): item is IFileMetaData {
+  return "ulid" in item;
+}
+
+export function getMetaName(item: IBaseMetaData): string {
+  if (isFileMetaData(item)) {
+    return item.fileMeta.name
+  }
+
+  if (isFolderMetaData(item)) {
+    return item.whoAmI
+  }
+
+  return ''
+}
+
+export function getMetaSize(item: IBaseMetaData): number {
+  if (isFileMetaData(item)) {
+    return item.fileMeta.size
+  }
+
+  return 0
 }

@@ -1,0 +1,360 @@
+<template>
+  <div v-if="(local.modalOpen > 0)" class="modal-background">
+    <div class="modal">
+      <button id="closebtn" @click="close"><XIcon /></button>
+
+      <div>
+        <div id="modal-delete" v-if="local.modalOpen == 1">
+          <DeleteIcon id="delete-icon"/>
+          <p>Are you sure you want to delete <span class="bold">{{ getSelectedName() }}</span>?</p>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="confirmDelete" class="btn red-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 2">
+          <input v-model="local.nameInput" placeholder="Folder Name">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="addFolder" class="btn">Create Folder</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 3">
+          <input v-model="local.nameInput" placeholder="New Name">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="renameFile" class="btn">Rename</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 4">
+          <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
+          <input v-model="local.nameInput" placeholder="Jackal Address">
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="shareFile" class="btn">Share</button>
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 5">
+          <span class="left-text">Move <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <div class="mid-section">
+          <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="moveFile" class="btn">Move</button>
+<!--            <button @click="renameFile" class="btn">Copy</button>-->
+          </div>
+        </div>
+
+        <div class="modal-input" v-if="local.modalOpen == 6">
+          <span>Don't Panic</span>
+          <span>This file isn't accessible from the Vault right now, it is likely still being migrated from Jackal v3 to the new and improved Jackal v4 system. Please check back later.</span>
+          <div class="buttons">
+            <button class="btn" @click="close">Okay</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { useJackalStore, useLocalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
+  import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
+  import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
+  import { join } from 'path'
+  import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
+  import { getMetaName } from '@/helpers/util.ts'
+
+  const local = useLocalStore()
+  const jackal = useJackalStore()
+
+
+
+  function close() {
+    local.nameInput = ""
+    local.closeModal()
+  }
+
+  function getSelectedName() : string {
+    if (local.multiSelected.length == 0) {
+      return ""
+    }
+
+    if (local.multiSelected.length == 1) {
+      return getMetaName(local.multiSelected[0])
+    }
+
+    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
+    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
+
+    return cappedFileNames
+  }
+
+  async function addFolder() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = local.nameInput
+    close()
+
+    await toast.promise(jackal.storage.createFolders({names: n}), {
+      pending: `Creating ${n}`,
+      success: `Created ${n}`,
+      error: `Failed to create ${n}`
+    })
+    await jackal.buildChildren()
+
+  }
+
+  async function renameFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const n = local.nameInput
+    close()
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't rename multiple things")
+    }
+
+    const nm = getMetaName(local.multiSelected[0])
+
+    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: n}), {
+      pending: `Renaming ${nm}`,
+      success: `Renamed to ${n}`,
+      error: `Failed to rename ${nm}`
+    })
+
+    await jackal.buildChildren()
+
+
+  }
+
+  async function moveFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't move multiple things")
+    }
+    const moveTo = local.selectedFolder
+
+    if (moveTo == jackal.currDir) {
+      throw new Error("It's already in this folder")
+    }
+
+    const nm = getMetaName(local.multiSelected[0])
+    close()
+
+    const nn = join(moveTo, nm)
+    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: nn}), {
+      pending:`Moving ${nm} to ${moveTo}`,
+      error: "Failed to move file(s)",
+      success: "Moved file!"
+    })
+    jackal.currDir = moveTo
+    await jackal.buildChildren()
+
+  }
+
+  async function shareFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length == 0) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+
+
+    const n = local.nameInput
+    close()
+
+    const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
+
+    await toast.promise(jackal.storage.share({
+      paths: paths,
+      receiver: n,
+    }), {
+      pending: "Sharing files...",
+      error: "Could not share files",
+      success: "Files have been shared!"
+    });
+
+
+  }
+
+  async function confirmDelete() {
+    close()
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+    const paths = local.multiSelected.map(file => getMetaName(file));
+
+    toast.promise(
+      jackal.storage?.deleteTargets({targets: paths}),
+      {
+        pending: 'Deleting file...',
+        error: 'Could not delete file',
+        success: 'Deleted file!'
+      }
+    ).then(() => {
+      toast.promise(
+        jackal.buildChildren(),
+        {
+          pending: 'Rebuilding folder...',
+          error: 'Could not rebuild folder',
+        }
+      )
+    })
+  }
+</script>
+
+<style lang="scss">
+  .modal {
+    min-width: 582px;
+    min-height: 140px;
+    max-height: 60vh;
+    max-width: 30vw;
+    background-color: var(--clr-off-black);
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    text-align: center;
+    color: var(--clr-cream);
+
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .modal-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    background-color: rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+  }
+
+  #modal-delete {
+   display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .modal-input {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 80%;
+
+    gap: 1.5rem;
+  }
+
+  .modal input {
+    width: 100%;
+    height: 1.5rem;
+    padding: 0.5rem;
+    background-color: var(--clr-off-cream-dark);
+    border: none;
+  }
+
+  #closebtn {
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    height: 24px;
+    padding: 4px;
+
+  }
+
+  #closebtn > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  #closebtn > svg > path {
+    fill: var(--clr-off-black);
+  }
+
+  #delete-icon {
+    width: 92px;
+    height: 92px;
+  }
+
+  #delete-icon > path {
+    fill: var(--clr-cream);
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  .buttons > button {
+    width: 132px;
+    padding: 10px;
+    background: var(--clr-cream);
+    font-size: 1rem;
+  }
+
+  .modal .mid-section {
+    display: flex;
+    height: 100%;
+    min-height: 200px;
+    min-width: 400px;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: scroll;
+    padding: 1rem;
+
+    background-color: var(--clr-cream);
+    color: var(--clr-off-black);
+  }
+
+  .modal .mid-section > div:last-child {
+    margin-bottom: 24px;
+  }
+
+
+  .modal .each-row:hover {
+    background-color: var(--clr-off-cream-dark);
+  }
+
+  .modal .selected {
+    background-color: var(--clr-yellow)!important;
+  }
+
+.left-text {
+  min-width: calc(400px + 2rem);
+  text-align: left;
+}
+</style>
