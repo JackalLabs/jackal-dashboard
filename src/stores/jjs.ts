@@ -75,13 +75,6 @@ export const useJackalStore = defineStore('jackal', () => {
         console.warn(err)
       }
 
-      // !todo
-      // try {
-      //   ready.value.createdKey = await
-      // } catch (error: any) {
-      //   return error
-      // }
-
       try {
         storagePlanStatus.value = await storage.value.planStatus()
         ready.value.storage = storagePlanStatus.value.active
@@ -89,20 +82,15 @@ export const useJackalStore = defineStore('jackal', () => {
         console.warn(err)
       }
 
-      // try {
-      //   await storage.value.convert()
-      // } catch (error: any) {
-      //   console.error(error)
-      //   try {
-      //     storage.value.loadProviderPool()
-      //     await storage.value.initStorage()
-      //     // await storage.value.loadDirectory()
-      //   } catch (error: any) {
-      //     console.error(error)
-      //   }
-      // }
+      try {
+        if (storage.value.readMustConvertStatus()) {
+          await storage.value.convert()
+        }
+      } catch (err: any) {
+        console.warn(err)
+      }
 
-      // // await checkForPublishedKey()
+
     }
   }
 
