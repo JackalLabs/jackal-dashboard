@@ -180,37 +180,42 @@ export function condenseLargeNumbers(rawNumber: string | number, base?: number) 
   })}${denom}`
 }
 
-export function storageAsRawUsd(years: number, tb: number): number {
+export function storageAsRawUsd(years: number, tb: number, ref: boolean): number {
+
+
+
   if (years >= 1) {
+    const mod = ref ? 0.95 : 1
     switch (true) {
       case tb >= 20:
-        return years * tb * 150
+        return years * tb * 150 * mod
       case tb >= 5:
-        return years * tb * 168
+        return years * tb * 168 * mod
       default:
-        return years * tb * 180
+        return years * tb * 180 * mod
     }
   } else {
+    const mod = ref ? 0.90 : 1
     switch (true) {
       case tb >= 20:
-        return years * tb * 125
+        return years * tb * 125 * mod
       case tb >= 5:
-        return years * tb * 140
+        return years * tb * 140 * mod
       default:
-        return years * tb * 150
+        return years * tb * 150 * mod
     }
   }
 }
 
-export function storageAsUsd(years: number, tb: number): string {
-  const usd = storageAsRawUsd(years, tb)
+export function storageAsUsd(years: number, tb: number, ref : boolean): string {
+  const usd = storageAsRawUsd(years, tb, ref)
   return usd.toLocaleString(undefined, {
     maximumFractionDigits: 2
   })
 }
 
-export function storageAsJkl(years: number, tb: number, jklPrice: number): string {
-  const usd = storageAsRawUsd(years, tb)
+export function storageAsJkl(years: number, tb: number, jklPrice: number, ref: boolean): string {
+  const usd = storageAsRawUsd(years, tb, ref)
   return `~${(usd / jklPrice).toLocaleString(undefined, {
     maximumFractionDigits: 2
   })} JKL`

@@ -12,23 +12,23 @@
       <form @submit.prevent="purchase" id="buy-form">
         <div class="form-group">
           <label for="subscription-years">Years</label>
-          <input id="subscription-years" v-model="inputYear" type="number" />
+          <input id="subscription-years" v-model="inputYear" type="number" step="0.1" min="0.1"/>
         </div>
         <div class="form-group">
           <label for="subscription-space">Terabytes</label>
-          <input id="subscription-space" v-model="inputTb" type="number" step="0.1"/>
+          <input id="subscription-space" v-model="inputTb" type="number" step="0.1" min="0.1"/>
         </div>
-        <div class="form-group">
-          <input id="referral-code" v-model="inputRef" type="text" placeholder="Discount Code"/>
+        <div id="refField" class="form-group">
+          <input id="referral-code" v-model="inputRef" type="text" placeholder="Referral Code"/>
         </div>
         <hr />
         <div class="form-group">
           <h2>Total</h2>
           <h2 class="price">
-            {{ storageAsJkl(inputYear, inputTb, jklPrice) }}
+            {{ storageAsJkl(inputYear, inputTb, jklPrice, isReffed()) }}
           </h2>
         </div>
-        <span>${{ storageAsUsd(inputYear, inputTb) }}</span>
+        <span>${{ storageAsUsd(inputYear, inputTb, isReffed()) }}</span>
         <input type="submit" class="yellow-btn" value="Purchase" />
 
       </form>
@@ -49,11 +49,16 @@
   const router = useRouter()
   const route = useRoute()
 
-  const inputYear = ref<number>(3)
+  const inputYear = ref<number>(1)
   const inputTb = ref<number>(2)
   const inputRef = ref<string>(getReferral())
 
+
   const jklPrice = ref<number>(0)
+
+  function isReffed () {
+    return inputRef.value.length > 0;
+  }
 
   function getReferral() {
     const { r } = route.query
@@ -70,7 +75,7 @@
   async function purchase() {
     const loading = toast.loading('Purchasing...')
     const gb = inputTb.value * 1000
-    const days = inputYear.value * 365
+    const days = Math.floor(inputYear.value * 365)
     jackal.ready.storage = false
     try {
       await jackal.storage?.purchaseStoragePlan({
@@ -161,7 +166,7 @@
   }
 
   #referral-code {
-    font-size: 1.5rem;
+    font-size: 1rem;
     padding: 0.5rem;
     width: 100%;
   }
@@ -172,6 +177,11 @@
     background: var(--clr-off-black);
     border: none;
   }
+
+  #refField {
+    margin-top: 1rem;
+  }
+
   .purchase-plan span {
     margin-top: -2rem;
     text-align: right;

@@ -148,11 +148,16 @@ export const useJackalStore = defineStore('jackal', () => {
   }
 
   async function getStoragePlanInfo() {
-    let timeLeft
+    if (!storage.value) {
+      throw ("Storage is not enabled yet")
+    }
 
+    storagePlanStatus.value = await storage.value.planStatus()
     if (!storagePlanStatus.value) {
       return
     }
+
+    let timeLeft
 
     const { spaceAvailable, spaceUsed, end } = await storagePlanStatus.value.info
     const sp = spaceAvailable / 3
@@ -169,6 +174,7 @@ export const useJackalStore = defineStore('jackal', () => {
     } else {
       timeLeft = `${timeLeftInYears.toFixed(2)} years`
     }
+
 
     return { gbUsed, gbAvailable, timeLeft }
   }
