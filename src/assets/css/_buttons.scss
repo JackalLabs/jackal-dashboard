@@ -1,0 +1,31 @@
+.yellow-btn {
+    background-color: var(--clr-highlight-active);
+    padding: 1rem 3rem;
+    cursor: pointer;
+  }
+
+.yellow-btn:hover {
+  color: var(--clr-cream);
+  background-color: var(--clr-off-black);
+}
+
+.btn {
+  -webkit-user-select: none; /* Safari */
+  -ms-user-select: none; /* IE 10 and IE 11 */
+  user-select: none; /* Standard syntax */
+}
+
+.btn:hover:not([disabled]) {
+  cursor: pointer;
+  background: var(--clr-yellow) !important;
+}
+
+.red-btn:hover:not([disabled]) {
+  background: var(--clr-red) !important;
+}
+
+.btn[disabled] {
+  opacity: 40%;
+  cursor: default;
+}
+

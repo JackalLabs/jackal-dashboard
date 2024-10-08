@@ -1,0 +1,68 @@
+<template>
+  <div class="navigation">
+    <span v-for="(item, index) in getItems()" :key="index" class="item-span" @click="goToFolder(item.path)"><span class="slash" v-if="(index>0)">\</span><span class="nav-name">{{ item.name }}</span></span>
+  </div>
+  
+</template>
+
+<script setup lang="ts">
+  import { useJackalStore } from '@/stores'
+  import { toast } from 'vue3-toastify'
+
+  const jackal = useJackalStore()
+  function getItems() {
+    const folderNames = jackal.currDir.split("/")
+
+    const folders = folderNames.map((name, index) => {
+      return {
+        name,
+        path: folderNames.slice(0, index + 1).join("/")
+      };
+    });
+
+    return folders
+  }
+
+  async function goToFolder(path: string) {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    jackal.currDir = path
+
+    await toast.promise(jackal.buildChildren(), {
+      error: `Can't load ${path}`,
+    })
+  }
+</script>
+
+<style lang="scss">
+  .navigation {
+    width: 80%;
+    padding: 10px;
+    background: var(--clr-off-cream-dark);
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .navigation > span {
+    cursor: pointer;
+    color: var(--clr-off-black);
+  }
+
+  .navigation > span:hover > .nav-name{
+    text-decoration: underline;
+  }
+
+  .navigation > span:last-child > .nav-name {
+    font-weight: bold;
+    opacity: 100%;
+  }
+
+  .navigation > span > .nav-name, .slash{
+    opacity: 65%;
+  }
+
+
+</style>

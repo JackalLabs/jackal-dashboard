@@ -1,201 +1,38 @@
 <template>
-  <div id="prod" ref="appRoot" :class="!data.leftMenuActive && 'no-left-menu'">
-    <div v-if="data.activeStore === null" class="patience">
-      <LoadingModule
-        :message="'Loading...'"
-        :runRight="false"
-      />
-    </div>
-    <div v-else class="app-container">
-      <ProgressLinear v-if="data.processing" />
-      <LeftMenu
-        v-if="mainNavSet"
-        :activeStore="data.activeStore"
-        :current="currNavPath"
-      />
-      <UtilsLeftMenu v-else :current="currNavPath" />
-      <div class="app-body">
-        <Suspense>
-          <router-view
-            :activeStore="data.activeStore"
-            @alerts="alertsEventListener"
-            @loadEnd="processingStatus(false)"
-            @loadStart="processingStatus(true)"
-          />
-        </Suspense>
-      </div>
-      <LoadingModule
-        v-if="data.showLoading"
-        :message="data.loading.message"
-        :runRight="data.loading.runRight"
-      />
-    </div>
-    <AlertsModule
-      v-if="data.showAlerts"
-      :error="data.alerts.error"
-      :message="data.alerts.message"
-    />
+  <div>
+    <Suspense>
+      <router-view v-if="!local.isMobile"/>
+      <NoMobile v-else />
+    </Suspense>
   </div>
-  <!-- #prod -->
 </template>
 
 <script lang="ts" setup>
-  import type { Ref } from 'vue'
-  import { computed, onMounted, ref, watch } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { useLocalStore } from '@/stores'
+  import { onMounted } from 'vue'
+  import NoMobile from '@/views/NoMobile.vue'
 
-  import AlertsModule from '@/components/AlertsModule.vue'
-  import LoadingModule from '@/components/LoadingModule.vue'
-  import LeftMenu from '@/components/LeftMenu.vue'
-  import ProgressLinear from '@/components/ProgressLinear.vue'
+  const local = useLocalStore()
 
-  import type IAlertsEvent from '@/interfaces/IAlertsEvent'
-  import PStore, { getStore, setStore } from '@/pseudovuex'
-  import type IPseudovuex from '@/interfaces/classes/IPseudovuex'
-  import useEventsBus from '@/helpers/eventBus'
-  import UtilsLeftMenu from '@/components/UtilsLeftMenu.vue'
-  import type ILoadingEvent from '@/interfaces/ILoadingEvent'
-  import { readLocalStorage, setDelay } from '@/helpers/util'
-
-  const { bus } = useEventsBus()
+  onMounted(() => {
+    local.checkScreenSize()
+  })
 
   window.addEventListener('keplr_keystorechange', () => {
-    console.log('keplr_keystorechange')
-    if (data.value.activeStore && data.value.activeStore.selectedWallet === 'keplr') {
-      console.log('Key store in Keplr is changed. Refreshing...')
+    if (local.selectedWallet === 'keplr') {
       window.location.reload()
     }
   })
   window.addEventListener('leap_keystorechange', () => {
-    console.log('leap_keystorechange')
-    if (data.value.activeStore && data.value.activeStore.selectedWallet === 'leap') {
-      console.log('Key store in Leap is changed. Refreshing...')
+    if (local.selectedWallet === 'leap') {
       window.location.reload()
     }
   })
 
-  interface IDataStore {
-    activeStore: null | IPseudovuex
-    alerts: {
-      message: string
-      error: boolean
-    }
-    showAlerts: boolean
-    loading: {
-      message: string
-      runRight: boolean
-    }
-    showLoading: boolean
-    leftMenuActive: boolean
-    loadComplete: boolean
-    processing: boolean
-  }
-
-  const data: Ref<IDataStore> = ref({
-    activeStore: null,
-    alerts: {
-      message: 'placeholder',
-      error: false
-    },
-    showAlerts: false,
-    loading: {
-      message: '',
-      runRight: false
-    },
-    showLoading: false,
-    leftMenuActive: true,
-    loadComplete: false,
-    processing: false
-  })
-  const appRoot: Ref<HTMLElement | null> = ref(null)
-
-  const mainNavSet = computed(() => !currNavPath.value.match(/utils/))
-
-  watch(
-    () => bus.value.get('alerts'),
-    (val: IAlertsEvent[]) => {
-      const [alertsEventBus] = val || []
-      alertsEventListener(alertsEventBus)
-    }
-  )
-  watch(
-    () => bus.value.get('loading'),
-    (val: ILoadingEvent[]) => {
-      const [loadingEventBus] = val || []
-      loadingEventListener(loadingEventBus)
-    }
-  )
-  watch(
-    () => bus.value.get('progress'),
-    () => {
-      data.value.processing = !data.value.processing
-    }
-  )
-
-  const currNavPath = computed(() => useRoute()?.path || '/')
-
-  function processingStatus(isProcessing: boolean) {
-    data.value.processing = isProcessing
-  }
-
-  async function initPackage() {
-    const createdStore = await PStore.initStore().catch((err) => {
-      throw err
-    })
-    setStore(createdStore)
-    const activeStore: IPseudovuex = await getStore()
-    data.value.activeStore = activeStore
-  }
-
-  async function alertsEventListener(alertsData: IAlertsEvent) {
-    data.value.alerts = alertsData
-    data.value.showAlerts = true
-
-    // wait 5sec before unmounting AlertsModule
-    await setDelay(5000)
-    data.value.showAlerts = false
-    data.value.alerts = { message: '', error: false }
-  }
-
-  async function loadingEventListener(loadingData: ILoadingEvent | null) {
-    if (loadingData) {
-      data.value.loading = loadingData
-      data.value.showLoading = true
-    } else {
-      data.value.showLoading = false
-      data.value.loading = { message: '', runRight: false }
-    }
-  }
-
-  function loadLocalStores() {
-    if (!data.value.activeStore) {
-      return
-    } else {
-
-      try {
-        data.value.activeStore.setPrimaryRns(
-          (data.value.activeStore.selectedWallet) ? data.value.activeStore.globalWallet.getJackalAddress() : ''
-        )
-      } catch (err) {
-        data.value.activeStore.setPrimaryRns('')
-      }
-    }
-  }
-
-  onMounted(async () => {
-    while (!window) {
-      /** continue */
-    }
-    await initPackage().catch((err) => {
-      console.warn('App initPackage() critical error')
-      console.error(err)
-      alert(err)
-    })
-    loadLocalStores()
-    data.value.loadComplete = true
-  })
+  window.addEventListener('resize', local.checkScreenSize);
 </script>
 
 <style lang="scss">
   @import '@/assets/css/jackal.scss';
+  @import 'vue3-toastify/dist/index.css';
 </style>

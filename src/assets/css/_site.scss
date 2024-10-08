@@ -2,55 +2,63 @@
 /********** Site Architecture ***********/
 /******************************************/
 
-.app-container {
-  background: var(--clr-app-bg);
-  color: var(--clr-app-color);
+body{
+  background: var(--clr-cream);
   width: 100vw;
+  max-height: 100vh;
   height: 100vh;
-  box-sizing: border-box;
-  overflow: auto;
-  display: flex;
-  justify-content: stretch;
+  margin:  0 auto;
+  overflow: hidden;
 }
 
-.app-body {
-  flex: 1 1 calc(100% - 256px);
-  height: 100%;
-  color:#e6e6e6;
-}
+// .app-container {
+//   color: var(--clr-app-color);
+//   width: 100vw;
+//   height: 100vh;
+//   box-sizing: border-box;
+//   overflow: auto;
+//   display: flex;
+//   justify-content: stretch;
+// }
 
-[curr-mode='light'] .app-body {
-  color: var(--clr-app-bg);
-}
+// .app-body {
+//   flex: 1 1 calc(100% - 256px);
+//   height: 100%;
+//   color:#e6e6e6;
+// }
 
-.app-nav {
-  flex: 0 0 256px;
-  display: flex;
-  height: 100vh;
-  z-index: 9;
-  font-family: 'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
-}
+// [curr-mode='light'] .app-body {
+//   color: var(--clr-app-bg);
+// }
+
+// .app-nav {
+//   flex: 0 0 256px;
+//   display: flex;
+//   height: 100vh;
+//   z-index: 9;
+//   font-family: 'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
+// }
 
 
 
-[curr-mode='light'] .app-container {
-  background: var(--clr-app-color);
-  color: var(--clr-app-bg);
-}
+// [curr-mode='light'] .app-container {
+//   background: var(--clr-app-color);
+//   color: var(--clr-app-bg);
+// }
 
-.main-container {
-  display: flex;
-  flex-wrap: nowrap;
-  margin-top: 48px;
-}
+// .main-container {
+//   display: flex;
+//   flex-wrap: nowrap;
+//   margin-top: 48px;
+// }
 
-main {
-  flex: 1 1 auto;
-  padding: 1rem 3rem 3rem;
-}
+// main {
+//   flex: 1 1 auto;
+//   padding: 1rem 3rem 3rem;
+// }
 
-main + aside {padding-top:1rem;}
+// main + aside {padding-top:1rem;}
 
-.infobar + .main-container {
-  margin-top: 0;
-}
+// .infobar + .main-container {
+//   margin-top: 0;
+// }
