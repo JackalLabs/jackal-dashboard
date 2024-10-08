@@ -59,7 +59,6 @@
       }
 
       getFilesFolders()
-      loadProviderPool()
     }, 500)
   })
 
@@ -69,15 +68,6 @@
     })
   }
 
-  async function loadProviderPool() {
-    if (!jackal.storage) {
-      return
-    }
-    await toast.promise(jackal.storage.loadProviderPool(), {
-      pending: 'Loading Provider Pool...',
-      error: 'Failed to load provider pool'
-    })
-  }
 </script>
 
 <style lang="scss">

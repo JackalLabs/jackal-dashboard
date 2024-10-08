@@ -113,6 +113,7 @@
     padding-left: 3rem;
     padding-right: 3rem;
     justify-content: space-between;
+    overflow-y: scroll;
   }
   .purchase-plan .top {
     display: flex;
@@ -127,6 +128,7 @@
     margin-left: auto;
     margin-right: auto;
     margin-top: 2rem;
+    z-index: 100;
   }
 
   .purchase-plan form {

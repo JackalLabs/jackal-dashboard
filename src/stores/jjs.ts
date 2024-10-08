@@ -11,7 +11,7 @@ import {
   TSharedRootMetaDataMap,
   IFileMetaData,
   IStorageStatus,
-  IFolderMetaData
+  IFolderMetaData, IProviderIpSet, IPageRequest
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
@@ -20,6 +20,12 @@ import { mainnet } from '@/stores/configs.ts'
 
 import { toast } from 'vue3-toastify'
 import { useLocalStore } from './local'
+import { DQueryAllProviders, Providers } from '@jackallabs/jackal.js-protos'
+
+const blockList = [
+  "http://jackal5.nkbblocks.com",
+  // "https://jackal-storage.jwillette.net"
+]
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
@@ -90,8 +96,67 @@ export const useJackalStore = defineStore('jackal', () => {
         console.warn(err)
       }
 
-
+      loadProviderPool().catch(err => {
+        console.warn(err)
+      })
     }
+  }
+
+
+  async function loadProviders() {
+    if (!storage.value) {
+      return
+    }
+
+    if (!client.value) {
+      return
+    }
+
+    const pr: IPageRequest = {key: Uint8Array.from([0]), offset: 0, limit: 300, countTotal: false, reverse: false}
+    const r: DQueryAllProviders = { pagination: pr}
+
+    const allProvidersRes = await client.value.getQueries().storage.allProviders( r )
+    const allProviders: Providers[] = allProvidersRes.providers
+    const validIPs: IProviderIpSet = {}
+
+    // Create an array of promises
+    for (const provider of allProviders) {
+      if (provider.ip in blockList) {
+        continue
+      }
+      const url = `${provider.ip}/version`
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(1000) })
+        if (!response.ok) {
+          return
+        }
+        await response.json()
+
+        validIPs[provider.address] = provider.ip
+      } catch (error) { /* swallow it up */ }
+    }
+
+    console.log(validIPs)
+    await storage.value.loadProviderPool(validIPs)
+  }
+
+  async function loadProviderPool() {
+    if (!storage.value) {
+      return
+    }
+
+    const initPool = {
+      jkl1h7mssuydzhgc3jwwrvu922cau9jnd0akzp7n0u: "https://node1.jackalstorageprovider40.com",
+      jkl10kvlcwwntw2nyccz4hlgl7ltp2gyvvfrtae5x6: "https://pod-04.jackalstorage.online",
+      jkl10nf7agseed0yrke6j79xpzattkjdvdrpls3g22: "https://pod-01.jackalstorage.online",
+      jkl1589s3r9g2vj8297hcpyp9tlvy2qzjzyx72eahv: "https://node3.jackalstorageprovider40.com",
+      jkl18aa43sy7mcqmwrat0xuw86n7wmykvggsts73s4: "https://pod-05.jackalstorage.online",
+      jkl19l0eug9y2qtxq282psws5gm8mrl22egv3h33pk: "https://zuko7.aegisnet.io",
+    }
+
+    await storage.value.loadProviderPool(initPool)
+
+    await loadProviders()
   }
 
   async function upgradeStorageHandler() {
