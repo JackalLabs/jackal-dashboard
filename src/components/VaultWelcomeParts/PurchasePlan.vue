@@ -5,21 +5,22 @@
       <div class="summary">
         <p>
           To get started using Jackal Vault you will need to purchase a storage
-          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000 years into
+          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000
+          years into
           the future. You’ll probably be dead by then!</p>
       </div>
 
       <form @submit.prevent="purchase" id="buy-form">
         <div class="form-group">
           <label for="subscription-years">Years</label>
-          <input id="subscription-years" v-model="inputYear" type="number" step="0.1" min="0.5"/>
+          <input id="subscription-years" v-model="inputYear" type="number" step="0.1" min="0.5" />
         </div>
         <div class="form-group">
           <label for="subscription-space">Terabytes</label>
-          <input id="subscription-space" v-model="inputTb" type="number" step="0.1" min="0.1"/>
+          <input id="subscription-space" v-model="inputTb" type="number" step="0.1" min="0.1" />
         </div>
         <div id="refField" class="form-group">
-          <input id="referral-code" v-model="inputRef" type="text" placeholder="Referral Code"/>
+          <input id="referral-code" v-model="inputRef" type="text" placeholder="Referral Code" />
         </div>
         <hr />
         <div class="form-group">
@@ -41,9 +42,10 @@
   import { ref, onMounted } from 'vue'
   import { useJackalStore } from '@/stores'
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
-  import { storageAsJkl, storageAsUsd } from '@/helpers/util.ts'
+  import { storageAsJkl, storageAsRawUsd, storageAsUsd } from '@/helpers/util.ts'
   import { useRoute, useRouter } from 'vue-router'
   import { toast } from 'vue3-toastify'
+  import { Coin } from '@keplr-wallet/types'
 
   const jackal = useJackalStore()
   const router = useRouter()
@@ -53,42 +55,87 @@
   const inputTb = ref<number>(2)
   const inputRef = ref<string>(getReferral())
 
-
   const jklPrice = ref<number>(0)
 
   function isReffed () {
-    return inputRef.value.length > 0;
+    return inputRef.value.length > 0
   }
 
-  function getReferral() {
+  function getReferral () {
     const { r } = route.query
     if (!r) {
-      return ""
+      return ''
     }
 
-    if (typeof r === "string") {
+    if (typeof r === 'string') {
       return r
     }
 
     return r.toString()
   }
-  async function purchase() {
-    const loading = toast.loading('Purchasing...')
+
+  async function purchase () {
+    await toast.promise(buyStorage(), {
+      pending: 'Purchasing storage...',
+      error: 'Failed to purchase storage',
+      success: 'Purchased storage!'
+    })
+  }
+
+  async function buyStorage () {
     const gb = inputTb.value * 1000
     const days = Math.floor(inputYear.value * 365)
     jackal.ready.storage = false
+
+    if (!jackal.client) {
+      throw ('Cannot purchase without jackal connected.')
+    }
+    if (!jackal.storage) {
+      throw ('Cannot purchase without jackal storage connected.')
+    }
+
+    const usd = storageAsRawUsd(inputYear.value, inputTb.value, isReffed())
+    const price = Math.floor(usd / jklPrice.value * 1000000 * 1.15)
+
     try {
-      await jackal.storage?.purchaseStoragePlan({
+      const coin = await jackal.client.getJklBalance()
+      const hostBal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), 'ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3')
+
+      let bal = coin.amount
+      console.log('bp: ', bal, price, hostBal)
+      if (bal < price) {
+        if (hostBal.amount < price - bal) {
+          toast.error('You do not have enough JKL on Archway')
+          throw ('You do not have enough JKL on Archway')
+        }
+        const c: Coin = {
+          amount: (price - bal).toString(),
+          denom: 'ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3'
+        }
+        await jackal.client.ibcSend(jackal.client.getICAJackalAddress(), c, 'channel-14')
+      }
+
+      console.log(bal, price)
+      const c = await jackal.client.getJklBalance()
+      bal = c.amount
+      while (bal < price) {
+        await new Promise(r => setTimeout(r, 1000))
+        const c = await jackal.client.getJklBalance()
+        bal = c.amount
+      }
+      console.log('complete!')
+      await jackal.storage.purchaseStoragePlan({
         gb,
         days,
         referrer: inputRef.value,
+        broadcastOptions: {
+          monitorTimeout: 5 * 60
+        }
       })
       jackal.ready.storage = true
-      toast.remove(loading)
-      toast.success('Purchase completed!')
+
     } catch (err: any) {
       console.error(err)
-      toast.remove(loading)
       toast.error(err.txResponse.rawLog)
     }
   }
@@ -115,6 +162,7 @@
     justify-content: space-between;
     overflow-y: scroll;
   }
+
   .purchase-plan .top {
     display: flex;
     flex-direction: column;
@@ -137,6 +185,7 @@
     flex-direction: column;
     gap: 1rem;
   }
+
   .purchase-plan .form-group {
     display: flex;
     align-items: center;
@@ -144,11 +193,13 @@
     text-align: center;
     gap: 2rem;
   }
+
   .purchase-plan input::-webkit-outer-spin-button,
   .purchase-plan input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
+
   .purchase-plan [type='number'] {
     text-align: right;
   }

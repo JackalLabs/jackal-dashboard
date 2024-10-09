@@ -20,7 +20,7 @@
     </div>
     <div class="each">
       <div class="text-wrapper">
-        <p>{{ jklBalance }}</p>
+        <p>{{ realBalance }} / {{ jklBalance }}</p>
         <span>${{ (Number(jklBalance) * jklPrice).toFixed(2) }} USD</span>
       </div>
       <div class="btn" @click="getJKL">Get JKL</div>
@@ -48,10 +48,12 @@
   import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
   import router from '@/router'
   import { toast } from 'vue3-toastify'
+  import { DCoin } from '@jackallabs/jackal.js-protos'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+  const realBalance = ref<string>('0')
   const jklBalance = ref<string>('0')
   const jklPrice = ref<number>(0)
 
@@ -85,6 +87,13 @@
     if (!jackal.client) {
       return
     }
+
+    const bal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), "ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3")
+    realBalance.value = (bal.amount / 1000000).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    })
+
+
     const coin = await jackal.client.getJklBalance()
     jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
       maximumFractionDigits: 2

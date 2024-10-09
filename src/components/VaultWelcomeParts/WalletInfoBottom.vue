@@ -15,7 +15,7 @@
             {{ standardizeName(getWalletName()) }}
           </p>
           <p>{{ standardizeName(getAddress()) }}</p>
-          <p>{{ jklBalance }} JKL</p>
+          <p>{{ realBalance }} aJKL / {{ jklBalance }} JKL</p>
         </div>
       </div>
 <!--      <div class="flex-down">-->
@@ -30,10 +30,12 @@
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import { standardizeName } from '@/helpers/util.ts'
+  import { DCoin } from '@jackallabs/jackal.js-protos'
 
   const jackal = useJackalStore()
 
   const jklBalance = ref<string>('0')
+  const realBalance = ref<string>('0')
 
   const walletIsKeplr = computed(() => {
     const selectedWallet = localStorage.getItem('selectedWallet')
@@ -51,21 +53,36 @@
     if (!jackal.client) {
       return ""
     }
-    return jackal.client.getJackalAddress()
+    return jackal.client.getHostAddress()
   }
 
   async function formatJklAmount(): Promise<void> {
     if (!jackal.client) {
       return
     }
+
+    const bal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), "ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3")
+    realBalance.value = (bal.amount / 1000000).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    })
+
     const coin = await jackal.client.getJklBalance()
     jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
       maximumFractionDigits: 2
     })
   }
 
-  onMounted(() => {
+  function updateBalance() {
     formatJklAmount()
+    setTimeout(() => {
+      updateBalance()
+    }, 5000)
+  }
+
+  onMounted(() => {
+
+    updateBalance()
+
   })
 </script>
 

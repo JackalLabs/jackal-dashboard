@@ -15,8 +15,7 @@ import {
 } from '@jackallabs/jackal.js'
 import { IReadyStates } from '@/interfaces'
 import { TSelectedWallet } from '@/types/misc.ts'
-import { mainnet } from '@/stores/configs.ts'
-// import { testnet } from '@/stores/configs.ts'
+import { archwayChainId, archwayConfig, mainnet } from '@/stores/configs.ts'
 
 import { toast } from 'vue3-toastify'
 import { useLocalStore } from './local'
@@ -24,7 +23,6 @@ import { DQueryAllProviders, Providers } from '@jackallabs/jackal.js-protos'
 
 const blockList = [
   "http://jackal5.nkbblocks.com",
-  // "https://jackal-storage.jwillette.net"
 ]
 
 export const useJackalStore = defineStore('jackal', () => {
@@ -50,7 +48,15 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     } else {
       const details: IClientSetup = {
-        ...mainnet,
+        host: {
+          chainId: archwayChainId,
+          endpoint: 'https://archway-rpc.polkachu.com',
+          chainConfig: archwayConfig,
+        },
+        endpoint: mainnet.endpoint,
+        chainConfig: mainnet.chainConfig,
+        chainId: mainnet.chainId,
+        networks: ["archway", "jackal"],
         selectedWallet: wallet as TWalletExtensionNames
       }
 
@@ -60,7 +66,7 @@ export const useJackalStore = defineStore('jackal', () => {
         return err
       }
 
-      address.value = client.value.getJackalAddress()
+      address.value = client.value.getHostAddress()
       currDir.value = 'Home'
 
       try {
@@ -70,7 +76,7 @@ export const useJackalStore = defineStore('jackal', () => {
       }
 
       try {
-        storage.value = await client.value.createStorageHandler()
+        storage.value = await client.value.createWasmStorageHandler()
       } catch (err: any) {
         return err
       }

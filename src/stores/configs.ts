@@ -101,3 +101,49 @@ export const testnet: IClientSetup = {
   options: {},
   networks: ['jackaltest']
 }
+
+
+
+export const archwayChainId = 'archway-1'
+export const archwayConfig = {
+  chainId: archwayChainId,
+  chainName: 'Archway',
+  rpc: 'https://archway-rpc.polkachu.com',
+  rest: 'https://archway-api.polkachu.com',
+  bip44: {
+    coinType: 118
+  },
+  stakeCurrency: {
+    coinDenom: 'ARCH',
+    coinMinimalDenom: 'aarch',
+    coinDecimals: 18
+  },
+  bech32Config: {
+    bech32PrefixAccAddr: 'arch',
+    bech32PrefixAccPub: 'archpub',
+    bech32PrefixValAddr: 'archvaloper',
+    bech32PrefixValPub: 'archvaloperpub',
+    bech32PrefixConsAddr: 'archvalcons',
+    bech32PrefixConsPub: 'archvalconspub'
+  },
+  currencies: [
+    {
+      coinDenom: 'ARCH',
+      coinMinimalDenom: 'aarch',
+      coinDecimals: 18
+    }
+  ],
+  feeCurrencies: [
+    {
+      coinDenom: 'ARCH',
+      coinMinimalDenom: 'aarch',
+      coinDecimals: 18,
+      gasPriceStep: {
+        low: 196000000000,
+        average: 225400000000,
+        high: 254800000000
+      }
+    }
+  ],
+  features: []
+}
