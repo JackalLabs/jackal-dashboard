@@ -61,15 +61,19 @@
       return
     }
 
-    const bal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), "ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3")
-    realBalance.value = (bal.amount / 1000000).toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    })
+    try {
+      const bal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), "ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3")
+      realBalance.value = (bal.amount / 1000000).toLocaleString(undefined, {
+        maximumFractionDigits: 2
+      })
 
-    const coin = await jackal.client.getJklBalance()
-    jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
-      maximumFractionDigits: 2
-    })
+      const coin = await jackal.client.getJklBalance()
+      jklBalance.value = (coin.amount / 1000000).toLocaleString(undefined, {
+        maximumFractionDigits: 2
+      })
+    } catch (e) {
+      console.warn("could not update balances", e)
+    }
   }
 
   function updateBalance() {
