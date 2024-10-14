@@ -15,7 +15,7 @@
             {{ standardizeName(getWalletName()) }}
           </p>
           <p>{{ standardizeName(getAddress()) }}</p>
-          <p>{{ realBalance }} aJKL / {{ jklBalance }} JKL</p>
+          <p>{{ realBalance }} archJKL / {{ jklBalance }} JKL</p>
         </div>
       </div>
 <!--      <div class="flex-down">-->
@@ -30,7 +30,6 @@
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import { standardizeName } from '@/helpers/util.ts'
-  import { DCoin } from '@jackallabs/jackal.js-protos'
 
   const jackal = useJackalStore()
 
