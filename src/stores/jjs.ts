@@ -105,6 +105,8 @@ export const useJackalStore = defineStore('jackal', () => {
       loadProviderPool().catch(err => {
         console.warn(err)
       })
+
+
     }
   }
 
@@ -178,6 +180,13 @@ export const useJackalStore = defineStore('jackal', () => {
     return building.value
   }
 
+  async function upcycle() {
+    if (!storage.value) {
+      throw("needs storage active to upcycle folder")
+    }
+    await storage.value.checkAndUpcycle()
+  }
+
   async function buildChildren() {
     if (!storage.value) {
       throw new Error('Storage must be connected first')
@@ -202,6 +211,8 @@ export const useJackalStore = defineStore('jackal', () => {
     childFiles.value = storage.value.listChildFileMetas()
     sharing.value = storage.value.readSharing()
     building.value = false
+
+    console.log(childFiles.value)
 
     toast.remove(t)
   }
@@ -272,6 +283,6 @@ export const useJackalStore = defineStore('jackal', () => {
     currDir,
     downloadFile,
     isBuilding,
-
+    upcycle,
   }
 })

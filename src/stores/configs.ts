@@ -5,10 +5,8 @@ export const mainnet: IClientSetup = {
   chainConfig: {
     chainId: mainnetChainID,
     chainName: 'Jackal Main Net',
-    // rpc: 'https://rpc.jackalprotocol.com',
-    rpc: 'https://jackal-rpc.polkachu.com',
-    // rest: 'https://api.jackalprotocol.com',
-    rest: 'https://jackal-api.polkachu.com',
+    rpc: 'https://internalrpc.jackalprotocol.com',
+    rest: 'https://internalapi.jackalprotocol.com',
     bip44: {
       coinType: 118
     },
@@ -47,7 +45,7 @@ export const mainnet: IClientSetup = {
     features: []
   },
   chainId: mainnetChainID,
-  endpoint: 'https://jackal-rpc.polkachu.com',
+  endpoint: 'https://internalrpc.jackalprotocol.com',
   options: {},
   networks: ['jackal']
 }

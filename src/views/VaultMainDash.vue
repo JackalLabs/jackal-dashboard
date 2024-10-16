@@ -62,10 +62,17 @@
     }, 500)
   })
 
-  async function getFilesFolders() {
+  async function getFilesFolders () {
     await toast.promise(jackal.buildChildren(), {
       error: 'Failed to load Files and Folders'
     })
+
+    const id = toast("Upcycling folder...", {type: 'loading', autoClose: false})
+    await jackal.upcycle()
+    toast.remove(id)
+    toast.success("Upcycling complete!")
+
+    return
   }
 
 </script>
@@ -85,9 +92,11 @@
     display: grid;
     grid-template-columns: 2fr 6fr 2fr;
   }
+
   .main .mid {
     position: relative;
   }
+
   .thin-light {
     position: absolute;
     left: 0;
@@ -95,13 +104,16 @@
     z-index: -1;
     width: 60vw;
   }
+
   .main .right-empty {
     background: var(--clr-off-black);
   }
+
   .dropzone {
     outline: 5px solid var(--clr-highlight-active);
     opacity: 40%;
   }
+
   .float-bottom {
     position: absolute;
     bottom: 50px;
