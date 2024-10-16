@@ -179,6 +179,7 @@ export const useJackalStore = defineStore('jackal', () => {
       throw("needs storage active to upcycle folder")
     }
     await storage.value.checkAndUpcycle()
+    await buildChildren()
   }
 
   async function buildChildren() {
