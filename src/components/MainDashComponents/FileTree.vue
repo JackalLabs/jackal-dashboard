@@ -6,6 +6,7 @@
     </div>
     <div class="mid-section">
       <FileTreeFolder :path="`Home`" :name="`Home`" :invert="false"/>
+      <FileTreeFolder :path="`Shared`" :name="`Shared With Me`" :invert="false"/>
 
 <!--      <div class="each-row"><SharedWithMeIcon />Shared with me</div>-->
 <!--      <div class="each-row"><TrashIcon />Trash</div>-->

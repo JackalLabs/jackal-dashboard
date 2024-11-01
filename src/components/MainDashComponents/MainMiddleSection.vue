@@ -24,6 +24,7 @@
         />
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
+      <button @click="processNotifications">{{ `Notification (${jackal.notificationCount})` }}</button>
       <div class="right">
         <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
         <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
@@ -228,6 +229,15 @@
       return []
     }
     return preQueue
+  }
+
+  async function processNotifications() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    await jackal.processSharing()
+    await jackal.updateSharing()
   }
 
   async function addFolder() {

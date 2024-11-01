@@ -13,10 +13,10 @@
           Download
           <DownloadIcon />
         </div>
-<!--        <div class="btn" @click="share" disabled>-->
-<!--          Share-->
-<!--          <ShareIcon />-->
-<!--        </div>-->
+        <div class="btn" @click="share" disabled>
+          Share
+          <ShareIcon />
+        </div>
         <div class="btn" @click="rename" disabled>
           Rename
           <RenameIcon />
@@ -53,10 +53,10 @@
           Download
           <DownloadIcon />
         </div>
-<!--        <div class="btn" @click="share">-->
-<!--          Share-->
-<!--          <ShareIcon />-->
-<!--        </div>-->
+        <div class="btn" @click="share">
+          Share
+          <ShareIcon />
+        </div>
         <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
           <RenameIcon />
@@ -158,17 +158,17 @@
     local.modalOpen = 5
   }
 
-  // async function share() {
-  //   if (local.multiSelected.length == 0) {
-  //     toast('Can\'t share "nothing"')
-  //     return
-  //   }
-  //   if (!jackal.storage) {
-  //     throw new Error('Storage must be connected first')
-  //   }
-  //
-  //   local.modalOpen = 4
-  // }
+  async function share() {
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t share "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 4
+  }
 
   async function download() {
     if (local.multiSelected.length == 0) {

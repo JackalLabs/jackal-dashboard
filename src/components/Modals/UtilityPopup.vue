@@ -31,6 +31,7 @@
 
         <div class="modal-input" v-if="local.modalOpen == 4">
           <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
+          <div>{{ getSharedWith() }}</div>
           <input v-model="local.nameInput" placeholder="Jackal Address">
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
@@ -70,7 +71,7 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName } from '@/helpers/util.ts'
+  import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -89,6 +90,25 @@
 
     if (local.multiSelected.length == 1) {
       return getMetaName(local.multiSelected[0])
+    }
+
+    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
+    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
+
+    return cappedFileNames
+  }
+
+  function getSharedWith() : string {
+    if (local.multiSelected.length == 0) {
+      return ""
+    }
+
+    for (const selected of local.multiSelected) {
+      if (!isFileMetaData(selected)) {
+        continue
+      }
+
+      jackal.storage
     }
 
     const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
@@ -176,12 +196,12 @@
       throw new Error('Cannot share "nothing"')
     }
 
-
-
     const n = local.nameInput
     close()
 
     const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
+
+    console.log("share paths: ", paths)
 
     await toast.promise(jackal.storage.share({
       paths: paths,
