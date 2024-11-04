@@ -123,8 +123,8 @@
     if (toggleOpen.value) {
       loading.value = true
       try {
-        if (props.path.startsWith('Sharing')) {
-          if (props.path === 'Sharing') {
+        if (props.path.startsWith('Shared')) {
+          if (props.path === 'Shared') {
             const sharers = await jackal.storage?.readSharing()
             const folders = {}
             for (let i = 0; i < sharers.length; i++) {

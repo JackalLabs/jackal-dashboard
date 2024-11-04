@@ -39,6 +39,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
   const childFolders = ref<IFolderMetaData[]>([])
   const childFiles = ref<IFileMetaData[]>([])
+  const childSharing = ref<IShareMetaData[]>([])
   const sharing = ref<IFolderMetaData[] | IShareMetaData[]>([])
   const sharedFiles = ref<IShareMetaData[]>([])
 
@@ -281,6 +282,20 @@ export const useJackalStore = defineStore('jackal', () => {
 
   }
 
+  async function loadShared() {
+    try {
+      if (!currDir.value.startsWith('Shared')) {
+        throw new Error('must be in Shared folder')
+      } else {
+        const parts = currDir.value.split('/')
+        childSharing.value = await storage.value.readSharing(parts[1])
+
+      }
+    } catch (err) {
+      console.warn(err)
+    }
+  }
+
   async function getStoragePlanInfo() {
     if (!storage.value) {
       throw ("Storage is not enabled yet")
@@ -341,6 +356,7 @@ export const useJackalStore = defineStore('jackal', () => {
     address,
     childFolders,
     childFiles,
+    childSharing,
     ready,
     storagePlanStatus,
     availableWallets,
@@ -348,6 +364,7 @@ export const useJackalStore = defineStore('jackal', () => {
     downloadFile,
     isBuilding,
     upcycle,
+    loadShared,
     notificationCount,
     processSharing,
     updateSharing,
