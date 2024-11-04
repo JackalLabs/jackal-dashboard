@@ -18,6 +18,11 @@
         <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" :invert="props.invert"/>
       </template>
     </template>
+    <template v-else-if="Object.keys(sharerFolders).length > 0">
+      <template v-for="folder of Object.values(sharerFolders).sort((a, b) => a.whoAmI > b.whoAmI ? 1 : -1 )" :key="folder.whoAmI">
+        <FileTreeFolder  v-if="folder.whoAmI != undefined" :path="makePath(folder)" :name="folder.whoAmI" :key="folder.whoAmI" :invert="props.invert"/>
+      </template>
+    </template>
   </div>
 </template>
 
@@ -38,6 +43,7 @@
   let loading = ref<boolean>(false)
   let toggleOpen = ref<boolean>(false)
   let childFolders = ref<TChildFolderMetaDataMap>({})
+  let sharerFolders = ref<TChildFolderMetaDataMap>({})
   let timeout = ref(0)
 
   const props = defineProps<{
@@ -111,16 +117,30 @@
     }
 
     toggleOpen.value = !toggleOpen.value
-    childFolders.value = []
+    childFolders.value = {}
+    sharerFolders.value = {}
 
     if (toggleOpen.value) {
       loading.value = true
       try {
-        const contents: IChildMetaDataMap | undefined = await jackal.storage?.readDirectoryContents(props.path)
-        if (!contents ) {
-          throw new Error(`cannot get contents from ${props.path}`)
+        if (props.path.startsWith('Sharing')) {
+          if (props.path === 'Sharing') {
+            const sharers = await jackal.storage?.readSharing()
+            const folders = {}
+            for (let i = 0; i < sharers.length; i++) {
+              folders[i] = sharers[i]
+            }
+            sharerFolders.value = folders
+          } else {
+            // ignore
+          }
+        } else {
+          const contents: IChildMetaDataMap | undefined = await jackal.storage?.readDirectoryContents(props.path)
+          if (!contents ) {
+            throw new Error(`cannot get contents from ${props.path}`)
+          }
+          childFolders.value = contents.folders
         }
-        childFolders.value = contents.folders
       } catch (err) {
         console.error(err)
         toast.error(`Can't load ${props.path}`)
