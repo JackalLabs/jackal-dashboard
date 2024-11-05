@@ -160,8 +160,8 @@
         error: 'Failed to build upload queue'
       })
 
-      await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
-        pending: `Uploading ${uploadTheseFiles.length} file(s)`,
+      await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 180 }), {
+        pending: `Uploading ${uploadTheseFiles.length} file(s), do not close page!`,
         success: 'Uploaded!',
         error: 'Failed to upload files'
       })
