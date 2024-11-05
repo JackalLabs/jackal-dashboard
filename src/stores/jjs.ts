@@ -76,7 +76,7 @@ export const useJackalStore = defineStore('jackal', () => {
       }
 
       try {
-        storage.value = await client.value.createWasmStorageHandler({contract: 'archway1vktnsnfh2fvrkwrw0m4pz3f22k3yzkyuwxa4h5wrc3haszm7943qvvl8h7'})
+        storage.value = await client.value.createWasmStorageHandler({contract: 'archway1meqkgwa8nef3d49wuleu2m092q4mtkespal39vd280yy6nj5lhhqllu4kn'})
       } catch (err: any) {
         return err
       }
