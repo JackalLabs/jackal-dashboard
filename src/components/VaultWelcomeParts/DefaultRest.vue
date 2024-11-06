@@ -40,7 +40,7 @@
   .black-top > .vault-logo {
     width: 90%;
     height: auto;   /* Ensure the height respects the aspect ratio */
-    padding-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
     padding-left: 2rem;
   }
 
