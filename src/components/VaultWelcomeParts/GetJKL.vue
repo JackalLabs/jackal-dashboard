@@ -14,7 +14,7 @@
       <div class="iframe-wrapper">
         <iframe id="swap"
           allow="clipboard-read; clipboard-write"
-          src="https://swapfast.app/embed/swaps?destinationAsset=ujkl&destinationChainId=jackal-1"
+          src="https://swapfast.app/embed/swaps?destinationAsset=ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3&destinationChainId=archway-1"
         />
       </div>
     </div>
