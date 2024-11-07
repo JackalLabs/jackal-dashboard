@@ -311,7 +311,7 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
     const filePromises = onlyFiles.map(async (item) => {
       let file: File
       if (files) {
-        const one = onlyFiles[0] as IFileMetaData
+        const one = item as IFileMetaData
         file = await toast.promise(
           storage.downloadFile(one.ulid, { progress: 0, chunks: [] }),
           {
@@ -321,7 +321,7 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
           }
         )
       } else {
-        const one = onlyFiles[0] as IShareMetaData
+        const one = item as IShareMetaData
         file = await toast.promise(
           storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
           {

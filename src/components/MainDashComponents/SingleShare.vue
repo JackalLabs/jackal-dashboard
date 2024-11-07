@@ -12,13 +12,11 @@
 
 <script setup lang="ts">
   import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
-  import { toast } from 'vue3-toastify'
-  import { useJackalStore, useLocalStore } from '@/stores'
+  import { useLocalStore } from '@/stores'
   import { IShareMetaData } from '@jackallabs/jackal.js'
   import { isShareMetaData } from '@/helpers/util.ts'
   import { fileSvgList } from '@/helpers/globals.ts'
 
-  const jackal = useJackalStore()
   const local = useLocalStore()
 
   const props = defineProps<{

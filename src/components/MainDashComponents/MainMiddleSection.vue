@@ -300,6 +300,7 @@
           return
         }
       }
+    }
 
     local.multiSelected.push(value)
 

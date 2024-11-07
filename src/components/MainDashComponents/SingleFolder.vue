@@ -68,7 +68,7 @@
         return
       }
     }
-    const n = local.multiSelected.push(info)
+    local.multiSelected.push(info)
   }
 
 
