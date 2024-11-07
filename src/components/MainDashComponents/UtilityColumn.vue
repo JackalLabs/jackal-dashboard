@@ -76,8 +76,8 @@
           <DownloadIcon />
         </div>
         <div class="btn" @click="clone">
-          Clone
-          <CloneIcon />
+          Copy to my vault
+          <CopyIcon />
         </div>
         <div class="btn red-btn" @click="deleteFile">
           Delete
@@ -107,7 +107,8 @@
     isShareMetaData
   } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
-  import { computed, onMounted, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
+  import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -252,9 +253,20 @@
     local.modalOpen = 7
   }
 
-  onMounted(async () => {
-    thumb.value = await getThumbnail()
-  })
+  watch(
+    () => local.multiSelected,
+    () => {
+      console.log("thumb")
+     getThumbnail().then(t => {
+       thumb.value = t
+
+    }).catch(() => {
+      thumb.value = ''
+     })
+  },
+    {deep: true})
+
+
 </script>
 
 <style lang="scss">

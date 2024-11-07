@@ -1,7 +1,8 @@
 <template>
   <div class="single-folder" :class="{active: isSelected()}" @click="selectFolder(props.info)" @dblclick="openFolder">
-    <FolderIcon />
-    <p>{{ props.info.whoAmI }}</p>
+    <SharedWithMeIcon v-if="isInSharedFolder()"/>
+    <FolderIcon v-else/>
+    <p>{{ name }}</p>
   </div>
 </template>
 
@@ -11,13 +12,40 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { IFolderMetaData } from '@jackallabs/jackal.js'
   import { isFolderMetaData } from '@/helpers/util.ts'
+  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
+  import { onMounted, Ref, ref } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+  const name: Ref<string> = ref('')
+
   const props = defineProps<{
     info: IFolderMetaData
   }>()
+
+  onMounted(() => {
+    updateName()
+  })
+
+  function isInSharedFolder() {
+    return jackal.currDir === 'Shared'
+  }
+
+  async function updateName() {
+    name.value =  props.info.whoAmI
+
+    if (isInSharedFolder() && jackal.rns) {
+      try {
+        const primaryName = await jackal.rns.getPrimaryName(props.info.whoAmI)
+        if (primaryName !== undefined) {
+          name.value = `${primaryName.name}.${primaryName.tld}`
+        }
+      } catch (e) {
+        console.log("primary rns not found")
+      }
+    }
+  }
 
   async function openFolder() {
     if (!jackal.storage) {

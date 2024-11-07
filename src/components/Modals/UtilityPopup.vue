@@ -58,6 +58,16 @@
           </div>
         </div>
 
+        <div class="modal-input" v-if="local.modalOpen == 7">
+          <span class="left-text">Clone <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <div class="mid-section">
+            <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="cloneFile" class="btn">Clone</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -72,6 +82,7 @@
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
+  import { IFileMeta, IFileMetaData, IShareMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -182,6 +193,33 @@
       error: "Failed to move file(s)",
       success: "Moved file!"
     })
+    jackal.currDir = moveTo
+    await jackal.buildChildren()
+
+  }
+
+  async function cloneFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const moveTo = local.selectedFolder
+
+    if (moveTo == jackal.currDir) {
+      throw new Error("It's already in this folder")
+    }
+
+    close()
+
+    const sharer = jackal.currDir.substring('Shared'.length + 1)
+    console.log(sharer)
+
+    await toast.promise(jackal.storage.cloneShares({destination: moveTo, targets: local.multiSelected as IShareMetaData[], sharer: sharer}), {
+      pending:`Cloning file(s) to ${moveTo}`,
+      error: "Failed to clone file(s)",
+      success: "Cloned file(s)!"
+    })
+
     jackal.currDir = moveTo
     await jackal.buildChildren()
 
