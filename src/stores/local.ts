@@ -8,6 +8,19 @@ export const useLocalStore = defineStore('local', () => {
   const nameInput = ref('')
   const isMobile = ref(false)
   const isUploading = ref(false)
+  const somethingSelected: Ref<'file' | 'share'> = ref('file')
+
+  //WalletInfo, Referral, App
+  const bigPopup = ref(0)
+
+  // User Clicks on File/Folder
+  const selectedFolder: Ref<string> = ref('')
+
+  // Multiselect with checkbox
+  const multiSelected: Ref<Array<IBaseMetaData>> = ref([])
+  const modalOpen = ref(0)
+  const dragAndDrop = ref(false)
+  const isShiftPressed: Ref<boolean> = ref(false)
 
   watch(nameInput, async (newName, oldName) => {
     const isValid = /^[a-zA-Z0-9_\-@ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
@@ -39,30 +52,27 @@ export const useLocalStore = defineStore('local', () => {
     localStorage.setItem(tag, value)
   }
 
-  //WalletInfo, Referral, App
-  const bigPopup = ref(0)
+  function saveSomethingSelected(input: 'file' | 'share'): void {
+    somethingSelected.value = input
+  }
+
+  function readSomethingSelected(): 'file' | 'share' {
+    return somethingSelected.value
+  }
+
+  function resetSomethingSelected(): void {
+    somethingSelected.value = 'file'
+  }
+
   function closePopup() {
     bigPopup.value = 0
   }
 
-  const modalOpen = ref(0)
 
   function closeModal() {
     modalOpen.value = 0
     selectedFolder.value = ''
   }
-
-  //
-  const dragAndDrop = ref()
-  dragAndDrop.value = false
-
-  // User Clicks on File/Folder
-  const selectedFolder: Ref<string> = ref('')
-
-  // Multiselect with checkbox
-  const multiSelected: Ref<Array<IBaseMetaData>> = ref([])
-
-  const isShiftPressed: Ref<boolean> = ref(false)
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Meta') {
@@ -81,6 +91,7 @@ export const useLocalStore = defineStore('local', () => {
     selectedWallet,
     readSelectedWallet,
     saveSelectedWallet,
+    somethingSelected,
     bigPopup,
     closePopup,
     dragAndDrop,
@@ -92,6 +103,9 @@ export const useLocalStore = defineStore('local', () => {
     nameInput,
     checkScreenSize,
     isMobile,
-    isUploading
+    isUploading,
+    saveSomethingSelected,
+    readSomethingSelected,
+    resetSomethingSelected
   }
 })

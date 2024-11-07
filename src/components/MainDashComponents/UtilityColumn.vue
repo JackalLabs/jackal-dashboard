@@ -33,7 +33,7 @@
     </div>
 
     <div v-else class="wrapper">
-      <div class="top" v-if="somethingSelected === 'file'">
+      <div class="top">
         <div class="thumbnail-holder">
           <img
             v-if="local.multiSelected.length == 1 && getThumbnail() !== ''"
@@ -48,7 +48,7 @@
         <p v-if="getFileSize() > 0">File size: {{ bytesString(getFileSize()) }}</p>
         <p v-else></p>
       </div>
-      <div class="action-panel">
+      <div class="action-panel" v-if="somethingSelected === 'file'">
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
@@ -70,6 +70,18 @@
           <DeleteIcon />
         </div>
       </div>
+
+      <div v-else>
+        <div class="btn" @click="download">
+          Download
+          <DownloadIcon />
+        </div>
+        <div class="btn" @click="clone">
+          Clone
+          <CloneIcon />
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
@@ -80,6 +92,7 @@
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
+  import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
   import { bytesString, DownloadFile, getMetaName, getMetaSize, isFileMetaData } from '@/helpers/util.ts'
@@ -89,9 +102,9 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-
-
-  let somethingSelected = 'file'
+  let somethingSelected = computed(() => {
+    return local.readSomethingSelected()
+  })
 
   const multisDisabled = computed(() => {
     return local.multiSelected.length > 1
@@ -172,7 +185,7 @@
 
   async function download() {
     if (local.multiSelected.length == 0) {
-      toast('Can\'t share "nothing"')
+      toast('Can\'t download "nothing"')
       return
     }
     if (!jackal.storage) {
@@ -187,7 +200,7 @@
 
   async function deleteFile() {
     if (local.multiSelected.length == 0) {
-      toast('Can\'t download "nothing"')
+      toast('Can\'t delete "nothing"')
       return
     }
     if (!jackal.storage) {

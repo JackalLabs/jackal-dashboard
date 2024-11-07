@@ -1,6 +1,6 @@
 import { toast } from 'vue3-toastify'
 import * as JSZip from 'jszip'
-import { IBaseMetaData, IFileMetaData, IFolderMetaData, IStorageHandler } from '@jackallabs/jackal.js'
+import { IBaseMetaData, IFileMetaData, IFolderMetaData, IShareMetaData, IStorageHandler } from '@jackallabs/jackal.js'
 
 /**
  * Misc
@@ -246,26 +246,55 @@ export function bytesString(bytes: number) {
 }
 
 export async function DownloadFile(selected: Array<IBaseMetaData>, storage: IStorageHandler) {
-
-  const onlyFiles: IFileMetaData[] = selected.filter((item): item is IFileMetaData => {
-    return !(item as IFolderMetaData).whoAmI !== undefined;
-  });
-
-  if (onlyFiles.length == 0) {
+  if (selected.length === 0) {
+    toast('Can\'t download "nothing"')
+    return
+  }
+  let onlyFiles, files
+  if (isFileMetaData(selected[0])) {
+    files = true
+    onlyFiles = selected.filter((item) => isFileMetaData(item))
+  } else if (isShareMetaData(selected[0])) {
+    files = false
+    onlyFiles = selected.filter((item) => isShareMetaData(item))
+  } else {
     toast('Can\'t download "nothing"')
     return
   }
 
-  if (onlyFiles.length == 1) {
-    const ulid = onlyFiles[0].ulid
-    const file: File = await toast.promise(
-      storage.downloadFile(ulid, { progress: 0, chunks: [] }),
-      {
-        pending: 'Downloading file...',
-        error: 'Could not download file',
-        success: 'Downloaded file!'
+  if (onlyFiles.length === 0) {
+    toast('Can\'t download "nothing"')
+    return
+  }
+
+  if (onlyFiles.length === 1) {
+    let file: File
+    if (files) {
+      const one = onlyFiles[0] as IFileMetaData
+      file = await toast.promise(
+        storage.downloadFile(one.ulid, { progress: 0, chunks: [] }),
+        {
+          pending: 'Downloading file...',
+          error: 'Could not download file',
+          success: 'Downloaded file!'
+        }
+      )
+    } else {
+      if (onlyFiles[0].isFile) {
+        const one = onlyFiles[0] as IShareMetaData
+        file = await toast.promise(
+          storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
+          {
+            pending: 'Downloading file...',
+            error: 'Could not download file',
+            success: 'Downloaded file!'
+          }
+        )
+      } else {
+        toast('Can\'t download shared folder')
+        return
       }
-    )
+    }
 
     const aTag: any = document.createElement('a')
     aTag.href = URL.createObjectURL(file)
@@ -280,23 +309,35 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
     // Zip multiple files
     const zip = new JSZip(); // Assuming JSZip is available
     const filePromises = onlyFiles.map(async (item) => {
-
-      const ulid = item.ulid;
-      const file: File = await toast.promise(
-        storage.downloadFile(ulid, { progress: 0, chunks: [] }),
-        {
-          pending: `Downloading ${item.fileMeta.name}...`,
-          error: `Could not download ${item.fileMeta.name}`,
-          success: `Downloaded ${item.fileMeta.name}!`
-        }
-      );
+      let file: File
+      if (files) {
+        const one = onlyFiles[0] as IFileMetaData
+        file = await toast.promise(
+          storage.downloadFile(one.ulid, { progress: 0, chunks: [] }),
+          {
+            pending: `Downloading ${one.fileMeta.name}...`,
+            error: `Could not download ${one.fileMeta.name}`,
+            success: `Downloaded ${one.fileMeta.name}!`
+          }
+        )
+      } else {
+        const one = onlyFiles[0] as IShareMetaData
+        file = await toast.promise(
+          storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
+          {
+            pending: `Downloading ${one.name}...`,
+            error: `Could not download ${one.name}`,
+            success: `Downloaded ${one.name}!`
+          }
+        )
+      }
 
       // Add file to zip
       zip.file(file.name, file);
     });
 
     // Wait for all files to be downloaded and added to the zip
-    await Promise.all(filePromises);
+    await Promise.allSettled(filePromises);
 
     // Generate the zip file
     const content = await zip.generateAsync({ type: "blob" });
@@ -319,6 +360,24 @@ export function isFileMetaData(item: IBaseMetaData): item is IFileMetaData {
   return "ulid" in item;
 }
 
+export function isShareMetaData(item: IBaseMetaData): item is IShareMetaData {
+  return "isFile" in item;
+}
+
+export function compareFileMetaData(check: IBaseMetaData, known: IFileMetaData): boolean {
+  if (isFileMetaData(check)) {
+    return check.ulid === known.ulid
+  }
+  return false
+}
+
+export function compareShareMetaData(check: IBaseMetaData, known: IShareMetaData): boolean {
+  if (isShareMetaData(check)) {
+    return check.ulid === known.ulid
+  }
+  return false
+}
+
 export function getMetaName(item: IBaseMetaData): string {
   if (isFileMetaData(item)) {
     return item.fileMeta.name
@@ -326,6 +385,10 @@ export function getMetaName(item: IBaseMetaData): string {
 
   if (isFolderMetaData(item)) {
     return item.whoAmI
+  }
+
+  if (isShareMetaData(item)) {
+    return item.name
   }
 
   return ''

@@ -225,7 +225,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
     childFolders.value = storage.value.listChildFolderMetas()
     childFiles.value = storage.value.listChildFileMetas()
-
+    childSharing.value = []
 
     building.value = false
 
@@ -289,7 +289,8 @@ export const useJackalStore = defineStore('jackal', () => {
       } else {
         const parts = currDir.value.split('/')
         childSharing.value = await storage.value.readSharing(parts[1])
-
+        childFolders.value = []
+        childFiles.value = []
       }
     } catch (err) {
       console.warn(err)

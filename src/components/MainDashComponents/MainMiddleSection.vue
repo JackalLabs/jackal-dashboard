@@ -43,7 +43,7 @@
       <hr />
 
       <template
-        v-if="jackal.childFiles.length == 0 && jackal.childFolders.length == 0"
+        v-if="(jackal.childFiles.length == 0 && jackal.childFolders.length == 0) && !jackal.currDir.startsWith('Shared')"
       >
         <!-- Empty Folder -->
         <div class="empty-folder">
@@ -101,6 +101,26 @@
 
         <div id="pattern"></div>
       </div>
+
+      <div
+        class="scrollable"
+        v-if="jackal.childSharing.length > 0"
+      >
+        <template
+          v-for="(share, index) of [...jackal.childSharing].sort((a, b) =>
+            a.name > b.name ? 1 : -1
+          )"
+          :key="share.ulid"
+        >
+          <SingleShare
+            :info="share"
+            @click="userSingleClick(share, index)"
+            @dblclick="userDoubleClick(share, index)"
+          />
+        </template>
+
+        <div id="pattern"></div>
+      </div>
     </div>
   </div>
 </template>
@@ -117,10 +137,11 @@
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
-  import { IFileMetaData } from '@jackallabs/jackal.js'
-  import { DownloadFile, isFileMetaData } from '@/helpers/util.ts'
+  import { IFileMetaData, IShareMetaData } from '@jackallabs/jackal.js'
+  import { compareFileMetaData, compareShareMetaData, DownloadFile } from '@/helpers/util.ts'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import HomeIcon from '@/assets/svg/vault-icons/HomeIcon.vue'
+  import SingleShare from '@/components/MainDashComponents/SingleShare.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -259,26 +280,26 @@
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  function userSingleClick(value: IFileMetaData, index: number) {
+  function userSingleClick(value: IFileMetaData | IShareMetaData, index: number) {
+    ('isFile' in value) ? local.saveSomethingSelected('share') : local.saveSomethingSelected('file')
     if (!local.isShiftPressed) {
       local.multiSelected.length = 0
     } else {
-      const itemExists = local.multiSelected.some((file) => {
-        if (isFileMetaData(file)) {
-          return file.ulid === value.ulid
+      if ('isFile' in value) {
+        const known = value as IShareMetaData
+        const itemExists = local.multiSelected.some((file) => compareShareMetaData(file, known))
+        if (itemExists) {
+          local.multiSelected = local.multiSelected.filter((file) => !compareShareMetaData(file, known))
+          return
         }
-        return false
-      })
-      if (itemExists) {
-        local.multiSelected = local.multiSelected.filter((file) => {
-          if (isFileMetaData(file)) {
-            return file.ulid !== value.ulid
-          }
-          return true
-        })
-        return
+      } else {
+        const known = value as IFileMetaData
+        const itemExists = local.multiSelected.some((file) => compareFileMetaData(file, known))
+        if (itemExists) {
+          local.multiSelected = local.multiSelected.filter((file) => !compareFileMetaData(file, known))
+          return
+        }
       }
-    }
 
     local.multiSelected.push(value)
 
@@ -290,7 +311,7 @@
     }
   }
 
-  async function userDoubleClick(value: IFileMetaData, index: number) {
+  async function userDoubleClick(value: IFileMetaData | IShareMetaData, index: number) {
     if (!jackal.storage) {
       throw 'Storage not connected'
     }
