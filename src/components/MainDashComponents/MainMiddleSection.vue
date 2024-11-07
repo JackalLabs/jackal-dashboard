@@ -106,19 +106,21 @@
         class="scrollable"
         v-if="jackal.childSharing.length > 0"
       >
-        <template
-          v-for="(share, index) of [...jackal.childSharing].sort((a, b) =>
-            a.name > b.name ? 1 : -1
-          )"
-          :key="share.ulid"
-        >
-          <SingleShare
-            :info="share"
-            @click="userSingleClick(share, index)"
-            @dblclick="userDoubleClick(share, index)"
-          />
-        </template>
+        <div class="files-area" v-if="!jackal.isBuilding()">
+          <template
+            v-for="(share, index) of [...jackal.childSharing].sort((a, b) =>
+              a.name > b.name ? 1 : -1
+            )"
+            :key="share.ulid"
+          >
+            <SingleShare
+              :info="share"
+              @click="userSingleClick(share, index)"
+              @dblclick="userDoubleClick(share, index)"
+            />
+          </template>
 
+        </div>
         <div id="pattern"></div>
       </div>
     </div>
@@ -258,7 +260,6 @@
     }
 
     await jackal.processSharing()
-    await jackal.updateSharing()
   }
 
   async function addFolder() {

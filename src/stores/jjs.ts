@@ -19,7 +19,6 @@ import { mainnet, testnet } from '@/stores/configs.ts'
 import { toast } from 'vue3-toastify'
 import { useLocalStore } from './local'
 import { DQueryAllProviders, Providers } from '@jackallabs/jackal.js-protos'
-import { isFolderMetaData } from '@/helpers/util.ts'
 
 const blockList = [
   "http://jackal5.nkbblocks.com",
@@ -40,8 +39,6 @@ export const useJackalStore = defineStore('jackal', () => {
   const childFolders = ref<IFolderMetaData[]>([])
   const childFiles = ref<IFileMetaData[]>([])
   const childSharing = ref<IShareMetaData[]>([])
-  const sharing = ref<IFolderMetaData[] | IShareMetaData[]>([])
-  const sharedFiles = ref<IShareMetaData[]>([])
 
   const rns = ref<IRnsHandler | null>(null)
   const building = ref<boolean>(false)
@@ -238,15 +235,7 @@ export const useJackalStore = defineStore('jackal', () => {
       childFiles.value = storage.value.listChildFileMetas()
       childSharing.value = []
     }
-
-
-
-    updateSharing()
-
-
-
     building.value = false
-
     toast.remove(t)
   }
 
@@ -268,50 +257,6 @@ export const useJackalStore = defineStore('jackal', () => {
 
     if (notificationCount.value > 0) {
       await storage.value.processPendingNotifications()
-    }
-  }
-
-  async function updateSharing() {
-    if (!storage.value) {
-      throw new Error('Storage must be connected first')
-    }
-
-    sharedFiles.value = []
-
-    sharing.value = await storage.value.readSharing()
-    console.log("sharing: ", sharing.value)
-    for (const f of sharing.value) {
-      if (!isFolderMetaData(f)) {
-        continue
-      }
-      console.log(f)
-      const rec = await storage.value.readSharing(f.whoAmI)
-
-      for (const rcc of rec) {
-        if (!isFolderMetaData(rcc)) {
-          sharedFiles.value.push(rcc)
-
-
-        }
-      }
-    }
-
-    console.log(sharedFiles.value)
-
-  }
-
-  async function loadShared() {
-    try {
-      if (!currDir.value.startsWith('Shared')) {
-        throw new Error('must be in Shared folder')
-      } else {
-        const parts = currDir.value.split('/')
-        childSharing.value = await storage.value.readSharing(parts[1])
-        childFolders.value = []
-        childFiles.value = []
-      }
-    } catch (err) {
-      console.warn(err)
     }
   }
 
@@ -383,9 +328,7 @@ export const useJackalStore = defineStore('jackal', () => {
     downloadFile,
     isBuilding,
     upcycle,
-    loadShared,
     notificationCount,
     processSharing,
-    updateSharing,
   }
 })

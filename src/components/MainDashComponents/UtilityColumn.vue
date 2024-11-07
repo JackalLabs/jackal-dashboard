@@ -70,8 +70,7 @@
           <DeleteIcon />
         </div>
       </div>
-
-      <div v-else>
+      <div class="action-panel"  v-else>
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
@@ -79,6 +78,10 @@
         <div class="btn" @click="clone">
           Clone
           <CloneIcon />
+        </div>
+        <div class="btn red-btn" @click="deleteFile">
+          Delete
+          <DeleteIcon />
         </div>
       </div>
 

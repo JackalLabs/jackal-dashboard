@@ -357,7 +357,7 @@ export function isFolderMetaData(item: IBaseMetaData): item is IFolderMetaData {
 }
 
 export function isFileMetaData(item: IBaseMetaData): item is IFileMetaData {
-  return "ulid" in item;
+  return "fileMeta" in item;
 }
 
 export function isShareMetaData(item: IBaseMetaData): item is IShareMetaData {
