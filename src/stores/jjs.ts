@@ -208,24 +208,42 @@ export const useJackalStore = defineStore('jackal', () => {
 
     const t = toast.loading(`Building ${currDir.value}`)
 
-    if (currDir.value == 'Home') {
-      await storage.value.checkAndInitSharing()
-
-      try {
+    if (currDir.value.startsWith('Shared')) {
+      if (currDir.value === 'Shared') {
         await storage.value.loadDirectory({ path: currDir.value })
-      } catch (e) {
-        await storage.value.initStorage()
-        await storage.value.loadDirectory({ path: currDir.value })
+        const values = await storage.value.readSharing()
+        childFolders.value = values as IFolderMetaData[]
+        childFiles.value = []
+        childSharing.value = []
+      } else {
+        const parts = currDir.value.split('/')
+        childFolders.value = []
+        childFiles.value = []
+        const values = await storage.value.readSharing(parts[1])
+        childSharing.value = values as IShareMetaData[]
       }
     } else {
-      await storage.value.loadDirectory({ path: currDir.value })
+      if (currDir.value == 'Home') {
+        await storage.value.checkAndInitSharing()
+        try {
+          await storage.value.loadDirectory({ path: currDir.value })
+        } catch (e) {
+          await storage.value.initStorage()
+          await storage.value.loadDirectory({ path: currDir.value })
+        }
+      } else {
+        await storage.value.loadDirectory({ path: currDir.value })
+      }
+      childFolders.value = storage.value.listChildFolderMetas()
+      childFiles.value = storage.value.listChildFileMetas()
+      childSharing.value = []
     }
+
+
 
     updateSharing()
 
-    childFolders.value = storage.value.listChildFolderMetas()
-    childFiles.value = storage.value.listChildFileMetas()
-    childSharing.value = []
+
 
     building.value = false
 

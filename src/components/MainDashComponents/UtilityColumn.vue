@@ -36,9 +36,9 @@
       <div class="top">
         <div class="thumbnail-holder">
           <img
-            v-if="local.multiSelected.length == 1 && getThumbnail() !== ''"
+            v-if="local.multiSelected.length == 1 && thumb !== ''"
             style="max-width: 256px; max-height: 256px"
-            :src="getThumbnail()"
+            :src="thumb"
             alt="Thumbnail"
           />
           <FolderIcon v-else-if="isFolder()" style="width: 256px; height: auto; max-width: 256px; max-height: 256px" />
@@ -95,9 +95,16 @@
   import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
-  import { bytesString, DownloadFile, getMetaName, getMetaSize, isFileMetaData } from '@/helpers/util.ts'
+  import {
+    bytesString,
+    DownloadFile,
+    getMetaName,
+    getMetaSize,
+    isFileMetaData,
+    isShareMetaData
+  } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
-  import { computed } from 'vue'
+  import { computed, onMounted, ref } from 'vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -109,6 +116,8 @@
   const multisDisabled = computed(() => {
     return local.multiSelected.length > 1
   })
+
+  const thumb = ref('')
 
   function getFileName(): string {
     if (local.multiSelected.length == 0) {
@@ -139,11 +148,15 @@
     return totalSize
   }
 
-  function getThumbnail(): string {
-    if (local.multiSelected.length == 1) {
-      if (isFileMetaData(local.multiSelected[0])) {
-        const thumb = local.multiSelected[0].thumbnail
+  async function getThumbnail(): Promise<string> {
+    if (local.multiSelected.length === 1) {
+      const one = local.multiSelected[0]
+      if (isFileMetaData(one)) {
+        const thumb = one.thumbnail
         return thumb
+      } else if (isShareMetaData(one)) {
+        const value = await jackal.storage?.loadThumbnail({ userAddress: one.owner, ulid: one.pointsTo })
+        return value || ''
       }
     }
     return ''
@@ -223,6 +236,22 @@
 
     local.modalOpen = 3
   }
+
+  async function clone() {
+    if (local.multiSelected.length === 0) {
+      toast('Can\'t clone "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 7
+  }
+
+  onMounted(async () => {
+    thumb.value = await getThumbnail()
+  })
 </script>
 
 <style lang="scss">
