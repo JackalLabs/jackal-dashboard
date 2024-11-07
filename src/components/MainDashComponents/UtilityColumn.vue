@@ -70,8 +70,7 @@
           <DeleteIcon />
         </div>
       </div>
-
-      <div v-else>
+      <div class="action-panel"  v-else>
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
@@ -80,8 +79,11 @@
           Clone
           <CloneIcon />
         </div>
+        <div class="btn red-btn" @click="deleteFile">
+          Delete
+          <DeleteIcon />
+        </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -95,7 +97,14 @@
   import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
-  import { bytesString, DownloadFile, getMetaName, getMetaSize, isFileMetaData } from '@/helpers/util.ts'
+  import {
+    bytesString,
+    DownloadFile,
+    getMetaName,
+    getMetaSize,
+    isFileMetaData,
+    isShareMetaData
+  } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
   import { computed } from 'vue'
 
@@ -144,6 +153,8 @@
       if (isFileMetaData(local.multiSelected[0])) {
         const thumb = local.multiSelected[0].thumbnail
         return thumb
+      } else if (isShareMetaData(local.multiSelected[0])) {
+        return ''
       }
     }
     return ''
