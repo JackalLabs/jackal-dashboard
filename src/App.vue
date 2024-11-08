@@ -33,6 +33,7 @@
 </script>
 
 <style lang="scss">
-  @import '@/assets/css/jackal.scss';
-  @import 'vue3-toastify/dist/index.css';
+  @use "sass:meta";
+  @include meta.load-css('@/assets/css/jackal.scss');
+  @include meta.load-css('vue3-toastify/dist/index.css');
 </style>

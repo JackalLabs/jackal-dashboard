@@ -280,7 +280,7 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
         }
       )
     } else {
-      if (onlyFiles[0].isFile) {
+      if ('isFile' in onlyFiles[0] && onlyFiles[0].isFile) {
         const one = onlyFiles[0] as IShareMetaData
         file = await toast.promise(
           storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
