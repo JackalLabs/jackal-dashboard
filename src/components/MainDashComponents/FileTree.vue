@@ -7,7 +7,7 @@
     <div class="mid-section">
       <FileTreeFolder :path="`Home`" :name="`Home`" :invert="false"/>
       <div class="each-row" @click="openShared">
-        <ArrowClosed style="opacity: 0%;"/>
+        <ArrowClosed style="opacity: 0;"/>
         <SharedWithMeIcon />
         Shared with me
       </div>
@@ -30,9 +30,6 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { ref } from 'vue'
   import ArrowClosed from '@/assets/svg/vault-icons/ArrowClosed.vue'
-  import ArrowOpen from '@/assets/svg/vault-icons/ArrowOpen.vue'
-  import FolderOpenIcon from '@/assets/svg/vault-icons/FolderOpenIcon.vue'
-  import FolderCloseIcon from '@/assets/svg/vault-icons/FolderCloseIcon.vue'
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import { toast } from 'vue3-toastify'
 
@@ -98,7 +95,7 @@
     padding-left: 1rem;
   }
   .file-tree .mid-section::-webkit-scrollbar {
-    width: 0px;
+    width: 0;
   }
 
   .file-tree .bottom {

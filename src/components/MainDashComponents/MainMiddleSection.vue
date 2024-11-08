@@ -24,8 +24,8 @@
         />
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
-      <button @click="processNotifications">{{ `Notification (${jackal.notificationCount})` }}</button>
       <div class="right">
+        <UploadIcon class="btn" @click="processNotifications" />
         <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
         <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
 
@@ -37,6 +37,7 @@
     <div class="files-n-folders">
       <div class="info-line">
         <p>Name</p>
+        <div></div>
         <p>Last Modified</p>
         <p>File Size</p>
       </div>
@@ -354,7 +355,14 @@
     gap: 1rem;
   }
 
-  .main-middle .top .left .btn {
+  .main-middle .top .right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .main-middle .top * .btn {
     background: var(--clr-off-cream-dark);
     height: 1.5rem;
     width: 1.5rem;
@@ -362,11 +370,7 @@
     cursor: pointer;
   }
 
-  .main-middle .top .right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
+
   .main-middle .top .right svg:first-child {
     height: 30px;
   }
@@ -400,7 +404,7 @@
   .main-middle .files-n-folders .info-line {
     display: grid;
     gap: 10px;
-    grid-template-columns: 6fr 2fr 2fr;
+    grid-template-columns: 30px 5fr 2fr 2fr;
     align-items: center;
     font-weight: bold;
   }
@@ -452,5 +456,55 @@
 
   .files-n-folders > hr {
     margin-block-start: 0.4em;
+  }
+
+  .single-file input {
+    opacity: 0;
+    margin-left: 10px;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+  }
+  .single-file input:checked {
+    opacity: 100;
+  }
+  .single-file:hover input {
+    opacity: 100;
+  }
+
+  .single-file, .single-folder {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 30px 5fr 2fr 2fr;
+    align-items: center;
+    cursor: pointer;
+  }
+
+
+
+  .single-file:hover,
+  .single-file-active {
+    background: var(--clr-off-cream-dark);
+  }
+
+  .active {
+    background: var(--clr-yellow) !important;
+  }
+
+  .single-file > p {
+    text-overflow: ellipsis;
+    overflow-x: hidden;
+  }
+
+  .units {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    max-width: 4rem;
+    min-width: fit-content;
+  }
+
+  .units > *:last-child {
+    margin-left: 6px;
   }
 </style>

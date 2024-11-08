@@ -1,6 +1,6 @@
 <template>
   <div class="single-folder" :class="{active: isSelected()}" @click="selectFolder(props.info)" @dblclick="openFolder">
-    <SharedWithMeIcon v-if="isInSharedFolder()"/>
+    <IdenticonIcon v-if="isInSharedFolder()" :name="props.info.whoAmI"/>
     <FolderIcon v-else/>
     <p>{{ name }}</p>
   </div>
@@ -12,8 +12,8 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { IFolderMetaData } from '@jackallabs/jackal.js'
   import { isFolderMetaData } from '@/helpers/util.ts'
-  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import { onMounted, Ref, ref } from 'vue'
+  import IdenticonIcon from '@/components/IdenticonIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -27,6 +27,8 @@
   onMounted(() => {
     updateName()
   })
+
+
 
   function isInSharedFolder() {
     return jackal.currDir === 'Shared'
@@ -61,13 +63,12 @@
   }
 
   function isSelected(): boolean {
-      const itemExists = local.multiSelected.some((file) => {
+    return local.multiSelected.some((file) => {
         if (isFolderMetaData(file)) {
           return file.whoAmI === props.info.whoAmI
         }
         return false
       })
-      return itemExists
   }
 
 
@@ -106,7 +107,7 @@
   .single-folder {
     display: grid;
     gap: 10px;
-    grid-template-columns: 1fr 5fr 2fr 2fr;
+    grid-template-columns: 0.25fr 5fr 2fr 2fr;
     align-items: center;
     cursor: pointer;
   }
@@ -115,5 +116,12 @@
     background: var(--clr-off-cream-dark);
   }
 
+
+  .identicon {
+    //border-radius: 1rem;
+    //border-style: solid;
+    //border-width: 0.1rem;
+    background-color: var(--clr-off-black);
+  }
 
 </style>

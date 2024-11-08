@@ -81,8 +81,8 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
-  import { IFileMeta, IFileMetaData, IShareMetaData } from '@jackallabs/jackal.js'
+  import { getMetaName } from '@/helpers/util.ts'
+  import { IShareMetaData } from '@jackallabs/jackal.js'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -104,9 +104,7 @@
     }
 
     const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
-
-    return cappedFileNames
+    return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
   }
 
   function getSharedWith() : string {
@@ -114,18 +112,9 @@
       return ""
     }
 
-    for (const selected of local.multiSelected) {
-      if (!isFileMetaData(selected)) {
-        continue
-      }
-
-      jackal.storage
-    }
 
     const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
-
-    return cappedFileNames
+    return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
   }
 
   async function addFolder() {
@@ -211,10 +200,7 @@
 
     close()
 
-    const sharer = jackal.currDir.substring('Shared'.length + 1)
-    console.log(sharer)
-
-    await toast.promise(jackal.storage.cloneShares({destination: moveTo, targets: local.multiSelected as IShareMetaData[], sharer: sharer}), {
+    await toast.promise(jackal.storage.cloneShares({destination: moveTo, targets: local.multiSelected as IShareMetaData[]}), {
       pending:`Cloning file(s) to ${moveTo}`,
       error: "Failed to clone file(s)",
       success: "Cloned file(s)!"

@@ -17,7 +17,7 @@
   async function getItems() {
     const folderNames = jackal.currDir.split("/");
 
-    const newItems = await Promise.all(
+    items.value = await Promise.all(
       folderNames.map(async (name, index) => {
         const path = folderNames.slice(0, index + 1).join("/");
 
@@ -39,8 +39,6 @@
         return { name, path };
       })
     );
-
-    items.value = newItems;
   }
 
 
