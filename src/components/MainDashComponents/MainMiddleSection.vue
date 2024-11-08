@@ -38,7 +38,7 @@
       <div class="info-line">
         <p>Name</p>
         <div></div>
-        <p>Last Modified</p>
+        <p>{{ jackal.currDir.startsWith('Shared') ? 'Received On' : 'Last Modified' }}</p>
         <p>File Size</p>
       </div>
       <hr />
@@ -260,7 +260,12 @@
       throw new Error('Storage must be connected first')
     }
 
-    await jackal.processSharing()
+    await toast.promise(jackal.processSharing(),
+      {
+        pending: "Importing new shared files...",
+        success: "Imported new shared files",
+        error: "Failed to import new shared files."
+      })
   }
 
   async function addFolder() {

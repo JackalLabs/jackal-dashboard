@@ -8,7 +8,7 @@
     />
     <p>{{ props.meta.fileMeta.name }}</p>
     <p>
-      {{ `${lm.getUTCMonth()}/${lm.getUTCDate()}/${lm.getUTCFullYear()} ` }}
+      {{ lm }}
     </p>
     <p class="units">
       <span>{{ formatBytes(props.meta.fileMeta.size) }}</span>
@@ -25,14 +25,15 @@
   import { useLocalStore } from '@/stores/local.ts'
 
   const local = useLocalStore()
-  const lm = ref<any>('')
+  const lm = ref<string>('')
 
   const props = defineProps<{
     meta: IFileMetaData
     isLine: boolean
   }>()
 
-  lm.value = new Date(props.meta.fileMeta.lastModified)
+  const d = new Date(props.meta.fileMeta.lastModified)
+  lm.value = props.meta.fileMeta.lastModified === undefined ? '' : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
 
   function isSelected(): boolean {
     return local.multiSelected.some((file) => {
