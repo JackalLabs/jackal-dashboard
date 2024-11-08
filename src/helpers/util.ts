@@ -183,7 +183,7 @@ export function condenseLargeNumbers(rawNumber: string | number, base?: number) 
 export function storageAsRawUsd(years: number, tb: number, ref: boolean): number {
 
   if (years < 1) {
-    const mod = ref ? 0.95 : 1
+    const mod = ref ? 0.90 : 1
     switch (true) {
       case tb >= 20:
         return years * tb * 150 * mod
@@ -193,7 +193,7 @@ export function storageAsRawUsd(years: number, tb: number, ref: boolean): number
         return years * tb * 180 * mod
     }
   } else {
-    const mod = ref ? 0.90 : 1
+    const mod = ref ? 0.95 : 1
     switch (true) {
       case tb >= 20:
         return years * tb * 125 * mod
