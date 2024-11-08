@@ -206,12 +206,35 @@ export const useJackalStore = defineStore('jackal', () => {
     const t = toast.loading(`Building ${currDir.value}`)
 
     if (currDir.value.startsWith('Shared')) {
+      console.log("Current DIR!", currDir.value)
       if (currDir.value === 'Shared') {
         await storage.value.loadDirectory({ path: currDir.value })
         const values = await storage.value.readSharing()
         childFolders.value = values as IFolderMetaData[]
+        const recent: IFolderMetaData = {
+          count: '',
+          description: '',
+          location: 'recent',
+          merkleHex: '',
+          metaDataType: 'folder',
+          whoAmI: 'Recently Shared With Me'
+        }
+        childFolders.value.unshift(recent)
         childFiles.value = []
         childSharing.value = []
+      } else if (currDir.value === 'Shared/Recently Shared With Me') {
+        await storage.value.loadDirectory({ path: 'Shared' })
+        const values = await storage.value.readSharing()
+        childFolders.value = []
+        childFiles.value = []
+        childSharing.value = []
+        for (const value of values) {
+          const loc = (value as IFolderMetaData).whoAmI
+          const values = await storage.value.readSharing(loc)
+          for (const val of values) {
+            childSharing.value.push(val as IShareMetaData)
+          }
+        }
       } else {
         const parts = currDir.value.split('/')
         childFolders.value = []
