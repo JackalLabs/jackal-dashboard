@@ -31,7 +31,7 @@
 
 
   function isInSharedFolder() {
-    return jackal.currDir === 'Shared'
+    return jackal.currDir === 'Shared' && props.info.whoAmI !== 'Recently Shared With Me'
   }
 
   async function updateName() {
