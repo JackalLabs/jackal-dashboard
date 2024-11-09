@@ -13,6 +13,10 @@
           Download
           <DownloadIcon />
         </div>
+        <div class="btn" @click="view" disabled>
+          View
+          <DownloadIcon />
+        </div>
         <div class="btn" @click="share" disabled>
           Share
           <ShareIcon />
@@ -53,6 +57,10 @@
           Download
           <DownloadIcon />
         </div>
+        <div class="btn" @click="view">
+          View
+          <DownloadIcon />
+        </div>
         <div class="btn" @click="share">
           Share
           <ShareIcon />
@@ -73,6 +81,10 @@
       <div class="action-panel"  v-else>
         <div class="btn" @click="download">
           Download
+          <DownloadIcon />
+        </div>
+        <div class="btn" @click="view">
+          View
           <DownloadIcon />
         </div>
         <div class="btn" @click="clone">
@@ -109,6 +121,8 @@
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
   import { computed, ref, watch } from 'vue'
   import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
+  import router from '@/router'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -212,6 +226,25 @@
     await DownloadFile(local.multiSelected, jackal.storage).catch(() => {
       local.modalOpen = 6 // open download failed modal
     })
+  }
+
+  async function view() {
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t view "nothing"')
+      return
+    }
+    if (local.multiSelected.length > 1) {
+      toast('Can\'t view more than one file at a time')
+      return
+    }
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const file = local.multiSelected[0] as IFileMetaData
+
+    await router.push(`/file/${jackal.address}/${jackal.currDir}/${file.fileMeta.name}`)
   }
 
 
