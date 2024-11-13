@@ -30,12 +30,24 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 4">
-          <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
-          <div>{{ getSharedWith() }}</div>
-          <input v-model="local.nameInput" placeholder="Jackal Address">
-          <div class="buttons">
-            <button class="btn" @click="close">Cancel</button>
+          <span id="share-title">Share <span class="bold">{{ getSelectedName() }}</span></span>
+          <div id="share-bar-container">
+            <input v-model="local.nameInput" placeholder="Enter a Jackal address to share with">
             <button @click="shareFile" class="btn">Share</button>
+          </div>
+          <div id="share-address-container">
+            <ul>
+              <li v-for="(share, index) in sharedTo" :key="index">
+                {{ share }}
+              </li>
+            </ul>
+          </div>
+          <div id="share-link-container" >
+            <button @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
+            <span v-if="shareLink">https://vault.jackalprotocol.com/file/{{ shareLink }}</span>
+          </div>
+          <div class="buttons left mt">
+            <button class="btn" @click="close">Go Back</button>
           </div>
         </div>
 
@@ -81,13 +93,23 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName } from '@/helpers/util.ts'
+  import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
+  import { Ref, ref, watch } from 'vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
 
+  const shareLink = ref('')
+  const sharedTo: Ref<string[]> = ref([])
 
+  watch(
+    () => local.modalOpen,
+    (newValue: number, oldValue: number) => {
+        if (newValue === 4 && oldValue !== 4) {
+          updateShareDetails()
+        }
+  })
 
   function close() {
     local.nameInput = ""
@@ -107,15 +129,6 @@
     return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
   }
 
-  function getSharedWith() : string {
-    if (local.multiSelected.length == 0) {
-      return ""
-    }
-
-
-    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
-  }
 
   async function addFolder() {
     if (!jackal.storage) {
@@ -220,8 +233,11 @@
       throw new Error('Cannot share "nothing"')
     }
 
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
     const n = local.nameInput
-    close()
 
     const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
 
@@ -236,7 +252,74 @@
       success: "Files have been shared!"
     });
 
+    local.nameInput = ''
 
+    await updateShareDetails()
+  }
+
+  async function updateShareDetails() {
+    sharedTo.value = []
+    shareLink.value = ''
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length == 0) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
+    const p = join(jackal.currDir, getMetaName(local.multiSelected[0]))
+
+    const shares = await jackal.storage.checkSharedTo(p)
+
+    console.log(shares)
+    const addresses = []
+    for (const share of shares) {
+      if (share.startsWith('jkl')) {
+        addresses.push(share)
+      } else {
+        if (isFileMetaData(local.multiSelected[0])) {
+          const u = local.multiSelected[0].ulid
+          shareLink.value = `${u}?k=${share}`
+        }
+
+      }
+    }
+
+    sharedTo.value = addresses
+  }
+
+  async function makeShareLink() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length == 0) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
+    const path = join(jackal.currDir, getMetaName(local.multiSelected[0]))
+
+    console.log("share paths: ", path)
+
+    await toast.promise(jackal.storage.makeShareLink({
+      paths: path,
+    }), {
+      pending: "Making shareable link...",
+      error: "Could not share files",
+      success: "Files have been shared!"
+    });
+
+    await updateShareDetails()
   }
 
   async function confirmDelete() {
@@ -318,15 +401,16 @@
 
     width: 80%;
 
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .modal input {
     width: 100%;
-    height: 1.5rem;
-    padding: 0.5rem;
+    height: 2.5rem;
+    padding: 0.5rem 1rem;
     background-color: var(--clr-off-cream-dark);
     border: none;
+    box-sizing: border-box;
   }
 
   #closebtn {
@@ -365,8 +449,8 @@
 
   .buttons > button {
     width: 132px;
-    padding: 10px;
-    background: var(--clr-cream);
+    padding: 0.5rem;
+    background: var(--clr-off-cream-dark);
     font-size: 1rem;
   }
 
@@ -397,8 +481,72 @@
     background-color: var(--clr-yellow)!important;
   }
 
-.left-text {
-  min-width: calc(400px + 2rem);
-  text-align: left;
-}
+  .left-text {
+    min-width: calc(400px + 2rem);
+    text-align: left;
+  }
+
+  #share-link-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  #share-link-container > span {
+    max-width: 100%;
+    text-overflow: ellipsis;
+    overflow-x: hidden;
+  }
+
+  ul {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #share-address-container {
+    width: 100%;
+    padding: 0rem 0.5rem;
+    min-height: 8rem;
+    max-height: 8rem;
+    overflow-y: scroll;
+  }
+
+  li {
+    list-style: none;
+    text-align: left;
+  }
+
+  .big-btn {
+    padding: 0.5rem 1rem;
+  }
+
+  #share-title {
+    width: 100%;
+    text-align: left;
+  }
+
+  #share-bar-container {
+    width: 100%;
+    flex-direction: row;
+    display: inline-flex;
+    gap: 1rem;
+  }
+
+  #share-bar-container > button {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .left {
+    align-content: flex-start;
+    width: 100%;
+  }
+
+  .mt {
+    margin-top: 1rem;
+  }
 </style>
