@@ -15,11 +15,11 @@
         </div>
         <div class="btn" @click="view" disabled>
           View
-          <DownloadIcon />
+          <ExternalLinkIcon />
         </div>
         <div class="btn" @click="share" disabled>
           Share
-          <ShareIcon />
+          <SharedWithMeIcon />
         </div>
         <div class="btn" @click="rename" disabled>
           Rename
@@ -59,11 +59,11 @@
         </div>
         <div class="btn" @click="view">
           View
-          <DownloadIcon />
+          <ExternalLinkIcon />
         </div>
         <div class="btn" @click="share">
           Share
-          <ShareIcon />
+          <SharedWithMeIcon />
         </div>
         <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
@@ -85,7 +85,7 @@
         </div>
         <div class="btn" @click="view">
           View
-          <DownloadIcon />
+          <ExternalLinkIcon />
         </div>
         <div class="btn" @click="clone">
           Copy to my vault
@@ -123,6 +123,8 @@
   import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
   import router from '@/router'
   import { IFileMetaData } from '@jackallabs/jackal.js'
+  import ExternalLinkIcon from '@/assets/svg/vault-icons/ExternalLinkIcon.vue'
+  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -242,9 +244,14 @@
       throw new Error('Storage must be connected first')
     }
 
-    const file = local.multiSelected[0] as IFileMetaData
+    let name = ''
+    if (isFileMetaData(local.multiSelected[0])) {
+      name = local.multiSelected[0].fileMeta.name
+    } else if (isShareMetaData(local.multiSelected[0])) {
+      name = local.multiSelected[0].name
+    }
 
-    await router.push(`/file/${jackal.address}/${jackal.currDir}/${file.fileMeta.name}`)
+    await router.push(`/file/${jackal.address}/${jackal.currDir}/${name}`)
   }
 
 
