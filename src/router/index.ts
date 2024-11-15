@@ -13,6 +13,11 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/PurchaseDash.vue'),
   },
   {
+    path: '/v/:owner/:ulid',
+    name: 'View File',
+    component: () => import('@/views/ViewFileDash.vue')
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'Welcome',
     component: () => import('@/views/VaultWelcomeDash.vue')

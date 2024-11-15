@@ -13,9 +13,13 @@
           Download
           <DownloadIcon />
         </div>
+        <div class="btn" @click="view" disabled>
+          View
+          <ExternalLinkIcon />
+        </div>
         <div class="btn" @click="share" disabled>
           Share
-          <ShareIcon />
+          <SharedWithMeIcon />
         </div>
         <div class="btn" @click="rename" disabled>
           Rename
@@ -53,9 +57,13 @@
           Download
           <DownloadIcon />
         </div>
+        <div class="btn" @click="view">
+          View
+          <ExternalLinkIcon />
+        </div>
         <div class="btn" @click="share">
           Share
-          <ShareIcon />
+          <SharedWithMeIcon />
         </div>
         <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
@@ -74,6 +82,10 @@
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
+        </div>
+        <div class="btn" @click="view">
+          View
+          <ExternalLinkIcon />
         </div>
         <div class="btn" @click="clone">
           Copy to my vault
@@ -109,6 +121,10 @@
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
   import { computed, ref, watch } from 'vue'
   import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
+  import router from '@/router'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
+  import ExternalLinkIcon from '@/assets/svg/vault-icons/ExternalLinkIcon.vue'
+  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -212,6 +228,32 @@
     await DownloadFile(local.multiSelected, jackal.storage).catch(() => {
       local.modalOpen = 6 // open download failed modal
     })
+  }
+
+  async function view() {
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t view "nothing"')
+      return
+    }
+    if (local.multiSelected.length > 1) {
+      toast('Can\'t view more than one file at a time')
+      return
+    }
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const f = local.multiSelected[0]
+
+    let ulid = ''
+    if (isFileMetaData(f)) {
+      ulid = f.ulid
+    } else if (isShareMetaData(f)) {
+      ulid = f.ulid
+    }
+
+    await router.push(`/v/${jackal.address}/${ulid}`)
   }
 
 

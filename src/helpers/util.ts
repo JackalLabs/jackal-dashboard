@@ -5,21 +5,21 @@ import { IBaseMetaData, IFileMetaData, IFolderMetaData, IShareMetaData, IStorage
 /**
  * Misc
  */
-export function truncate(str: string, chars = 20): string {
+export function truncate (str: string, chars = 20): string {
   return str.length > chars ? `${str.substring(0, chars)} ...` : str
 }
 
-export function standardizeName(name: string): string {
+export function standardizeName (name: string): string {
 
   return name.length > 20
     ? `${name.substring(0, 12)}...${name.substring(
-        name.length,
-        name.length - 12
-      )}`
+      name.length,
+      name.length - 12
+    )}`
     : name
 }
 
-export function sortStandard(a: string, b: string): -1 | 0 | 1 {
+export function sortStandard (a: string, b: string): -1 | 0 | 1 {
   const A = a.toLowerCase()
   const B = b.toLowerCase()
   if (A < B) {
@@ -31,11 +31,11 @@ export function sortStandard(a: string, b: string): -1 | 0 | 1 {
   }
 }
 
-export function sortReversed(a: string, b: string): -1 | 0 | 1 {
+export function sortReversed (a: string, b: string): -1 | 0 | 1 {
   return sortStandard(b, a)
 }
 
-export function formatFileSize(size: number): string {
+export function formatFileSize (size: number): string {
   // raw size is in Bytes
   let fileSize: number
   let fileUnit: string
@@ -63,11 +63,11 @@ export function formatFileSize(size: number): string {
   return `${fileSize.toFixed(2)} ${fileUnit}`
 }
 
-export async function setDelay(amt: number): Promise<void> {
+export async function setDelay (amt: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, Number(amt)))
 }
 
-export function downloadAsFile(file: File) {
+export function downloadAsFile (file: File) {
   const aTag: any = document.createElement('a')
   aTag.href = URL.createObjectURL(file)
   aTag.download = file.name
@@ -76,7 +76,7 @@ export function downloadAsFile(file: File) {
   URL.revokeObjectURL(aTag.href)
 }
 
-export function toggleAriaExpanded(
+export function toggleAriaExpanded (
   dataElement: Element,
   target: Element
 ): boolean {
@@ -91,7 +91,7 @@ export function toggleAriaExpanded(
   }
 }
 
-export function toggleAriaSelected(target: HTMLElement): boolean {
+export function toggleAriaSelected (target: HTMLElement): boolean {
   if (target.getAttribute('aria-selected') === 'true') {
     target.setAttribute('aria-selected', 'false')
     return false
@@ -101,19 +101,19 @@ export function toggleAriaSelected(target: HTMLElement): boolean {
   }
 }
 
-export function readLocalStorage(tag: string): string | null {
+export function readLocalStorage (tag: string): string | null {
   return localStorage.getItem(tag)
 }
 
-export function writeLocalStorage(tag: string, value: string): void {
+export function writeLocalStorage (tag: string, value: string): void {
   localStorage.setItem(tag, value)
 }
 
-export function resetLocalStorage(): void {
+export function resetLocalStorage (): void {
   localStorage.clear()
 }
 
-export function condenseStorageNumbers(rawNumber: string | number) {
+export function condenseStorageNumbers (rawNumber: string | number) {
   const workingNumber = Number(rawNumber) || 0
   let final: number
   let denom: string
@@ -148,7 +148,7 @@ export function condenseStorageNumbers(rawNumber: string | number) {
   })}${denom}`
 }
 
-export function condenseLargeNumbers(rawNumber: string | number, base?: number) {
+export function condenseLargeNumbers (rawNumber: string | number, base?: number) {
   const ujkl = 1000000
   const workingNumber = (Number(rawNumber) || 0) / (base || ujkl)
   let final: number
@@ -180,9 +180,7 @@ export function condenseLargeNumbers(rawNumber: string | number, base?: number) 
   })}${denom}`
 }
 
-export function storageAsRawUsd(years: number, tb: number, ref: boolean): number {
-
-
+export function storageAsRawUsd (years: number, tb: number, ref: boolean): number {
 
   if (years >= 1) {
     const mod = ref ? 0.95 : 1
@@ -207,45 +205,45 @@ export function storageAsRawUsd(years: number, tb: number, ref: boolean): number
   }
 }
 
-export function storageAsUsd(years: number, tb: number, ref : boolean): string {
+export function storageAsUsd (years: number, tb: number, ref: boolean): string {
   const usd = storageAsRawUsd(years, tb, ref)
   return usd.toLocaleString(undefined, {
     maximumFractionDigits: 2
   })
 }
 
-export function storageAsJkl(years: number, tb: number, jklPrice: number, ref: boolean): string {
+export function storageAsJkl (years: number, tb: number, jklPrice: number, ref: boolean): string {
   const usd = storageAsRawUsd(years, tb, ref)
   return `~${(usd / jklPrice).toLocaleString(undefined, {
     maximumFractionDigits: 2
   })} JKL`
 }
 
-export function formatBytes(bytes: number): string {
+export function formatBytes (bytes: number): string {
   while (bytes >= 1024) {
-    bytes /= 1024;
+    bytes /= 1024
   }
 
-  return `${bytes.toFixed(1)}`;
+  return `${bytes.toFixed(1)}`
 }
 
-export function formatBytesUnits(bytes: number): string {
-  const units = ['bytes', 'kb', 'mb', 'gb', 'tb'];
-  let unitIndex = 0;
+export function formatBytesUnits (bytes: number): string {
+  const units = ['bytes', 'kb', 'mb', 'gb', 'tb']
+  let unitIndex = 0
 
   while (bytes >= 1024 && unitIndex < units.length - 1) {
-    bytes /= 1024;
-    unitIndex++;
+    bytes /= 1024
+    unitIndex++
   }
 
-  return `${units[unitIndex]}`;
+  return `${units[unitIndex]}`
 }
 
-export function bytesString(bytes: number) {
+export function bytesString (bytes: number) {
   return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
 }
 
-export async function DownloadFile(selected: Array<IBaseMetaData>, storage: IStorageHandler) {
+export async function DownloadFile (selected: Array<IBaseMetaData>, storage: IStorageHandler) {
   if (selected.length === 0) {
     toast('Can\'t download "nothing"')
     return
@@ -307,7 +305,7 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
 
   if (onlyFiles.length > 1) {
     // Zip multiple files
-    const zip = new JSZip(); // Assuming JSZip is available
+    const zip = new JSZip() // Assuming JSZip is available
     const filePromises = onlyFiles.map(async (item) => {
       let file: File
       if (files) {
@@ -333,52 +331,81 @@ export async function DownloadFile(selected: Array<IBaseMetaData>, storage: ISto
       }
 
       // Add file to zip
-      zip.file(file.name, file);
-    });
+      zip.file(file.name, file)
+    })
 
     // Wait for all files to be downloaded and added to the zip
-    await Promise.allSettled(filePromises);
+    await Promise.allSettled(filePromises)
 
     // Generate the zip file
-    const content = await zip.generateAsync({ type: "blob" });
+    const content = await zip.generateAsync({ type: 'blob' })
 
-    const aTag: HTMLAnchorElement = document.createElement('a');
-    aTag.href = URL.createObjectURL(content);
-    aTag.download = 'files.zip'; // Name of the zip file
-    aTag.target = 'download-shell';
-    aTag.click();
-    URL.revokeObjectURL(aTag.href);
+    const aTag: HTMLAnchorElement = document.createElement('a')
+    aTag.href = URL.createObjectURL(content)
+    aTag.download = 'files.zip' // Name of the zip file
+    aTag.target = 'download-shell'
+    aTag.click()
+    URL.revokeObjectURL(aTag.href)
   }
 }
 
+export async function GetFileRaw (selected: IBaseMetaData, storage: IStorageHandler) {
 
-export function isFolderMetaData(item: IBaseMetaData): item is IFolderMetaData {
-  return "whoAmI" in item;
+  let onlyFiles, files
+  if (isFileMetaData(selected)) {
+    files = true
+    onlyFiles = selected
+  } else if (isShareMetaData(selected)) {
+    files = false
+    onlyFiles = selected
+  } else {
+    throw ('cannot download a folder')
+  }
+
+  let file: File
+  if (files) {
+    const one = onlyFiles as IFileMetaData
+    file = await storage.downloadFile(one.ulid, { progress: 0, chunks: [] })
+  } else {
+    if ('isFile' in onlyFiles && onlyFiles.isFile) {
+      const one = onlyFiles as IShareMetaData
+      file = await
+        storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] })
+    } else {
+      throw ('cannot download file')
+    }
+  }
+
+  return file
 }
 
-export function isFileMetaData(item: IBaseMetaData): item is IFileMetaData {
-  return "fileMeta" in item;
+export function isFolderMetaData (item: IBaseMetaData): item is IFolderMetaData {
+  return 'whoAmI' in item
 }
 
-export function isShareMetaData(item: IBaseMetaData): item is IShareMetaData {
-  return "isFile" in item;
+export function isFileMetaData (item: IBaseMetaData): item is IFileMetaData {
+  return 'fileMeta' in item
 }
 
-export function compareFileMetaData(check: IBaseMetaData, known: IFileMetaData): boolean {
+export function isShareMetaData (item: IBaseMetaData): item is IShareMetaData {
+  return 'isFile' in item
+}
+
+export function compareFileMetaData (check: IBaseMetaData, known: IFileMetaData): boolean {
   if (isFileMetaData(check)) {
     return check.ulid === known.ulid
   }
   return false
 }
 
-export function compareShareMetaData(check: IBaseMetaData, known: IShareMetaData): boolean {
+export function compareShareMetaData (check: IBaseMetaData, known: IShareMetaData): boolean {
   if (isShareMetaData(check)) {
     return check.ulid === known.ulid
   }
   return false
 }
 
-export function getMetaName(item: IBaseMetaData): string {
+export function getMetaName (item: IBaseMetaData): string {
   if (isFileMetaData(item)) {
     return item.fileMeta.name
   }
@@ -394,7 +421,7 @@ export function getMetaName(item: IBaseMetaData): string {
   return ''
 }
 
-export function getMetaSize(item: IBaseMetaData): number {
+export function getMetaSize (item: IBaseMetaData): number {
   if (isFileMetaData(item)) {
     return item.fileMeta.size
   }

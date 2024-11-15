@@ -18,8 +18,8 @@
 
 <style scoped lang="scss">
   .identicon {
-    max-height: 30px;
-    max-width: 30px;
+    height: 30px;
+    width: 30px;
   }
 
   .identicon > * {

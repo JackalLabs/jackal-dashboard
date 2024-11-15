@@ -44,7 +44,7 @@
           </div>
           <div id="share-link-container" >
             <button @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
-            <span v-if="shareLink">https://vault.jackalprotocol.com/file/{{ shareLink }}</span>
+            <span v-if="shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</span>
           </div>
           <div class="buttons left mt">
             <button class="btn" @click="close">Go Back</button>
@@ -95,12 +95,14 @@
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
   import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
-  import { Ref, ref, watch } from 'vue'
+  import { onMounted, Ref, ref, watch } from 'vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
 
   const shareLink = ref('')
+  const baseLink = ref('https://vault.jackalprotocol.com')
+
   const sharedTo: Ref<string[]> = ref([])
 
   watch(
@@ -109,6 +111,10 @@
         if (newValue === 4 && oldValue !== 4) {
           updateShareDetails()
         }
+  })
+
+  onMounted(() => {
+    baseLink.value = location.origin
   })
 
   function close() {
@@ -254,7 +260,9 @@
 
     local.nameInput = ''
 
-    await updateShareDetails()
+    setTimeout(() => {
+      updateShareDetails()
+    }, 250)
   }
 
   async function updateShareDetails() {
@@ -319,7 +327,9 @@
       success: "Files have been shared!"
     });
 
-    await updateShareDetails()
+    setTimeout(() => {
+      updateShareDetails()
+    }, 250)
   }
 
   async function confirmDelete() {
