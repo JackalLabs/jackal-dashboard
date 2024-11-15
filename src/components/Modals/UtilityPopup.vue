@@ -93,7 +93,7 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
+  import { getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
   import { onMounted, Ref, ref, watch } from 'vue'
 
@@ -291,9 +291,15 @@
       if (share.startsWith('jkl')) {
         addresses.push(share)
       } else {
-        if (isFileMetaData(local.multiSelected[0])) {
-          const u = local.multiSelected[0].ulid
+        const l = local.multiSelected[0]
+        if (isFileMetaData(l)) {
+          const u = l.ulid
           shareLink.value = `${u}?k=${share}`
+        } else if (isFolderMetaData(l)) {
+          const ulid = jackal.storage.lookupUlid(p)
+          console.log("ULID:", ulid)
+          shareLink.value = `${ulid}?k=${share}`
+
         }
 
       }

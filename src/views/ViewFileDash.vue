@@ -4,7 +4,7 @@
 
   import { useJackalStore } from '@/stores'
   import { computed, onMounted, ref } from 'vue'
-  import { bytesString } from '@/helpers/util.ts'
+  import { bytesString, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import {
     ClientHandler,
     IClientSetup,
@@ -33,7 +33,7 @@
       return "video"
     }
 
-    return ''
+    return type.value
   })
 
   onMounted(async () => {
@@ -59,8 +59,6 @@
     if (paramKey) {
       key = paramKey
     }
-
-
 
     const path = decodeURI(location.pathname).substring(3)
 
@@ -94,17 +92,24 @@
 
     console.log(downloadOptions)
 
-    const file = await storage.downloadByUlid(downloadOptions)
+    const meta = await storage.getMetaDataFromUlid(ulid, address, key)
+    if (isFileMetaData(meta)) {
+      type.value = meta.fileMeta.type
+      console.log(type.value)
+      fileName.value = meta.fileMeta.name
+      fileSize.value = `${bytesString(meta.fileMeta.size)}`
 
-    type.value = file.type
-    console.log(file.type)
+      const file = await storage.downloadByUlid(downloadOptions)
+      const url = URL.createObjectURL(file)
+      data.value = url
+    } else if (isFolderMetaData(meta)) {
+      fileName.value = meta.whoAmI
+      type.value = 'folder'
+      data.value = 'folderdata'
+    }
 
-    fileName.value = file.name
-    fileSize.value = `${bytesString(file.size)}`
 
-    const url = URL.createObjectURL(file)
 
-    data.value = url
 
   })
 
@@ -113,9 +118,9 @@
 </script>
 
 <template>
-  <div v-if="data" class="main view">
+  <div v-if="fileName" class="main view">
     <div class="file_view">
-      <img :src="data" v-if="fileType==='image'"/>
+      <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal"/>
       <iframe :src="data" v-else-if="fileType==='pdf'" />
       <audio controls v-else-if="fileType==='audio'" >
         <source :src="data" :type="type" >
@@ -123,6 +128,9 @@
       <video controls v-else-if="fileType==='video'" >
         <source :src="data" :type="type" >
       </video>
+      <div v-else-if="fileType==='folder'" >
+        <h1>Folder: {{ fileName }}</h1>
+      </div>
       <button id="downloadFile" v-else>
         <DownloadIcon />
       </button>
