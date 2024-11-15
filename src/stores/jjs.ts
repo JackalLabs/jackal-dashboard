@@ -19,6 +19,7 @@ import { mainnet, testnet } from '@/stores/configs.ts'
 import { toast } from 'vue3-toastify'
 import { useLocalStore } from './local'
 import { DQueryAllProviders, Providers } from '@jackallabs/jackal.js-protos'
+import { isFolderMetaData } from '@/helpers/util.ts'
 
 const blockList = [
   "http://jackal5.nkbblocks.com",
@@ -232,7 +233,12 @@ export const useJackalStore = defineStore('jackal', () => {
           const loc = (value as IFolderMetaData).whoAmI
           const values = await storage.value.readSharing(loc)
           for (const val of values) {
-            childSharing.value.push(val as IShareMetaData)
+            if (isFolderMetaData(val)) {
+              childFolders.value.push(val)
+            } else {
+              childSharing.value.push(val)
+            }
+
           }
         }
       } else {
