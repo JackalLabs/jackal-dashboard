@@ -249,7 +249,7 @@
 
     console.log("share paths: ", paths)
 
-    await toast.promise(jackal.storage.share({
+    await toast.promise(jackal.storage.shareDirect({
       paths: paths,
       receiver: n,
     }), {
@@ -296,10 +296,9 @@
           const u = l.ulid
           shareLink.value = `${u}?k=${share}`
         } else if (isFolderMetaData(l)) {
-          const ulid = jackal.storage.lookupUlid(p)
+          const ulid = jackal.storage.findUlid(p)
           console.log("ULID:", ulid)
           shareLink.value = `${ulid}?k=${share}`
-
         }
 
       }
@@ -325,7 +324,7 @@
 
     console.log("share paths: ", path)
 
-    await toast.promise(jackal.storage.makeShareLink({
+    await toast.promise(jackal.storage.shareLink({
       paths: path,
     }), {
       pending: "Making shareable link...",
