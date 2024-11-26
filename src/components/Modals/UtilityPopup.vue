@@ -43,8 +43,9 @@
             </ul>
           </div>
           <div id="share-link-container" >
-            <button @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
-            <span v-if="shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</span>
+            <span class="bold" v-if="shareLink">Shared Link</span>
+            <button v-else @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
+            <a v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
           </div>
           <div class="buttons left mt">
             <button class="btn" @click="close">Go Back</button>
@@ -510,10 +511,11 @@
     text-align: left;
   }
 
-  #share-link-container > span {
+  #share-link-container > a {
     max-width: 100%;
     text-overflow: ellipsis;
     overflow-x: hidden;
+    white-space: nowrap;
   }
 
   ul {
