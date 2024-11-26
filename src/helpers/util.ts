@@ -1,5 +1,5 @@
 import { toast } from 'vue3-toastify'
-import * as JSZip from 'jszip'
+import JSZip from 'jszip'
 import { IBaseMetaData, IFileMetaData, IFolderMetaData, IShareMetaData, IStorageHandler } from '@jackallabs/jackal.js'
 import * as path from 'path'
 
@@ -245,6 +245,8 @@ export function bytesString (bytes: number) {
 }
 
 export async function DownloadFile (selected: Array<IBaseMetaData>, storage: IStorageHandler, address: string, key?: string) {
+  console.log("SELECTED", selected)
+  console.log(selected, selected.length)
   if (selected.length === 0) {
     toast('Can\'t download "nothing"')
     return
@@ -313,7 +315,7 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
       if (files) {
         const one = item as IFileMetaData
         file = await toast.promise(
-          storage.downloadFile(one.ulid, { progress: 0, chunks: [] }),
+          storage.downloadByUlid({userAddress: address, ulid: one.ulid, trackers: {progress: 0, chunks: [] }, linkKey: key}),
           {
             pending: `Downloading ${one.fileMeta.name}...`,
             error: `Could not download ${one.fileMeta.name}`,

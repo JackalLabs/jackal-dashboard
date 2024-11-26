@@ -183,6 +183,22 @@
     }
   }
 
+  function downloadFolder() {
+    if (!jackal.storage) {
+      throw("cannot download file without storage inited")
+    }
+    console.log(currentMeta.value)
+    if (currentMeta.value) {
+
+      const a = []
+      for (const childFile of childFiles.value) {
+        a.push(childFile)
+      }
+
+      DownloadFile(a, jackal.storage, owner.value, key.value)
+    }
+  }
+
 </script>
 
 <template>
@@ -209,7 +225,7 @@
         <span>Owner Address</span>
       </div>
       <a class="yellow-btn btn float-right" id="signup-button" href="https://www.jackalprotocol.com/jackal-vault" target="_blank">Sign Up</a>
-      <button class="btn" @click="downloadFile" v-if="fileType === 'folder'">Download All</button>
+      <button class="btn" @click="downloadFolder" v-if="fileType === 'folder'">Download All</button>
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
     <div class="file_view">
@@ -264,7 +280,7 @@
     </div>
     <div class="bottomBar mobile-bottom" v-if="windowWidth < 760 && fileType === 'folder'">
       <Jackie />
-      <button class="btn">Download All</button>
+      <button class="btn" @click="downloadFolder">Download All</button>
     </div>
     <div class="bottomBar" v-else-if="windowWidth > 760">
       <Jackie />
@@ -379,7 +395,7 @@
     margin: 0;
   }
 
-  .single-file, .single-folder {
+  .single-file-public {
     display: grid;
     gap: 10px;
     grid-template-columns: 36px 1fr 30px;
@@ -387,7 +403,7 @@
     cursor: pointer;
   }
 
-  .single-file:hover,
+  .single-file-public:hover,
   .single-file-active {
     background: var(--clr-off-cream-dark);
   }

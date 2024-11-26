@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "live:dev": "vite --host",
+    "live:dev": "vite",
     "live:custom": "vite --mode customnet",
     "build:custom": "run-p type-check build-only-custom",
     "build-only-custom": "vite build --mode customnet",
@@ -62,8 +62,7 @@
     "pinia": "^2.1.7",
     "vue": "^3.3.4",
     "vue-router": "^4.1.6",
-    "vue3-toastify": "^0.2.1",
-    "browserify-aes": "git+https://github.com/JackalLabs/browserify-aes.git"
+    "vue3-toastify": "^0.2.1"
   },
   "devDependencies": {
     "@btmills/prettier": "2.8.8",

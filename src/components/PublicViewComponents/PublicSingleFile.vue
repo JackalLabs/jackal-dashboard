@@ -1,5 +1,5 @@
 <template>
-  <div class="single-file">
+  <div class="single-file-public">
     <FolderIcon class="folder-icon" v-if="fileType === 'folder'"/>
     <img
       v-else-if="thumb !== ''"
@@ -25,7 +25,7 @@
   import type { IBaseMetaData } from '@jackallabs/jackal.js'
   import { computed, onMounted, ref } from 'vue'
   import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
-  import { DownloadFile, getMetaName, isFileMetaData, isFolderMetaData, isShareMetaData } from '@/helpers/util.ts'
+  import { DownloadFile, getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import { useJackalStore } from '@/stores'
   import FolderIcon from '@/assets/svg/vault-icons/FolderIcon.vue'
 
@@ -42,7 +42,7 @@
     owner: string
   }>()
 
-  async function getThumbnail(): Promise<string> {
+  async function getThumbnail() {
       if (isFileMetaData(props.meta)) {
         thumb.value = props.meta.thumbnail
       }
