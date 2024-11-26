@@ -107,7 +107,6 @@
   import RenameIcon from '@/assets/svg/vault-icons/RenameIcon.vue'
   import OrganizeIcon from '@/assets/svg/vault-icons/OrganizeIcon.vue'
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
-  import ShareIcon from '@/assets/svg/vault-icons/ShareIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
   import {
@@ -225,7 +224,7 @@
       throw new Error('Storage must be connected first')
     }
 
-    await DownloadFile(local.multiSelected, jackal.storage).catch(() => {
+    await DownloadFile(local.multiSelected, jackal.storage, jackal.address).catch(() => {
       local.modalOpen = 6 // open download failed modal
     })
   }

@@ -324,7 +324,7 @@
       throw 'Storage not connected'
     }
     userSingleClick(value, index)
-    await DownloadFile(local.multiSelected, jackal.storage)
+    await DownloadFile(local.multiSelected, jackal.storage, jackal.address)
   }
 
   function clickEmptyArea(e: MouseEvent) {

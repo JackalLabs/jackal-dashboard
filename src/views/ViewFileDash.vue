@@ -2,16 +2,18 @@
 
   import { useJackalStore } from '@/stores'
   import { computed, onMounted, ref } from 'vue'
-  import { bytesString} from '@/helpers/util.ts'
+  import { bytesString, DownloadFile, getMetaUlid } from '@/helpers/util.ts'
   import {
-    ClientHandler,
-    IClientSetup, IFileMetaData
+    ClientHandler, IBaseMetaData,
+    IClientSetup, IFileMetaData, IFolderMetaData
   } from '@jackallabs/jackal.js'
   import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
   import { mainnet } from '@/stores/configs.ts'
   import JackalLogo from '@/assets/svg/JackalLogo.vue'
   import Jackie from '@/assets/svg/Jackie.vue'
   import PublicSingleFile from '@/components/PublicViewComponents/PublicSingleFile.vue'
+  import PublicModal from '@/components/Modals/PublicModal.vue'
+  import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
 
   const data = ref('')
   const type = ref('')
@@ -21,7 +23,18 @@
   const primaryRNSName = ref('')
   const windowWidth = ref(0)
   const childFiles = ref<IFileMetaData[]>([])
+  const childFolders = ref<IFolderMetaData[]>([])
   const jackal = useJackalStore()
+  const key = ref('')
+  const popupMeta = ref<IBaseMetaData|null>(null)
+
+  const currentMeta = ref<IBaseMetaData|null>(null)
+
+  const props = defineProps<{
+    modal: boolean
+    meta: IBaseMetaData|null
+    close: Function
+  }>()
 
   const fileType = computed(() => {
     if (type.value.startsWith('image')) {
@@ -44,8 +57,8 @@
     })
 
     let rns = jackal.rns
-    let storage = jackal.storage
-    if (!storage || !rns) {
+
+    if (!jackal.storage || !rns) {
       let details: IClientSetup = {
         ...mainnet,
         selectedWallet: 'mnemonic',
@@ -53,18 +66,18 @@
       }
       const client = await ClientHandler.connect(details)
       rns = await client.createRnsHandler()
-      storage = await client.createStorageHandler()
-      await storage.upgradeSigner()
+      jackal.storage = await client.createStorageHandler()
+      await jackal.storage.upgradeSigner()
+      console.log("storage is ready!")
     }
 
     console.log(location.pathname)
     console.log(location.search)
 
     const urlParams = new URLSearchParams(location.search)
-    let key = undefined
     let paramKey = urlParams.get('k')
     if (paramKey) {
-      key = paramKey
+      key.value = paramKey
     }
 
     const path = decodeURI(location.pathname).substring(3)
@@ -85,11 +98,17 @@
       console.warn(e)
     }
 
-    const ulid = items[1]
+    let ulid = items[1]
+
+    if (props.meta) {
+      const meta = props.meta
+      ulid = getMetaUlid(meta, ulid, jackal.storage)
+    }
+
 
     const downloadOptions = {
       ulid: ulid,
-      linkKey: key,
+      linkKey: key.value,
       trackers: {
         chunks: [],
         progress: 0
@@ -99,25 +118,27 @@
 
     console.log(downloadOptions)
 
-    const d = {ulid: ulid, userAddress: address, linkKey : key}
+    const d = {ulid: ulid, userAddress: address, linkKey : key.value}
     console.log("1", d)
-    const meta = await storage.getMetaDataByUlid(d)
+    const meta = await jackal.storage.getMetaDataByUlid(d)
     if (meta.metaDataType === 'file') {
+      currentMeta.value = meta
       type.value = meta.fileMeta.type
       console.log(type.value)
       fileName.value = meta.fileMeta.name
       fileSize.value = `${bytesString(meta.fileMeta.size)}`
 
-      const file = await storage.downloadByUlid(downloadOptions)
+      const file = await jackal.storage.downloadByUlid(downloadOptions)
       const url = URL.createObjectURL(file)
       data.value = url
     } else if (meta.metaDataType === 'folder') {
+      currentMeta.value = meta
       fileName.value = meta.whoAmI
       type.value = 'folder'
       data.value = 'folderdata'
 
       console.log("2", d)
-      const contents = await storage.getFolderDetailsByUlid(d)
+      const contents = await jackal.storage.getFolderDetailsByUlid(d)
       console.log(contents)
 
       const children: IFileMetaData[] = []
@@ -126,30 +147,65 @@
         children.push(f)
       }
       childFiles.value = children
+
+      const childrenFolders: IFolderMetaData[] = []
+      for ( const i in contents.folders) {
+        const f = contents.folders[i]
+        childrenFolders.push(f)
+      }
+      childFolders.value = childrenFolders
     }
 
   })
 
   console.log('now viewing file as ', jackal.address)
 
+  function openFileView(meta: IBaseMetaData) {
+    console.log("Opening ", meta)
+    popupMeta.value = meta
+  }
+
+  function closeFileView() {
+    popupMeta.value = null
+  }
+
+  function downloadFile() {
+    if (!jackal.storage) {
+      throw("cannot download file without storage inited")
+    }
+    if (currentMeta.value) {
+      DownloadFile([currentMeta.value], jackal.storage, owner.value, key.value)
+    }
+  }
+
 </script>
 
 <template>
-  <div class="main view">
-    <div class="topBar">
-      <JackalLogo id="logo" />
-      <div class="col" id="name" v-if="windowWidth > 550">
+  <PublicModal :meta="popupMeta" :close="closeFileView"/>
+  <div class="main view" v-if="props.meta || !props.modal">
+    <div class="topBar mobile" v-if="windowWidth < 760">
+      <JackalLogo id="logo" v-if="!props.modal"/>
+      <button id="closeButton" @click="props.close" v-else><XIcon /></button>
+      <a class="yellow-btn btn" id="signup-button" href="https://www.jackalprotocol.com/jackal-vault" target="_blank">Sign Up</a>
+    </div>
+    <div class="topBar" v-else>
+      <JackalLogo id="logo"  v-if="!props.modal"/>
+      <button id="closeButton" @click="props.close" v-else><XIcon /></button>
+      <div class="col" id="name" v-if="windowWidth > 760">
         {{ fileName }}
         <span>File Name</span>
       </div>
-      <div class="col" id="size" v-if="windowWidth > 780 && fileType !== 'folder'">
+      <div class="col" id="size" v-if="windowWidth > 900 && fileType !== 'folder'">
         {{ fileSize }}
         <span>File Size</span>
       </div>
-      <div class="col" id="owner" v-if="windowWidth > 780">
+      <div class="col" id="owner" v-if="windowWidth > 1050">
         {{ primaryRNSName }}
         <span>Owner Address</span>
       </div>
+      <a class="yellow-btn btn float-right" id="signup-button" href="https://www.jackalprotocol.com/jackal-vault" target="_blank">Sign Up</a>
+      <button class="btn" @click="downloadFile">Download</button>
+
     </div>
     <div class="file_view">
       <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
@@ -164,7 +220,18 @@
         <h1>{{ fileName }}</h1>
         <hr />
         <div>
-          <PublicSingleFile v-for="(child, index) in childFiles" :meta="child" :is-line="false" :key="index"/>
+          <PublicSingleFile v-for="(child, index) in childFolders"
+                            :meta="child"
+                            :is-line="false"
+                            :key="index"
+                            :owner="owner"
+                            :linkKey="key" @click="openFileView(child)"/>
+          <PublicSingleFile v-for="(child, index) in childFiles"
+                            :meta="child"
+                            :is-line="false"
+                            :key="index"
+                            :owner="owner"
+                            :linkKey="key" @click="openFileView(child)"/>
         </div>
 
 
@@ -173,7 +240,11 @@
         <DownloadIcon />
       </button>
     </div>
-    <div class="bottomBar" v-if="windowWidth < 550 && fileType === 'folder' || windowWidth > 550">
+    <div class="bottomBar mobile-bottom" v-if="windowWidth < 760 && fileType === 'folder'">
+      <Jackie />
+      <button class="btn">Download All</button>
+    </div>
+    <div class="bottomBar" v-else-if="windowWidth > 760">
       <Jackie />
     </div>
     <div class="bottomBar row" v-else>
@@ -185,6 +256,7 @@
         {{ fileSize }}
         <span>File Size</span>
       </div>
+      <button class="btn float-right" @click="downloadFile">Download</button>
     </div>
   </div>
 
@@ -203,7 +275,7 @@
     justify-content: center;
     align-items: center;
     max-height: 100%;
-    max-width: 100%;
+    max-width: 100vw;
     min-height: 0;
     min-width: 0;
   }
@@ -259,6 +331,7 @@
     gap: 2.5rem;
     align-items: center;
     padding-left: 2rem;
+    padding-right: 2rem;
   }
 
 
@@ -307,17 +380,64 @@
     flex-direction: row;
     justify-content: flex-start;
     gap: 1rem;
-    padding-left: 2rem;
+    padding: 0 2rem;
+  }
+
+  .btn {
+    background-color: var(--clr-cream);
+    padding: 0.75rem 1rem;
+  }
+
+  #closeButton {
+    padding: 0.75rem 1rem;
+  }
+
+  #closeButton:hover {
+    padding: calc(0.75rem - 2px) calc(1rem - 2px);
+  }
+
+  #closeButton:hover > svg {
+    height: 40px;
+    width: 40px;
+  }
+
+  #signup-button {
+    padding: 0.75rem 1rem;
+    color: var(--clr-off-black);
+    background-color: var(--clr-yellow);
+  }
+
+  .mobile {
+    display: flex;
+    justify-content: space-between;
+    padding-right: 2rem;
+    flex-direction: row;
+  }
+
+  .mobile-bottom {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 2rem;
+    flex-direction: row;
+  }
+
+  a, a:visited, a:active, a:hover {
+    color: var(--clr-off-black);
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: 1rem;
+  }
+
+  .float-right {
+    margin-left: auto;
   }
 
   @media (min-width: 550px) {
     #logo {
       margin-right: calc(79px - 2.5rem);
       height: 52px;
-    }
-
-    .topBar {
-      padding-left: 79px;
     }
   }
 

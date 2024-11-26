@@ -1,6 +1,7 @@
 import { toast } from 'vue3-toastify'
 import * as JSZip from 'jszip'
 import { IBaseMetaData, IFileMetaData, IFolderMetaData, IShareMetaData, IStorageHandler } from '@jackallabs/jackal.js'
+import * as path from 'path'
 
 /**
  * Misc
@@ -243,7 +244,7 @@ export function bytesString (bytes: number) {
   return `${formatBytes(bytes)} ${formatBytesUnits(bytes)}`
 }
 
-export async function DownloadFile (selected: Array<IBaseMetaData>, storage: IStorageHandler) {
+export async function DownloadFile (selected: Array<IBaseMetaData>, storage: IStorageHandler, address: string, key?: string) {
   if (selected.length === 0) {
     toast('Can\'t download "nothing"')
     return
@@ -268,9 +269,10 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
   if (onlyFiles.length === 1) {
     let file: File
     if (files) {
+      console.log("it is one single file!")
       const one = onlyFiles[0] as IFileMetaData
       file = await toast.promise(
-        storage.downloadFile(one.ulid, { progress: 0, chunks: [] }),
+        storage.downloadByUlid({userAddress: address ,ulid: one.ulid, trackers: { progress: 0, chunks: [] }, linkKey: key}),
         {
           pending: 'Downloading file...',
           error: 'Could not download file',
@@ -281,7 +283,7 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
       if ('isFile' in onlyFiles[0] && onlyFiles[0].isFile) {
         const one = onlyFiles[0] as IShareMetaData
         file = await toast.promise(
-          storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
+          storage.downloadByUlid({userAddress: one.owner, ulid: one.pointsTo, trackers: {progress: 0, chunks: [] }, linkKey: key}),
           {
             pending: 'Downloading file...',
             error: 'Could not download file',
@@ -321,7 +323,7 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
       } else {
         const one = item as IShareMetaData
         file = await toast.promise(
-          storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] }),
+          storage.downloadByUlid({userAddress: one.owner, ulid: one.pointsTo, trackers: { progress: 0, chunks: [] }, linkKey: key}),
           {
             pending: `Downloading ${one.name}...`,
             error: `Could not download ${one.name}`,
@@ -349,35 +351,6 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
   }
 }
 
-export async function GetFileRaw (selected: IBaseMetaData, storage: IStorageHandler) {
-
-  let onlyFiles, files
-  if (isFileMetaData(selected)) {
-    files = true
-    onlyFiles = selected
-  } else if (isShareMetaData(selected)) {
-    files = false
-    onlyFiles = selected
-  } else {
-    throw ('cannot download a folder')
-  }
-
-  let file: File
-  if (files) {
-    const one = onlyFiles as IFileMetaData
-    file = await storage.downloadFile(one.ulid, { progress: 0, chunks: [] })
-  } else {
-    if ('isFile' in onlyFiles && onlyFiles.isFile) {
-      const one = onlyFiles as IShareMetaData
-      file = await
-        storage.downloadByUlid(one.owner, one.pointsTo, { progress: 0, chunks: [] })
-    } else {
-      throw ('cannot download file')
-    }
-  }
-
-  return file
-}
 
 export function isFolderMetaData (item: IBaseMetaData): item is IFolderMetaData {
   return 'whoAmI' in item
@@ -416,6 +389,25 @@ export function getMetaName (item: IBaseMetaData): string {
 
   if (isShareMetaData(item)) {
     return item.name
+  }
+
+  return ''
+}
+
+export function getMetaUlid (item: IBaseMetaData, parentUlid: string, storage?: IStorageHandler): string {
+  if (isFileMetaData(item)) {
+    return item.ulid
+  }
+
+  if (isFolderMetaData(item)) {
+
+    if (storage) {
+      const newPath = path.join(parentUlid, item.whoAmI)
+      console.log(newPath)
+      return storage.findUlid(newPath)
+    }
+
+    return ""
   }
 
   return ''
