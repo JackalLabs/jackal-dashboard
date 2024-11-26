@@ -312,7 +312,7 @@
 
 <style lang="scss">
   .utility {
-    height: 100vh;
+    height: 100dvh;
     background-color: var(--clr-off-cream-light);
     display: flex;
     flex-direction: column;

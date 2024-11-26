@@ -5,8 +5,8 @@
 body{
   background: var(--clr-cream);
   width: 100vw;
-  max-height: 100vh;
-  height: 100vh;
+  max-height: 100dvh;
+  height: 100dvh;
   margin:  0 auto;
   overflow: hidden;
 }
@@ -14,7 +14,7 @@ body{
 // .app-container {
 //   color: var(--clr-app-color);
 //   width: 100vw;
-//   height: 100vh;
+//   height: 100dvh;
 //   box-sizing: border-box;
 //   overflow: auto;
 //   display: flex;
@@ -34,7 +34,7 @@ body{
 // .app-nav {
 //   flex: 0 0 256px;
 //   display: flex;
-//   height: 100vh;
+//   height: 100dvh;
 //   z-index: 9;
 //   font-family: 'Poppins',"Segoe UI", Frutiger, "Frutiger Linotype", "Dejavu Sans", "Helvetica Neue", Arial, sans-serif;
 // }

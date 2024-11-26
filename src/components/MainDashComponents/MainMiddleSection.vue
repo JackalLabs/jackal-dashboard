@@ -344,7 +344,7 @@
   .main-middle {
     display: flex;
     flex-direction: column;
-    max-height: 100vh;
+    max-height: 100dvh;
     height: 100%;
   }
 

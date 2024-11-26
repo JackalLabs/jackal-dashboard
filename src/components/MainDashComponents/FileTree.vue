@@ -65,7 +65,7 @@
 
 <style lang="scss">
   .file-tree {
-    height: 100vh;
+    height: 100dvh;
     background-color: var(--clr-off-cream-dark);
     display: flex;
     flex-direction: column;

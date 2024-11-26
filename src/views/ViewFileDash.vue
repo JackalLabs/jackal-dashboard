@@ -287,7 +287,7 @@
 
 <style lang="scss">
   html {
-    max-height: 100vh;
+    max-height: 100dvh;
     overflow: hidden;
     background-color: var(--clr-off-black) !important;
   }
@@ -313,7 +313,7 @@
 
   .view {
     margin: 0 auto;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: var(--clr-off-black-light) !important;
     color: var(--clr-cream);
@@ -394,7 +394,7 @@
 
   #logo {
     height: 2.5rem;
-    width: min-content;
+    width: auto;
   }
 
   .row {
@@ -408,6 +408,7 @@
   .btn {
     background-color: var(--clr-cream);
     padding: 0.75rem 1rem;
+    color: var(--clr-off-black)
   }
 
   #closeButton {
@@ -432,7 +433,6 @@
   .mobile {
     display: flex;
     justify-content: space-between;
-    padding-right: 2rem;
     flex-direction: row;
   }
 

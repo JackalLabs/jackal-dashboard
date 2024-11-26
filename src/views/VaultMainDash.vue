@@ -79,14 +79,14 @@
 
 <style lang="scss">
   html {
-    max-height: 100vh;
+    max-height: 100dvh;
     overflow: hidden;
   }
 
   .main {
     margin: 0 auto;
     // width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     // max-width: 1400px;
     display: grid;
