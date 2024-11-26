@@ -6,7 +6,7 @@
     import { IBaseMetaData } from '@jackallabs/jackal.js'
     import ViewFileDash from '@/views/ViewFileDash.vue'
 
-    const props = defineProps<{ meta: IBaseMetaData, close: Function }>()
+    const props = defineProps<{ meta?: IBaseMetaData, close?: Function }>()
 </script>
 
 <style lang="scss"></style>

@@ -7,7 +7,6 @@
     ClientHandler, IBaseMetaData,
     IClientSetup, IFileMetaData, IFolderMetaData
   } from '@jackallabs/jackal.js'
-  import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
   import { mainnet } from '@/stores/configs.ts'
   import JackalLogo from '@/assets/svg/JackalLogo.vue'
   import Jackie from '@/assets/svg/Jackie.vue'
@@ -16,6 +15,8 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import RadioIcon from '@/assets/svg/vault-icons/RadioIcon.vue'
   import { fileSvgList } from '@/helpers/globals.ts'
+  import AudioPlayer from '@/components/PublicViewComponents/AudioPlayer.vue'
+  import VideoPlayer from '@/components/PublicViewComponents/VideoPlayer.vue'
 
   const data = ref('')
   const type = ref('')
@@ -33,9 +34,9 @@
   const currentMeta = ref<IBaseMetaData|null>(null)
 
   const props = defineProps<{
-    modal: boolean
-    meta: IBaseMetaData|null
-    close: Function
+    modal?: boolean
+    meta?: IBaseMetaData
+    close?: Function
   }>()
 
   const fileType = computed(() => {
@@ -166,8 +167,13 @@
   console.log('now viewing file as ', jackal.address)
 
   function openFileView(meta: IBaseMetaData) {
-    console.log("Opening ", meta)
-    popupMeta.value = meta
+    if (meta) {
+      console.log("Opening ", meta)
+      popupMeta.value = meta
+    } else {
+      console.log("meta seems to be null?")
+    }
+
   }
 
   function closeFileView() {
@@ -235,13 +241,9 @@
         <RadioIcon />
         <span class="center bold">{{ fileName }}</span>
         <span class="center darkened">{{ fileSize }}</span>
-        <audio controls >
-          <source :src="data" :type="type">
-        </audio>
+        <AudioPlayer :src="data" :type="type" />
       </div>
-      <video controls v-else-if="fileType==='video'">
-        <source :src="data" :type="type">
-      </video>
+      <VideoPlayer v-else-if="fileType==='video'" :src="data" :type="type" />
       <div class="folderview" v-else-if="fileType==='folder'">
         <h1>{{ fileName }}</h1>
         <hr />
