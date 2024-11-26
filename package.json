@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "live:dev": "vite",
+    "live:dev": "vite --host",
     "live:custom": "vite --mode customnet",
     "build:custom": "run-p type-check build-only-custom",
     "build-only-custom": "vite build --mode customnet",
