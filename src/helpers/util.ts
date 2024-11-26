@@ -394,7 +394,7 @@ export function getMetaName (item: IBaseMetaData): string {
   return ''
 }
 
-export function getMetaUlid (item: IBaseMetaData, parentUlid: string, storage?: IStorageHandler): string {
+export function getMetaUlid (item: IBaseMetaData, parentUlid: string, ownerAddress: string, storage?: IStorageHandler): string {
   if (isFileMetaData(item)) {
     return item.ulid
   }
@@ -403,8 +403,8 @@ export function getMetaUlid (item: IBaseMetaData, parentUlid: string, storage?: 
 
     if (storage) {
       const newPath = path.join(parentUlid, item.whoAmI)
-      console.log(newPath)
-      return storage.findUlid(newPath)
+      console.log(newPath, ownerAddress)
+      return storage.findUlid(newPath, ownerAddress)
     }
 
     return ""

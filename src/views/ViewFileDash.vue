@@ -14,6 +14,8 @@
   import PublicSingleFile from '@/components/PublicViewComponents/PublicSingleFile.vue'
   import PublicModal from '@/components/Modals/PublicModal.vue'
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
+  import RadioIcon from '@/assets/svg/vault-icons/RadioIcon.vue'
+  import { fileSvgList } from '@/helpers/globals.ts'
 
   const data = ref('')
   const type = ref('')
@@ -57,17 +59,20 @@
     })
 
     let rns = jackal.rns
+    let storage = jackal.storage
 
-    if (!jackal.storage || !rns) {
+    if (!storage || !rns) {
       let details: IClientSetup = {
         ...mainnet,
         selectedWallet: 'mnemonic',
         mnemonic: 'element rich comic else any hunt unique woman monster power brass ice'
       }
       const client = await ClientHandler.connect(details)
-      rns = await client.createRnsHandler()
+      jackal.rns = await client.createRnsHandler()
+      rns = jackal.rns
       jackal.storage = await client.createStorageHandler()
       await jackal.storage.upgradeSigner()
+      storage = jackal.storage
       console.log("storage is ready!")
     }
 
@@ -102,7 +107,7 @@
 
     if (props.meta) {
       const meta = props.meta
-      ulid = getMetaUlid(meta, ulid, jackal.storage)
+      ulid = getMetaUlid(meta, ulid, address, storage)
     }
 
 
@@ -120,7 +125,7 @@
 
     const d = {ulid: ulid, userAddress: address, linkKey : key.value}
     console.log("1", d)
-    const meta = await jackal.storage.getMetaDataByUlid(d)
+    const meta = await storage.getMetaDataByUlid(d)
     if (meta.metaDataType === 'file') {
       currentMeta.value = meta
       type.value = meta.fileMeta.type
@@ -128,7 +133,7 @@
       fileName.value = meta.fileMeta.name
       fileSize.value = `${bytesString(meta.fileMeta.size)}`
 
-      const file = await jackal.storage.downloadByUlid(downloadOptions)
+      const file = await storage.downloadByUlid(downloadOptions)
       const url = URL.createObjectURL(file)
       data.value = url
     } else if (meta.metaDataType === 'folder') {
@@ -138,7 +143,7 @@
       data.value = 'folderdata'
 
       console.log("2", d)
-      const contents = await jackal.storage.getFolderDetailsByUlid(d)
+      const contents = await storage.getFolderDetailsByUlid(d)
       console.log(contents)
 
       const children: IFileMetaData[] = []
@@ -193,7 +198,7 @@
       <button id="closeButton" @click="props.close" v-else><XIcon /></button>
       <div class="col" id="name" v-if="windowWidth > 760">
         {{ fileName }}
-        <span>File Name</span>
+        <span>{{ fileType === 'folder' ? "Folder Name" : "File Name"  }}</span>
       </div>
       <div class="col" id="size" v-if="windowWidth > 900 && fileType !== 'folder'">
         {{ fileSize }}
@@ -204,15 +209,20 @@
         <span>Owner Address</span>
       </div>
       <a class="yellow-btn btn float-right" id="signup-button" href="https://www.jackalprotocol.com/jackal-vault" target="_blank">Sign Up</a>
-      <button class="btn" @click="downloadFile">Download</button>
-
+      <button class="btn" @click="downloadFile" v-if="fileType === 'folder'">Download All</button>
+      <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
     <div class="file_view">
       <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
       <iframe :src="data" v-else-if="fileType==='pdf'" />
-      <audio controls v-else-if="fileType==='audio'">
-        <source :src="data" :type="type">
-      </audio>
+      <div class="iconView" v-else-if="fileType==='audio'">
+        <RadioIcon />
+        <span class="center bold">{{ fileName }}</span>
+        <span class="center darkened">{{ fileSize }}</span>
+        <audio controls >
+          <source :src="data" :type="type">
+        </audio>
+      </div>
       <video controls v-else-if="fileType==='video'">
         <source :src="data" :type="type">
       </video>
@@ -236,9 +246,21 @@
 
 
       </div>
-      <button id="downloadFile" v-else>
-        <DownloadIcon />
-      </button>
+      <div v-else class="iconView">
+        <component
+          class="cream"
+          :is="
+        fileSvgList[fileType.split('/')[1]] ||
+        fileSvgList['fallback']
+      "
+        />
+        <span class="center bold">{{ fileName }}</span>
+        <span class="center darkened">{{ fileSize }}</span>
+        <button id="downloadFileIcon" class="yellow-btn" @click="downloadFile">Download</button>
+      </div>
+
+
+
     </div>
     <div class="bottomBar mobile-bottom" v-if="windowWidth < 760 && fileType === 'folder'">
       <Jackie />
@@ -330,8 +352,8 @@
     flex-direction: row;
     gap: 2.5rem;
     align-items: center;
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
 
@@ -360,7 +382,7 @@
   .single-file, .single-folder {
     display: grid;
     gap: 10px;
-    grid-template-columns: 30px 1fr 30px;
+    grid-template-columns: 36px 1fr 30px;
     align-items: center;
     cursor: pointer;
   }
@@ -421,6 +443,10 @@
     flex-direction: row;
   }
 
+  .center {
+    text-align: center;
+  }
+
   a, a:visited, a:active, a:hover {
     color: var(--clr-off-black);
     text-decoration: none;
@@ -434,10 +460,46 @@
     margin-left: auto;
   }
 
+  .iconView {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .iconView > audio, .iconView > #downloadFileIcon {
+    margin-top: 1rem;
+  }
+
+  .iconView > svg {
+    min-width: 100px;
+    min-height: 100px;
+  }
+
+  .cream > * > *, .cream > * {
+    fill: var(--clr-cream);
+  }
+
+  #downloadFileIcon {
+    padding: 0.5rem 1.5rem;
+  }
+
+  .darkened {
+    opacity: 50%;
+  }
+
   @media (min-width: 550px) {
     #logo {
       margin-right: calc(79px - 2.5rem);
       height: 52px;
+    }
+  }
+
+  @media (min-width: 425px) {
+    .topBar {
+      padding-left: 2rem;
+      padding-right: 2rem;
     }
   }
 

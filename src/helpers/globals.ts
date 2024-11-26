@@ -55,6 +55,8 @@ import ImgIcon from '@/assets/svg/file-icons/ImgIcon.vue'
 import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
 import VideoIcon from '@/assets/svg/file-icons/VideoIcon.vue'
 import DocumentIcon from '@/assets/svg/file-icons/DocumentIcon.vue'
+import AudioIcon from '@/assets/svg/file-icons/AudioIcon.vue'
+import ZipIcon from '@/assets/svg/file-icons/ZipIcon.vue'
 
 declare global {
   interface Window extends KeplrWindow {}
@@ -95,9 +97,12 @@ export const fileSvgList: { [name: string]: any } = {
   sh: DocumentIcon,
   txt: DocumentIcon,
   doc: DocumentIcon,
-  // zip: ZipIcon,
+  zip: ZipIcon,
   fallback: DocumentIcon,
-  folder: FolderIcon
+  folder: FolderIcon,
+  aiff: AudioIcon,
+  mp3: AudioIcon,
+  wav: AudioIcon,
 }
 // export const navSvgList: { [name: string]: any } = {
 //   gov: GovernanceIcon,

@@ -1,6 +1,13 @@
 <template>
   <div class="single-file">
     <FolderIcon class="folder-icon" v-if="fileType === 'folder'"/>
+    <img
+      v-else-if="thumb !== ''"
+      style="max-width: 100%; max-height: 40px"
+      :src="thumb"
+      alt="Thumbnail"
+      class="thumbnail-icon"
+    />
     <component
       v-else
       :is="
@@ -16,14 +23,15 @@
 <script setup lang="ts">
   import { fileSvgList } from '@/helpers/globals'
   import type { IBaseMetaData } from '@jackallabs/jackal.js'
-  import { computed, ref } from 'vue'
+  import { computed, onMounted, ref } from 'vue'
   import DownloadIcon from '@/assets/svg/vault-icons/DownloadIcon.vue'
-  import { DownloadFile, getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
+  import { DownloadFile, getMetaName, isFileMetaData, isFolderMetaData, isShareMetaData } from '@/helpers/util.ts'
   import { useJackalStore } from '@/stores'
   import FolderIcon from '@/assets/svg/vault-icons/FolderIcon.vue'
 
   const lm = ref<string>('')
   const name = ref('')
+  const thumb = ref('')
 
   const jackal = useJackalStore()
 
@@ -33,6 +41,12 @@
     linkKey: string
     owner: string
   }>()
+
+  async function getThumbnail(): Promise<string> {
+      if (isFileMetaData(props.meta)) {
+        thumb.value = props.meta.thumbnail
+      }
+  }
 
   if (isFileMetaData(props.meta)) {
     const d = new Date(props.meta.fileMeta.lastModified)
@@ -58,6 +72,10 @@
     await DownloadFile([props.meta], jackal.storage, props.owner, props.linkKey)
   }
 
+  onMounted(() => {
+    getThumbnail()
+  })
+
 </script>
 
 <style lang="scss">
@@ -67,7 +85,16 @@
   }
 
   .folder-icon {
-    height: 30px;
-    width: 30px;
+    height: 36px;
+    width: 36px;
+  }
+
+  .thumbnail-icon {
+    background-color: var(--clr-off-cream-dark);
+    padding: 4px;
+    min-height: 36px;
+    min-width: 36px;
+    object-fit: contain;
+    box-sizing: border-box;
   }
 </style>
