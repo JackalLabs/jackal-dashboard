@@ -247,7 +247,7 @@
       <div class="folderview" v-else-if="fileType==='folder'">
         <h1>{{ fileName }}</h1>
         <hr />
-        <div>
+        <div class="scrollable">
           <PublicSingleFile v-for="(child, index) in childFolders"
                             :meta="child"
                             :is-line="false"
@@ -505,6 +505,13 @@
 
   .darkened {
     opacity: 50%;
+  }
+
+  .scrollable {
+    overflow-y: scroll;
+    max-height: 100%;
+    padding-bottom: 4rem;
+    box-sizing: border-box;
   }
 
   @media (min-width: 550px) {
