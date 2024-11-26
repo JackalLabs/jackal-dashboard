@@ -372,6 +372,7 @@
     align-items: center;
     padding-left: 1rem;
     padding-right: 1rem;
+    z-index: 10;
   }
 
 
@@ -382,6 +383,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    z-index: 10;
   }
 
   .folderview {
