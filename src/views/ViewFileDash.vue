@@ -32,11 +32,13 @@
   const popupMeta = ref<IBaseMetaData|null>(null)
 
   const currentMeta = ref<IBaseMetaData|null>(null)
+  const currentUlid = ref('')
 
   const props = defineProps<{
     modal?: boolean
     meta?: IBaseMetaData
     close?: Function
+    parent?: string
   }>()
 
   const fileType = computed(() => {
@@ -106,9 +108,9 @@
 
     let ulid = items[1]
 
-    if (props.meta) {
+    if (props.meta && props.parent) {
       const meta = props.meta
-      ulid = getMetaUlid(meta, ulid, address, storage)
+      ulid = getMetaUlid(meta, props.parent, address, storage)
     }
 
 
@@ -123,6 +125,7 @@
     }
 
     console.log(downloadOptions)
+    currentUlid.value = ulid
 
     const d = {ulid: ulid, userAddress: address, linkKey : key.value}
     console.log("1", d)
@@ -142,6 +145,7 @@
       fileName.value = meta.whoAmI
       type.value = 'folder'
       data.value = 'folderdata'
+
 
       console.log("2", d)
       const contents = await storage.getFolderDetailsByUlid(d)
@@ -208,7 +212,7 @@
 </script>
 
 <template>
-  <PublicModal :meta="popupMeta" :close="closeFileView"/>
+  <PublicModal :meta="popupMeta" :close="closeFileView" :parent="currentUlid"/>
   <div class="main view" v-if="props.meta || !props.modal">
     <div class="topBar mobile" v-if="windowWidth < 760">
       <JackalLogo id="logo" v-if="!props.modal"/>
