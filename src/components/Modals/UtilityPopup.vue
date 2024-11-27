@@ -98,6 +98,7 @@
   import { getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
   import { onMounted, Ref, ref, watch } from 'vue'
+  import { bech32 } from '@jackallabs/bech32'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -306,7 +307,22 @@
       }
     }
 
-    sharedTo.value = addresses
+    sharedTo.value = []
+    for (const address of addresses) {
+      if (jackal.rns) {
+        try {
+          const r = await jackal.rns.getPrimaryName(address)
+          sharedTo.value.push(`${r.name}.${r.tld}`)
+        } catch (err) {
+          sharedTo.value.push(address)
+        }
+
+
+      } else {
+        sharedTo.value.push(address)
+      }
+
+    }
   }
 
   async function makeShareLink() {
