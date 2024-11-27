@@ -30,7 +30,7 @@
   const childFolders = ref<IFolderMetaData[]>([])
   const jackal = useJackalStore()
   const key = ref('')
-  const popupMeta = ref<IBaseMetaData|null>(null)
+  const popupMeta = ref<IBaseMetaData|undefined>(undefined)
 
   const currentMeta = ref<IBaseMetaData|null>(null)
   const currentUlid = ref('')
@@ -182,7 +182,7 @@
   }
 
   function closeFileView() {
-    popupMeta.value = null
+    popupMeta.value = undefined
   }
 
   function downloadFile() {
@@ -240,8 +240,7 @@
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
     <div class="file_view">
-<!--      <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />-->
-      <LoaderBlock v-if="fileType === 'image'" />
+      <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
       <iframe :src="data" v-else-if="fileType==='pdf'" />
       <div class="iconView" v-else-if="fileType==='audio'">
         <RadioIcon />
