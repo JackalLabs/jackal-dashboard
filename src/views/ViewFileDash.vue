@@ -17,6 +17,7 @@
   import { fileSvgList } from '@/helpers/globals.ts'
   import AudioPlayer from '@/components/PublicViewComponents/AudioPlayer.vue'
   import VideoPlayer from '@/components/PublicViewComponents/VideoPlayer.vue'
+  import LoaderBlock from '@/components/PublicViewComponents/LoaderBlock.vue'
 
   const data = ref('')
   const type = ref('')
@@ -239,7 +240,8 @@
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
     <div class="file_view">
-      <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
+<!--      <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />-->
+      <LoaderBlock v-if="fileType === 'image'" />
       <iframe :src="data" v-else-if="fileType==='pdf'" />
       <div class="iconView" v-else-if="fileType==='audio'">
         <RadioIcon />

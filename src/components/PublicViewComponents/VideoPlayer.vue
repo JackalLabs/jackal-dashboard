@@ -1,12 +1,15 @@
 <template>
-  <video id="publicPlayer" controls >
+  <video id="publicPlayer" controls :style="{display: loaded ? 'block' : 'none'}" >
     <source :src="props.src" :type="props.type">
   </video>
+  <LoaderBlock class="mt" :style="{display: loaded ? 'none' : 'flex'}" />
 </template>
 
 <script setup lang="ts">
 
-  import { onMounted } from 'vue'
+  import { onMounted, ref } from 'vue'
+  import LoaderBlock from '@/components/PublicViewComponents/LoaderBlock.vue'
+  const loaded = ref(false)
 
   const props = defineProps<{
     src: string
@@ -17,12 +20,11 @@
   onMounted(() => {
     const videoPlayer: HTMLElement | null = document.getElementById("publicPlayer")
     if (videoPlayer) {
-      let loaded = false
       videoPlayer.addEventListener("loadeddata", () => {
-        loaded = true
+        loaded.value = true
       })
       const a = () => {
-        if (!loaded) {
+        if (!loaded.value) {
           setTimeout(a, 1000)
         } else {
           return
