@@ -303,7 +303,7 @@
       <button class="btn" @click="downloadFolder" v-if="fileType === 'folder'">Download All</button>
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
-    <div class="file_view">
+    <div class="file_view" v-touch:swipe.left="props.left" v-touch:swipe.right="props.right">
       <div id="leftMove" @click="props.left" v-if="fileType !== 'folder' && props.modal">{{ '<' }}</div>
       <div id="rightMove" @click="props.right" v-if="fileType !== 'folder' && props.modal">{{ '>' }}</div>
       <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
@@ -603,7 +603,8 @@
     cursor: pointer;
     color: var(--clr-off-black);
     background-color: var(--clr-yellow);
-    top: 8rem;
+    top: 50%;
+    display: none;
   }
 
   #leftMove:hover, #rightMove:hover {
@@ -626,7 +627,7 @@
     }
 
     #leftMove, #rightMove {
-      top: 50%;
+      display: block;
     }
   }
 
