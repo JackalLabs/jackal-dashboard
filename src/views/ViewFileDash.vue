@@ -430,11 +430,14 @@
     gap: 1rem;
     padding: 0 2rem;
   }
+  .btn, .yellow-btn {
+    color: var(--clr-off-black)
+  }
+
 
   .btn {
     background-color: var(--clr-cream);
     padding: 0.75rem 1rem;
-    color: var(--clr-off-black)
   }
 
   #closeButton {
@@ -520,6 +523,10 @@
     max-height: 100%;
     padding-bottom: 4rem;
     box-sizing: border-box;
+  }
+
+  #signup-button:hover {
+    background-color: var(--clr-off-cream-dark) !important;
   }
 
   @media (min-width: 550px) {
