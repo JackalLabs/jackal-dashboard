@@ -44,7 +44,7 @@
   const d = new Date(props.meta.fileMeta.lastModified)
   lm.value = props.meta.fileMeta.lastModified === undefined ? '' : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
 
-  async function getThumbnail(): Promise<string> {
+  async function getThumbnail() {
     if (isFileMetaData(props.meta)) {
       thumb.value = props.meta.thumbnail
     }

@@ -1,6 +1,13 @@
 <template>
   <div class="single-file" :class="{active: isSelected()}" >
-    <template v-if="props.info.isFile">
+    <img
+      v-if="thumb !== ''"
+      style="max-width: 100%; max-height: 36px"
+      :src="thumb"
+      alt="Thumbnail"
+      class="thumbnail-icon"
+    />
+    <template v-else-if="props.info.isFile">
       <component :is="fileSvgList['fallback']" />
     </template>
     <template v-else>
@@ -15,13 +22,15 @@
 
 <script setup lang="ts">
   import FolderIcon from '@/assets/svg/file-icons/FolderIcon.vue'
-  import { useLocalStore } from '@/stores'
+  import { useJackalStore, useLocalStore } from '@/stores'
   import { IShareMetaData } from '@jackallabs/jackal.js'
-  import { isShareMetaData } from '@/helpers/util.ts'
+  import { isFileMetaData, isShareMetaData } from '@/helpers/util.ts'
   import { fileSvgList } from '@/helpers/globals.ts'
-  import { ref } from 'vue'
+  import { onMounted, ref } from 'vue'
 
   const local = useLocalStore()
+  const jackal = useJackalStore()
+  const thumb = ref('')
 
   const lm = ref<string>('')
 
@@ -42,6 +51,19 @@
         return false
       })
   }
+
+  async function getThumbnail() {
+    console.log("getting thumbnail!")
+    if (isShareMetaData(props.info)) {
+      const value = await jackal.storage?.loadThumbnail({ userAddress: props.info.owner, ulid: props.info.pointsTo })
+      thumb.value = value || ''
+    }
+  }
+
+
+  onMounted(() => {
+    getThumbnail()
+  })
 
 </script>
 

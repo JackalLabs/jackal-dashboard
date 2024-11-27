@@ -25,7 +25,8 @@
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
       <div class="right">
-        <UploadIcon class="btn" @click="processNotifications" />
+        <BellActiveIcon class="btn cream bell" @click="processNotifications" v-if="jackal.notificationCount > 0" />
+        <BellIcon class="btn cream bell" @click="processNotifications" v-else />
         <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
         <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
 
@@ -145,6 +146,8 @@
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import HomeIcon from '@/assets/svg/vault-icons/HomeIcon.vue'
   import SingleShare from '@/components/MainDashComponents/SingleShare.vue'
+  import BellIcon from '@/assets/svg/vault-icons/BellIcon.vue'
+  import BellActiveIcon from '@/assets/svg/vault-icons/BellActiveIcon.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -266,6 +269,8 @@
         success: "Imported new shared files",
         error: "Failed to import new shared files."
       })
+
+    await jackal.buildChildren()
   }
 
   async function addFolder() {
@@ -511,5 +516,15 @@
 
   .units > *:last-child {
     margin-left: 6px;
+  }
+
+  .cream {
+    background-color: var(--clr-cream) !important;
+  }
+
+  .bell {
+    padding: 4px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
 </style>
