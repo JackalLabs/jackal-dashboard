@@ -137,6 +137,7 @@
       type.value = meta.fileMeta.type
       console.log(type.value)
       fileName.value = meta.fileMeta.name
+      document.title = `${fileName.value} - Jackal Vault`
       fileSize.value = `${bytesString(meta.fileMeta.size)}`
 
       const file = await storage.downloadByUlid(downloadOptions)
@@ -145,6 +146,7 @@
     } else if (meta.metaDataType === 'folder') {
       currentMeta.value = meta
       fileName.value = meta.whoAmI
+      document.title = `${fileName.value} - Jackal Vault`
       type.value = 'folder'
       data.value = 'folderdata'
 
@@ -167,6 +169,7 @@
       }
       childFolders.value = childrenFolders
     }
+
 
   })
 
