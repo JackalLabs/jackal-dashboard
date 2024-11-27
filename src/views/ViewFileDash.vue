@@ -2,7 +2,7 @@
 
   import { useJackalStore } from '@/stores'
   import { computed, onMounted, ref } from 'vue'
-  import { bytesString, DownloadFile, getMetaUlid } from '@/helpers/util.ts'
+  import { bytesString, DownloadFile, getMetaUlid, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import {
     ClientHandler, IBaseMetaData,
     IClientSetup, IFileMetaData, IFolderMetaData
@@ -17,7 +17,6 @@
   import { fileSvgList } from '@/helpers/globals.ts'
   import AudioPlayer from '@/components/PublicViewComponents/AudioPlayer.vue'
   import VideoPlayer from '@/components/PublicViewComponents/VideoPlayer.vue'
-  import LoaderBlock from '@/components/PublicViewComponents/LoaderBlock.vue'
 
   const data = ref('')
   const type = ref('')
@@ -39,7 +38,9 @@
     modal?: boolean
     meta?: IBaseMetaData
     close?: Function
-    parent?: string
+    parent?: string,
+    left: Function,
+    right: Function
   }>()
 
   const fileType = computed(() => {
@@ -210,10 +211,73 @@
     }
   }
 
+  function jump(direction: number) {
+    const tm = 1
+    if (!popupMeta.value) {
+      return
+    }
+    console.log("jump is good!")
+
+    if (isFileMetaData(popupMeta.value)) {
+      let i = 0;
+      for (const child of childFiles.value) {
+        if (child.ulid === popupMeta.value.ulid) {
+          let off = i + direction;
+          if (off < 0) {
+            off = childFiles.value.length - 1
+          }
+          if (off >= childFiles.value.length) {
+            off = 0
+          }
+          popupMeta.value = undefined
+          setTimeout(() => {
+            popupMeta.value = childFiles.value[off]
+          }, tm)
+
+          return
+        }
+        i ++
+      }
+
+    }
+
+    else if (isFolderMetaData(popupMeta.value)) {
+      let i = 0;
+      for (const child of childFolders.value) {
+        if (child.whoAmI === popupMeta.value.whoAmI) {
+          let off = i + direction;
+          if (off < 0) {
+            off = childFolders.value.length - 1
+          }
+          if (off >= childFolders.value.length) {
+            off = 0
+          }
+          popupMeta.value = undefined
+          setTimeout(() => {
+            popupMeta.value = childFolders.value[off]
+          }, tm)
+          return
+        }
+        i ++
+      }
+
+    }
+
+    console.log("none work")
+  }
+
+  function jumpLeft() {
+    jump(-1)
+  }
+
+  function jumpRight() {
+    jump(1)
+  }
+
 </script>
 
 <template>
-  <PublicModal :meta="popupMeta" :close="closeFileView" :parent="currentUlid"/>
+  <PublicModal :meta="popupMeta" :close="closeFileView" :parent="currentUlid" :left="jumpLeft" :right="jumpRight"/>
   <div class="main view" v-if="props.meta || !props.modal">
     <div class="topBar mobile" v-if="windowWidth < 760">
       <JackalLogo id="logo" v-if="!props.modal"/>
@@ -240,6 +304,8 @@
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
     <div class="file_view">
+      <div id="leftMove" @click="props.left" v-if="fileType !== 'folder' && props.modal">{{ '<' }}</div>
+      <div id="rightMove" @click="props.right" v-if="fileType !== 'folder' && props.modal">{{ '>' }}</div>
       <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />
       <iframe :src="data" v-else-if="fileType==='pdf'" />
       <div class="iconView" v-else-if="fileType==='audio'">
@@ -528,10 +594,39 @@
     background-color: var(--clr-off-cream-dark) !important;
   }
 
+  #leftMove, #rightMove {
+    position: absolute;
+    width: min-content;
+    height: min-content;
+    z-index: 10;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--clr-off-black);
+    background-color: var(--clr-yellow);
+    top: 8rem;
+  }
+
+  #leftMove:hover, #rightMove:hover {
+    background-color: var(--clr-off-black);
+    color: var(--clr-yellow);
+  }
+
+  #leftMove {
+    left: 2rem;
+  }
+
+  #rightMove {
+    right: 2rem;
+  }
+
   @media (min-width: 550px) {
     #logo {
       margin-right: calc(79px - 2.5rem);
       height: 52px;
+    }
+
+    #leftMove, #rightMove {
+      top: 50%;
     }
   }
 
