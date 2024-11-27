@@ -279,7 +279,7 @@
 <template>
   <PublicModal :meta="popupMeta" :close="closeFileView" :parent="currentUlid" :left="jumpLeft" :right="jumpRight"/>
   <div class="main view" v-if="props.meta || !props.modal">
-    <div class="topBar mobile" v-if="windowWidth < 760">
+    <div class="topBar mobile" v-if="windowWidth < 760" v-touch:swipe.right="props.left" v-touch:swipe.left="props.right">
       <JackalLogo id="logo" v-if="!props.modal"/>
       <button id="closeButton" @click="props.close" v-else><XIcon /></button>
       <a class="yellow-btn btn" id="signup-button" href="https://www.jackalprotocol.com/jackal-vault" target="_blank">Sign Up</a>
@@ -303,7 +303,7 @@
       <button class="btn" @click="downloadFolder" v-if="fileType === 'folder'">Download All</button>
       <button class="btn" @click="downloadFile" v-else>Download</button>
     </div>
-    <div class="file_view" v-touch:swipe.left="props.left" v-touch:swipe.right="props.right">
+    <div class="file_view" v-touch:swipe.right="props.left" v-touch:swipe.left="props.right">
       <div id="leftMove" @click="props.left" v-if="fileType !== 'folder' && props.modal">{{ '<' }}</div>
       <div id="rightMove" @click="props.right" v-if="fileType !== 'folder' && props.modal">{{ '>' }}</div>
       <img :src="data" v-if="fileType==='image'" alt="Shared Image stored on Jackal" />

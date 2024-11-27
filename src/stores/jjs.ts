@@ -163,7 +163,6 @@ export const useJackalStore = defineStore('jackal', () => {
       jkl1h7mssuydzhgc3jwwrvu922cau9jnd0akzp7n0u: "https://node1.jackalstorageprovider40.com",
       jkl10kvlcwwntw2nyccz4hlgl7ltp2gyvvfrtae5x6: "https://pod-04.jackalstorage.online",
       jkl10nf7agseed0yrke6j79xpzattkjdvdrpls3g22: "https://pod-01.jackalstorage.online",
-      jkl1589s3r9g2vj8297hcpyp9tlvy2qzjzyx72eahv: "https://node3.jackalstorageprovider40.com",
       jkl18aa43sy7mcqmwrat0xuw86n7wmykvggsts73s4: "https://pod-05.jackalstorage.online",
       jkl1t5708690gf9rc3mmtgcjmn9padl8va5g03f9wm: "https://mprov01.jackallabs.io",
     }
