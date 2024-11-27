@@ -1,7 +1,7 @@
 <template>
   <div class="file-tree">
     <div class="top">
-      <span id="version-tag">Beta - v1.1.0</span>
+      <span id="version-tag">Beta - v1.2.0</span>
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
