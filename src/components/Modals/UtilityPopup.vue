@@ -46,7 +46,7 @@
             <button v-if="shareLink" @click="makeShareLink" class="btn big-btn">Regenerate View Only Link</button>
             <button v-else @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
             <span class="bold" v-if="shareLink">Shared Link</span>
-            <a v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
+            <a class="sharelink" v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
           </div>
           <div class="buttons left mt">
             <button class="btn" @click="close">Go Back</button>
@@ -582,5 +582,9 @@
 
   .mt {
     margin-top: 1rem;
+  }
+
+  .sharelink {
+    color: var(--clr-cream) !important;
   }
 </style>

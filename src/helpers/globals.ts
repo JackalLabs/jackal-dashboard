@@ -103,6 +103,7 @@ export const fileSvgList: { [name: string]: any } = {
   aiff: AudioIcon,
   mp3: AudioIcon,
   wav: AudioIcon,
+  mpeg: AudioIcon
 }
 // export const navSvgList: { [name: string]: any } = {
 //   gov: GovernanceIcon,
