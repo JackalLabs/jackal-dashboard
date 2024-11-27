@@ -25,9 +25,9 @@
   @keyframes pgfill {
     0% {   background-image: linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
     25% {   background-image: linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
-    50% {   background-image: linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
-    75% {   background-image: linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
-    100% {   background-image: linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0); }
+    50% {   background-image: linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
+    75% {   background-image: linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0); }
+    100% {   background-image: linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-off-cream-dark) 20px, transparent 0), linear-gradient(var(--clr-yellow) 20px, transparent 0); }
   }
 
   .loadContainer {
