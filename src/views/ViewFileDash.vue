@@ -57,7 +57,10 @@
     return type.value
   })
 
+
+
   onMounted(async () => {
+
     windowWidth.value = window.innerWidth
     window.addEventListener('resize', () => {
       windowWidth.value = window.innerWidth
@@ -129,6 +132,7 @@
     console.log(downloadOptions)
     currentUlid.value = ulid
 
+
     const d = {ulid: ulid, userAddress: address, linkKey : key.value}
     console.log("1", d)
     const meta = await storage.getMetaDataByUlid(d)
@@ -137,24 +141,20 @@
       type.value = meta.fileMeta.type
       console.log(type.value)
       fileName.value = meta.fileMeta.name
-      document.title = `${fileName.value} - Jackal Vault`
       fileSize.value = `${bytesString(meta.fileMeta.size)}`
-
+      document.title = `${fileName.value} - Jackal Vault`
       const file = await storage.downloadByUlid(downloadOptions)
       const url = URL.createObjectURL(file)
       data.value = url
     } else if (meta.metaDataType === 'folder') {
       currentMeta.value = meta
       fileName.value = meta.whoAmI
-      document.title = `${fileName.value} - Jackal Vault`
       type.value = 'folder'
       data.value = 'folderdata'
-
-
+      document.title = `${fileName.value} - Jackal Vault`
       console.log("2", d)
       const contents = await storage.getFolderDetailsByUlid(d)
       console.log(contents)
-
       const children: IFileMetaData[] = []
       for ( const i in contents.files) {
         const f = contents.files[i]
@@ -187,6 +187,7 @@
 
   function closeFileView() {
     popupMeta.value = undefined
+    document.title = `${fileName.value} - Jackal Vault`
   }
 
   function downloadFile() {
