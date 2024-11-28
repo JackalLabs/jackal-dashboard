@@ -160,11 +160,14 @@ export const useJackalStore = defineStore('jackal', () => {
     }
 
     const initPool = {
-      jkl1h7mssuydzhgc3jwwrvu922cau9jnd0akzp7n0u: "https://node1.jackalstorageprovider40.com",
+      // jkl1h7mssuydzhgc3jwwrvu922cau9jnd0akzp7n0u: "https://node1.jackalstorageprovider40.com",
       jkl10kvlcwwntw2nyccz4hlgl7ltp2gyvvfrtae5x6: "https://pod-04.jackalstorage.online",
       jkl10nf7agseed0yrke6j79xpzattkjdvdrpls3g22: "https://pod-01.jackalstorage.online",
       jkl18aa43sy7mcqmwrat0xuw86n7wmykvggsts73s4: "https://pod-05.jackalstorage.online",
       jkl1t5708690gf9rc3mmtgcjmn9padl8va5g03f9wm: "https://mprov01.jackallabs.io",
+      jkl1qtjzggvym2zn05hjfpaa9zfva9yvh48crc4995: "https://jackal.spantobi1910.com",
+      jkl1f69mwterq5awz0z9t3c4te0vdyu6r85vdmk3qq: "https://pod1.europlots.net",
+      jkl1sp2d57nmfhtkp4ms90gatqnjx93u6706wrekdt: "https://jackal2.spantobi1910.com"
     }
 
     await storage.value.loadProviderPool(initPool)
