@@ -19,7 +19,7 @@
   .default-rest {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100dvh;
     position: relative;
     width: 60vw;
     max-width: 1200px;

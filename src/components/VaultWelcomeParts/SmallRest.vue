@@ -12,7 +12,7 @@
     flex-grow: 1;
     display: inline-flex;
     min-width: 200px;
-    height: 100vh;
+    height: 100dvh;
     width: 100%;
   }
 

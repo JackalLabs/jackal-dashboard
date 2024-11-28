@@ -1,13 +1,14 @@
+@use "sass:meta";
 /* Jackal.css
 ----------------------------------------------- */
 .jackal.scss {
 }
 
-@import 'normalize';
-@import 'colors';
-@import 'text';
-@import 'utils';
-@import 'vault';
-@import 'mobile';
-@import 'buttons';
-@import 'site';
+@include meta.load-css('normalize');
+@include meta.load-css('colors');
+@include meta.load-css('text');
+@include meta.load-css('utils');
+@include meta.load-css('vault');
+@include meta.load-css('mobile');
+@include meta.load-css('buttons');
+@include meta.load-css('site');

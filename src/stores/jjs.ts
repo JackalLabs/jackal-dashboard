@@ -39,8 +39,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
   const childFolders = ref<IFolderMetaData[]>([])
   const childFiles = ref<IFileMetaData[]>([])
-  const sharing = ref<IFolderMetaData[] | IShareMetaData[]>([])
-  const sharedFiles = ref<IShareMetaData[]>([])
+  const childSharing = ref<IShareMetaData[]>([])
 
   const rns = ref<IRnsHandler | null>(null)
   const building = ref<boolean>(false)
@@ -164,7 +163,6 @@ export const useJackalStore = defineStore('jackal', () => {
       jkl1h7mssuydzhgc3jwwrvu922cau9jnd0akzp7n0u: "https://node1.jackalstorageprovider40.com",
       jkl10kvlcwwntw2nyccz4hlgl7ltp2gyvvfrtae5x6: "https://pod-04.jackalstorage.online",
       jkl10nf7agseed0yrke6j79xpzattkjdvdrpls3g22: "https://pod-01.jackalstorage.online",
-      jkl1589s3r9g2vj8297hcpyp9tlvy2qzjzyx72eahv: "https://node3.jackalstorageprovider40.com",
       jkl18aa43sy7mcqmwrat0xuw86n7wmykvggsts73s4: "https://pod-05.jackalstorage.online",
       jkl1t5708690gf9rc3mmtgcjmn9padl8va5g03f9wm: "https://mprov01.jackallabs.io",
     }
@@ -207,27 +205,65 @@ export const useJackalStore = defineStore('jackal', () => {
 
     const t = toast.loading(`Building ${currDir.value}`)
 
-    if (currDir.value == 'Home') {
-      await storage.value.checkAndInitSharing()
+    if (currDir.value.startsWith('Shared')) {
+      console.log("Current DIR!", currDir.value)
+      if (currDir.value === 'Shared') {
+        await storage.value.loadDirectory({ path: currDir.value })
+        const values = await storage.value.readSharing()
+        childFolders.value = values as IFolderMetaData[]
+        const recent: IFolderMetaData = {
+          count: '',
+          description: '',
+          location: 'recent',
+          merkleHex: '',
+          metaDataType: 'folder',
+          whoAmI: 'Recently Shared With Me'
+        }
+        childFolders.value.unshift(recent)
+        childFiles.value = []
+        childSharing.value = []
+      } else if (currDir.value === 'Shared/Recently Shared With Me') {
+        await storage.value.loadDirectory({ path: 'Shared' })
+        const values = await storage.value.readSharing()
+        childFolders.value = []
+        childFiles.value = []
+        childSharing.value = []
+        for (const value of values) {
+          const loc = (value as IFolderMetaData).whoAmI
+          const values = await storage.value.readSharing(loc)
+          for (const val of values) {
+            if (isFolderMetaData(val)) {
+              childFolders.value.push(val)
+            } else {
+              childSharing.value.push(val)
+            }
 
-      try {
-        await storage.value.loadDirectory({ path: currDir.value })
-      } catch (e) {
-        await storage.value.initStorage()
-        await storage.value.loadDirectory({ path: currDir.value })
+          }
+        }
+      } else {
+        const parts = currDir.value.split('/')
+        childFolders.value = []
+        childFiles.value = []
+        const values = await storage.value.readSharing(parts[1])
+        childSharing.value = values as IShareMetaData[]
       }
     } else {
-      await storage.value.loadDirectory({ path: currDir.value })
+      if (currDir.value == 'Home') {
+        await storage.value.checkAndInitSharing()
+        try {
+          await storage.value.loadDirectory({ path: currDir.value })
+        } catch (e) {
+          await storage.value.initStorage()
+          await storage.value.loadDirectory({ path: currDir.value })
+        }
+      } else {
+        await storage.value.loadDirectory({ path: currDir.value })
+      }
+      childFolders.value = storage.value.listChildFolderMetas()
+      childFiles.value = storage.value.listChildFileMetas()
+      childSharing.value = []
     }
-
-    updateSharing()
-
-    childFolders.value = storage.value.listChildFolderMetas()
-    childFiles.value = storage.value.listChildFileMetas()
-
-
     building.value = false
-
     toast.remove(t)
   }
 
@@ -250,35 +286,6 @@ export const useJackalStore = defineStore('jackal', () => {
     if (notificationCount.value > 0) {
       await storage.value.processPendingNotifications()
     }
-  }
-
-  async function updateSharing() {
-    if (!storage.value) {
-      throw new Error('Storage must be connected first')
-    }
-
-    sharedFiles.value = []
-
-    sharing.value = await storage.value.readSharing()
-    console.log("sharing: ", sharing.value)
-    for (const f of sharing.value) {
-      if (!isFolderMetaData(f)) {
-        continue
-      }
-      console.log(f)
-      const rec = await storage.value.readSharing(f.whoAmI)
-
-      for (const rcc of rec) {
-        if (!isFolderMetaData(rcc)) {
-          sharedFiles.value.push(rcc)
-
-
-        }
-      }
-    }
-
-    console.log(sharedFiles.value)
-
   }
 
   async function getStoragePlanInfo() {
@@ -341,6 +348,7 @@ export const useJackalStore = defineStore('jackal', () => {
     address,
     childFolders,
     childFiles,
+    childSharing,
     ready,
     storagePlanStatus,
     availableWallets,
@@ -350,6 +358,5 @@ export const useJackalStore = defineStore('jackal', () => {
     upcycle,
     notificationCount,
     processSharing,
-    updateSharing,
   }
 })

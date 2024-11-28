@@ -30,12 +30,26 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 4">
-          <span>Share <span class="bold">{{ getSelectedName() }}</span></span>
-          <div>{{ getSharedWith() }}</div>
-          <input v-model="local.nameInput" placeholder="Jackal Address">
-          <div class="buttons">
-            <button class="btn" @click="close">Cancel</button>
+          <span id="share-title">Share <span class="bold">{{ getSelectedName() }}</span></span>
+          <div id="share-bar-container">
+            <input v-model="local.nameInput" placeholder="Enter a Jackal address to share with">
             <button @click="shareFile" class="btn">Share</button>
+          </div>
+          <div id="share-address-container">
+            <ul>
+              <li v-for="(share, index) in sharedTo" :key="index">
+                {{ share }}
+              </li>
+            </ul>
+          </div>
+          <div id="share-link-container" >
+            <button v-if="shareLink" @click="makeShareLink" class="btn big-btn">Regenerate View Only Link</button>
+            <button v-else @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
+            <span class="bold" v-if="shareLink">Shared Link</span>
+            <a class="sharelink" v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
+          </div>
+          <div class="buttons left mt">
+            <button class="btn" @click="close">Go Back</button>
           </div>
         </div>
 
@@ -58,6 +72,16 @@
           </div>
         </div>
 
+        <div class="modal-input" v-if="local.modalOpen == 7">
+          <span class="left-text">Clone <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <div class="mid-section">
+            <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+          <div class="buttons">
+            <button class="btn" @click="close">Cancel</button>
+            <button @click="cloneFile" class="btn">Clone</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -71,12 +95,30 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName, isFileMetaData } from '@/helpers/util.ts'
+  import { getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
+  import { IShareMetaData } from '@jackallabs/jackal.js'
+  import { onMounted, Ref, ref, watch } from 'vue'
+  import { bech32 } from '@jackallabs/bech32'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
 
+  const shareLink = ref('')
+  const baseLink = ref('https://vault.jackalprotocol.com')
 
+  const sharedTo: Ref<string[]> = ref([])
+
+  watch(
+    () => local.modalOpen,
+    (newValue: number, oldValue: number) => {
+        if (newValue === 4 && oldValue !== 4) {
+          updateShareDetails()
+        }
+  })
+
+  onMounted(() => {
+    baseLink.value = location.origin
+  })
 
   function close() {
     local.nameInput = ""
@@ -93,29 +135,9 @@
     }
 
     const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
-
-    return cappedFileNames
+    return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
   }
 
-  function getSharedWith() : string {
-    if (local.multiSelected.length == 0) {
-      return ""
-    }
-
-    for (const selected of local.multiSelected) {
-      if (!isFileMetaData(selected)) {
-        continue
-      }
-
-      jackal.storage
-    }
-
-    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
-
-    return cappedFileNames
-  }
 
   async function addFolder() {
     if (!jackal.storage) {
@@ -187,6 +209,30 @@
 
   }
 
+  async function cloneFile() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const moveTo = local.selectedFolder
+
+    if (moveTo == jackal.currDir) {
+      throw new Error("It's already in this folder")
+    }
+
+    close()
+
+    await toast.promise(jackal.storage.cloneShares({destination: moveTo, targets: local.multiSelected as IShareMetaData[]}), {
+      pending:`Cloning file(s) to ${moveTo}`,
+      error: "Failed to clone file(s)",
+      success: "Cloned file(s)!"
+    })
+
+    jackal.currDir = moveTo
+    await jackal.buildChildren()
+
+  }
+
   async function shareFile() {
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
@@ -196,14 +242,17 @@
       throw new Error('Cannot share "nothing"')
     }
 
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
     const n = local.nameInput
-    close()
 
     const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
 
     console.log("share paths: ", paths)
 
-    await toast.promise(jackal.storage.share({
+    await toast.promise(jackal.storage.shareDirect({
       paths: paths,
       receiver: n,
     }), {
@@ -212,7 +261,98 @@
       success: "Files have been shared!"
     });
 
+    local.nameInput = ''
 
+    setTimeout(() => {
+      updateShareDetails()
+    }, 250)
+  }
+
+  async function updateShareDetails() {
+    sharedTo.value = []
+    shareLink.value = ''
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length == 0) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
+    const p = join(jackal.currDir, getMetaName(local.multiSelected[0]))
+
+    const shares = await jackal.storage.checkSharedTo(p)
+
+    console.log(shares)
+    const addresses = []
+    for (const share of shares) {
+      if (share.startsWith('jkl')) {
+        addresses.push(share)
+      } else {
+        const l = local.multiSelected[0]
+        if (isFileMetaData(l)) {
+          const u = l.ulid
+          shareLink.value = `${u}?k=${share}`
+        } else if (isFolderMetaData(l)) {
+          const ulid = jackal.storage.findUlid(p)
+          console.log("ULID:", ulid)
+          shareLink.value = `${ulid}?k=${share}`
+        }
+
+      }
+    }
+
+    sharedTo.value = []
+    for (const address of addresses) {
+      if (jackal.rns) {
+        try {
+          const r = await jackal.rns.getPrimaryName(address)
+          sharedTo.value.push(`${r.name}.${r.tld}`)
+        } catch (err) {
+          sharedTo.value.push(address)
+        }
+
+
+      } else {
+        sharedTo.value.push(address)
+      }
+
+    }
+  }
+
+  async function makeShareLink() {
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    if (local.multiSelected.length == 0) {
+      throw new Error('Cannot share "nothing"')
+    }
+
+    if (local.multiSelected.length != 1) {
+      throw new Error("Can't share multiple things")
+    }
+
+    const path = join(jackal.currDir, getMetaName(local.multiSelected[0]))
+
+    console.log("share paths: ", path)
+
+    await toast.promise(jackal.storage.shareLink({
+      paths: path,
+    }), {
+      pending: "Making shareable link...",
+      error: "Could not share files",
+      success: "Files have been shared!"
+    });
+
+    setTimeout(() => {
+      updateShareDetails()
+    }, 250)
   }
 
   async function confirmDelete() {
@@ -274,7 +414,7 @@
     top: 0;
     left: 0;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
 
     background-color: rgba(0, 0, 0, 0.5);
 
@@ -294,15 +434,16 @@
 
     width: 80%;
 
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .modal input {
     width: 100%;
-    height: 1.5rem;
-    padding: 0.5rem;
+    height: 2.5rem;
+    padding: 0.5rem 1rem;
     background-color: var(--clr-off-cream-dark);
     border: none;
+    box-sizing: border-box;
   }
 
   #closebtn {
@@ -341,8 +482,8 @@
 
   .buttons > button {
     width: 132px;
-    padding: 10px;
-    background: var(--clr-cream);
+    padding: 0.5rem;
+    background: var(--clr-off-cream-dark);
     font-size: 1rem;
   }
 
@@ -373,8 +514,77 @@
     background-color: var(--clr-yellow)!important;
   }
 
-.left-text {
-  min-width: calc(400px + 2rem);
-  text-align: left;
-}
+  .left-text {
+    min-width: calc(400px + 2rem);
+    text-align: left;
+  }
+
+  #share-link-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  #share-link-container > a {
+    max-width: 100%;
+    text-overflow: ellipsis;
+    overflow-x: hidden;
+    white-space: nowrap;
+  }
+
+  ul {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #share-address-container {
+    width: 100%;
+    padding: 0rem 0.5rem;
+    min-height: 8rem;
+    max-height: 8rem;
+    overflow-y: scroll;
+  }
+
+  li {
+    list-style: none;
+    text-align: left;
+  }
+
+  .big-btn {
+    padding: 0.5rem 1rem;
+  }
+
+  #share-title {
+    width: 100%;
+    text-align: left;
+  }
+
+  #share-bar-container {
+    width: 100%;
+    flex-direction: row;
+    display: inline-flex;
+    gap: 1rem;
+  }
+
+  #share-bar-container > button {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .left {
+    align-content: flex-start;
+    width: 100%;
+  }
+
+  .mt {
+    margin-top: 1rem;
+  }
+
+  .sharelink {
+    color: var(--clr-cream) !important;
+  }
 </style>

@@ -11,8 +11,8 @@
   .desktop-only {
     display: flex;
     flex-direction: column;
-    max-height: 100vh;
-    height: 100vh;
+    max-height: 100dvh;
+    height: 100dvh;
     margin: 2rem;
   }
 

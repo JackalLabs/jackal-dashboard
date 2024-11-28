@@ -24,8 +24,9 @@
         />
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
-      <button @click="processNotifications">{{ `Notification (${jackal.notificationCount})` }}</button>
       <div class="right">
+        <BellActiveIcon class="btn cream bell" @click="processNotifications" v-if="jackal.notificationCount > 0" />
+        <BellIcon class="btn cream bell" @click="processNotifications" v-else />
         <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
         <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
 
@@ -37,13 +38,14 @@
     <div class="files-n-folders">
       <div class="info-line">
         <p>Name</p>
-        <p>Last Modified</p>
+        <div></div>
+        <p>{{ jackal.currDir.startsWith('Shared') ? 'Received On' : 'Last Modified' }}</p>
         <p>File Size</p>
       </div>
       <hr />
 
       <template
-        v-if="jackal.childFiles.length == 0 && jackal.childFolders.length == 0"
+        v-if="(jackal.childFiles.length == 0 && jackal.childFolders.length == 0) && !jackal.currDir.startsWith('Shared')"
       >
         <!-- Empty Folder -->
         <div class="empty-folder">
@@ -101,6 +103,28 @@
 
         <div id="pattern"></div>
       </div>
+
+      <div
+        class="scrollable"
+        v-if="jackal.childSharing.length > 0"
+      >
+        <div class="files-area" v-if="!jackal.isBuilding()">
+          <template
+            v-for="(share, index) of [...jackal.childSharing].sort((a, b) =>
+              a.name > b.name ? 1 : -1
+            )"
+            :key="share.ulid"
+          >
+            <SingleShare
+              :info="share"
+              @click="userSingleClick(share, index)"
+              @dblclick="userDoubleClick(share, index)"
+            />
+          </template>
+
+        </div>
+        <div id="pattern"></div>
+      </div>
     </div>
   </div>
 </template>
@@ -117,10 +141,13 @@
   import NewFolderIcon from '../../assets/svg/vault-icons/NewFolderIcon.vue'
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
-  import { IFileMetaData } from '@jackallabs/jackal.js'
-  import { DownloadFile, isFileMetaData } from '@/helpers/util.ts'
+  import { IFileMetaData, IShareMetaData } from '@jackallabs/jackal.js'
+  import { compareFileMetaData, compareShareMetaData, DownloadFile } from '@/helpers/util.ts'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import HomeIcon from '@/assets/svg/vault-icons/HomeIcon.vue'
+  import SingleShare from '@/components/MainDashComponents/SingleShare.vue'
+  import BellIcon from '@/assets/svg/vault-icons/BellIcon.vue'
+  import BellActiveIcon from '@/assets/svg/vault-icons/BellActiveIcon.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -236,8 +263,14 @@
       throw new Error('Storage must be connected first')
     }
 
-    await jackal.processSharing()
-    await jackal.updateSharing()
+    await toast.promise(jackal.processSharing(),
+      {
+        pending: "Importing new shared files...",
+        success: "Imported new shared files",
+        error: "Failed to import new shared files."
+      })
+
+    await jackal.buildChildren()
   }
 
   async function addFolder() {
@@ -259,24 +292,25 @@
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  function userSingleClick(value: IFileMetaData, index: number) {
+  function userSingleClick(value: IFileMetaData | IShareMetaData, index: number) {
+    ('isFile' in value) ? local.saveSomethingSelected('share') : local.saveSomethingSelected('file')
     if (!local.isShiftPressed) {
       local.multiSelected.length = 0
     } else {
-      const itemExists = local.multiSelected.some((file) => {
-        if (isFileMetaData(file)) {
-          return file.ulid === value.ulid
+      if ('isFile' in value) {
+        const known = value as IShareMetaData
+        const itemExists = local.multiSelected.some((file) => compareShareMetaData(file, known))
+        if (itemExists) {
+          local.multiSelected = local.multiSelected.filter((file) => !compareShareMetaData(file, known))
+          return
         }
-        return false
-      })
-      if (itemExists) {
-        local.multiSelected = local.multiSelected.filter((file) => {
-          if (isFileMetaData(file)) {
-            return file.ulid !== value.ulid
-          }
-          return true
-        })
-        return
+      } else {
+        const known = value as IFileMetaData
+        const itemExists = local.multiSelected.some((file) => compareFileMetaData(file, known))
+        if (itemExists) {
+          local.multiSelected = local.multiSelected.filter((file) => !compareFileMetaData(file, known))
+          return
+        }
       }
     }
 
@@ -290,12 +324,12 @@
     }
   }
 
-  async function userDoubleClick(value: IFileMetaData, index: number) {
+  async function userDoubleClick(value: IFileMetaData | IShareMetaData, index: number) {
     if (!jackal.storage) {
       throw 'Storage not connected'
     }
     userSingleClick(value, index)
-    await DownloadFile(local.multiSelected, jackal.storage)
+    await DownloadFile(local.multiSelected, jackal.storage, jackal.address)
   }
 
   function clickEmptyArea(e: MouseEvent) {
@@ -315,7 +349,7 @@
   .main-middle {
     display: flex;
     flex-direction: column;
-    max-height: 100vh;
+    max-height: 100dvh;
     height: 100%;
   }
 
@@ -331,7 +365,14 @@
     gap: 1rem;
   }
 
-  .main-middle .top .left .btn {
+  .main-middle .top .right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .main-middle .top * .btn {
     background: var(--clr-off-cream-dark);
     height: 1.5rem;
     width: 1.5rem;
@@ -339,11 +380,7 @@
     cursor: pointer;
   }
 
-  .main-middle .top .right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
+
   .main-middle .top .right svg:first-child {
     height: 30px;
   }
@@ -377,7 +414,7 @@
   .main-middle .files-n-folders .info-line {
     display: grid;
     gap: 10px;
-    grid-template-columns: 6fr 2fr 2fr;
+    grid-template-columns: 30px 5fr 2fr 2fr;
     align-items: center;
     font-weight: bold;
   }
@@ -429,5 +466,65 @@
 
   .files-n-folders > hr {
     margin-block-start: 0.4em;
+  }
+
+  .single-file input {
+    opacity: 0;
+    margin-left: 10px;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+  }
+  .single-file input:checked {
+    opacity: 100;
+  }
+  .single-file:hover input {
+    opacity: 100;
+  }
+
+  .single-file, .single-folder {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 36px 5fr 2fr 2fr;
+    align-items: center;
+    cursor: pointer;
+  }
+
+
+
+  .single-file:hover,
+  .single-file-active {
+    background: var(--clr-off-cream-dark);
+  }
+
+  .active {
+    background: var(--clr-yellow) !important;
+  }
+
+  .single-file > p {
+    text-overflow: ellipsis;
+    overflow-x: hidden;
+  }
+
+  .units {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    max-width: 4rem;
+    min-width: fit-content;
+  }
+
+  .units > *:last-child {
+    margin-left: 6px;
+  }
+
+  .cream {
+    background-color: var(--clr-cream) !important;
+  }
+
+  .bell {
+    padding: 4px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
 </style>

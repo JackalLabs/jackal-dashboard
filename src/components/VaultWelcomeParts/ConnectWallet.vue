@@ -85,8 +85,8 @@
 
 <style lang="scss">
   .connect-wallet {
-    max-height: 100vh;
-    height: 100vh;
+    max-height: 100dvh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;

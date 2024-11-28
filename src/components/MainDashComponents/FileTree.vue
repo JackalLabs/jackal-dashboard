@@ -1,13 +1,16 @@
 <template>
   <div class="file-tree">
     <div class="top">
-      <span id="version-tag">Beta - v1.1.0</span>
+      <span id="version-tag">Beta - v1.2.0</span>
       <JackalVaultLogo />
     </div>
     <div class="mid-section">
       <FileTreeFolder :path="`Home`" :name="`Home`" :invert="false"/>
-      <FileTreeFolder :path="`Shared`" :name="`Shared With Me`" :invert="false"/>
-
+      <div class="each-row" @click="openShared">
+        <ArrowClosed style="opacity: 0;"/>
+        <SharedWithMeIcon />
+        Shared with me
+      </div>
 <!--      <div class="each-row"><SharedWithMeIcon />Shared with me</div>-->
 <!--      <div class="each-row"><TrashIcon />Trash</div>-->
     </div>
@@ -26,6 +29,9 @@
   // import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { ref } from 'vue'
+  import ArrowClosed from '@/assets/svg/vault-icons/ArrowClosed.vue'
+  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
+  import { toast } from 'vue3-toastify'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
@@ -43,13 +49,23 @@
     }
 
 
+    async function openShared() {
+      if (!jackal.storage) {
+        throw new Error('Storage must be connected first')
+      }
+
+      jackal.currDir = "Shared"
+      await toast.promise(jackal.buildChildren(), {
+        error: `Can't load Shared files`,
+      })
+    }
 
 
 </script>
 
 <style lang="scss">
   .file-tree {
-    height: 100vh;
+    height: 100dvh;
     background-color: var(--clr-off-cream-dark);
     display: flex;
     flex-direction: column;
@@ -79,7 +95,7 @@
     padding-left: 1rem;
   }
   .file-tree .mid-section::-webkit-scrollbar {
-    width: 0px;
+    width: 0;
   }
 
   .file-tree .bottom {

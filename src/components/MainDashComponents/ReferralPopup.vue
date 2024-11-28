@@ -41,7 +41,6 @@
 
 <script setup lang="ts">
   import { useJackalStore, useLocalStore } from '@/stores'
-  import { standardizeName } from '@/helpers/util.ts'
 
   import XIcon from '../../assets/svg/vault-icons/XIcon.vue'
   import ThinDarkHorizontal from '@/assets/svg/Tiles/ThinDarkHorizontal.vue'
