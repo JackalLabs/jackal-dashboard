@@ -30,6 +30,7 @@
   const jackal = useJackalStore()
   const key = ref('')
   const popupMeta = ref<IBaseMetaData|undefined>(undefined)
+  const err = ref(false)
 
   const currentMeta = ref<IBaseMetaData|null>(null)
   const currentUlid = ref('')
@@ -132,43 +133,49 @@
     console.log(downloadOptions)
     currentUlid.value = ulid
 
+    try {
+      const d = {ulid: ulid, userAddress: address, linkKey : key.value}
+      console.log("1", d)
+      const meta = await storage.getMetaDataByUlid(d)
+      if (meta.metaDataType === 'file') {
+        currentMeta.value = meta
+        type.value = meta.fileMeta.type
+        console.log(type.value)
+        fileName.value = meta.fileMeta.name
+        fileSize.value = `${bytesString(meta.fileMeta.size)}`
+        document.title = `${fileName.value} - Jackal Vault`
+        const file = await storage.downloadByUlid(downloadOptions)
+        const url = URL.createObjectURL(file)
+        data.value = url
+      } else if (meta.metaDataType === 'folder') {
+        currentMeta.value = meta
+        fileName.value = meta.whoAmI
+        type.value = 'folder'
+        data.value = 'folderdata'
+        document.title = `${fileName.value} - Jackal Vault`
+        console.log("2", d)
+        const contents = await storage.getFolderDetailsByUlid(d)
+        console.log(contents)
+        const children: IFileMetaData[] = []
+        for ( const i in contents.files) {
+          const f = contents.files[i]
+          children.push(f)
+        }
+        childFiles.value = children
 
-    const d = {ulid: ulid, userAddress: address, linkKey : key.value}
-    console.log("1", d)
-    const meta = await storage.getMetaDataByUlid(d)
-    if (meta.metaDataType === 'file') {
-      currentMeta.value = meta
-      type.value = meta.fileMeta.type
-      console.log(type.value)
-      fileName.value = meta.fileMeta.name
-      fileSize.value = `${bytesString(meta.fileMeta.size)}`
-      document.title = `${fileName.value} - Jackal Vault`
-      const file = await storage.downloadByUlid(downloadOptions)
-      const url = URL.createObjectURL(file)
-      data.value = url
-    } else if (meta.metaDataType === 'folder') {
-      currentMeta.value = meta
-      fileName.value = meta.whoAmI
-      type.value = 'folder'
-      data.value = 'folderdata'
-      document.title = `${fileName.value} - Jackal Vault`
-      console.log("2", d)
-      const contents = await storage.getFolderDetailsByUlid(d)
-      console.log(contents)
-      const children: IFileMetaData[] = []
-      for ( const i in contents.files) {
-        const f = contents.files[i]
-        children.push(f)
+        const childrenFolders: IFolderMetaData[] = []
+        for ( const i in contents.folders) {
+          const f = contents.folders[i]
+          childrenFolders.push(f)
+        }
+        childFolders.value = childrenFolders
       }
-      childFiles.value = children
-
-      const childrenFolders: IFolderMetaData[] = []
-      for ( const i in contents.folders) {
-        const f = contents.folders[i]
-        childrenFolders.push(f)
-      }
-      childFolders.value = childrenFolders
+    } catch (error) {
+      console.warn(error)
+      err.value = true
     }
+
+
 
 
   })
@@ -282,7 +289,11 @@
 
 <template>
   <PublicModal :meta="popupMeta" :close="closeFileView" :parent="currentUlid" :left="jumpLeft" :right="jumpRight"/>
-  <div class="main view" v-if="props.meta || !props.modal">
+  <div class="error" v-if="err">
+    <JackalLogo />
+    Sorry, this file is no longer accessible from the Vault.
+  </div>
+  <div class="main view" v-else-if="props.meta || !props.modal">
     <div class="topBar mobile" v-if="windowWidth < 760" v-touch:swipe.right="props.left" v-touch:swipe.left="props.right">
       <JackalLogo id="logo" v-if="!props.modal"/>
       <button id="closeButton" @click="props.close" v-else><XIcon /></button>
@@ -545,7 +556,7 @@
     text-align: center;
   }
 
-  a, a:visited, a:active, a:hover {
+  .topBar > a,  .topBar > a:visited,  .topBar > a:active, .topBar > a:hover {
     color: var(--clr-off-black);
     text-decoration: none;
   }
@@ -622,6 +633,18 @@
 
   #rightMove {
     right: 2rem;
+  }
+
+  .error {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--clr-off-black);
+    height: 100dvh;
+    width: 100dvw;
+    color: var(--clr-cream);
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
   }
 
   @media (min-width: 550px) {
