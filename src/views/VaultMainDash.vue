@@ -66,13 +66,6 @@
     await toast.promise(jackal.buildChildren(), {
       error: 'Failed to load Files and Folders'
     })
-
-    const id = toast("Upcycling folder...", {type: 'loading', autoClose: false})
-    await jackal.upcycle()
-    toast.remove(id)
-    toast.success("Upcycling complete!")
-
-    return
   }
 
 </script>

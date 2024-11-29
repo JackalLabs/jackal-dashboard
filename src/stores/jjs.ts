@@ -183,13 +183,7 @@ export const useJackalStore = defineStore('jackal', () => {
     return building.value
   }
 
-  async function upcycle() {
-    if (!storage.value) {
-      throw("needs storage active to upcycle folder")
-    }
-    await storage.value.checkAndUpcycle()
-    await buildChildren()
-  }
+
 
   async function buildChildren() {
     if (!storage.value) {
@@ -247,16 +241,17 @@ export const useJackalStore = defineStore('jackal', () => {
       }
     } else {
       if (currDir.value == 'Home') {
-        await storage.value.checkAndInitSharing()
         try {
           await storage.value.loadDirectory({ path: currDir.value })
         } catch (e) {
+          console.log("init")
           await storage.value.initStorage()
           await storage.value.loadDirectory({ path: currDir.value })
         }
       } else {
         await storage.value.loadDirectory({ path: currDir.value })
       }
+      await storage.value.checkAndInitSharing()
       childFolders.value = storage.value.listChildFolderMetas()
       childFiles.value = storage.value.listChildFileMetas()
       childSharing.value = []
@@ -353,7 +348,6 @@ export const useJackalStore = defineStore('jackal', () => {
     currDir,
     downloadFile,
     isBuilding,
-    upcycle,
     notificationCount,
     processSharing,
   }
