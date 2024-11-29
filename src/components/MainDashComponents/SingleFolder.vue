@@ -1,6 +1,7 @@
 <template>
   <div class="single-folder" :class="{active: isSelected()}" @click="selectFolder(props.info)" @dblclick="openFolder">
-    <IdenticonIcon v-if="isInSharedFolder()" :name="props.info.whoAmI"/>
+    <img class="userPic" width="30" height="30" :src="avatar" alt="user avatar" v-if="avatar.length > 0">
+    <IdenticonIcon v-else-if="isInSharedFolder()" :name="props.info.whoAmI"/>
     <FolderIcon v-else/>
     <p>{{ name }}</p>
   </div>
@@ -18,6 +19,7 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+  const avatar = ref('')
   const name: Ref<string> = ref('')
 
   const props = defineProps<{
@@ -42,6 +44,9 @@
         const primaryName = await jackal.rns.getPrimaryName(props.info.whoAmI)
         if (primaryName !== undefined) {
           name.value = `${primaryName.name}.${primaryName.tld}`
+
+          const nameMeta = await jackal.rns.getNameMetaDetails(primaryName.name)
+          avatar.value = nameMeta.data.avatar
         }
       } catch (e) {
         console.log("primary rns not found")
