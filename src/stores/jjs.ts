@@ -244,7 +244,6 @@ export const useJackalStore = defineStore('jackal', () => {
         try {
           await storage.value.loadDirectory({ path: currDir.value })
         } catch (e) {
-          console.log("init")
           await storage.value.initStorage()
           await storage.value.loadDirectory({ path: currDir.value })
         }
