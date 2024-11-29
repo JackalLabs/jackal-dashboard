@@ -250,7 +250,6 @@ export const useJackalStore = defineStore('jackal', () => {
       }
     } else {
       if (currDir.value == 'Home') {
-        await storage.value.checkAndInitSharing()
         try {
           await storage.value.loadDirectory({ path: currDir.value })
         } catch (e) {
@@ -260,6 +259,8 @@ export const useJackalStore = defineStore('jackal', () => {
       } else {
         await storage.value.loadDirectory({ path: currDir.value })
       }
+      await storage.value.checkAndInitSharing()
+
       childFolders.value = storage.value.listChildFolderMetas()
       childFiles.value = storage.value.listChildFileMetas()
       childSharing.value = []
