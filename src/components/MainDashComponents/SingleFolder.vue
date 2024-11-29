@@ -1,7 +1,8 @@
 <template>
   <div class="single-folder" :class="{active: isSelected()}" @click="selectFolder(props.info)" @dblclick="openFolder">
-    <FolderIcon />
-    <p>{{ props.info.whoAmI }}</p>
+    <IdenticonIcon v-if="isInSharedFolder()" :name="props.info.whoAmI"/>
+    <FolderIcon v-else/>
+    <p>{{ name }}</p>
   </div>
 </template>
 
@@ -11,13 +12,42 @@
   import { useJackalStore, useLocalStore } from '@/stores'
   import { IFolderMetaData } from '@jackallabs/jackal.js'
   import { isFolderMetaData } from '@/helpers/util.ts'
+  import { onMounted, Ref, ref } from 'vue'
+  import IdenticonIcon from '@/components/IdenticonIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
+  const name: Ref<string> = ref('')
+
   const props = defineProps<{
     info: IFolderMetaData
   }>()
+
+  onMounted(() => {
+    updateName()
+  })
+
+
+
+  function isInSharedFolder() {
+    return jackal.currDir === 'Shared' && props.info.whoAmI !== 'Recently Shared With Me'
+  }
+
+  async function updateName() {
+    name.value =  props.info.whoAmI
+
+    if (isInSharedFolder() && jackal.rns) {
+      try {
+        const primaryName = await jackal.rns.getPrimaryName(props.info.whoAmI)
+        if (primaryName !== undefined) {
+          name.value = `${primaryName.name}.${primaryName.tld}`
+        }
+      } catch (e) {
+        console.log("primary rns not found")
+      }
+    }
+  }
 
   async function openFolder() {
     if (!jackal.storage) {
@@ -33,13 +63,12 @@
   }
 
   function isSelected(): boolean {
-      const itemExists = local.multiSelected.some((file) => {
+    return local.multiSelected.some((file) => {
         if (isFolderMetaData(file)) {
           return file.whoAmI === props.info.whoAmI
         }
         return false
       })
-      return itemExists
   }
 
 
@@ -68,7 +97,7 @@
         return
       }
     }
-    const n = local.multiSelected.push(info)
+    local.multiSelected.push(info)
   }
 
 
@@ -78,7 +107,7 @@
   .single-folder {
     display: grid;
     gap: 10px;
-    grid-template-columns: 1fr 5fr 2fr 2fr;
+    grid-template-columns: 0.25fr 5fr 2fr 2fr;
     align-items: center;
     cursor: pointer;
   }
@@ -87,5 +116,12 @@
     background: var(--clr-off-cream-dark);
   }
 
+
+  .identicon {
+    //border-radius: 1rem;
+    //border-style: solid;
+    //border-width: 0.1rem;
+    background-color: var(--clr-off-black);
+  }
 
 </style>

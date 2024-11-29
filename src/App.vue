@@ -1,8 +1,7 @@
 <template>
   <div>
     <Suspense>
-      <router-view v-if="!local.isMobile"/>
-      <NoMobile v-else />
+      <router-view/>
     </Suspense>
   </div>
 </template>
@@ -10,7 +9,6 @@
 <script lang="ts" setup>
   import { useLocalStore } from '@/stores'
   import { onMounted } from 'vue'
-  import NoMobile from '@/views/NoMobile.vue'
 
   const local = useLocalStore()
 
@@ -33,6 +31,7 @@
 </script>
 
 <style lang="scss">
-  @import '@/assets/css/jackal.scss';
-  @import 'vue3-toastify/dist/index.css';
+  @use "sass:meta";
+  @include meta.load-css('@/assets/css/jackal.scss');
+  @include meta.load-css('vue3-toastify/dist/index.css');
 </style>

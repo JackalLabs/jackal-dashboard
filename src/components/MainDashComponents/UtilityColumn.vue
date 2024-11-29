@@ -13,10 +13,14 @@
           Download
           <DownloadIcon />
         </div>
-<!--        <div class="btn" @click="share" disabled>-->
-<!--          Share-->
-<!--          <ShareIcon />-->
-<!--        </div>-->
+        <div class="btn" @click="view" disabled>
+          View
+          <ExternalLinkIcon />
+        </div>
+        <div class="btn" @click="share" disabled>
+          Share
+          <SharedWithMeIcon />
+        </div>
         <div class="btn" @click="rename" disabled>
           Rename
           <RenameIcon />
@@ -33,12 +37,12 @@
     </div>
 
     <div v-else class="wrapper">
-      <div class="top" v-if="somethingSelected === 'file'">
+      <div class="top">
         <div class="thumbnail-holder">
           <img
-            v-if="local.multiSelected.length == 1 && getThumbnail() !== ''"
+            v-if="local.multiSelected.length == 1 && thumb !== ''"
             style="max-width: 256px; max-height: 256px"
-            :src="getThumbnail()"
+            :src="thumb"
             alt="Thumbnail"
           />
           <FolderIcon v-else-if="isFolder()" style="width: 256px; height: auto; max-width: 256px; max-height: 256px" />
@@ -48,15 +52,19 @@
         <p v-if="getFileSize() > 0">File size: {{ bytesString(getFileSize()) }}</p>
         <p v-else></p>
       </div>
-      <div class="action-panel">
+      <div class="action-panel" v-if="somethingSelected === 'file'">
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
         </div>
-<!--        <div class="btn" @click="share">-->
-<!--          Share-->
-<!--          <ShareIcon />-->
-<!--        </div>-->
+        <div class="btn" @click="view">
+          View
+          <ExternalLinkIcon />
+        </div>
+        <div class="btn" @click="share">
+          Share
+          <SharedWithMeIcon />
+        </div>
         <div class="btn" @click="rename" :class="{ disabled: multisDisabled }">
           Rename
           <RenameIcon />
@@ -70,6 +78,25 @@
           <DeleteIcon />
         </div>
       </div>
+      <div class="action-panel"  v-else>
+        <div class="btn" @click="download">
+          Download
+          <DownloadIcon />
+        </div>
+        <div class="btn" @click="view">
+          View
+          <ExternalLinkIcon />
+        </div>
+        <div class="btn" @click="clone">
+          Copy to my vault
+          <CopyIcon />
+        </div>
+        <div class="btn red-btn" @click="deleteFile">
+          Delete
+          <DeleteIcon />
+        </div>
+      </div>
+
     </div>
   </div>
 </template>
@@ -82,20 +109,34 @@
   import DeleteIcon from '@/assets/svg/vault-icons/DeleteIcon.vue'
   import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
-  import { bytesString, DownloadFile, getMetaName, getMetaSize, isFileMetaData } from '@/helpers/util.ts'
+  import {
+    bytesString,
+    DownloadFile,
+    getMetaName,
+    getMetaSize,
+    isFileMetaData,
+    isShareMetaData
+  } from '@/helpers/util.ts'
   import ThumbnailIcon from '@/assets/svg/vault-icons/ThumbnailIcon.vue'
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
+  import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
+  import router from '@/router'
+  import { IFileMetaData } from '@jackallabs/jackal.js'
+  import ExternalLinkIcon from '@/assets/svg/vault-icons/ExternalLinkIcon.vue'
+  import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
 
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-
-
-  let somethingSelected = 'file'
+  let somethingSelected = computed(() => {
+    return local.readSomethingSelected()
+  })
 
   const multisDisabled = computed(() => {
     return local.multiSelected.length > 1
   })
+
+  const thumb = ref('')
 
   function getFileName(): string {
     if (local.multiSelected.length == 0) {
@@ -126,11 +167,15 @@
     return totalSize
   }
 
-  function getThumbnail(): string {
-    if (local.multiSelected.length == 1) {
-      if (isFileMetaData(local.multiSelected[0])) {
-        const thumb = local.multiSelected[0].thumbnail
+  async function getThumbnail(): Promise<string> {
+    if (local.multiSelected.length === 1) {
+      const one = local.multiSelected[0]
+      if (isFileMetaData(one)) {
+        const thumb = one.thumbnail
         return thumb
+      } else if (isShareMetaData(one)) {
+        const value = await jackal.storage?.loadThumbnail({ userAddress: one.owner, ulid: one.pointsTo })
+        return value || ''
       }
     }
     return ''
@@ -158,19 +203,7 @@
     local.modalOpen = 5
   }
 
-  // async function share() {
-  //   if (local.multiSelected.length == 0) {
-  //     toast('Can\'t share "nothing"')
-  //     return
-  //   }
-  //   if (!jackal.storage) {
-  //     throw new Error('Storage must be connected first')
-  //   }
-  //
-  //   local.modalOpen = 4
-  // }
-
-  async function download() {
+  async function share() {
     if (local.multiSelected.length == 0) {
       toast('Can\'t share "nothing"')
       return
@@ -179,15 +212,53 @@
       throw new Error('Storage must be connected first')
     }
 
-    await DownloadFile(local.multiSelected, jackal.storage).catch(() => {
+    local.modalOpen = 4
+  }
+
+  async function download() {
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t download "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    await DownloadFile(local.multiSelected, jackal.storage, jackal.address).catch(() => {
       local.modalOpen = 6 // open download failed modal
     })
+  }
+
+  async function view() {
+    if (local.multiSelected.length == 0) {
+      toast('Can\'t view "nothing"')
+      return
+    }
+    if (local.multiSelected.length > 1) {
+      toast('Can\'t view more than one file at a time')
+      return
+    }
+
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    const f = local.multiSelected[0]
+
+    let ulid = ''
+    if (isFileMetaData(f)) {
+      ulid = f.ulid
+    } else if (isShareMetaData(f)) {
+      ulid = f.ulid
+    }
+
+    await router.push(`/v/${jackal.address}/${ulid}`)
   }
 
 
   async function deleteFile() {
     if (local.multiSelected.length == 0) {
-      toast('Can\'t download "nothing"')
+      toast('Can\'t delete "nothing"')
       return
     }
     if (!jackal.storage) {
@@ -210,11 +281,38 @@
 
     local.modalOpen = 3
   }
+
+  async function clone() {
+    if (local.multiSelected.length === 0) {
+      toast('Can\'t clone "nothing"')
+      return
+    }
+    if (!jackal.storage) {
+      throw new Error('Storage must be connected first')
+    }
+
+    local.modalOpen = 7
+  }
+
+  watch(
+    () => local.multiSelected,
+    () => {
+      console.log("thumb")
+     getThumbnail().then(t => {
+       thumb.value = t
+
+    }).catch(() => {
+      thumb.value = ''
+     })
+  },
+    {deep: true})
+
+
 </script>
 
 <style lang="scss">
   .utility {
-    height: 100vh;
+    height: 100dvh;
     background-color: var(--clr-off-cream-light);
     display: flex;
     flex-direction: column;

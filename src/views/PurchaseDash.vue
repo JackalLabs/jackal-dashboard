@@ -14,8 +14,8 @@
   .welcome {
     display: flex;
     flex-direction: row;
-    max-height: 100vh;
-    height: 100vh;
+    max-height: 100dvh;
+    height: 100dvh;
   }
   .welcome-override {
     display: grid;
@@ -23,7 +23,7 @@
     background-color: var(--clr-box-bg);
   }
   .welcome > div {
-    max-height: 100vh;
+    max-height: 100dvh;
   }
 
   .left-welcome {
