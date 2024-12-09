@@ -78,10 +78,14 @@
     const days = Math.floor(inputYear.value * 365)
     jackal.ready.storage = false
     try {
+      let n = inputRef.value
+      if (n.endsWith('.jkl')) {
+        n = n.substring(0, n.length - 4)
+      }
       await jackal.storage?.purchaseStoragePlan({
         gb,
         days,
-        referrer: inputRef.value,
+        referrer: n + '.jkl',
       })
       jackal.ready.storage = true
       toast.remove(loading)
