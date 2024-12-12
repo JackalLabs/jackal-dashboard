@@ -15,6 +15,8 @@
         </ol>
       </div>
 
+      <JackieHead id="head"/>
+
       <a id="qlink" href="https://jackalprotocol.com" target="_blank">What's Jackal?</a>
 
     </div>
@@ -64,6 +66,7 @@
   import SmallRest from '@/components/VaultWelcomeParts/SmallRest.vue'
   import { useJackalStore } from '@/stores'
   import { useRoute } from 'vue-router'
+  import JackieHead from '@/assets/svg/JackieHead.vue'
 
   const jackal = useJackalStore()
   const route = useRoute()
@@ -260,6 +263,7 @@
     border-bottom: 0;
     margin-left: -10px;
     margin-bottom: -40px;
+    transform: scaleX(0.6);
   }
 
   #qlink {
@@ -268,5 +272,11 @@
     bottom: 1rem;
     right: 1rem;
     font-size: 0.8rem;
+  }
+
+  #head {
+    position: absolute;
+    bottom: 0;
+    right: 7rem;
   }
 </style>
