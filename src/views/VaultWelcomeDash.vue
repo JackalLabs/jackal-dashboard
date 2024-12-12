@@ -3,8 +3,10 @@
     <div id="blinder" @click="() => {
       popupClosed = true
     }"></div>
+    <div id="closeBlinder" @click="() => {
+      popupClosed = true
+    }"><XIcon /></div>
     <div id="pop">
-
       <div id="bubble">
         <h1>How to Save on Storage</h1>
 
@@ -67,6 +69,7 @@
   import { useJackalStore } from '@/stores'
   import { useRoute } from 'vue-router'
   import JackieHead from '@/assets/svg/JackieHead.vue'
+  import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
 
   const jackal = useJackalStore()
   const route = useRoute()
@@ -279,4 +282,30 @@
     bottom: 0;
     right: 7rem;
   }
+
+  #closeBlinder {
+    position: absolute;
+    top: calc(50% - 19.5rem);
+    right: calc(50% - 21rem);
+    z-index: 101;
+    background-color: var(--clr-cream);
+    padding: 0.5rem;
+    display: flex;
+    cursor: pointer;
+  }
+
+  #closeBlinder > * > * {
+    fill: var(--clr-off-black);
+  }
+
+  #closeBlinder > * {
+    height: 2rem;
+    width: 2rem;
+  }
+
+  #closeBlinder:hover > * {
+    transform: scale(1.2);
+  }
+
+
 </style>
