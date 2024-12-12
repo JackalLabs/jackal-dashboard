@@ -63,7 +63,7 @@
       return
     }
 
-    const baseUrl = 'app.jackalprotocol.com'
+    const baseUrl = 'refer.jackalprotocol.com'
     const url = `https://${baseUrl}/?r=${name.value}`
     navigator.clipboard.writeText(url)
     toast('Referral Link Copied')
