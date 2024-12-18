@@ -5,11 +5,15 @@
     </div>
 
     <div class="each">
-      <div class="text-wrapper">
+      <div class="text-wrapper" v-if="name">
         <p>{{ name }}</p>
         <span>My referral code</span>
       </div>
-      <div class="btn" @click="generateRefLink" >Generate Referral Link</div>
+      <div v-else class="text-wrapper">
+        <p>You don't have a primary Jackal Name set</p>
+      </div>
+      <div class="btn" @click="generateRefLink" v-if="name">Copy Referral Link</div>
+      <a class="btn" v-else href="https://names.jackalprotocol.com/" target="_blank">Go to Jackal Names</a>
     </div>
 
 <!--    <div class="each">-->
@@ -50,16 +54,16 @@
   const jackal = useJackalStore()
   const local = useLocalStore()
 
-  const name = ref("N/A")
+  const name = ref('')
 
   function generateRefLink() {
 
-    if (name.value === "N/A") {
+    if (name.value.length < 1) {
       toast.error("Cannot create a referral link with no code.")
       return
     }
 
-    const baseUrl = 'app.jackalprotocol.com'
+    const baseUrl = 'refer.jackalprotocol.com'
     const url = `https://${baseUrl}/?r=${name.value}`
     navigator.clipboard.writeText(url)
     toast('Referral Link Copied')
@@ -105,6 +109,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 50px;
+    width: 80%;
   }
 
   .referral .each .text-wrapper {
@@ -149,5 +154,12 @@
 
   a {
     margin: 0;
+  }
+
+  .btn {
+    text-decoration: none;
+    font-size: 1rem;
+    text-align: center;
+    min-width: fit-content;
   }
 </style>

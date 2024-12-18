@@ -10,3 +10,8 @@
   width: 100vw;
   font-family: 'KHTeka', sans-serif;
 }
+
+.userPic {
+  object-fit: cover;
+  background-color: var(--clr-off-black);
+}

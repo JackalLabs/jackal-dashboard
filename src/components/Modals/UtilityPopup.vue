@@ -46,7 +46,7 @@
             <button v-if="shareLink" @click="makeShareLink" class="btn big-btn">Regenerate View Only Link</button>
             <button v-else @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
             <span class="bold" v-if="shareLink">Shared Link</span>
-            <a class="sharelink" v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
+            <a class="sharelink" v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.jackalAddress + '/' + shareLink">{{ baseLink }}/v/{{ jackal.jackalAddress }}/{{ shareLink }}</a>
           </div>
           <div class="buttons left mt">
             <button class="btn" @click="close">Go Back</button>
@@ -98,7 +98,6 @@
   import { getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
   import { onMounted, Ref, ref, watch } from 'vue'
-  import { bech32 } from '@jackallabs/bech32'
 
   const local = useLocalStore()
   const jackal = useJackalStore()

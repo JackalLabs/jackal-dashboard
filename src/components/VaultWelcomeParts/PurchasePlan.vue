@@ -5,8 +5,7 @@
       <div class="summary">
         <p>
           To get started using Jackal Vault you will need to purchase a storage
-          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000
-          years into
+          plan. Storage plans can be purchased with JKL. You can purchase storage plans up to 25,620,477,900,000,000 years into
           the future. You’ll probably be dead by then!</p>
       </div>
 
@@ -20,7 +19,7 @@
           <input id="subscription-space" v-model="inputTb" type="number" step="0.1" min="0.1" />
         </div>
         <div id="refField" class="form-group">
-          <input id="referral-code" v-model="inputRef" type="text" placeholder="Referral Code" />
+          <input id="referral-code" v-model="inputRef" type="text" placeholder="Referral Code"/>
         </div>
         <hr />
         <div class="form-group">
@@ -55,19 +54,20 @@
   const inputTb = ref<number>(2)
   const inputRef = ref<string>(getReferral())
 
+
   const jklPrice = ref<number>(0)
 
   function isReffed () {
-    return inputRef.value.length > 0
+    return inputRef.value.length > 0;
   }
 
-  function getReferral () {
+  function getReferral() {
     const { r } = route.query
     if (!r) {
-      return ''
+      return ""
     }
 
-    if (typeof r === 'string') {
+    if (typeof r === "string") {
       return r
     }
 
@@ -98,6 +98,10 @@
     const price = Math.floor(usd / jklPrice.value * 1000000 * 1.15)
 
     try {
+      let n = inputRef.value
+      if (n.endsWith('.jkl')) {
+        n = n.substring(0, n.length - 4)
+      }
       const coin = await jackal.client.getJklBalance()
       const hostBal = await jackal.client.getHostNetworkBalance(jackal.client.getHostAddress(), 'ibc/926432AE1C5FA4F857B36D970BE7774C7472079506820B857B75C5DE041DD7A3')
 
@@ -105,7 +109,6 @@
       console.log('bp: ', bal, price, hostBal)
       if (bal < price) {
         if (hostBal.amount < price - bal) {
-          toast.error('You do not have enough JKL on Archway')
           throw ('You do not have enough JKL on Archway')
         }
         const c: Coin = {
@@ -127,16 +130,15 @@
       await jackal.storage.purchaseStoragePlan({
         gb,
         days,
-        referrer: inputRef.value,
+        referrer: n + '.jkl',
         broadcastOptions: {
           monitorTimeout: 5 * 60
         }
       })
       jackal.ready.storage = true
-
     } catch (err: any) {
       console.error(err)
-      toast.error(err.txResponse.rawLog)
+      throw(err)
     }
   }
 

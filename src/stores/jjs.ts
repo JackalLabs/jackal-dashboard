@@ -23,10 +23,13 @@ import { isFolderMetaData } from '@/helpers/util.ts'
 
 const blockList = [
   "http://jackal5.nkbblocks.com",
+  // "https://jackal-storage.jwillette.net"
 ]
 
 export const useJackalStore = defineStore('jackal', () => {
   const address = ref('')
+  const jackalAddress = ref('')
+
   const storagePlanStatus: Ref<IStorageStatus | undefined> = ref()
   const ready = ref<IReadyStates>({})
   const currDir = ref<string>('')
@@ -82,6 +85,8 @@ export const useJackalStore = defineStore('jackal', () => {
       } catch (err: any) {
         return err
       }
+
+      jackalAddress.value = client.value.getICAJackalAddress()
 
       try {
         ready.value.existingKey = await client.value.myPubKeyIsPublished()
@@ -338,6 +343,7 @@ export const useJackalStore = defineStore('jackal', () => {
     rns,
 
     address,
+    jackalAddress,
     childFolders,
     childFiles,
     childSharing,
