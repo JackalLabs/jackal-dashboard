@@ -1,4 +1,5 @@
 <template>
+  <div id="loadingBar" :style=loadingWidth></div>
   <div
     class="main-middle"
     @dragenter.prevent="dragOn"
@@ -130,8 +131,8 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue'
-  import { useLocalStore, useJackalStore } from '@/stores'
+  import { computed, ref } from 'vue'
+  import { useJackalStore, useLocalStore } from '@/stores'
   import { toast } from 'vue3-toastify'
 
   import NavigationBar from './NavigationBar.vue'
@@ -151,6 +152,13 @@
 
   const local = useLocalStore()
   const jackal = useJackalStore()
+
+  const uploadProgress = ref(0.0)
+  const loadingWidth = computed(() => {
+    const prog = Math.trunc(uploadProgress.value)
+
+    return `width: ${prog}%`
+  })
 
   const selectedFiles = ref<HTMLElement | null>(null)
 
@@ -179,25 +187,66 @@
         return
       }
     }
+    console.log("SIZE", size)
+
+    let expectedTime = (size / 1000000) / 2.5
+    if (expectedTime < 6) {
+      expectedTime = 6
+    }
+    expectedTime = expectedTime * 1000 * 3
 
     local.isUploading = true
 
     try {
+
+
       await toast.promise(jackal.storage.queuePrivate(uploadTheseFiles), {
         pending: `Building upload queue...`,
         error: 'Failed to build upload queue'
       })
 
-      await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
-        pending: `Uploading ${uploadTheseFiles.length} file(s)`,
-        success: 'Uploaded!',
-        error: 'Failed to upload files'
-      })
+      let done = false
+      let progress = 0
 
-      await jackal.buildChildren()
+
+
+      const chunk = expectedTime / 5000
+
+      try {
+
+        const f = function () {
+          if (done) {
+            return
+          }
+
+          if (progress < expectedTime) {
+            progress += chunk
+          } else {
+            return
+          }
+
+          uploadProgress.value = Math.min((progress / expectedTime) * 100, 85)
+
+          setTimeout(f, chunk)
+        }
+        f()
+
+        await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
+          pending: `Uploading ${uploadTheseFiles.length} file${uploadTheseFiles.length > 1 ? 's' : ''}, do not close page!`
+        })
+        done = true
+
+        await jackal.buildChildren()
+
+      } catch (err) {
+        toast.error(err)
+      }
+
+
     } finally {
       uploadTheseFiles = []
       local.isUploading = false
+      uploadProgress.value = 0
     }
   }
 
@@ -526,5 +575,15 @@
     padding: 4px !important;
     width: 36px !important;
     height: 36px !important;
+  }
+
+  #loadingBar {
+    position: absolute;
+    height: 0.25rem;
+    width: 100%;
+    background-color: var(--clr-yellow);
+    z-index: 1000;
+    top: 0;
+    left: 0;
   }
 </style>
