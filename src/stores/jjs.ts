@@ -116,7 +116,7 @@ export const useJackalStore = defineStore('jackal', () => {
     }
   }
 
-
+  //@ts-ignore
   async function loadProviders() {
     if (!storage.value) {
       return
@@ -170,7 +170,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
     await storage.value.loadProviderPool(initPool)
 
-    await loadProviders()
+    // await loadProviders()
   }
 
   async function upgradeStorageHandler() {
