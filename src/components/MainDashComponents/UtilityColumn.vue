@@ -45,11 +45,21 @@
             :src="thumb"
             alt="Thumbnail"
           />
-          <FolderIcon v-else-if="isFolder()" style="width: 256px; height: auto; max-width: 256px; max-height: 256px" />
+          <FolderIcon
+            v-else-if="isFolder()"
+            style="
+              width: 256px;
+              height: auto;
+              max-width: 256px;
+              max-height: 256px;
+            "
+          />
           <ThumbnailIcon v-else style="max-width: 256px; max-height: 256px" />
         </div>
         <p id="util-filename">{{ getFileName() }}</p>
-        <p v-if="getFileSize() > 0">File size: {{ bytesString(getFileSize()) }}</p>
+        <p v-if="getFileSize() > 0">
+          File size: {{ bytesString(getFileSize()) }}
+        </p>
         <p v-else></p>
       </div>
       <div class="action-panel" v-if="somethingSelected === 'file'">
@@ -69,7 +79,11 @@
           Rename
           <RenameIcon />
         </div>
-        <div class="btn" @click="organize" :class="{ disabled: multisDisabled }">
+        <div
+          class="btn"
+          @click="organize"
+          :class="{ disabled: multisDisabled }"
+        >
           Organize
           <OrganizeIcon />
         </div>
@@ -78,7 +92,7 @@
           <DeleteIcon />
         </div>
       </div>
-      <div class="action-panel"  v-else>
+      <div class="action-panel" v-else>
         <div class="btn" @click="download">
           Download
           <DownloadIcon />
@@ -96,7 +110,6 @@
           <DeleteIcon />
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -147,8 +160,11 @@
       return getMetaName(local.multiSelected[0])
     }
 
-    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
-    const cappedFileNames = fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames;
+    const fileNames = local.multiSelected
+      .map((file) => getMetaName(file))
+      .join(', ')
+    const cappedFileNames =
+      fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
 
     return cappedFileNames
   }
@@ -161,8 +177,10 @@
       return getMetaSize(local.multiSelected[0])
     }
 
-    const totalSize = local.multiSelected
-      .reduce((acc, file) => acc + getMetaSize(file), 0);
+    const totalSize = local.multiSelected.reduce(
+      (acc, file) => acc + getMetaSize(file),
+      0
+    )
 
     return totalSize
   }
@@ -174,7 +192,10 @@
         const thumb = one.thumbnail
         return thumb
       } else if (isShareMetaData(one)) {
-        const value = await jackal.storage?.loadThumbnail({ userAddress: one.owner, ulid: one.pointsTo })
+        const value = await jackal.storage?.loadThumbnail({
+          userAddress: one.owner,
+          ulid: one.pointsTo
+        })
         return value || ''
       }
     }
@@ -224,7 +245,11 @@
       throw new Error('Storage must be connected first')
     }
 
-    await DownloadFile(local.multiSelected, jackal.storage, jackal.address).catch(() => {
+    await DownloadFile(
+      local.multiSelected,
+      jackal.storage,
+      jackal.address
+    ).catch(() => {
       local.modalOpen = 6 // open download failed modal
     })
   }
@@ -235,7 +260,7 @@
       return
     }
     if (local.multiSelected.length > 1) {
-      toast('Can\'t view more than one file at a time')
+      toast("Can't view more than one file at a time")
       return
     }
 
@@ -243,18 +268,26 @@
       throw new Error('Storage must be connected first')
     }
 
-    const f = local.multiSelected[0]
+    const f: any = local.multiSelected[0]
 
-    let ulid = ''
-    if (isFileMetaData(f)) {
-      ulid = f.ulid
-    } else if (isShareMetaData(f)) {
-      ulid = f.ulid
+    if (f.metaDataType === 'folder') {
+      const path = `${jackal.currDir}/${f.whoAmI}`
+      jackal.currDir = path
+      await toast.promise(jackal.buildChildren(), {
+        error: `Can't load ${path}`
+      })
+    } else {
+      let ulid = ''
+      if (isFileMetaData(f)) {
+        ulid = f.ulid
+      } else if (isShareMetaData(f)) {
+        ulid = f.ulid
+      }
+
+      // await router.push(`/v/${jackal.address}/${ulid}`)
+      window.open(`/v/${jackal.address}/${ulid}`, '_blank')
     }
-
-    await router.push(`/v/${jackal.address}/${ulid}`)
   }
-
 
   async function deleteFile() {
     if (local.multiSelected.length == 0) {
@@ -297,17 +330,17 @@
   watch(
     () => local.multiSelected,
     () => {
-      console.log("thumb")
-     getThumbnail().then(t => {
-       thumb.value = t
-
-    }).catch(() => {
-      thumb.value = ''
-     })
-  },
-    {deep: true})
-
-
+      console.log('thumb')
+      getThumbnail()
+        .then((t) => {
+          thumb.value = t
+        })
+        .catch(() => {
+          thumb.value = ''
+        })
+    },
+    { deep: true }
+  )
 </script>
 
 <style lang="scss">
