@@ -7,17 +7,19 @@
         code, there are no human emotions here. Jackal can’t “miss” anything. -
         anyways... welcome back!
       </p>
-      <button style="max-width: 400px;" class="yellow-btn" @click="unlock">Unlock vault</button>
+      <button style="max-width: 400px" class="yellow-btn" @click="unlock">
+        Unlock vault
+      </button>
     </div>
   </div>
   <WalletInfoBottom />
-
 </template>
 
 <script setup lang="ts">
   import { useJackalStore } from '@/stores'
   import router from '@/router'
   import { standardizeName } from '@/helpers/util'
+  import { toast } from 'vue3-toastify'
 
   import WalletInfoBottom from '@/components/VaultWelcomeParts/WalletInfoBottom.vue'
   import { onMounted, ref } from 'vue'
@@ -25,7 +27,6 @@
   const jackal = useJackalStore()
 
   const name = ref(standardizeName(jackal.address))
-
 
   onMounted(async () => {
     if (!jackal.rns) {
@@ -37,16 +38,19 @@
       if (!n) {
         return
       }
-      name.value =  n.name
+      name.value = n.name
     } catch (_) {
       return
     }
   })
 
-
-
   async function unlock() {
-    await jackal.upgradeStorageHandler()
+    try {
+      await jackal.upgradeStorageHandler()
+    } catch (error) {
+      console.error(error)
+      toast.warn('Please approve transaction to unlock vault')
+    }
     if (jackal.ready.signer) {
       await router.push({ name: 'Vault' })
     }
@@ -70,5 +74,4 @@
     display: inline-block;
     word-break: break-word;
   }
-
 </style>
