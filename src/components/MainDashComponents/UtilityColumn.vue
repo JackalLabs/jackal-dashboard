@@ -63,7 +63,10 @@
         <p v-else></p>
       </div>
       <div class="action-panel" v-if="somethingSelected === 'file'">
-        <div class="btn" @click="download">
+        <div
+          :class="isFolder() ? 'btn disabled' : 'btn'"
+          @click="isFolder() ? null : download"
+        >
           Download
           <DownloadIcon />
         </div>
@@ -134,7 +137,6 @@
   import { computed, ref, watch } from 'vue'
   import CopyIcon from '@/assets/svg/vault-icons/CopyIcon.vue'
   import router from '@/router'
-  import { IFileMetaData } from '@jackallabs/jackal.js'
   import ExternalLinkIcon from '@/assets/svg/vault-icons/ExternalLinkIcon.vue'
   import SharedWithMeIcon from '@/assets/svg/vault-icons/SharedWithMeIcon.vue'
 
@@ -270,7 +272,7 @@
 
     const f: any = local.multiSelected[0]
 
-    if (f.metaDataType === 'folder') {
+    if (isFolder()) {
       const path = `${jackal.currDir}/${f.whoAmI}`
       jackal.currDir = path
       await toast.promise(jackal.buildChildren(), {
