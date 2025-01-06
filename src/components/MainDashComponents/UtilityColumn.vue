@@ -284,8 +284,8 @@
         ulid = f.ulid
       }
 
-      // await router.push(`/v/${jackal.address}/${ulid}`)
-      window.open(`/v/${jackal.address}/${ulid}`, '_blank')
+      await router.push(`/v/${jackal.address}/${ulid}`)
+      // window.open(`/v/${jackal.address}/${ulid}`, '_blank')
     }
   }
 
