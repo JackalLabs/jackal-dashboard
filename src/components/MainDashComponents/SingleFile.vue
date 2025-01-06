@@ -1,5 +1,5 @@
 <template>
-  <div class="single-file" :class="{active: isSelected()}">
+  <div class="single-file" :class="{ active: isSelected() }">
     <img
       v-if="thumb !== ''"
       style="max-width: 100%; max-height: 36px"
@@ -29,7 +29,11 @@
   import { fileSvgList } from '@/helpers/globals'
   import type { IFileMetaData } from '@jackallabs/jackal.js'
   import { onMounted, ref } from 'vue'
-  import { formatBytes, formatBytesUnits, isFileMetaData } from '@/helpers/util.ts'
+  import {
+    formatBytes,
+    formatBytesUnits,
+    isFileMetaData
+  } from '@/helpers/util.ts'
   import { useLocalStore } from '@/stores/local.ts'
 
   const local = useLocalStore()
@@ -42,7 +46,9 @@
   }>()
 
   const d = new Date(props.meta.fileMeta.lastModified)
-  lm.value = props.meta.fileMeta.lastModified === undefined ? '' : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
+  lm.value =
+    props.meta.fileMeta.lastModified === undefined ? '' : d.toLocaleDateString()
+  // : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
 
   async function getThumbnail() {
     if (isFileMetaData(props.meta)) {
@@ -62,7 +68,6 @@
   onMounted(() => {
     getThumbnail()
   })
-
 </script>
 
 <style lang="scss">
