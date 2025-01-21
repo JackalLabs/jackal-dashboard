@@ -1,12 +1,16 @@
 <template>
-  <div v-if="(local.modalOpen > 0)" class="modal-background">
+  <div v-if="local.modalOpen > 0" class="modal-background">
     <div class="modal">
       <button id="closebtn" @click="close"><XIcon /></button>
 
       <div>
         <div id="modal-delete" v-if="local.modalOpen == 1">
-          <DeleteIcon id="delete-icon"/>
-          <p>Are you sure you want to delete <span class="bold">{{ getSelectedName() }}</span>?</p>
+          <DeleteIcon id="delete-icon" />
+          <p>
+            Are you sure you want to delete
+            <span class="bold">{{ getSelectedName() }}</span
+            >?
+          </p>
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="confirmDelete" class="btn red-btn">Delete</button>
@@ -14,7 +18,7 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 2">
-          <input v-model="local.nameInput" placeholder="Folder Name">
+          <input v-model="local.nameInput" placeholder="Folder Name" />
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="addFolder" class="btn">Create Folder</button>
@@ -22,7 +26,7 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 3">
-          <input v-model="local.nameInput" placeholder="New Name">
+          <input v-model="local.nameInput" placeholder="New Name" />
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="renameFile" class="btn">Rename</button>
@@ -30,9 +34,14 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 4">
-          <span id="share-title">Share <span class="bold">{{ getSelectedName() }}</span></span>
+          <span id="share-title"
+            >Share <span class="bold">{{ getSelectedName() }}</span></span
+          >
           <div id="share-bar-container">
-            <input v-model="local.nameInput" placeholder="Enter a Jackal address to share with">
+            <input
+              v-model="local.nameInput"
+              placeholder="Enter a Jackal address to share with"
+            />
             <button @click="shareFile" class="btn">Share</button>
           </div>
           <div id="share-address-container">
@@ -42,11 +51,21 @@
               </li>
             </ul>
           </div>
-          <div id="share-link-container" >
-            <button v-if="shareLink" @click="makeShareLink" class="btn big-btn">Regenerate View Only Link</button>
-            <button v-else @click="makeShareLink" class="btn big-btn">Generate View Only Link</button>
+          <div id="share-link-container">
+            <button v-if="shareLink" @click="makeShareLink" class="btn big-btn">
+              Regenerate View Only Link
+            </button>
+            <button v-else @click="makeShareLink" class="btn big-btn">
+              Generate View Only Link
+            </button>
             <span class="bold" v-if="shareLink">Shared Link</span>
-            <a class="sharelink" v-if="shareLink" target="_blank" :href="baseLink + '/v/' +  jackal.address + '/' + shareLink">{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a>
+            <a
+              class="sharelink"
+              v-if="shareLink"
+              target="_blank"
+              :href="baseLink + '/v/' + jackal.address + '/' + shareLink"
+              >{{ baseLink }}/v/{{ jackal.address }}/{{ shareLink }}</a
+            >
           </div>
           <div class="buttons left mt">
             <button class="btn" @click="close">Go Back</button>
@@ -54,37 +73,45 @@
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 5">
-          <span class="left-text">Move <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <span class="left-text"
+            >Move <span class="bold">{{ getSelectedName() }}</span> to...</span
+          >
           <div class="mid-section">
-          <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+            <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true" />
+          </div>
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="moveFile" class="btn">Move</button>
-<!--            <button @click="renameFile" class="btn">Copy</button>-->
+            <!--            <button @click="renameFile" class="btn">Copy</button>-->
           </div>
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 6">
           <span>Don't Panic</span>
-          <span>This file isn't accessible from the Vault right now, it is likely still being migrated from Jackal v3 to the new and improved Jackal v4 system. Please check back later.</span>
+          <span
+            >This file isn't accessible from the Vault right now, it is likely
+            still being migrated from Jackal v3 to the new and improved Jackal
+            v4 system. Please check back later.</span
+          >
           <div class="buttons">
             <button class="btn" @click="close">Okay</button>
           </div>
         </div>
 
         <div class="modal-input" v-if="local.modalOpen == 7">
-          <span class="left-text">Clone <span class="bold">{{ getSelectedName() }}</span> to...</span>
+          <span class="left-text"
+            >Clone <span class="bold">{{ getSelectedName() }}</span> to...</span
+          >
           <div class="mid-section">
-            <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true"/></div>
+            <FileTreeFolder :path="`Home`" :name="`Home`" :invert="true" />
+          </div>
           <div class="buttons">
             <button class="btn" @click="close">Cancel</button>
             <button @click="cloneFile" class="btn">Clone</button>
           </div>
         </div>
-
       </div>
     </div>
-
   </div>
 </template>
 
@@ -95,7 +122,11 @@
   import XIcon from '@/assets/svg/vault-icons/XIcon.vue'
   import { join } from 'path'
   import FileTreeFolder from '@/components/MainDashComponents/FileTreeFolder.vue'
-  import { getMetaName, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
+  import {
+    getMetaName,
+    isFileMetaData,
+    isFolderMetaData
+  } from '@/helpers/util.ts'
   import { IShareMetaData } from '@jackallabs/jackal.js'
   import { onMounted, Ref, ref, watch } from 'vue'
   import { bech32 } from '@jackallabs/bech32'
@@ -111,33 +142,35 @@
   watch(
     () => local.modalOpen,
     (newValue: number, oldValue: number) => {
-        if (newValue === 4 && oldValue !== 4) {
-          updateShareDetails()
-        }
-  })
+      if (newValue === 4 && oldValue !== 4) {
+        updateShareDetails()
+      }
+    }
+  )
 
   onMounted(() => {
     baseLink.value = location.origin
   })
 
   function close() {
-    local.nameInput = ""
+    local.nameInput = ''
     local.closeModal()
   }
 
-  function getSelectedName() : string {
+  function getSelectedName(): string {
     if (local.multiSelected.length == 0) {
-      return ""
+      return ''
     }
 
     if (local.multiSelected.length == 1) {
       return getMetaName(local.multiSelected[0])
     }
 
-    const fileNames = local.multiSelected.map(file => getMetaName(file)).join(', ');
+    const fileNames = local.multiSelected
+      .map((file) => getMetaName(file))
+      .join(', ')
     return fileNames.length > 30 ? fileNames.slice(0, 30) + '...' : fileNames
   }
-
 
   async function addFolder() {
     if (!jackal.storage) {
@@ -147,13 +180,12 @@
     const n = local.nameInput
     close()
 
-    await toast.promise(jackal.storage.createFolders({names: n}), {
+    await toast.promise(jackal.storage.createFolders({ names: n }), {
       pending: `Creating ${n}`,
       success: `Created ${n}`,
       error: `Failed to create ${n}`
     })
     await jackal.buildChildren()
-
   }
 
   async function renameFile() {
@@ -170,15 +202,16 @@
 
     const nm = getMetaName(local.multiSelected[0])
 
-    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: n}), {
-      pending: `Renaming ${nm}`,
-      success: `Renamed to ${n}`,
-      error: `Failed to rename ${nm}`
-    })
+    await toast.promise(
+      jackal.storage.moveRenameResource({ start: nm, finish: n }),
+      {
+        pending: `Renaming ${nm}`,
+        success: `Renamed to ${n}`,
+        error: `Failed to rename ${nm}`
+      }
+    )
 
     await jackal.buildChildren()
-
-
   }
 
   async function moveFile() {
@@ -192,21 +225,36 @@
     const moveTo = local.selectedFolder
 
     if (moveTo == jackal.currDir) {
+      toast.warning("It's already in this folder")
       throw new Error("It's already in this folder")
+    }
+
+    if (moveTo == '') {
+      toast.warning('Please select a folder')
+      throw new Error('Please select a folder')
     }
 
     const nm = getMetaName(local.multiSelected[0])
     close()
 
     const nn = join(moveTo, nm)
-    await toast.promise(jackal.storage.moveRenameResource({start: nm, finish: nn}), {
-      pending:`Moving ${nm} to ${moveTo}`,
-      error: "Failed to move file(s)",
-      success: "Moved file!"
-    })
+
+    if (`${jackal.currDir}/${nm}` === moveTo) {
+      toast.warning('Please select a different folder')
+      throw new Error('cant move a folder into its own')
+    }
+
+    await toast.promise(
+      jackal.storage.moveRenameResource({ start: nm, finish: nn }),
+      {
+        pending: `Moving ${nm} to ${moveTo}`,
+        error: 'Failed to move file(s)',
+        success: 'Moved file!'
+      }
+    )
+
     jackal.currDir = moveTo
     await jackal.buildChildren()
-
   }
 
   async function cloneFile() {
@@ -222,15 +270,20 @@
 
     close()
 
-    await toast.promise(jackal.storage.cloneShares({destination: moveTo, targets: local.multiSelected as IShareMetaData[]}), {
-      pending:`Cloning file(s) to ${moveTo}`,
-      error: "Failed to clone file(s)",
-      success: "Cloned file(s)!"
-    })
+    await toast.promise(
+      jackal.storage.cloneShares({
+        destination: moveTo,
+        targets: local.multiSelected as IShareMetaData[]
+      }),
+      {
+        pending: `Cloning file(s) to ${moveTo}`,
+        error: 'Failed to clone file(s)',
+        success: 'Cloned file(s)!'
+      }
+    )
 
     jackal.currDir = moveTo
     await jackal.buildChildren()
-
   }
 
   async function shareFile() {
@@ -248,18 +301,23 @@
 
     const n = local.nameInput
 
-    const paths = local.multiSelected.map(file => join(jackal.currDir, getMetaName(file)));
+    const paths = local.multiSelected.map((file) =>
+      join(jackal.currDir, getMetaName(file))
+    )
 
-    console.log("share paths: ", paths)
+    console.log('share paths: ', paths)
 
-    await toast.promise(jackal.storage.shareDirect({
-      paths: paths,
-      receiver: n,
-    }), {
-      pending: "Sharing files...",
-      error: "Could not share files",
-      success: "Files have been shared!"
-    });
+    await toast.promise(
+      jackal.storage.shareDirect({
+        paths: paths,
+        receiver: n
+      }),
+      {
+        pending: 'Sharing files...',
+        error: 'Could not share files',
+        success: 'Files have been shared!'
+      }
+    )
 
     local.nameInput = ''
 
@@ -300,10 +358,9 @@
           shareLink.value = `${u}?k=${share}`
         } else if (isFolderMetaData(l)) {
           const ulid = jackal.storage.findUlid(p)
-          console.log("ULID:", ulid)
+          console.log('ULID:', ulid)
           shareLink.value = `${ulid}?k=${share}`
         }
-
       }
     }
 
@@ -316,12 +373,9 @@
         } catch (err) {
           sharedTo.value.push(address)
         }
-
-
       } else {
         sharedTo.value.push(address)
       }
-
     }
   }
 
@@ -340,15 +394,18 @@
 
     const path = join(jackal.currDir, getMetaName(local.multiSelected[0]))
 
-    console.log("share paths: ", path)
+    console.log('share paths: ', path)
 
-    await toast.promise(jackal.storage.shareLink({
-      paths: path,
-    }), {
-      pending: "Making shareable link...",
-      error: "Could not share files",
-      success: "Files have been shared!"
-    });
+    await toast.promise(
+      jackal.storage.shareLink({
+        paths: path
+      }),
+      {
+        pending: 'Making shareable link...',
+        error: 'Could not share files',
+        success: 'Files have been shared!'
+      }
+    )
 
     setTimeout(() => {
       updateShareDetails()
@@ -364,24 +421,20 @@
     if (!jackal.storage) {
       throw new Error('Storage must be connected first')
     }
-    const paths = local.multiSelected.map(file => getMetaName(file));
+    const paths = local.multiSelected.map((file) => getMetaName(file))
 
-    toast.promise(
-      jackal.storage?.deleteTargets({targets: paths}),
-      {
+    toast
+      .promise(jackal.storage?.deleteTargets({ targets: paths }), {
         pending: 'Deleting file...',
         error: 'Could not delete file',
         success: 'Deleted file!'
-      }
-    ).then(() => {
-      toast.promise(
-        jackal.buildChildren(),
-        {
+      })
+      .then(() => {
+        toast.promise(jackal.buildChildren(), {
           pending: 'Rebuilding folder...',
-          error: 'Could not rebuild folder',
-        }
-      )
-    })
+          error: 'Could not rebuild folder'
+        })
+      })
   }
 </script>
 
@@ -422,7 +475,7 @@
   }
 
   #modal-delete {
-   display: inline-flex;
+    display: inline-flex;
     flex-direction: column;
     align-items: center;
   }
@@ -453,7 +506,6 @@
 
     height: 24px;
     padding: 4px;
-
   }
 
   #closebtn > svg {
@@ -505,13 +557,12 @@
     margin-bottom: 24px;
   }
 
-
   .modal .each-row:hover {
     background-color: var(--clr-off-cream-dark);
   }
 
   .modal .selected {
-    background-color: var(--clr-yellow)!important;
+    background-color: var(--clr-yellow) !important;
   }
 
   .left-text {
