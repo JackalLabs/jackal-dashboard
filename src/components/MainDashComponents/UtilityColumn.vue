@@ -65,7 +65,7 @@
       <div class="action-panel" v-if="somethingSelected === 'file'">
         <div
           :class="isFolder() ? 'btn disabled' : 'btn'"
-          @click="isFolder() ? null : download"
+          @click="isFolder() ? null : download()"
         >
           Download
           <DownloadIcon />
