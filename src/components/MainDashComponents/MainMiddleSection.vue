@@ -11,24 +11,39 @@
       <div class="left">
         <HomeIcon class="btn" @click="goHome" />
         <NavigationBar />
-        <UploadIcon class="btn" @click="triggerPicker" :class="{ disabled: local.isUploading }"/>
+        <UploadIcon
+          class="btn"
+          @click="triggerPicker"
+          :class="{ disabled: local.isUploading }"
+        />
         <input
           id="fileUpload"
           ref="selectedFiles"
           hidden
           multiple
           type="file"
-
           :disabled="local.isUploading"
           @change="startUploadingProcess"
         />
         <NewFolderIcon class="btn" @click="addFolder" />
       </div>
       <div class="right">
-        <BellActiveIcon class="btn cream bell" @click="processNotifications" v-if="jackal.notificationCount > 0" />
+        <BellActiveIcon
+          class="btn cream bell"
+          @click="processNotifications"
+          v-if="jackal.notificationCount > 0"
+        />
         <BellIcon class="btn cream bell" @click="processNotifications" v-else />
-        <KeplrIcon v-if="local.selectedWallet==='keplr'" class="clickable" @click="local.bigPopup = 1" />
-        <LeapIcon v-if="local.selectedWallet==='leap'" class="clickable" @click="local.bigPopup = 1" />
+        <KeplrIcon
+          v-if="local.selectedWallet === 'keplr'"
+          class="clickable"
+          @click="local.bigPopup = 1"
+        />
+        <LeapIcon
+          v-if="local.selectedWallet === 'leap'"
+          class="clickable"
+          @click="local.bigPopup = 1"
+        />
 
         <!--        <AppsIcon :style="{ backgroundColor: local.appVisibility ? 'var(&#45;&#45;clr-off-cream-dark)' : 'var(&#45;&#45;clr-cream)' }" class="clickable" @click="local.bigPopup = 3"/>-->
         <!--        <div v-if="local.appVisibility" id="app-drawer"></div>-->
@@ -39,13 +54,23 @@
       <div class="info-line">
         <p>Name</p>
         <div></div>
-        <p>{{ jackal.currDir.startsWith('Shared') ? 'Received On' : 'Last Modified' }}</p>
+        <p>
+          {{
+            jackal.currDir.startsWith('Shared')
+              ? 'Received On'
+              : 'Last Modified'
+          }}
+        </p>
         <p>File Size</p>
       </div>
       <hr />
 
       <template
-        v-if="(jackal.childFiles.length == 0 && jackal.childFolders.length == 0) && !jackal.currDir.startsWith('Shared')"
+        v-if="
+          jackal.childFiles.length == 0 &&
+          jackal.childFolders.length == 0 &&
+          !jackal.currDir.startsWith('Shared')
+        "
       >
         <!-- Empty Folder -->
         <div class="empty-folder">
@@ -104,10 +129,7 @@
         <div id="pattern"></div>
       </div>
 
-      <div
-        class="scrollable"
-        v-if="jackal.childSharing.length > 0"
-      >
+      <div class="scrollable" v-if="jackal.childSharing.length > 0">
         <div class="files-area" v-if="!jackal.isBuilding()">
           <template
             v-for="(share, index) of [...jackal.childSharing].sort((a, b) =>
@@ -121,7 +143,6 @@
               @dblclick="userDoubleClick(share, index)"
             />
           </template>
-
         </div>
         <div id="pattern"></div>
       </div>
@@ -142,7 +163,11 @@
   // import AppsIcon from '../../assets/svg/vault-icons/AppsIcon.vue'
   import KeplrIcon from '@/assets/svg/external/KeplrIcon.vue'
   import { IFileMetaData, IShareMetaData } from '@jackallabs/jackal.js'
-  import { compareFileMetaData, compareShareMetaData, DownloadFile } from '@/helpers/util.ts'
+  import {
+    compareFileMetaData,
+    compareShareMetaData,
+    DownloadFile
+  } from '@/helpers/util.ts'
   import LeapIcon from '@/assets/svg/external/LeapIcon.vue'
   import HomeIcon from '@/assets/svg/vault-icons/HomeIcon.vue'
   import SingleShare from '@/components/MainDashComponents/SingleShare.vue'
@@ -166,7 +191,13 @@
     }
 
     if (local.isUploading) {
-      toast.warn("Please wait for the current file to finish uploading!")
+      toast.warn('Please wait for the current file to finish uploading!')
+      return
+    }
+    const fileLimit = 50
+    if (uploadTheseFiles.length > fileLimit) {
+      uploadTheseFiles = []
+      toast.warn(`Currently you can't upload more than ${fileLimit} files`)
       return
     }
 
@@ -188,11 +219,14 @@
         error: 'Failed to build upload queue'
       })
 
-      await toast.promise(jackal.storage.processAllQueues({ monitorTimeout: 90 }), {
-        pending: `Uploading ${uploadTheseFiles.length} file(s)`,
-        success: 'Uploaded!',
-        error: 'Failed to upload files'
-      })
+      await toast.promise(
+        jackal.storage.processAllQueues({ monitorTimeout: 90 }),
+        {
+          pending: `Uploading ${uploadTheseFiles.length} file(s)`,
+          success: 'Uploaded!',
+          error: 'Failed to upload files'
+        }
+      )
 
       await jackal.buildChildren()
     } finally {
@@ -210,8 +244,6 @@
     }
 
     await letsUpload()
-
-
   }
 
   // For DragnDrop Upload
@@ -263,12 +295,11 @@
       throw new Error('Storage must be connected first')
     }
 
-    await toast.promise(jackal.processSharing(),
-      {
-        pending: "Importing new shared files...",
-        success: "Imported new shared files",
-        error: "Failed to import new shared files."
-      })
+    await toast.promise(jackal.processSharing(), {
+      pending: 'Importing new shared files...',
+      success: 'Imported new shared files',
+      error: 'Failed to import new shared files.'
+    })
 
     await jackal.buildChildren()
   }
@@ -286,29 +317,42 @@
       throw new Error('Storage must be connected first')
     }
 
-    jackal.currDir = "Home"
+    jackal.currDir = 'Home'
     await jackal.buildChildren()
   }
 
   // Single Click to select and view info
   // Double Click to open a folder || preview a file
-  function userSingleClick(value: IFileMetaData | IShareMetaData, index: number) {
-    ('isFile' in value) ? local.saveSomethingSelected('share') : local.saveSomethingSelected('file')
+  function userSingleClick(
+    value: IFileMetaData | IShareMetaData,
+    index: number
+  ) {
+    'isFile' in value
+      ? local.saveSomethingSelected('share')
+      : local.saveSomethingSelected('file')
     if (!local.isShiftPressed) {
       local.multiSelected.length = 0
     } else {
       if ('isFile' in value) {
         const known = value as IShareMetaData
-        const itemExists = local.multiSelected.some((file) => compareShareMetaData(file, known))
+        const itemExists = local.multiSelected.some((file) =>
+          compareShareMetaData(file, known)
+        )
         if (itemExists) {
-          local.multiSelected = local.multiSelected.filter((file) => !compareShareMetaData(file, known))
+          local.multiSelected = local.multiSelected.filter(
+            (file) => !compareShareMetaData(file, known)
+          )
           return
         }
       } else {
         const known = value as IFileMetaData
-        const itemExists = local.multiSelected.some((file) => compareFileMetaData(file, known))
+        const itemExists = local.multiSelected.some((file) =>
+          compareFileMetaData(file, known)
+        )
         if (itemExists) {
-          local.multiSelected = local.multiSelected.filter((file) => !compareFileMetaData(file, known))
+          local.multiSelected = local.multiSelected.filter(
+            (file) => !compareFileMetaData(file, known)
+          )
           return
         }
       }
@@ -324,7 +368,10 @@
     }
   }
 
-  async function userDoubleClick(value: IFileMetaData | IShareMetaData, index: number) {
+  async function userDoubleClick(
+    value: IFileMetaData | IShareMetaData,
+    index: number
+  ) {
     if (!jackal.storage) {
       throw 'Storage not connected'
     }
@@ -379,7 +426,6 @@
     padding: 10px;
     cursor: pointer;
   }
-
 
   .main-middle .top .right svg:first-child {
     height: 30px;
@@ -482,15 +528,14 @@
     opacity: 100;
   }
 
-  .single-file, .single-folder {
+  .single-file,
+  .single-folder {
     display: grid;
     gap: 10px;
     grid-template-columns: 36px 5fr 2fr 2fr;
     align-items: center;
     cursor: pointer;
   }
-
-
 
   .single-file:hover,
   .single-file-active {
