@@ -1,4 +1,5 @@
 <template>
+  <ProgressBar v-if="local.isUploading" />
   <div
     class="main-middle"
     @dragenter.prevent="dragOn"
@@ -173,6 +174,7 @@
   import SingleShare from '@/components/MainDashComponents/SingleShare.vue'
   import BellIcon from '@/assets/svg/vault-icons/BellIcon.vue'
   import BellActiveIcon from '@/assets/svg/vault-icons/BellActiveIcon.vue'
+  import ProgressBar from '../ProgressBar.vue'
 
   const local = useLocalStore()
   const jackal = useJackalStore()
@@ -220,7 +222,7 @@
       })
 
       await toast.promise(
-        jackal.storage.processAllQueues({ monitorTimeout: 90 }),
+        jackal.storage.processAllQueues({ monitorTimeout: 60 }),
         {
           pending: `Uploading ${uploadTheseFiles.length} file(s)`,
           success: 'Uploaded!',

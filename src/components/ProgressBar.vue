@@ -11,7 +11,7 @@
   const progress = ref(0)
   let interval: any
   let current_progress = 0
-  let step = 0.05 // the smaller this is the slower the progress bar
+  let step = randomNumberBetween(0.005, 0.01) // the smaller this is the slower the progress bar
 
   const start = () => {
     interval = setInterval(function () {
@@ -19,6 +19,7 @@
       progress.value =
         Math.round((Math.atan(current_progress) / (Math.PI / 2)) * 100 * 100) /
         100
+
       const bar = document.getElementById('progress-bar')
       bar?.setAttribute('style', 'width:' + progress.value + '%')
 
@@ -30,7 +31,10 @@
     }, 100)
   }
 
-  start()
+  function randomNumberBetween(min: number, max: number) {
+    return Math.random() * (max - min + 0.01) + min
+  }
+  setTimeout(start, 10000) // wait 10sec before showing up because user has to sign the tx first
 </script>
 
 <style scoped lang="scss">
@@ -41,9 +45,9 @@
     overflow: hidden; // force rounded corners by cropping it
     font-size: 12px;
     background-color: var(--clr-off-cream-dark);
-    position: absolute;
+    position: fixed;
     bottom: 1%;
-    right: 1%;
+    right: 2%;
     z-index: 10;
   }
 
