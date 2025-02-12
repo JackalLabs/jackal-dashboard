@@ -54,7 +54,7 @@
   },
   "homepage": "https://github.com/JackalLabs/jackal-dashboard/#readme",
   "dependencies": {
-    "@jackallabs/jackal.js": "^3.5.4",
+    "@jackallabs/jackal.js": "^3.5.7",
     "@jackallabs/jackal.js-protos": "^2.3.0",
     "bip39": "^3.1.0",
     "jszip": "^3.10.1",
