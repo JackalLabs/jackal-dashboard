@@ -51,10 +51,10 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     } else {
 
-      const currentMode = import.meta.env.MODE || "mainnet";
+      const currentMode = import.meta.env.MODE || "testnet";
 
       let details: IClientSetup = {
-        ...mainnet,
+        ...testnet,
         selectedWallet: wallet as TWalletExtensionNames
       }
 
@@ -81,7 +81,7 @@ export const useJackalStore = defineStore('jackal', () => {
       }
 
       try {
-        storage.value = await client.value.createStorageHandler()
+        storage.value = await client.value.createEVMStorageHandler()
       } catch (err: any) {
         return err
       }

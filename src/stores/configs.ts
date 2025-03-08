@@ -5,8 +5,8 @@ export const mainnet: IClientSetup = {
   chainConfig: {
     chainId: mainnetChainID,
     chainName: 'Jackal Main Net',
-    rpc: 'https://jklrpc.squirrellogic.com',
-    rest: 'https://jklapi.squirrellogic.com',
+    rpc: 'http://15.235.87.236:26657',
+    rest: 'http://15.235.87.236:1317',
     bip44: {
       coinType: 118
     },
@@ -45,7 +45,7 @@ export const mainnet: IClientSetup = {
     features: []
   },
   chainId: mainnetChainID,
-  endpoint: 'https://jklrpc.squirrellogic.com',
+  endpoint: 'http://15.235.87.236:26657',
   options: {},
   networks: ['jackal']
 }
