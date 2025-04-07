@@ -47,6 +47,28 @@
         </a>
       </template>
 
+      <template v-if="jackal.availableWallets.evm">
+        <button @click="walletSelect('evm')">
+          <span aria-hidden="true" class="icon">
+            <KeplrDarkLogo />
+          </span>
+          <span class="sr-only">EVM</span>
+        </button>
+      </template>
+      <template v-else>
+        <a
+          class="install"
+          href="https://chrome.google.com/webstore/detail/keplr/dmkamcknogkgcdfhhbddcghachkejeap"
+          target="_blank"
+        >
+          <span aria-hidden="true" class="icon">
+            <KeplrDarkLogo />
+          </span>
+          <span class="sr-only">EVM</span>
+          (Install)
+        </a>
+      </template>
+
 
     </div>
 
