@@ -21,19 +21,20 @@ export const useLocalStore = defineStore('local', () => {
   const modalOpen = ref(0)
   const dragAndDrop = ref(false)
   const isShiftPressed: Ref<boolean> = ref(false)
+  const uploadingFileSize: Ref<number> = ref(0)
 
   watch(nameInput, async (newName, oldName) => {
-    const isValid = /^[a-zA-Z0-9_\-@ .]*$/.test(newName);  // Allow letters, numbers, underscores, spaces, and periods
+    const isValid = /^[a-zA-Z0-9_\-@ .]*$/.test(newName) // Allow letters, numbers, underscores, spaces, and periods
 
     if (!isValid) {
       // Handle invalid input, for example, reset to oldName or give feedback
-      nameInput.value = oldName;  // Reset to the old valid name
+      nameInput.value = oldName // Reset to the old valid name
     }
-  });
+  })
 
   function checkScreenSize() {
     if (document.hasFocus()) {
-      isMobile.value = window.innerWidth < 700;
+      isMobile.value = window.innerWidth < 700
     }
   }
 
@@ -67,7 +68,6 @@ export const useLocalStore = defineStore('local', () => {
   function closePopup() {
     bigPopup.value = 0
   }
-
 
   function closeModal() {
     modalOpen.value = 0
@@ -106,6 +106,7 @@ export const useLocalStore = defineStore('local', () => {
     isUploading,
     saveSomethingSelected,
     readSomethingSelected,
-    resetSomethingSelected
+    resetSomethingSelected,
+    uploadingFileSize
   }
 })

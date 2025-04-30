@@ -241,10 +241,12 @@
   async function startUploadingProcess(e: any) {
     const { files } = e.target
 
+    let size = 0
     for (const file of files) {
       uploadTheseFiles.push(file)
+      size += file.size
     }
-
+    local.uploadingFileSize = size
     await letsUpload()
   }
 
