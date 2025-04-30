@@ -208,7 +208,7 @@
       size += uploadThisFile.size // TODO: uncap uploads for testing
       if (size > 2000000000) {
         uploadTheseFiles = []
-        toast.error("Can't upload files totalling more than 1.3gb in one tx.")
+        toast.error("Can't upload files totalling more than 2gb in one tx.")
         return
       }
     }
