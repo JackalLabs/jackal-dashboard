@@ -206,12 +206,13 @@
     let size = 0
     for (const uploadThisFile of uploadTheseFiles) {
       size += uploadThisFile.size // TODO: uncap uploads for testing
-      if (size > 2000000000) {
-        uploadTheseFiles = []
-        toast.error("Can't upload files totalling more than 2gb in one tx.")
-        return
-      }
+      // if (size > 2000000000) {
+      //   uploadTheseFiles = []
+      //   toast.error("Can't upload files totalling more than 2gb in one tx.")
+      //   return
+      // }
     }
+    console.log("size of files: " + size)
 
     local.isUploading = true
 
