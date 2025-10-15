@@ -160,7 +160,8 @@ export const useJackalStore = defineStore('jackal', () => {
     }
 
     const initPool = {
-      jkl1yvnfpj68wtdxpyfpwa7fgrf8gcdnf6pw9d8jcr: "https://tprov01.jackallabs.io",
+      // jkl1yvnfpj68wtdxpyfpwa7fgrf8gcdnf6pw9d8jcr: "https://tprov01.jackallabs.io",
+      jkl1dkxh55ttzpz873tvay73u8ezwlxdmnlmaknwe6: "https://sequoia.marston.dev",
     }
 
     await storage.value.loadProviderPool(initPool)
