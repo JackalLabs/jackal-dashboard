@@ -159,9 +159,25 @@ export const useJackalStore = defineStore('jackal', () => {
       return
     }
 
-    const initPool = {
+    const currentMode = import.meta.env.MODE || "mainnet";
+
+    const testnetProviders: any = {
       // jkl1yvnfpj68wtdxpyfpwa7fgrf8gcdnf6pw9d8jcr: "https://tprov01.jackallabs.io",
       jkl1dkxh55ttzpz873tvay73u8ezwlxdmnlmaknwe6: "https://sequoia.marston.dev",
+    }
+
+    const mainnetProviders: any = {
+      jkl1esjprqperjzwspaz6er7azzgqkvsa6n5kljv05: "https://mprov02.jackallabs.io",
+      jkl1dht8meprya6jr7w9g9zcp4p98ccxvckufvu4zc: "https://jklstorage1.squirrellogic.com",
+      jkl1nfnmjk7k59xc3q7wgtva7xahkg3ltjtgs3le93: "https://jklstorage2.squirrellogic.com",
+      jkl1x6ekn8382nlmv04pedzev4hmc6jq8vypcc6fln: "https://jklstorage3.squirrellogic.com",
+      jkl1p4ft2z2cl3w70j4ec6e3tgcy2enuuehyjdfefw: "https://jklstorage4.squirrellogic.com",
+      jkl1hcrdcd2xr9yfx76rerfj2yyxynpm9je5ht29dn: "https://jklstorage5.squirrellogic.com",
+    }
+
+    let initPool: any = mainnetProviders
+    if (currentMode != "mainnet") {
+      initPool = testnetProviders
     }
 
     await storage.value.loadProviderPool(initPool)
