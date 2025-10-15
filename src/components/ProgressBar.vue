@@ -8,10 +8,18 @@
 
 <script setup lang="ts">
   import { ref } from 'vue'
+  import { useLocalStore } from '@/stores'
+
+  const local = useLocalStore()
+
   const progress = ref(0)
   let interval: any
   let current_progress = 0
-  let step = randomNumberBetween(0.005, 0.01) // the smaller this is the slower the progress bar
+  // step is dynamic based on file size
+  let fileSize = local.uploadingFileSize
+  let step = randomNumberBetween(0.008, 0.009) / (fileSize / 10000000) // the smaller this is the slower the progress bar
+  // console.log('---size--->', fileSize)
+  // console.log('---step--->', step)
 
   const start = () => {
     interval = setInterval(function () {
@@ -26,7 +34,7 @@
       if (progress.value >= 100) {
         clearInterval(interval)
       } else if (progress.value >= 80) {
-        step = 1
+        step = step * 2
       }
     }, 100)
   }
