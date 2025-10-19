@@ -13,7 +13,7 @@
     "build-only-testnet": "vite build --mode testnet",
     "live:prod": "vite --mode production",
     "build:prod": "run-p build-only",
-    "build-only": "vite build",
+    "build-only": "vite build --mode mainnet",
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore"
   },
