@@ -38,8 +38,10 @@
     info: IShareMetaData
   }>()
 
-  const d = new Date(props.info.received)
-  lm.value = props.info.received === undefined ? '' : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
+  if (props.info.received !== undefined) {
+    const d = new Date(props.info.received)
+    lm.value = `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()} `
+  }
 
   function isSelected(): boolean {
     return local.multiSelected.some((file) => {

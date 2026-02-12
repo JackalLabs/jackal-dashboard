@@ -76,8 +76,14 @@
 
     local.saveSelectedWallet(wallet)
     local.readSelectedWallet()
-    await jackal.init(wallet)
-    jackal.ready.wallet = true
+    try {
+      await jackal.init(wallet)
+      jackal.ready.wallet = true
+    } catch (err) {
+      toast.clearAll()
+      toast.error('Failed to connect wallet')
+      return
+    }
 
     toast.clearAll()
   }

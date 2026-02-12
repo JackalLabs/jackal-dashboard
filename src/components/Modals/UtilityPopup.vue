@@ -235,14 +235,14 @@
     }
 
     const nm = getMetaName(local.multiSelected[0])
-    close()
-
     const nn = join(moveTo, nm)
 
     if (`${jackal.currDir}/${nm}` === moveTo) {
       toast.warning('Please select a different folder')
-      throw new Error('cant move a folder into its own')
+      return
     }
+
+    close()
 
     await toast.promise(
       jackal.storage.moveRenameResource({ start: nm, finish: nn }),
@@ -415,7 +415,7 @@
   async function confirmDelete() {
     close()
     if (local.multiSelected.length == 0) {
-      toast('Can\'t download "nothing"')
+      toast('Can\'t delete "nothing"')
       return
     }
     if (!jackal.storage) {

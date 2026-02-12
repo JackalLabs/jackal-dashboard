@@ -109,7 +109,7 @@
 
   async function ready() {
     if (!jackal.storage) {
-      throw("Jackal Storage not ready yet.")
+      throw new Error("Jackal Storage not ready yet.")
     }
 
     await toast.promise(jackal.storage.initStorage(), {

@@ -55,9 +55,9 @@
   const jklBalance = ref<string>('0')
   const jklPrice = ref<number>(0)
 
-  const gbUsed = ref<any>()
-  const gbAvailable = ref<any>()
-  const timeLeft = ref<any>()
+  const gbUsed = ref<string>('0')
+  const gbAvailable = ref<number>(0)
+  const timeLeft = ref<string>('N/A')
 
   function getJKL() {
     router.push('/plans')
@@ -92,13 +92,18 @@
   }
 
   onMounted(async () => {
-    formatJklAmount()
+    await formatJklAmount()
 
-    const url =
-      'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
-    jklPrice.value = await fetch(url)
-      .then((res) => res.json())
-      .then((res) => res['jackal-protocol'].usd)
+    try {
+      const url =
+        'https://api.coingecko.com/api/v3/simple/price?ids=jackal-protocol&vs_currencies=usd'
+      jklPrice.value = await fetch(url)
+        .then((res) => res.json())
+        .then((res) => res['jackal-protocol'].usd)
+    } catch (err) {
+      console.warn('Failed to fetch JKL price:', err)
+      jklPrice.value = 0
+    }
 
     const data = await jackal.getStoragePlanInfo()
     if (!data) {

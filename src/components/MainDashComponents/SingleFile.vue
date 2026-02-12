@@ -45,10 +45,10 @@
     isLine: boolean
   }>()
 
-  const d = new Date(props.meta.fileMeta.lastModified)
-  lm.value =
-    props.meta.fileMeta.lastModified === undefined ? '' : d.toLocaleDateString()
-  // : `${d.getUTCMonth()}/${d.getUTCDate()}/${d.getUTCFullYear()} `
+  if (props.meta.fileMeta.lastModified !== undefined) {
+    const d = new Date(props.meta.fileMeta.lastModified)
+    lm.value = d.toLocaleDateString()
+  }
 
   async function getThumbnail() {
     if (isFileMetaData(props.meta)) {
