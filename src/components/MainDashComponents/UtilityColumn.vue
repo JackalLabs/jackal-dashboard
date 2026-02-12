@@ -270,7 +270,7 @@
       throw new Error('Storage must be connected first')
     }
 
-    const f: any = local.multiSelected[0]
+    const f = local.multiSelected[0]
 
     if (isFolder()) {
       const path = `${jackal.currDir}/${f.whoAmI}`

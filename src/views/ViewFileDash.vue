@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
   import { useJackalStore } from '@/stores'
-  import { computed, onMounted, ref } from 'vue'
+  import { computed, onMounted, onUnmounted, ref } from 'vue'
   import { bytesString, DownloadFile, getMetaUlid, isFileMetaData, isFolderMetaData } from '@/helpers/util.ts'
   import {
     ClientHandler, IBaseMetaData,
@@ -60,12 +60,18 @@
 
 
 
+  function handleResize() {
+    windowWidth.value = window.innerWidth
+  }
+
+  onUnmounted(() => {
+    window.removeEventListener('resize', handleResize)
+  })
+
   onMounted(async () => {
 
     windowWidth.value = window.innerWidth
-    window.addEventListener('resize', () => {
-      windowWidth.value = window.innerWidth
-    })
+    window.addEventListener('resize', handleResize)
 
     let rns = jackal.rns
     let storage = jackal.storage
@@ -199,7 +205,7 @@
 
   function downloadFile() {
     if (!jackal.storage) {
-      throw("cannot download file without storage inited")
+      throw new Error("cannot download file without storage inited")
     }
     if (currentMeta.value) {
       DownloadFile([currentMeta.value], jackal.storage, owner.value, key.value)
@@ -208,7 +214,7 @@
 
   function downloadFolder() {
     if (!jackal.storage) {
-      throw("cannot download file without storage inited")
+      throw new Error("cannot download file without storage inited")
     }
     console.log(currentMeta.value)
     if (currentMeta.value) {

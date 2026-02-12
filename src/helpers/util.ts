@@ -221,6 +221,7 @@ export function storageAsJkl (years: number, tb: number, jklPrice: number, ref: 
 }
 
 export function formatBytes (bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '0'
   while (bytes >= 1024) {
     bytes /= 1024
   }
@@ -339,7 +340,15 @@ export async function DownloadFile (selected: Array<IBaseMetaData>, storage: ISt
     })
 
     // Wait for all files to be downloaded and added to the zip
-    await Promise.allSettled(filePromises)
+    const results = await Promise.allSettled(filePromises)
+    const failures = results.filter((r) => r.status === 'rejected')
+    if (failures.length > 0) {
+      toast(`${failures.length} file(s) failed to download`)
+    }
+    if (failures.length === results.length) {
+      toast('All downloads failed')
+      return
+    }
 
     // Generate the zip file
     const content = await zip.generateAsync({ type: 'blob' })

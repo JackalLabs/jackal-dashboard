@@ -39,13 +39,17 @@
   const gbAvailable = ref(0)
   const timeLeft = ref('N/A')
 
-    const plan = await jackal.getStoragePlanInfo()
-    if (plan) {
-      gbUsed.value = plan.gbUsed
-      gbAvailable.value = plan.gbAvailable
-      timeLeft.value = plan.timeLeft
-    } else {
-      console.warn("Failed to update storage plan")
+    try {
+      const plan = await jackal.getStoragePlanInfo()
+      if (plan) {
+        gbUsed.value = plan.gbUsed
+        gbAvailable.value = plan.gbAvailable
+        timeLeft.value = plan.timeLeft
+      } else {
+        console.warn("Failed to update storage plan")
+      }
+    } catch (err) {
+      console.warn("Failed to load storage plan info:", err)
     }
 
 

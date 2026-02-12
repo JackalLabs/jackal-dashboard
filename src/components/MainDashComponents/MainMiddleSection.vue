@@ -116,7 +116,7 @@
             v-for="(fileMeta, index) of [...jackal.childFiles].sort((a, b) =>
               a.fileMeta.name > b.fileMeta.name ? 1 : -1
             )"
-            :key="index"
+            :key="fileMeta.ulid"
           >
             <SingleFile
               :meta="fileMeta"
@@ -239,7 +239,7 @@
   }
 
   // For the 2 Upload Buttons
-  async function startUploadingProcess(e: any) {
+  async function startUploadingProcess(e: Event) {
     const { files } = e.target
 
     let size = 0
@@ -283,7 +283,8 @@
       preQueue.push(
         ...[...items]
           .filter((file) => file.kind === 'file')
-          .map((item) => item.getAsFile() as File)
+          .map((item) => item.getAsFile())
+          .filter((f): f is File => f !== null)
       )
     } else if (toQueue.files?.length) {
       const { files } = toQueue
@@ -335,7 +336,7 @@
     'isFile' in value
       ? local.saveSomethingSelected('share')
       : local.saveSomethingSelected('file')
-    if (!local.isShiftPressed) {
+    if (!local.isMetaPressed) {
       local.multiSelected.length = 0
     } else {
       if ('isFile' in value) {
@@ -378,7 +379,7 @@
     index: number
   ) {
     if (!jackal.storage) {
-      throw 'Storage not connected'
+      throw new Error('Storage not connected')
     }
     userSingleClick(value, index)
     await DownloadFile(local.multiSelected, jackal.storage, jackal.address)

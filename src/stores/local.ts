@@ -20,7 +20,7 @@ export const useLocalStore = defineStore('local', () => {
   const multiSelected: Ref<Array<IBaseMetaData>> = ref([])
   const modalOpen = ref(0)
   const dragAndDrop = ref(false)
-  const isShiftPressed: Ref<boolean> = ref(false)
+  const isMetaPressed: Ref<boolean> = ref(false)
   const uploadingFileSize: Ref<number> = ref(0)
 
   watch(nameInput, async (newName, oldName) => {
@@ -76,12 +76,12 @@ export const useLocalStore = defineStore('local', () => {
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Meta') {
-      isShiftPressed.value = true
+      isMetaPressed.value = true
     }
   }
   function handleKeyUp(event: KeyboardEvent) {
     if (event.key === 'Meta') {
-      isShiftPressed.value = false
+      isMetaPressed.value = false
     }
   }
   window.addEventListener('keydown', handleKeyDown)
@@ -99,7 +99,7 @@ export const useLocalStore = defineStore('local', () => {
     closeModal,
     selectedFolder,
     multiSelected,
-    isShiftPressed,
+    isMetaPressed,
     nameInput,
     checkScreenSize,
     isMobile,

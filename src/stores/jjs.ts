@@ -68,7 +68,8 @@ export const useJackalStore = defineStore('jackal', () => {
       try {
         client.value = await ClientHandler.connect(details)
       } catch (err: any) {
-        return err
+        console.error('Failed to connect client:', err)
+        throw err
       }
 
       address.value = client.value.getJackalAddress()
@@ -77,13 +78,15 @@ export const useJackalStore = defineStore('jackal', () => {
       try {
         rns.value = await client.value.createRnsHandler()
       } catch (err: any) {
-        return err
+        console.error('Failed to create RNS handler:', err)
+        throw err
       }
 
       try {
         storage.value = await client.value.createStorageHandler()
       } catch (err: any) {
-        return err
+        console.error('Failed to create storage handler:', err)
+        throw err
       }
 
       try {
@@ -135,14 +138,14 @@ export const useJackalStore = defineStore('jackal', () => {
 
     // Create an array of promises
     for (const provider of allProviders) {
-      if (provider.ip in blockList) {
+      if (blockList.includes(provider.ip)) {
         continue
       }
       const url = `${provider.ip}/version`
       try {
         const response = await fetch(url, { signal: AbortSignal.timeout(1000) })
         if (!response.ok) {
-          return
+          continue
         }
         await response.json()
 
@@ -161,12 +164,12 @@ export const useJackalStore = defineStore('jackal', () => {
 
     const currentMode = import.meta.env.MODE || "mainnet";
 
-    const testnetProviders: any = {
+    const testnetProviders: IProviderIpSet = {
       // jkl1yvnfpj68wtdxpyfpwa7fgrf8gcdnf6pw9d8jcr: "https://tprov01.jackallabs.io",
       jkl1dkxh55ttzpz873tvay73u8ezwlxdmnlmaknwe6: "https://sequoia.marston.dev",
     }
 
-    const mainnetProviders: any = {
+    const mainnetProviders: IProviderIpSet = {
       jkl1esjprqperjzwspaz6er7azzgqkvsa6n5kljv05: "https://mprov02.jackallabs.io",
       jkl1dht8meprya6jr7w9g9zcp4p98ccxvckufvu4zc: "https://jklstorage1.squirrellogic.com",
       jkl1nfnmjk7k59xc3q7wgtva7xahkg3ltjtgs3le93: "https://jklstorage2.squirrellogic.com",
@@ -175,7 +178,7 @@ export const useJackalStore = defineStore('jackal', () => {
       jkl1hcrdcd2xr9yfx76rerfj2yyxynpm9je5ht29dn: "https://jklstorage5.squirrellogic.com",
     }
 
-    let initPool: any = mainnetProviders
+    let initPool: IProviderIpSet = mainnetProviders
     if (currentMode != "mainnet") {
       initPool = testnetProviders
     }
@@ -200,7 +203,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
   async function upcycle() {
     if (!storage.value) {
-      throw("needs storage active to upcycle folder")
+      throw new Error("needs storage active to upcycle folder")
     }
     await storage.value.checkAndUpcycle()
     await buildChildren()
@@ -243,8 +246,8 @@ export const useJackalStore = defineStore('jackal', () => {
         childSharing.value = []
         for (const value of values) {
           const loc = (value as IFolderMetaData).whoAmI
-          const values = await storage.value.readSharing(loc)
-          for (const val of values) {
+          const innerValues = await storage.value.readSharing(loc)
+          for (const val of innerValues) {
             if (isFolderMetaData(val)) {
               childFolders.value.push(val)
             } else {
@@ -304,7 +307,7 @@ export const useJackalStore = defineStore('jackal', () => {
 
   async function getStoragePlanInfo() {
     if (!storage.value) {
-      throw ("Storage is not enabled yet")
+      throw new Error("Storage is not enabled yet")
     }
 
     storagePlanStatus.value = await storage.value.planStatus()

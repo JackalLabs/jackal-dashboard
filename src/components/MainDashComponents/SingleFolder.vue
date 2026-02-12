@@ -82,7 +82,7 @@
       throw new Error('Storage must be connected first')
     }
 
-    if (!local.isShiftPressed) {
+    if (!local.isMetaPressed) {
       local.multiSelected.length = 0
     } else {
       const itemExists = local.multiSelected.some((file) => {
